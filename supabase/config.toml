@@ -8,12 +8,11 @@ max_rows = 1000
 
 [auth]
 enabled = true
-site_url = "https://verticalhorizons.ch"
+site_url = "http://localhost:8000"
 additional_redirect_urls = [
-  "https://verticalhorizons.ch/my-progress/app.html",
-  "https://verticalhorizons.ch/my-progress/reset.html",
   "http://localhost:8000/my-progress/app.html",
-  "http://localhost:8000/my-progress/reset.html"
+  "http://localhost:8000/my-progress/reset.html",
+  "http://localhost:8000/my-progress/login.html"
 ]
 enable_signup = true
 

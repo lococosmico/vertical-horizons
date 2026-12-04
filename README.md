@@ -4,9 +4,9 @@ Sitio estático bilingüe (francés/inglés), publicado actualmente desde GitHub
 
 ## My Progress — estado
 
-La página de presentación, las pantallas de autenticación y la interfaz privada están en `my-progress/`. El código cliente usa la biblioteca oficial `@supabase/supabase-js`; `src/my-progress/` es el código fuente y `my-progress/assets/app.js` es el fallback seguro que avisa que el servicio no está configurado. `npm run build:app` reemplaza ese fallback por un bundle real cuando se proporcionan la URL de Supabase y la clave pública.
+El archivo publico `assets/app.js` es un fallback seguro. Para pruebas locales, se genera el bundle ignorado por Git con `npm.cmd run build:app:test`; produccion sigue desactivada hasta que exista un proyecto separado.
 
-El repositorio contiene tres migraciones y tres funciones Supabase Edge de limpieza y borrado. No hay todavía proyecto Supabase enlazado, migración aplicada, usuario propietario configurado ni pruebas contra un backend real. No se deben abrir registros hasta completar la preparación de abajo.
+El repositorio contiene siete migraciones locales y tres funciones Supabase Edge. El estado de aplicacion remota no se consulto en esta auditoria; no debe asumirse. El backfill de perfiles no inventa aceptaciones legales.
 
 ## Arquitectura
 
@@ -37,57 +37,56 @@ La interfaz opera solo con respuestas reales de Supabase; no usa datos ficticios
 1. `supabase/migrations/202611230001_my_progress.sql`: perfiles, aceptación versionada de condiciones/privacidad, actividades multideporte, objetivos, proyectos, intentos/ascensiones, relación coach/alumno, notas privadas, funciones de consentimiento y RLS.
 2. `supabase/migrations/202611230002_training_goals_storage.sql`: ejercicios, relación actividad-objetivo, metadatos y bucket privado de imágenes, políticas de Storage, consentimiento y revocación.
 3. `supabase/migrations/202611240001_my_progress_hardening.sql`: eventos de aceptación legal de solo lectura para el cliente, renovación versionada, RPC transaccional para guardar sesiones, revocación del borrado directo de metadatos y tabla privada de recuperación de eliminación de cuenta.
+4. `supabase/migrations/202611240002_backfill_existing_auth_profiles.sql`: crea, de forma idempotente, filas de perfil mínimas para cuentas Auth anteriores; no modifica perfiles existentes ni registra aceptaciones legales.
+5. `supabase/migrations/202611240003_training_assessments.sql`: catalogo, resultados, autoevaluaciones, observaciones de coach y consentimientos con RLS.
+6. `supabase/migrations/202611250001_training_protocol_version_history.sql`: snapshots de protocolos; no reconstruye versiones historicas desconocidas.
+7. `supabase/migrations/202611250002_final_security_hardening.sql`: limita las notas privadas a relaciones activas, restringe las subidas Storage a actividades propias y reduce permisos de documentos legales.
 
 Todas las tablas personales tienen RLS habilitado. Las políticas de coach verifican una relación activa y, para datos personales, que el alumno haya activado el uso compartido. Revocar o desactivar el consentimiento corta el acceso de lectura inmediatamente. `coach_access` no permite escrituras directas del cliente; las decisiones se hacen por RPC controladas. `coach_notes` es legible únicamente por el coach provisionado. Los intentos de asignarse el rol coach desde el cliente no tienen una ruta permitida.
 
 El entrenamiento se almacena en `training_exercises` ligado a una actividad tipo entrenamiento. Una fecha y una vía pueden tener varias filas de intentos. Los enlaces de intentos, proyectos, actividades y objetivos se validan contra el mismo propietario.
 
-## Configurar Supabase
+## Entornos My Progress (TEST / PRODUCTION)
 
-1. Crear manualmente un proyecto llamado Vertical Horizons en la región específica `eu-central-2` (Zurich). No usar la región genérica “Europe” si se requiere ubicación exacta. Revisar condiciones, DPA y flujos de datos antes de incorporar información real.
-2. Aplicar las tres migraciones, en orden, con Supabase CLI enlazado al proyecto (`supabase link --project-ref <PROJECT_REF>` y `supabase db push`) o ejecutando `001`, `002` y `003` en el SQL Editor. Revisar errores y políticas en el panel antes de continuar.
-3. En Authentication → URL Configuration, configurar el sitio `https://verticalhorizons.ch` y permitir como callbacks:
-   - `https://verticalhorizons.ch/my-progress/app.html`
-   - `https://verticalhorizons.ch/my-progress/reset.html`
-   - Durante desarrollo: `http://localhost:8000/my-progress/app.html` y `http://localhost:8000/my-progress/reset.html`.
-4. Configurar verificación de email, proveedor SMTP de producción, plantillas de confirmación/recuperación, duración de sesión, política de contraseña y límites de solicitudes. La configuración de correo puede tener coste propio.
-5. Crear la cuenta del propietario con registro normal y confirmar el email. Copiar su UUID desde Authentication → Users y, desde una sesión administrativa controlada, ejecutar:
+El proyecto Supabase disponible es exclusivamente de pruebas: `rstclmqbwvyezlmyhqxb` (`https://rstclmqbwvyezlmyhqxb.supabase.co`, Zurich). La web pública `verticalhorizons.ch` no debe usarlo. No existe aún proyecto de producción. Las páginas públicas actuales y su bundle seguro no se han conectado.
 
-   ```sql
-   insert into public.coach_admins (user_id) values ('<UUID_REAL_DEL_PROPIETARIO>');
-   ```
+### Build y ejecución TEST local
 
-   Reemplazar el marcador de posición; no almacenar ese UUID como credencial. Esta es una operación administrativa de una sola vez. No añadir una interfaz cliente para asignar roles.
-6. Configurar los secretos de las Edge Functions en Supabase (Dashboard → Edge Functions → Secrets o Supabase CLI): `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`. La última se usa exclusivamente dentro de las funciones de servidor; nunca colocarla en `.env.local`, GitHub Pages ni en el bundle.
-7. Desplegar `delete-account`, `delete-activity` y `delete-photo` con Supabase CLI (`supabase functions deploy delete-account`, `supabase functions deploy delete-activity`, `supabase functions deploy delete-photo`). `delete-activity` y `delete-photo` mantienen verificación JWT del gateway. `delete-account` la desactiva para permitir el token de recuperación después de eliminar Auth, pero valida el JWT y la reautenticación reciente en la ruta inicial; la ruta de recuperación exige un token aleatorio de 256 bits cuyo hash está en la tabla privada de trabajos. Comprobar CORS si cambia el dominio.
-8. Copiar `.env.example` a `.env.local`, completar los valores públicos del proyecto (Project URL y publishable key; la antigua anon key también es pública, aunque se prefiere publishable) y compilar:
+1. En PowerShell, copiar la plantilla con `Copy-Item .env.example .env.test.local` y completar únicamente `SUPABASE_TEST_PUBLISHABLE_KEY` con la publishable key (o anon key antigua) del proyecto TEST. No usar service role, secret keys ni contraseñas.
+2. Desde la raíz del repositorio, ejecutar:
 
    ```powershell
-   Copy-Item .env.example .env.local
-   # Editar .env.local y definir SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY
    npm ci
-   npm run build:app
+   npm run build:test
    ```
 
-   `SUPABASE_URL` debe ser la URL de `https://<project-ref>.supabase.co`. `SUPABASE_PUBLISHABLE_KEY` es la publishable/anon key del cliente. Nunca añadir `service_role`, secret keys, contraseña de PostgreSQL o credenciales SMTP al frontend.
-9. Para publicar estáticamente, ejecutar build en un entorno controlado con esas dos variables públicas. Con GitHub Actions, guardarlas como **Variables** del repositorio (no hace falta tratarlas como secretas), construir el bundle y desplegar el contenido del sitio. La clave publishable no concede por sí misma acceso a datos: RLS debe estar activa y verificada. No subir `.env.local`.
-10. Abrir registro solo después de realizar las pruebas con cuentas separadas de alumno y coach, incluyendo acceso REST directo y Storage.
+   El build valida proyecto, URL y tipo de clave, y crea `my-progress/assets/app.test.js`, ignorado por Git. El bundle normal `assets/app.js` no se sobrescribe.
+3. Servir la raíz desde otra terminal con `py -m http.server 8000`. Abrir `http://localhost:8000/my-progress/login.html?vh-env=test`. El selector TEST solo funciona en el origen exacto localhost; la web pública siempre carga `assets/app.js`.
+4. Para compilar solo la app, usar `npm run build:app:test`. El build genérico `npm run build` requiere definir explícitamente `$env:VH_ENV="test"` antes de ejecutarlo.
+Variables en `.env.test.local`: `VH_ENV=test`, `SUPABASE_TEST_URL=https://rstclmqbwvyezlmyhqxb.supabase.co`, `SUPABASE_TEST_PROJECT_REF=rstclmqbwvyezlmyhqxb` y `SUPABASE_TEST_PUBLISHABLE_KEY=<clave pública del proyecto de pruebas>`. No configurar `SUPABASE_URL` genérica ni aceptar otra referencia.
 
-El script de build valida que URL/clave estén presentes y no crea el bundle si falta configuración. `my-progress/assets/app.js` puede ser sobrescrito al conectar un proyecto; el bundle incluye URL y clave pública y puede publicarse. La cuenta service role no puede.
+### Build PRODUCTION (preparado, no activado)
 
-## Desarrollo y comprobaciones locales
+Cuando exista un proyecto de producción distinto, completar `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`. Luego `npm run build:app:production` o `npm run build:production` para compilar también CSS. El build falla mientras falte configuración y rechaza explícitamente la referencia TEST. No hay fallback a TEST ni despliegue automático. Revisar el bundle y el destino de publicación antes de cualquier publicación. No publicar un build TEST ni copiar `app.test.js` al sitio público.
 
-```powershell
-npm ci
-npm run build:css
-npm run check:app
-```
+### Auth y callbacks del proyecto TEST
 
-Para un bundle conectado, crear `.env.local` siguiendo `.env.example` y ejecutar `npm run build:app`. Servir la carpeta raíz con una extensión de servidor estático local de VS Code en el puerto 8000 y añadir las URLs de callback locales anteriores. Sin credenciales reales no se puede probar Auth, RLS, Storage, eliminación ni el flujo coach.
+La configuración local de `supabase/config.toml` usa `site_url = http://localhost:8000`, confirma email, requiere cambio seguro de contraseña y mínimo de 10 caracteres. Redirects permitidos en config son `http://localhost:8000/my-progress/app.html`, `reset.html` y `login.html`. La aplicación envía los callbacks de confirmación al app y recuperación al reset.
 
+La configuración local no modifica el Dashboard remoto. Antes de conectar/desplegar TEST, configurar manualmente Authentication → URL Configuration del proyecto TEST: Site URL `http://localhost:8000`; Redirect URLs exactas `http://localhost:8000/my-progress/app.html`, `http://localhost:8000/my-progress/reset.html` y `http://localhost:8000/my-progress/login.html`. En Authentication → Providers → Email, habilitar signup y confirmación de email; conservar doble confirmación de cambio de email, Secure password change, y mínimo 10. Configurar SMTP y plantillas de confirmación/recuperación antes de probar flujos de correo. No añadir el dominio público al proyecto TEST.
+
+### CORS y secretos de Edge Functions
+
+Las tres funciones comparten allowlist CORS de coincidencia exacta. Cada entorno requiere configuración del servidor `VH_ENVIRONMENT` y `VH_ALLOWED_ORIGINS` como secretos/configuración de Edge Functions. Para TEST usar `VH_ENVIRONMENT=test` y únicamente `VH_ALLOWED_ORIGINS=http://localhost:8000`. Para producción usar `VH_ENVIRONMENT=production` y una lista separada por comas de orígenes HTTPS de producción expresamente elegidos; localhost y dominios `*.supabase.co` se rechazan. Si falta configuración, todos los orígenes se rechazan. Maneja OPTIONS solo después de validar origen.
+
+Las funciones también requieren `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` desde secretos gestionados en el servidor Supabase. Nunca ponerlos en archivos del frontend. `delete-activity` y `delete-photo` conservan `verify_jwt=true`. `delete-account` conserva `verify_jwt=false` porque permite completar la recuperación tras borrar Auth; valida por sí misma JWT, identidad, reautenticación reciente y el token aleatorio de recuperación.
+
+### Pendiente para crear producción
+
+Crear un proyecto independiente, elegir región y registrar su Project Reference; establecer Auth URL/callbacks y SMTP de producción; definir su allowlist CORS HTTPS; configurar secretos por entorno; aplicar y verificar migraciones y RLS en ese proyecto; obtener publishable key de producción; probar Auth, Storage y funciones con cuentas separadas; configurar un pipeline de publicación que construya explícitamente PRODUCTION y nunca reutilice artefactos TEST. Nada de esta lista se ejecuta en esta fase.
 ## Privacidad, exportación y borrado
 
-- La exportación genera JSON paginado en el navegador; comprueba conteos, duplicados y hace una segunda lectura de verificación antes de descargar. Incluye correo y datos pertinentes de Auth, eventos legales, datos propios y metadatos de fotos, pero no bytes de fotos, tokens ni notas privadas del coach. No es una instantánea transaccional única.
+- La exportación genera JSON paginado en el navegador; comprueba conteos, duplicados y hace una segunda lectura de verificación antes de descargar. Incluye correo y datos pertinentes de Auth, eventos legales, datos propios y archivos de fotos codificados en base64 con checksum SHA-256, pero no tokens ni notas privadas del coach. No es una instantánea transaccional única.
 - Guardar una actividad y sus ejercicios/enlaces usa una RPC `SECURITY INVOKER` transaccional. La foto se procesa y sube después; si falla, el registro estructurado queda guardado y el formulario conserva el ID para reintentar la foto.
 - La eliminación de una actividad pasa por Edge Function, limpia recursivamente su prefijo privado para recuperar objetos huérfanos, y luego elimina la fila. La eliminación de cuenta exige contraseña y `auth_time` reciente, crea un trabajo con token de recuperación, elimina Auth y limpia Storage. Los fallos se pueden reintentar desde `deletion-pending.html`; la cascada de Auth elimina filas relacionales.
 - Las notas privadas del coach no forman parte de la exportación ni son visibles para el alumno. La exportación incluye los eventos versionados de aceptación por documento. Las versiones actuales se mantienen administrativamente en `legal_documents`.

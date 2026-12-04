@@ -3,11 +3,16 @@
   "scripts": {
     "build:css": "tailwindcss -i ./src/tailwind.css -o ./css/site.css --minify",
     "build:app": "node scripts/build-app.mjs",
+    "build:app:test": "node scripts/build-app.mjs --env=test",
+    "build:app:production": "node scripts/build-app.mjs --env=production",
+    "build:test": "npm run build:css && npm run build:app:test",
+    "build:production": "npm run build:css && npm run build:app:production",
     "build": "npm run build:css && npm run build:app",
     "check:app": "node scripts/check-app.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "supabase": "^3.3.0",
     "tailwindcss": "3.4.16"
   },
   "dependencies": {

@@ -4,7 +4,7 @@ Ejecutar estas comprobaciones solo en Supabase local o un proyecto desechable. N
 
 ## Migración y consentimiento
 
-- Aplicar `202611240001_my_progress_hardening.sql` después de `001` y `002` en una base vacía.
+- Aplicar `202611240001_my_progress_hardening.sql` después de `001` y `002`, y luego `202611240002_backfill_existing_auth_profiles.sql` en una base de prueba local.
 - Verificar que el trigger Auth rechaza `legal_accepted` ausente/falso.
 - Crear un usuario de prueba por registro y confirmar dos filas en `legal_acceptances`, versiones tomadas de `legal_documents`, hora UTC de PostgreSQL y `context=web_signup`.
 - Como authenticated, intentar `INSERT`, `UPDATE` y `DELETE` en aceptaciones: todos deben ser denegados; `SELECT` propio permitido y ajeno vacío.
@@ -15,7 +15,7 @@ Ejecutar estas comprobaciones solo en Supabase local o un proyecto desechable. N
 
 - Crear más de 1.000 filas de cada tipo exportado accesibles al usuario y comparar los conteos con JSON descargado.
 - Verificar correo, teléfono y timestamps de cuenta; perfil, aceptaciones, sesiones, ejercicios, ascensiones, objetivos, proyectos, enlaces, metadatos, relación y citas del alumno.
-- Confirmar que no aparecen `coach_notes`, datos de otros usuarios, tokens ni bytes de fotos; el JSON debe declarar la exclusión de los binarios.
+- Confirm no coach_notes, third-party rows or tokens are exported; each owned photo is included as base64 with a SHA-256 checksum.
 - Simular error en una página y cambios de conteo durante la descarga. No debe ofrecerse un JSON parcial como exportación completa.
 
 ## Actividades y fotos
@@ -32,7 +32,7 @@ Ejecutar estas comprobaciones solo en Supabase local o un proyecto desechable. N
 - Confirmar que la función crea un job privado y que el hash, no el token en claro, queda guardado.
 - Forzar fallo antes de borrar Auth, entre Auth y Storage, y durante la limpieza; probar reintento con el mismo token desde `deletion-pending.html`.
 - Tras completar, verificar ausencia de identidad, filas relacionales y objetos, y que una repetición del token responda éxito idempotente.
-- Confirmar que `service_role` solo aparece en secretos Edge y que el frontend limpia todas las claves `sb-*` antes de redirigir.
+- Confirmar que `service_role` solo aparece en secretos Edge y que el frontend limpia solo las claves Auth/PKCE propias de este Project Ref.
 - Revisar backups y retención del proveedor por separado; el borrado de datos activos no implica purga inmediata de backups.
 
 ## CSP y XSS

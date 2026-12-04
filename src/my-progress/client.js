@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
+export const supabaseEnvironment = typeof __VH_ENV__ === 'string' ? __VH_ENV__ : 'unknown';
+export const supabaseAuthStorageKey = `sb-${new URL(__SUPABASE_URL__).hostname.split('.')[0]}-auth-token`;
 export const supabase = createClient(__SUPABASE_URL__, __SUPABASE_PUBLISHABLE_KEY__, {
   auth: {
+    storageKey: supabaseAuthStorageKey,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true,

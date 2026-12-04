@@ -1,9 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { corsHeadersFor } from '../_shared/cors.ts';
 
-const allowedOrigins=new Set(['https://verticalhorizons.ch','https://www.verticalhorizons.ch','http://localhost:8000','http://127.0.0.1:8000']);
-const headers=(origin:string)=>({'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS',Vary:'Origin'});
 Deno.serve(async request=>{
-  const origin=request.headers.get('origin')||'';if(!allowedOrigins.has(origin))return new Response('Origin not allowed',{status:403});const cors=headers(origin);
+  const origin=request.headers.get('origin')||'';const cors=corsHeadersFor(origin);if(!cors)return new Response('Origin not allowed',{status:403});
   if(request.method==='OPTIONS')return new Response('ok',{headers:cors});if(request.method!=='POST')return new Response('Method not allowed',{status:405,headers:cors});
   const authorization=request.headers.get('authorization')||'';if(!/^Bearer\s+\S+$/i.test(authorization))return new Response('Unauthorized',{status:401,headers:cors});
   let objectPath='';try{objectPath=(await request.json()).object_path;}catch{return new Response('Invalid request',{status:400,headers:cors});}

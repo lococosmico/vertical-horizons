@@ -1,8 +1,33 @@
 # My Progress: operaciones y límites
 
+## Separación TEST / PRODUCTION
+
+El proyecto remoto existente (`rstclmqbwvyezlmyhqxb`) es solo TEST. No hay proyecto PRODUCTION. `supabase/config.toml` mantiene configuración local con `project_id` local y Auth limitado a `http://localhost:8000`; esto no cambia Auth en el Dashboard remoto. No añadas `verticalhorizons.ch` a los callbacks TEST.
+
+Para configurar el cliente TEST, guarda `.env.example` como `.env.test.local`, completa `SUPABASE_TEST_PUBLISHABLE_KEY` y ejecuta `npm run build:app:test`. La URL y Project Reference están fijados por código a la referencia TEST conocida. El artefacto se genera como `my-progress/assets/app.test.js` y está ignorado por Git. Ejecuta un servidor estático en puerto 8000 y entra por `/my-progress/login.html?vh-env=test`. El loader solo selecciona ese artefacto en `http://localhost:8000`; en producción carga el bundle normal. No copies artefactos TEST a los archivos publicados.
+
+Para producción, crea un archivo local ignorado `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`. No inventes la referencia antes de crear el proyecto. `npm run build:app:production` falla si falta cualquiera o si la referencia coincide con TEST. El resultado se escribe en `assets/app.js`; úsalo solo cuando el proyecto real de producción y su pipeline hayan sido revisados. No existe deploy automático.
+
+### Configuración manual Auth de TEST
+
+En Dashboard → Authentication → URL Configuration configura Site URL `http://localhost:8000` y Redirect URLs explícitas:
+
+- `http://localhost:8000/my-progress/app.html`
+- `http://localhost:8000/my-progress/reset.html`
+- `http://localhost:8000/my-progress/login.html`
+
+En Authentication → Providers → Email deja signup y confirmación de email habilitados; conserva `double_confirm_changes`, `secure_password_change` y mínimo de contraseña 10. Revisa remitente SMTP y plantillas de confirmación y recuperación antes de probar correo. Son pasos manuales pendientes; esta guía no actualiza el Dashboard.
+
+### Configuración de Edge Function por entorno
+
+Las funciones leen `VH_ENVIRONMENT` y `VH_ALLOWED_ORIGINS` en runtime. Guardar como configuración/secretos separados en el entorno Supabase correspondiente. Para TEST: `VH_ENVIRONMENT=test`, `VH_ALLOWED_ORIGINS=http://localhost:8000`. Para PRODUCTION: `VH_ENVIRONMENT=production` y lista explícita de orígenes HTTPS de la web productiva, separados por comas. La allowlist de producción rechaza localhost y orígenes `*.supabase.co`; TEST rechaza todo salvo localhost:8000. Si falta la configuración o el Origin no coincide, la función rechaza también el preflight OPTIONS.
+
+Los secretos funcionales `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` también van en el gestor de secretos de Edge Functions del proyecto correcto. Nunca exponer service role en `.env.*` del frontend. No ejecutar `supabase secrets set`, deploy, link ni config push como parte de esta preparación.
 ## Migración de hardening
 
 Aplicar `202611240001_my_progress_hardening.sql` después de las migraciones `202611230001` y `202611230002`, primero en una base vacía de prueba. La migración convierte la aceptación anterior (una fila con dos versiones) en eventos separados por documento, revoca toda escritura ordinaria del cliente y conserva los eventos importados. Auth crea los dos eventos iniciales con las versiones que mantiene `public.legal_documents`; la hora UTC la asigna PostgreSQL.
+
+Después de `202611240001`, aplicar `202611240002_backfill_existing_auth_profiles.sql`. Esta cuarta migración inserta solo `id` para usuarios de `auth.users` que no tengan fila en `public.profiles`, conserva los perfiles ya existentes mediante `ON CONFLICT DO NOTHING` y no crea eventos legales. Los usuarios preexistentes deberán aceptar los documentos vigentes mediante el flujo normal de la aplicación. El trigger `on_auth_user_created` de `202611240001` seguirá creando perfiles y aceptaciones legales para altas nuevas.
 
 El cliente exige marcar la casilla en registro y envía solo una declaración booleana, no versiones de documentos. El trigger obtiene las versiones y URLs desde la tabla administrada por la base de datos. Esta evidencia registra una declaración de aceptación, identidad y hora, pero **no prueba de forma concluyente que se haya mostrado o leído el documento ni constituye por sí sola prueba legal definitiva**: un cliente modificado puede llamar a Auth directamente y enviar la misma declaración.
 

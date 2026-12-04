@@ -1,0 +1,76 @@
+﻿**********************
+Début de la transcription Windows PowerShell
+Heure de début : 20261205001054
+Nom d'utilisateur : PC\guill
+Utilisateur runAs :  PC\guill
+Nom de la configuration : 
+Ordinateur : PC (Microsoft Windows NT 10.0.26300.0)
+Application hôte : C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+ID de processus : 34708
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PS C:\Users\guill\Documents\VH 2026 Agosto\vertical-horizons> try {
+    $env:SUPABASE_DB_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
+
+    Write-Host "`n===== 1. CONFIRMAR PROYECTO TEST =====" -ForegroundColor Cyan
+    Write-Host "Ref esperada: rstclmqbwvyezlmyhqxb"
+
+    Write-Host "`n===== 2. POLÍTICAS REALES EN TEST =====" -ForegroundColor Cyan
+
+    $sql = @"
+select schemaname, tablename, policyname, cmd, roles, qual, with_check
+from pg_policies
+where (schemaname = 'public' and tablename in ('coach_notes','coaching_sessions','training_test_protocol_versions'))
+   or (schemaname = 'storage' and tablename = 'objects')
+order by schemaname, tablename, policyname;
+"@
+
+    [System.IO.File]::WriteAllText($SQLFILE, $sql, [System.Text.UTF8Encoding]::new($false))
+
+    npx.cmd supabase db query --remote --read-only --file "$SQLFILE"
+    Write-Host "Código consulta: $LASTEXITCODE"
+
+    Write-Host "`n===== 3. SIMULACIÓN EXCLUSIVA EN TEST =====" -ForegroundColor Cyan
+
+    npx.cmd supabase db push --remote --dry-run
+    Write-Host "Código dry-run remoto: $LASTEXITCODE"
+
+    Write-Host "`n===== 4. VERIFICAR HISTORIAL TRAS SIMULACIÓN =====" -ForegroundColor Cyan
+    npx.cmd supabase migration list --remote
+
+    Write-Host "`n===== FIN =====" -ForegroundColor Green
+}
+finally {
+    Remove-Item Env:SUPABASE_DB_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Item $SQLFILE -ErrorAction SilentlyContinue
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+    $secure.Dispose()
+    Stop-Transcript | Out-Null
+}
+
+===== 1. CONFIRMAR PROYECTO TEST =====
+Ref esperada: rstclmqbwvyezlmyhqxb
+
+===== 2. POLÍTICAS REALES EN TEST =====
+
+Código consulta: 0
+
+===== 3. SIMULACIÓN EXCLUSIVA EN TEST =====
+
+Código dry-run remoto: 0
+
+===== 4. VERIFICAR HISTORIAL TRAS SIMULACIÓN =====
+
+
+===== FIN =====
+**********************
+Fin de la transcription Windows PowerShell
+Heure de fin : 20261205001102
+**********************

@@ -1,10 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-
-const allowedOrigins=new Set(['https://verticalhorizons.ch','https://www.verticalhorizons.ch','http://localhost:8000','http://127.0.0.1:8000']);
-const cors=(origin:string)=>({'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS',Vary:'Origin'});
+import { corsHeadersFor } from '../_shared/cors.ts';
 
 Deno.serve(async request=>{
-  const origin=request.headers.get('origin')||'';if(!allowedOrigins.has(origin))return new Response('Origin not allowed',{status:403});const headers=cors(origin);
+  const origin=request.headers.get('origin')||'';const headers=corsHeadersFor(origin);if(!headers)return new Response('Origin not allowed',{status:403});
   if(request.method==='OPTIONS')return new Response('ok',{headers});if(request.method!=='POST')return new Response('Method not allowed',{status:405,headers});
   const authorization=request.headers.get('authorization')||'';if(!/^Bearer\s+\S+$/i.test(authorization))return new Response('Unauthorized',{status:401,headers});
   let activityId='';try{activityId=(await request.json()).activity_id;}catch{return new Response('Invalid request',{status:400,headers});}

@@ -8,7 +8,7 @@ Esta lista requiere un proyecto Supabase de prueba en Zurich o una instancia loc
 - `npm run check:app` comprueba sintaxis y resolución de dependencias sin generar un bundle.
 - `npm run build:css`
 - La matriz adicional del hardening posterior está en `supabase/TESTING_HARDENING.md`.
-- Con valores públicos reales del proyecto de prueba en `.env.local`: `npm run build:app`; verificar que se creó el bundle y que `.env.local` sigue ignorado por Git.
+- npm.cmd run build:app:test creates the local TEST bundle from .env.test.local; never copy this bundle to production.
 - Desplegar Edge Function en proyecto de prueba e invocarla desde el sitio HTTPS permitido.
 
 ## Matriz de cuentas y RLS
@@ -40,9 +40,20 @@ Las pruebas de llamadas directas deben ejecutarse con los JWT de cada cuenta y l
 
 ## Revisión SQL
 
-- Aplicar las tres migraciones en orden a una base vacía de prueba y revisar que cada función `SECURITY DEFINER` mantenga `search_path = ''` y nombres cualificados.
+- Apply all seven migrations in order to a clean local Supabase database. Review SECURITY DEFINER search_path and run the Auth profile backfill fixture.
 - Confirmar RLS habilitado para todas las tablas personales y comprobar grants de `anon`/`authenticated`.
 - Revisar Supabase Security Advisor tras la aplicación.
 - Confirmar que revocación y cambio de consentimiento bloquean lecturas nuevas en todos los recursos y que las notas del coach no aparecen en exportaciones del alumno.
 
 El plan no equivale a una prueba superada. El formulario Auth, confirmación/recovery por correo, tráfico concurrente, copias y restauración, eliminación de cuenta, móvil y Edge Function siguen pendientes de ejecución sobre el entorno configurado.
+
+
+## Local execution and integration test status
+
+This cycle ran unit tests with mocked Supabase responses and the TEST source build/check. It did not run PostgreSQL, RLS, Auth, Storage or real Edge Function tests. Docker and psql are unavailable in the current environment, so the local Supabase stack and pgTAP suite cannot run here.
+
+On a machine with Docker Desktop: start Docker; run npx.cmd supabase start; verify this is the local stack; run npx.cmd supabase db reset (without --linked); then run npx.cmd supabase test db. This rebuilds only the local database from migrations and executes supabase/tests/my_progress_training_rls.test.sql. Enable pgTAP only in that local database if needed.
+
+To complete Storage and Edge Function integration tests, use two synthetic students and one coach, local Auth, the migration-created progress-photos bucket, and local-only VH_ENVIRONMENT=test, VH_ALLOWED_ORIGINS=http://localhost:8000, URL/anon key and local service role. Run npx.cmd supabase functions serve --env-file <ignored-local-file>. Test identity, CORS, owner isolation, consent revocation, retryable deletion, MIME, size and object prefixes. Never use remote project credentials.
+
+Remote migration status was not queried in this local-only audit. Compare the seven ordered local files with TEST migration history before planning deployment.
