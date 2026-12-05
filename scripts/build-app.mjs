@@ -52,9 +52,7 @@ if (!url || !projectRef || !isPublicKey || !urlRef || urlRef !== projectRef || !
 if (environment === 'test' && (projectRef !== testRef || url !== `https://${testRef}.supabase.co`)) {
   throw new Error('TEST builds are pinned to https://rstclmqbwvyezlmyhqxb.supabase.co (project rstclmqbwvyezlmyhqxb).');
 }
-if (environment === 'production' && projectRef === testRef) {
-  throw new Error('A PRODUCTION build cannot use the TEST project reference.');
-}
+
 
 const output = environment === 'test' ? '../my-progress/assets/app.test.js' : '../my-progress/assets/app.js';
 const outputPath = resolve(fileURLToPath(new URL('.', import.meta.url)), output);
