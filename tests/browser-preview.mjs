@@ -133,7 +133,13 @@ async function handleSupabase(route) {
     if (table === 'training_data_consents') {
       const existing = database[table].find(item => item.user_id === body.user_id);
       if (existing) Object.assign(existing, body);
-      else database[table].push(body);
+      else database[table].push({
+        user_id:body.user_id,
+        share_test_results:false,
+        share_self_assessments:false,
+        allow_coach_observations:false,
+        ...body,
+      });
       return jsonResponse(route, database[table], 201);
     }
     return jsonResponse(route, { id:'test-row' }, 201);
