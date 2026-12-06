@@ -226,7 +226,7 @@ try {
   await page.locator('#tr-result-form [name="notes"]').fill('Essai QA browser');
   await page.locator('#tr-result-form button[type="submit"]').click();
   await page.locator('.tr-progress-card').first().waitFor({ state:'visible' });
-  await page.locator('.tr-progress-card').first().getByText('Force isométrique des doigts').waitFor();
+  await page.locator('.tr-progress-card').first().getByRole('heading', { name:'Force isométrique des doigts' }).waitFor();
   const physicalWrite = writes.find(item => item.table === 'training_test_results');
   assert.ok(physicalWrite, 'Physical result should be persisted through the TEST data adapter.');
   assert.equal(physicalWrite.body.equipment, 'Capteur de force étalonné');
