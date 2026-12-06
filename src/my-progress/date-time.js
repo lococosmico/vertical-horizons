@@ -52,8 +52,8 @@ export function toZurichIso(value) {
 }
 
 export function zurichEndLocal(dateValue, timeValue, durationMinutes) {
-  const dateMatch = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(dateValue || ''));
-  const timeMatch = /^(\\d{2}):(\\d{2})$/.exec(String(timeValue || ''));
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateValue || ''));
+  const timeMatch = /^(\d{2}):(\d{2})$/.exec(String(timeValue || ''));
   const duration = Number(durationMinutes);
   if (!dateMatch || !timeMatch || !Number.isInteger(duration) || duration <= 0 || duration > 1440) {
     throw new TypeError('Invalid Zurich local session date, time or duration');
