@@ -4,7 +4,7 @@
 
 Cette batterie rassemble huit repères de suivi individuel pour le coaching et le carnet My Progress. Elle ne constitue ni un bilan médical, ni un classement, ni un score global de niveau en escalade.
 
-Les publications disponibles ne valident pas une batterie universelle de huit tests. La revue systématique de Langer, Simon et Wiemeyer (2023), portant sur 156 études et 63 tests, souligne l’hétérogénéité des protocoles et le manque de données de qualité pour de nombreuses mesures. Elle retient certains tests de doigts et de force du haut du corps, mais indique qu’aucun test de force des membres inférieurs ne peut actuellement être recommandé avec une validité suffisante.
+Les publications disponibles ne valident pas une batterie universelle de huit tests. La revue systématique de Langer, Simon et Wiemeyer (2023), portant sur 156 études et 63 tests, souligne l’hétérogénéité des protocoles et le manque de données de qualité pour de nombreuses mesures. La revue de Faggian et al. publiée en décembre 2025 (74 études) renforce l’intérêt des évaluations spécifiques à l’escalade et synthétise notamment des données favorables pour les tractions et un signal limité pour le gainage ventral. Elle ne valide toutefois pas les variantes VH proposées ici. Les tests de membres inférieurs disposent de données limitées ou absentes de validité pour recommander un score général.
 
 Les mesures sont donc présentées avec des statuts explicites :
 
@@ -16,12 +16,12 @@ Les mesures sont donc présentées avec des statuts explicites :
 
 | # | Test | Repère principal | Statut |
 |---|---|---|---|
-| 1 | Force isométrique des doigts | Force maximale de préhension, côté, charge et poids corporel | Méthode MIFS étudiée chez les grimpeurs ; adaptation VH à standardiser |
-| 2 | Tractions strictes | Force de tirage du haut du corps | Test cité dans les revues de tests d’escalade ; protocole à standardiser |
+| 1 | Force isométrique des doigts | Force maximale de préhension, côté, charge et poids corporel | Méthode MIFS étudiée chez les grimpeurs ; revue de fiabilité 2025 favorable aux arêtes fixes de 20–23 mm ; montage VH à standardiser |
+| 2 | Tractions strictes | Endurance / force de tirage du haut du corps | Revue systématique 2025 : fiabilité et capacité à distinguer plusieurs niveaux rapportées dans certains groupes ; protocole à standardiser |
 | 3 | Pompes strictes | Endurance de poussée du haut du corps | Proposition VH |
 | 4 | Squat unilatéral vers une cible | Contrôle et répétitions valides par jambe | Proposition VH |
-| 5 | Saut vertical avec contre-mouvement | Hauteur de saut / puissance des membres inférieurs | Test observé dans la littérature d’escalade ; résultats hétérogènes |
-| 6 | Gainage ventral | Endurance isométrique du tronc | Proposition VH ; pas de transfert spécifique établi |
+| 5 | Saut vertical avec contre-mouvement | Hauteur de saut / puissance des membres inférieurs | Étudié en escalade ; résultats discordants selon disciplines et niveaux, pas de recommandation générale |
+| 6 | Gainage ventral | Endurance isométrique du tronc | Temps de planche étudié en escalade avec discrimination limitée aux niveaux bas/intermédiaires ; variante VH de 120 s à valider |
 | 7 | Gainage latéral | Endurance isométrique latérale, gauche et droite | Proposition VH ; pas de transfert spécifique établi |
 | 8 | Fente genou-au-mur | Dorsiflexion de cheville en charge, gauche et droite | Mesure de mobilité générale ; transfert à l’escalade non établi |
 
@@ -44,13 +44,13 @@ Les variantes adaptées doivent être choisies dans les menus, puis conservées 
 
 ### 1. Force isométrique des doigts
 
-La publication de Torr et al. a étudié la fiabilité test-retest d’une méthode de force isométrique maximale utilisant un système de poulie pour ajouter ou retirer de la charge, ainsi que son association avec la capacité d’escalade. Les résultats sont encourageants pour les protocoles étudiés, mais ne rendent pas interchangeables les capteurs, poulies, prises ou positions.
+La publication de Torr et al. a étudié la fiabilité test-retest d’une méthode de force isométrique maximale utilisant un système de poulie pour ajouter ou retirer de la charge, ainsi que son association avec la capacité d’escalade. Une revue systématique de 2025 (15 études, 747 grimpeurs) rapporte une fiabilité élevée pour plusieurs évaluations MIFS, particulièrement sur des arêtes fixes d’environ 20–23 mm. Ces résultats soutiennent la standardisation, mais ne rendent pas interchangeables les capteurs, poulies, prises ou positions et ne valident pas automatiquement le montage VH.
 
 Le protocole VH demande de fixer la profondeur de prise, la préhension, le côté, l’angle du bras et le matériel. Réserver le test à des grimpeurs expérimentés, sans douleur ou blessure récente, après échauffement et dans un cadre maîtrisé. Ne pas transformer ce test en suspension maximale sur une réglette. Arrêter immédiatement en cas de douleur.
 
 ### 2. Tractions strictes
 
-La revue systématique de 2023 cite les tractions et le maintien bras fléchis parmi les tests pouvant renseigner la force du haut du corps en escalade. La prise, l’amplitude et les critères de répétition doivent rester identiques. Compter uniquement les répétitions contrôlées, sans élan. Noter le poids corporel et toute assistance. Arrêter en cas de douleur à l’épaule ou au coude.
+La revue systématique de Faggian et al. publiée en décembre 2025 rapporte que le nombre de tractions peut distinguer plusieurs niveaux d’escalade dans certains groupes et présente une bonne fiabilité. Les corrélations varient selon le niveau, le sexe et l’échantillon ; il ne s’agit pas d’une mesure exhaustive de la performance. La prise, l’amplitude et les critères de répétition doivent rester identiques. Compter uniquement les répétitions contrôlées, sans élan. Noter le poids corporel et toute assistance. Arrêter en cas de douleur à l’épaule ou au coude.
 
 ### 3. Pompes strictes — proposition VH
 
@@ -62,11 +62,11 @@ Mesurer et conserver la hauteur de la cible. Réaliser jusqu’à cinq répétit
 
 ### 5. Saut vertical avec contre-mouvement
 
-Le saut vertical et le CMJ ont été utilisés dans des études sur l’escalade, mais les associations varient selon la discipline et les groupes. Fixer la position des bras, la surface, le dispositif et la méthode de calcul. Effectuer jusqu’à trois essais avec récupération suffisante ; retenir la meilleure mesure valide. Aucun seuil de performance VH n’est défini. Arrêter en cas de douleur ou d’instabilité à la réception.
+La revue de Langer et al. rapporte des études où le CMJ était associé à des résultats en vitesse et en bloc, mais d’autres études ne trouvaient pas de différences significatives entre niveaux. Les données de qualité sont limitées et aucun test de force des membres inférieurs n’était recommandé sur la base de la validité disponible. Fixer la position des bras, la surface, le dispositif et la méthode de calcul. Effectuer jusqu’à trois essais avec récupération suffisante ; retenir la meilleure mesure valide. Aucun seuil de performance VH n’est défini. Arrêter en cas de douleur ou d’instabilité à la réception.
 
-### 6. Gainage ventral — proposition VH
+### 6. Gainage ventral — proposition VH, appuyée par un signal limité
 
-Maintenir une position ventrale standardisée sur avant-bras et pieds, corps aligné. Le chronomètre démarre lorsque la posture est stable et s’arrête lorsque l’alignement n’est plus conservé ou en cas de douleur. La limite opérationnelle VH est de 120 secondes. La durée ne mesure pas à elle seule une capacité utile en escalade.
+La revue de Faggian et al. (2025) rapporte que le temps de maintien en planche a distingué des grimpeurs de niveau inférieur de grimpeurs intermédiaires, mais pas davantage. Cela ne valide pas la variante précise VH ni un plafond de 120 secondes. Pour un suivi individuel, maintenir une position ventrale standardisée sur avant-bras et pieds, corps aligné. Le chronomètre démarre lorsque la posture est stable et s’arrête lorsque l’alignement n’est plus conservé ou en cas de douleur. La limite opérationnelle VH est de 120 secondes. Ne pas extrapoler le résultat à un classement ou à une prédiction de performance.
 
 ### 7. Gainage latéral — proposition VH
 
@@ -79,9 +79,10 @@ Conserver le choix pied nu ou chaussé, le placement du pied et la méthode de m
 ## Références
 
 1. Torr O, Randall T, Knowles R, Giles D, Atkins S. **Reliability and Validity of a Method for the Assessment of Sport Rock Climbers' Isometric Finger Strength.** *Journal of Strength and Conditioning Research*. 2022;36(8):2277–2282. https://pubmed.ncbi.nlm.nih.gov/32149883/
-2. Langer K, Simon C, Wiemeyer J. **Physical performance testing in climbing—A systematic review.** *Frontiers in Sports and Active Living*. 2023;5:1130812. https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/
-3. Stien N et al. **Tests and Procedures for Measuring Endurance, Strength, and Power in Climbing—A Mini-Review.** https://pmc.ncbi.nlm.nih.gov/articles/PMC8931302/
-4. **Weight-bearing lunge test / ankle dorsiflexion measurement** (literature record referenced for general mobility measurement). https://pubmed.ncbi.nlm.nih.gov/23997389/
-5. **General field-test reliability literature for trunk endurance measures.** https://pubmed.ncbi.nlm.nih.gov/35064915/
+2. Pérez-Cordero et al. **Reliability of finger strength assessment methods in climbing: a systematic review.** *Frontiers in Sports and Active Living*. 2025. https://pubmed.ncbi.nlm.nih.gov/41103490/
+3. Faggian S et al. **Sport climbing performance determinants and functional testing methods: A systematic review.** *Journal of Sport and Health Science*. 2025;14:100974. https://pubmed.ncbi.nlm.nih.gov/39216626/
+4. Langer K, Simon C, Wiemeyer J. **Physical performance testing in climbing—A systematic review.** *Frontiers in Sports and Active Living*. 2023;5:1130812. https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/
+5. **Weight-bearing lunge test / ankle dorsiflexion measurement** (literature record referenced for general mobility measurement). https://pubmed.ncbi.nlm.nih.gov/23997389/
+6. **General field-test reliability literature for trunk endurance measures.** https://pubmed.ncbi.nlm.nih.gov/35064915/
 
 Les références 4 et 5 concernent des mesures générales, pas une validation de transfert à l’escalade. Les propositions VH doivent être réévaluées si une étude de validation pertinente devient disponible.
