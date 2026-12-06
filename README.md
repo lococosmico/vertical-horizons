@@ -77,7 +77,7 @@ Variables en `.env.test.local`: `VH_ENV=test`, `SUPABASE_TEST_URL=https://rstclm
 
 ### Previsualización TEST generada por GitHub Actions
 
-La workflow `My Progress quality checks`, en la rama `my-progress-review`, prepara el build TEST de forma aislada a partir de la clave pública del proyecto TEST ya incorporada en el bundle histórico. El script valida que la URL y la referencia sean exactamente `rstclmqbwvyezlmyhqxb` y que la clave tenga rol publicable/anon; nunca extrae ni acepta una clave secreta. El valor solo se entrega al proceso de build a través de `GITHUB_ENV`, sin escribirlo en el repositorio.
+La workflow `My Progress quality checks`, en la rama `my-progress-review`, prepara el build TEST a partir de una configuración pública y dedicada al entorno TEST: URL, project reference y publishable key se validan contra `rstclmqbwvyezlmyhqxb`. La clave publicable está diseñada para ser usada por el navegador; la workflow rechaza claves secret/service-role y la transfiere al proceso de build mediante `GITHUB_ENV`. No se extrae ninguna configuración del bundle de producción.
 
 Cuando la workflow termina correctamente, publica el artefacto `my-progress-test-preview` durante 7 días. Contiene únicamente `my-progress/assets/app.test.js`; no contiene una copia del sitio completo.
 
