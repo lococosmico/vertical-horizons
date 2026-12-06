@@ -102,7 +102,7 @@ export async function insertSafetyCompetencyObservation(userId,coachId,row){
   requireTestEnvironment();
   if(typeof userId!=='string'||!userId.trim()||typeof coachId!=='string'||!coachId.trim()) throw new TypeError('A user and instructor are required');
   if(!row||typeof row.contextId!=='string'||!row.contextId.trim()||typeof row.competencyId!=='string'||!row.competencyId.trim()) throw new TypeError('A Safety context and competency are required');
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(row.date||''))||!Number.isFinite(Date.parse(row.date))) throw new TypeError('A valid observation date is required');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(row.date||''))||!Number.isFinite(Date.parse(row.date))) throw new TypeError('A valid observation date is required');
   if(!['observed','insufficient_evidence'].includes(row.evidenceStatus)) throw new TypeError('The evidence status is invalid');
   const level=row.observedLevel==null||row.observedLevel===''?null:Number(row.observedLevel);
   if(row.evidenceStatus==='observed'&&(!Number.isInteger(level)||level<1||level>4)) throw new TypeError('An observed level between 1 and 4 is required');
