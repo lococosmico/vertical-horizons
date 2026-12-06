@@ -8,7 +8,8 @@
     "build:test": "npm run build:css && npm run build:app:test",
     "build:production": "npm run build:css && npm run build:app:production",
     "build": "npm run build:css && npm run build:app",
-    "check:app": "node scripts/check-app.mjs"
+    "check:app": "node scripts/check-app.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
