@@ -224,7 +224,7 @@ export function bindTraining(app,navigate,{userId,mode=activeMode,onModeChange=(
  app.querySelector('#tr-mental-form')?.addEventListener('submit',e=>{e.preventDefault();persistProfileAssessment(e.currentTarget,app,navigate,{userId,mode},MENTAL_VERSION,MENTAL_ITEMS.map(item=>'mental-'+item.id),'tr-mental-error');});
  app.querySelector('#tr-safety-form')?.addEventListener('submit',e=>{e.preventDefault();persistProfileAssessment(e.currentTarget,app,navigate,{userId,mode},SAFETY_VERSION,SAFETY_GROUPS.flatMap(group=>group.skills.map(([id])=>'safety-'+id)),'tr-safety-error');});
  app.querySelectorAll('[data-tr-edit-assessment]').forEach(button=>button.addEventListener('click',()=>editProfileAssessment(app,button.dataset.trEditAssessment,button.dataset.id)));
- app.querySelectorAll('[data-tr-delete-assessment]').forEach(button=>button.addEventListener('click',()=>deleteReflection(button.dataset.id,app,navigate,{userId,mode})));
+ app.querySelectorAll('[data-tr-delete-assessment]').forEach(button=>button.addEventListener('click',()=>deleteProfileAssessment(button.dataset.id,app,navigate,{userId,mode},app.querySelector('#tr-safety-form')?'training-safety':'training-reflection')));
  app.querySelectorAll('[data-tr-edit-reflection]').forEach(button=>button.addEventListener('click',()=>editReflectionForm(app,button.dataset.trEditReflection)));
  app.querySelectorAll('[data-tr-delete-reflection]').forEach(button=>button.addEventListener('click',()=>deleteReflection(button.dataset.trDeleteReflection,app,navigate,{userId,mode})));
 }
@@ -244,6 +244,16 @@ function editProfileAssessment(app,type,id){
  for(const key of ['strength','growth','note'])if(form.elements.namedItem(key))form.elements.namedItem(key).value=item[key]||'';
  form.scrollIntoView({behavior:'smooth',block:'start'});
 }
+
+async function deleteProfileAssessment(id,app,navigate,ctx,returnView){
+ if(!confirm('Supprimer cette auto-évaluation ? Cette action est définitive.'))return;
+ try{
+   if(ctx.mode==='demo'){const data=load();data.reflections=data.reflections.filter(row=>row.id!==id);save(data);}
+   else await deleteSelfAssessment(id,ctx.userId);
+   activeAccountData=null;navigate(returnView);
+ }catch(error){showTrainingError(app,trainingErrorMessage(error));}
+}
+
 async function persistProfileAssessment(form,app,navigate,ctx,version,keys,errorId){
  const fd=new FormData(form),scores={},errorNode=app.querySelector('#'+errorId);
  for(const key of keys){
