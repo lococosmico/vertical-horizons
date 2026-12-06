@@ -25,6 +25,7 @@ export const TESTS = [
     "status": "Méthode MIFS étudiée en escalade · adaptation VH à standardiser",
     "level": "Preuves sur certains protocoles MIFS · configuration VH non validée",
     "source": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/41103490/",
     "equipment": "Réglette fixe de 20–23 mm et capteur de force ou système de poulie étalonné.",
     "protocol": [
       "Grimpeurs expérimentés uniquement, sans douleur récente.",
@@ -185,8 +186,8 @@ export const TESTS = [
     "category": "endurance",
     "capacity": "Endurance isométrique du tronc en position ventrale",
     "unit": "secondes",
-    "status": "Proposition VH · fiabilité générale étudiée, transfert escalade non établi",
-    "level": "Repère de terrain · pas de norme spécifique escalade",
+    "status": "Proposition VH · planche étudiée avec validité limitée",
+    "level": "Signal limité aux niveaux bas/intermédiaires · variante VH non validée",
     "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
     "equipment": "Tapis de sol et chronomètre.",
     "protocol": [
@@ -208,7 +209,7 @@ export const TESTS = [
       "Sol stable sans tapis"
     ],
     "transfer": "La revue systématique de 2025 indique que le temps de planche a distingué les grimpeurs de niveau inférieur des grimpeurs intermédiaires, mais pas davantage. Cela ne valide pas la variante VH plafonnée à 120 s ni son usage comme prédicteur individuel. Garder le même critère technique et interpréter prudemment.",
-    "caution": "Proposition VH. Dépend du critère d’arrêt et de la technique. Une durée plus longue n’est pas nécessairement meilleure. Arrêter en cas de douleur."
+    "caution": "La littérature rapporte un signal discriminant limité entre niveaux bas et intermédiaires, pas une mesure générale du niveau. La variante VH et le plafond de 120 s restent à valider. Le critère d’arrêt et la technique influencent fortement le résultat. Arrêter en cas de douleur."
   },
   {
     "id": "gainage-lateral",
@@ -414,7 +415,7 @@ function testDetail(id){
  if(!id)return '';
  const t=activeCatalog.find(x=>x.id===id);if(!t)return '';
  const proposed=/proposition|exploratoire/i.test(t.status||'');
- return '<dialog class="tr-dialog" id="tr-detail"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">'+esc(t.capacity)+'</p><h2>'+esc(t.name)+'</h2>'+badge(t.level,'sage')+'<p class="tr-dialog-status">'+esc(t.status)+'</p><div class="tr-detail-grid"><div><h3>Matériel</h3><p>'+esc(t.equipment)+'</p><h3>Protocole · '+esc(t.version)+'</h3><ol>'+t.protocol.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><h3>Transfert à l’escalade</h3><p>'+esc(t.transfer||(proposed?'Transfert à la performance en escalade non établi.':'Les résultats dépendent de la discipline, du niveau et du protocole; aucune conclusion individuelle ne peut être tirée d’une seule mesure.'))+'</p><h3>Précautions & limites</h3><p>'+esc(t.caution)+'</p></div><aside><span class="tr-overline">À CONSIGNER</span><strong>'+esc(t.unit)+'</strong><p>Gardez la même configuration et le même matériel pour suivre une évolution.</p>'+(t.source?'<a href="'+t.source+'" target="_blank" rel="noopener noreferrer">Étude / revue de référence ↗</a>':'<span>Aucune étude spécifique n’est revendiquée pour cette proposition.</span>')+'<button class="tr-primary" data-tr-action="record" data-id="'+t.id+'">Enregistrer un résultat</button></aside></div></dialog>';
+ return '<dialog class="tr-dialog" id="tr-detail"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">'+esc(t.capacity)+'</p><h2>'+esc(t.name)+'</h2>'+badge(t.level,'sage')+'<p class="tr-dialog-status">'+esc(t.status)+'</p><div class="tr-detail-grid"><div><h3>Matériel</h3><p>'+esc(t.equipment)+'</p><h3>Protocole · '+esc(t.version)+'</h3><ol>'+t.protocol.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><h3>Transfert à l’escalade</h3><p>'+esc(t.transfer||(proposed?'Transfert à la performance en escalade non établi.':'Les résultats dépendent de la discipline, du niveau et du protocole; aucune conclusion individuelle ne peut être tirée d’une seule mesure.'))+'</p><h3>Précautions & limites</h3><p>'+esc(t.caution)+'</p></div><aside><span class="tr-overline">À CONSIGNER</span><strong>'+esc(t.unit)+'</strong><p>Gardez la même configuration et le même matériel pour suivre une évolution.</p>'+(t.source?'<a href="'+t.source+'" target="_blank" rel="noopener noreferrer">Étude / revue de référence ↗</a>':'<span>Aucune étude spécifique n’est revendiquée pour cette proposition.</span>')+(t.secondarySource?'<a href="'+t.secondarySource+'" target="_blank" rel="noopener noreferrer">Revue systématique MIFS · 2025 ↗</a>':'')+'<button class="tr-primary" data-tr-action="record" data-id="'+t.id+'">Enregistrer un résultat</button></aside></div></dialog>';
 }
 function resultDialog(id,existing=null){
  if(!id)return '';
