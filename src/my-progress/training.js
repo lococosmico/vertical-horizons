@@ -154,9 +154,9 @@ export const TESTS = [
     "category": "bas",
     "capacity": "Puissance des membres inférieurs",
     "unit": "cm",
-    "status": "Test observé en recherche escalade · transfert dépendant de la discipline",
-    "level": "Résultats hétérogènes · aucune interprétation universelle",
-    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/",
+    "status": "CMJ inclus dans une batterie FSC 2025 pour l’escalade de vitesse · interprétation spécifique",
+    "level": "Étudié pour la puissance en vitesse · ne pas généraliser au bloc ou à la difficulté",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
     "equipment": "Tapis de saut, plateforme ou méthode de mesure documentée.",
     "protocol": [
       "Conserver surface, dispositif et méthode de calcul.",
@@ -177,7 +177,7 @@ export const TESTS = [
       "Plateforme de force",
       "Méthode vidéo documentée"
     ],
-    "transfer": "Étudié en escalade, mais résultats hétérogènes selon discipline et groupes. Pas un prédicteur général de performance.",
+    "transfer": "La revue Faggian et al. (2025) inclut le CMJ dans sa proposition de batterie FSC pour mesurer la puissance musculaire spécifique à la vitesse. Cela ne valide pas le CMJ comme prédicteur de performance en bloc ou en difficulté. Les conditions et le dispositif restent à standardiser.",
     "caution": "Matériel, technique et bras influencent la mesure. Aucun seuil ni barème VH. Comparer uniquement une méthode identique."
   },
   {
@@ -186,8 +186,8 @@ export const TESTS = [
     "category": "endurance",
     "capacity": "Endurance isométrique du tronc en position ventrale",
     "unit": "secondes",
-    "status": "Proposition VH · planche étudiée avec validité limitée",
-    "level": "Signal limité aux niveaux bas/intermédiaires · variante VH non validée",
+    "status": "Test de planche observé dans la littérature escalade · adaptation VH à valider",
+    "level": "Signal limité selon le niveau · protocole VH non validé",
     "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
     "equipment": "Tapis de sol et chronomètre.",
     "protocol": [
@@ -208,7 +208,7 @@ export const TESTS = [
       "Tapis de sol",
       "Sol stable sans tapis"
     ],
-    "transfer": "La revue systématique de 2025 indique que le temps de planche a distingué les grimpeurs de niveau inférieur des grimpeurs intermédiaires, mais pas davantage. Cela ne valide pas la variante VH plafonnée à 120 s ni son usage comme prédicteur individuel. Garder le même critère technique et interpréter prudemment.",
+    "transfer": "Une revue de 2025 rapporte que le temps de maintien en planche distinguait certains groupes de grimpeurs de bas niveau et intermédiaires, sans démontrer une relation universelle à la performance. La variante VH de 120 secondes reste une proposition de suivi à valider.",
     "caution": "La littérature rapporte un signal discriminant limité entre niveaux bas et intermédiaires, pas une mesure générale du niveau. La variante VH et le plafond de 120 s restent à valider. Le critère d’arrêt et la technique influencent fortement le résultat. Arrêter en cas de douleur."
   },
   {
