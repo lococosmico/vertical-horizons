@@ -8,7 +8,7 @@ El bundle comprometido `my-progress/assets/app.js` en `main` se ha auditado y pr
 
 El ZIP temporal subido para transferir el código fue retirado del árbol actual de `my-progress-review` porque incluía metadatos locales `supabase/.temp/` del CLI. No se reescribió el historial Git: el archivo sigue estando en el commit antiguo que lo introdujo. El escáner `scripts/audit-source-archive.py` queda disponible para revisar cualquier archivo `my-progress-source.zip` que se vuelva a aportar.
 
-El repositorio contiene siete migraciones locales y tres funciones Supabase Edge. El estado de aplicacion remota no se consulto en esta auditoria; no debe asumirse. El backfill de perfiles no inventa aceptaciones legales.
+El repositorio contiene diez migraciones y tres funciones Supabase Edge. Las diez migraciones están aplicadas y verificadas en el proyecto Supabase PRODUCTION `khrzxyvkxhqagwxqxnqp`; las tres funciones de borrado están desplegadas allí. No se han importado cuentas ni datos del proyecto TEST. El alta pública sigue cerrada hasta completar Auth URL/callbacks y SMTP personalizado.
 
 ## Arquitectura
 
@@ -43,6 +43,9 @@ La interfaz opera solo con respuestas reales de Supabase; no usa datos ficticios
 5. `supabase/migrations/202611240003_training_assessments.sql`: catalogo, resultados, autoevaluaciones, observaciones de coach y consentimientos con RLS.
 6. `supabase/migrations/202611250001_training_protocol_version_history.sql`: snapshots de protocolos; no reconstruye versiones historicas desconocidas.
 7. `supabase/migrations/202611250002_final_security_hardening.sql`: limita las notas privadas a relaciones activas, restringe las subidas Storage a actividades propias y reduce permisos de documentos legales.
+8. `supabase/migrations/202612060001_safety_competency_observations.sql`: catálogo de 26 competencias en cinco contextos, permisos individuales del alumno y observaciones append-only del instructor, protegidos por RLS.
+9. `supabase/migrations/202612060002_physical_test_battery_v1.sql`: ocho tests físicos VH 1.0 y snapshots versionados e inmutables de los protocolos.
+10. `supabase/migrations/202612060003_function_execute_privileges.sql`: restringe la ejecución de funciones internas `SECURITY DEFINER`; elimina permisos públicos innecesarios y reserva las funciones de trigger a su ejecución interna.
 
 Todas las tablas personales tienen RLS habilitado. Las políticas de coach verifican una relación activa y, para datos personales, que el alumno haya activado el uso compartido. Revocar o desactivar el consentimiento corta el acceso de lectura inmediatamente. `coach_access` no permite escrituras directas del cliente; las decisiones se hacen por RPC controladas. `coach_notes` es legible únicamente por el coach provisionado. Los intentos de asignarse el rol coach desde el cliente no tienen una ruta permitida.
 
