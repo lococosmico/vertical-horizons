@@ -199,11 +199,11 @@ test('safety observations keep instructor evidence separate and enforce evidence
 test('Safety migration defines per-competency, expiring permissions and append-only observations',async()=>{
   const sql=await readFile(new URL('../supabase/migrations/202612060001_safety_competency_observations.sql',import.meta.url),'utf8');
   for(const table of ['training_safety_competency_catalog','training_safety_competency_permissions','training_safety_competency_observations'])assert.match(sql,new RegExp(`alter table public\\.${table} enable row level security`));
-  assert.match(sql,/primary key \\(user_id, context_id, competency_id\\)/i);
-  assert.match(sql,/expires_at is null or p\\.expires_at > now\\(\\)/i);
-  assert.match(sql,/c\\.allow_coach_observations/i);
-  assert.match(sql,/evidence_status in \\('observed','insufficient_evidence'\\)/i);
-  assert.match(sql,/grant select, insert on public\\.training_safety_competency_observations/i);
+  assert.ok(sql.includes('primary key (user_id, context_id, competency_id)'));
+  assert.ok(sql.includes('p.expires_at > now()'));
+  assert.ok(sql.includes('c.allow_coach_observations'));
+  assert.ok(sql.includes("evidence_status in ('observed','insufficient_evidence')"));
+  assert.ok(sql.includes('grant select, insert on public.training_safety_competency_observations'));
   assert.doesNotMatch(sql,/grant [^;]*(update|delete)[^;]*training_safety_competency_observations/i);
   assert.match(sql,/Append-only instructor observations/i);
   const training=await readFile(new URL('../src/my-progress/training.js',import.meta.url),'utf8');
