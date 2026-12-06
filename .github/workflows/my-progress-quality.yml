@@ -34,6 +34,10 @@ jobs:
       - name: Audit an optional source archive for credentials
         run: python scripts/audit-source-archive.py
       - name: Prepare isolated TEST build configuration
+        env:
+          SUPABASE_TEST_URL: https://rstclmqbwvyezlmyhqxb.supabase.co
+          SUPABASE_TEST_PROJECT_REF: rstclmqbwvyezlmyhqxb
+          SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_DNwxI3h45yoY_NrVIBomjw_tirR8BIP
         run: python scripts/prepare-test-build-env.py
       - name: Build TEST-only browser bundle
         run: npm run build:app:test
