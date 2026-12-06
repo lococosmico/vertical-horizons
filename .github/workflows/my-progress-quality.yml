@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check:app
-      - name: Audit the uploaded source archive for credentials
+      - name: Audit an optional source archive for credentials
         run: python scripts/audit-source-archive.py
       - name: Prepare isolated TEST build configuration
         run: python scripts/prepare-test-build-env.py
