@@ -14,7 +14,6 @@ const CATEGORIES = [
  ['endurance','Endurance du tronc','Maintien de positions standardisées.'],
  ['mobilite','Mobilité','Amplitude articulaire suivie sans interprétation médicale.'],
 ];
-];
 
 export const TESTS = [
   {
