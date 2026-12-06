@@ -4,7 +4,7 @@ Sitio estático bilingüe (francés/inglés), publicado actualmente desde GitHub
 
 ## My Progress — estado
 
-El bundle comprometido `my-progress/assets/app.js` en `main` se ha auditado y presenta una configuración incoherente: está compilado con `VH_ENV=production`, pero incorpora la URL del proyecto Supabase TEST (`rstclmqbwvyezlmyhqxb`). Es un artefacto legado y no debe considerarse un build de producción conforme ni utilizarse para datos reales de clientes. No sustituirlo ni desplegar otro bundle hasta disponer de un proyecto Supabase de producción separado, completar su configuración y revisar el resultado. Para pruebas locales, `npm.cmd run build:app:test` genera `my-progress/assets/app.test.js`, ignorado por Git y servido únicamente en `localhost:8000` con `?vh-env=test`.
+El bundle histórico que llegó a `main` estaba compilado como `production` pero apuntaba al proyecto Supabase TEST (`rstclmqbwvyezlmyhqxb`); no debe utilizarse para datos reales. La rama `my-progress-review` ya contiene el nuevo bundle generado y verificado contra el proyecto PRODUCTION (`khrzxyvkxhqagwxqxnqp`), separado de TEST. Ese bundle solo pasará a la web pública cuando se publique el PR. Para pruebas locales aisladas, `npm.cmd run build:app:test` genera `my-progress/assets/app.test.js`, ignorado por Git y servido únicamente en `localhost:8000` con `?vh-env=test`.
 
 El ZIP temporal subido para transferir el código fue retirado del árbol actual de `my-progress-review` porque incluía metadatos locales `supabase/.temp/` del CLI. No se reescribió el historial Git: el archivo sigue estando en el commit antiguo que lo introdujo. El escáner `scripts/audit-source-archive.py` queda disponible para revisar cualquier archivo `my-progress-source.zip` que se vuelva a aportar.
 
