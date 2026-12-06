@@ -67,6 +67,22 @@ El proyecto Supabase disponible es exclusivamente de pruebas: `rstclmqbwvyezlmyh
 4. Para compilar solo la app, usar `npm run build:app:test`. El build genérico `npm run build` requiere definir explícitamente `$env:VH_ENV="test"` antes de ejecutarlo.
 Variables en `.env.test.local`: `VH_ENV=test`, `SUPABASE_TEST_URL=https://rstclmqbwvyezlmyhqxb.supabase.co`, `SUPABASE_TEST_PROJECT_REF=rstclmqbwvyezlmyhqxb` y `SUPABASE_TEST_PUBLISHABLE_KEY=<clave pública del proyecto de pruebas>`. No configurar `SUPABASE_URL` genérica ni aceptar otra referencia.
 
+### Previsualización TEST generada por GitHub Actions
+
+La workflow `My Progress quality checks`, en la rama `my-progress-review`, prepara el build TEST de forma aislada a partir de la clave pública del proyecto TEST ya incorporada en el bundle histórico. El script valida que la URL y la referencia sean exactamente `rstclmqbwvyezlmyhqxb` y que la clave tenga rol publicable/anon; nunca extrae ni acepta una clave secreta. El valor solo se entrega al proceso de build a través de `GITHUB_ENV`, sin escribirlo en el repositorio.
+
+Cuando la workflow termina correctamente, publica el artefacto `my-progress-test-preview` durante 7 días. Contiene únicamente `my-progress/assets/app.test.js`; no contiene una copia del sitio completo.
+
+Para abrir la previsualización en un checkout local de la rama `my-progress-review`:
+1. Descargar `my-progress-test-preview` desde la sección **Artifacts** de la ejecución exitosa de GitHub Actions.
+2. Copiar el archivo `app.test.js` descargado a `my-progress/assets/app.test.js` en el checkout local.
+3. Servir la raíz del repositorio con `py -m http.server 8000`.
+4. Abrir `http://localhost:8000/my-progress/login.html?vh-env=test` e iniciar sesión con una cuenta del proyecto Supabase TEST.
+
+El archivo `app.test.js` está excluido por `.gitignore`. No subirlo a Git, no copiarlo sobre `app.js` y no publicarlo en el dominio. No usar cuentas ni datos reales de clientes en el proyecto TEST.
+
+La prueba de navegador de CI utiliza un usuario sintético y respuestas Supabase simuladas en memoria. Verifica las interacciones de Physical, Mental, Technical & Safety, el guardado de datos y la independencia de consentimientos, pero no realiza escrituras en el proyecto Supabase remoto ni sustituye la prueba manual con dos cuentas reales, RLS y revocación.
+
 ### Build PRODUCTION (preparado, no activado)
 
 Cuando exista un proyecto de producción distinto, completar `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`. Luego `npm run build:app:production` o `npm run build:production` para compilar también CSS. El build falla mientras falte configuración y rechaza explícitamente la referencia TEST. No hay fallback a TEST ni despliegue automático. Revisar el bundle y el destino de publicación antes de cualquier publicación. No publicar un build TEST ni copiar `app.test.js` al sitio público.
