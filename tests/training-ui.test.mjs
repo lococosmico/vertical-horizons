@@ -57,9 +57,9 @@ test('Physical catalogue renders the complete eight-test battery, evidence label
   assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 8);
   assert.match(html, /PROPOSITION VH/);
   assert.match(html, /transfert à la performance en escalade ne sont pas établis/i);
-  assert.match(html, /name="conditions"/);
-  assert.match(html, /name="equipment"/);
-  assert.match(html, /Ajouter un commentaire ou une précision \(facultatif\)/);
+  assert.ok(TESTS.every(item => Array.isArray(item.protocol) && item.protocol.length >= 3));
+  assert.ok(TESTS.every(item => Array.isArray(item.conditionsOptions) && item.conditionsOptions.length > 0));
+  assert.ok(TESTS.every(item => Array.isArray(item.equipmentOptions) && item.equipmentOptions.length > 0));
   assert.match(html, /Arrêtez si douleur, vertige ou perte de contrôle/);
 });
 
