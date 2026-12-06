@@ -81,6 +81,7 @@ test('Mental page renders five distinct, non-clinical personal check-in items', 
   }
   assert.match(html, /non validé psychométriquement/);
   assert.match(html, /Radar de perception personnelle/);
+  assert.match(html, /Ajouter des précisions personnelles \(facultatif\)/);
   assert.match(html, /4\/5/);
 });
 
@@ -92,6 +93,7 @@ test('Technical & Safety page renders five contexts and all 26 self-positioning 
   assert.equal((html.match(/name="safety-/g)||[]).length, 26);
   assert.match(html, /pas une certification ni une validation de sécurité/);
   assert.match(html, /Un niveau déclaré ne prouve pas une capacité à enseigner ou à encadrer/);
+  assert.match(html, /Ajouter mon expérience et des notes \(facultatif\)/);
 });
 
 test('Safety permission sharing is clearly unavailable in local demonstration mode', async () => {
