@@ -46,8 +46,8 @@ export const TESTS = [
       "Système de poulie et charge étalonnée",
       "Autre matériel"
     ],
-    "transfer": "Étudiée chez les grimpeurs; repère utile si le protocole et le matériel sont strictement constants. Ne résume pas la performance.",
-    "caution": "Bonne fiabilité rapportée pour certains protocoles fixes. Pas une prescription. Ne pas tester sur réglette en cas de douleur."
+    "transfer": "Une étude MIFS a rapporté une fiabilité test-retest élevée et une association avec le niveau. Une revue systématique de 2025 (15 études, 747 grimpeurs) rapporte une fiabilité élevée pour la force isométrique maximale, surtout sur des arêtes fixes d’environ 20–23 mm. Cela ne valide pas automatiquement le montage VH : matériel, prise, position et méthode doivent rester constants.",
+    "caution": "La revue de 2025 recommande de privilégier les prises fixes autour de 20–23 mm pour harmoniser le suivi. Le protocole VH et chaque dispositif doivent néanmoins être vérifiés localement. Pas une prescription. Ne pas tester sur réglette en cas de douleur."
   },
   {
     "id": "tractions-strictes",
@@ -55,9 +55,9 @@ export const TESTS = [
     "category": "haut",
     "capacity": "Force de tirage du haut du corps",
     "unit": "répétitions",
-    "status": "Test cité en revue systématique · force du haut du corps",
-    "level": "Domaine documenté · protocole, amplitude et critères à standardiser",
-    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8931302/",
+    "status": "Test cité dans la revue systématique de 2025 · endurance de tirage",
+    "level": "Association et fiabilité rapportées · mesure générale, moins spécifique que doigts",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
     "equipment": "Barre fixe stable.",
     "protocol": [
       "Définir et conserver la prise et l’amplitude.",
@@ -79,7 +79,7 @@ export const TESTS = [
       "Barre avec poignées spécifiques",
       "Autre installation"
     ],
-    "transfer": "Utilisées dans la recherche en escalade; mesure générale du tirage, moins spécifique que les tests de doigts.",
+    "transfer": "La revue systématique publiée en décembre 2025 rapporte que les tractions distinguent plusieurs niveaux d’escalade et qu’elles sont associées au niveau dans certains groupes. Elles restent une mesure générale de tirage/endurance, moins spécifique qu’une mesure de force sur prise.",
     "caution": "La prise, l’amplitude, le tempo et les critères changent le résultat. Garder la même technique. Arrêter en cas de douleur."
   },
   {
@@ -187,7 +187,7 @@ export const TESTS = [
     "unit": "secondes",
     "status": "Proposition VH · fiabilité générale étudiée, transfert escalade non établi",
     "level": "Repère de terrain · pas de norme spécifique escalade",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/35064915/",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
     "equipment": "Tapis de sol et chronomètre.",
     "protocol": [
       "Avant-bras et pieds au sol, coudes sous épaules, corps aligné.",
@@ -207,7 +207,7 @@ export const TESTS = [
       "Tapis de sol",
       "Sol stable sans tapis"
     ],
-    "transfer": "La fiabilité de certains tests de gainage a été étudiée chez l’adulte; cela ne démontre pas un transfert à la performance en escalade.",
+    "transfer": "La revue systématique de 2025 indique que le temps de planche a distingué les grimpeurs de niveau inférieur des grimpeurs intermédiaires, mais pas davantage. Cela ne valide pas la variante VH plafonnée à 120 s ni son usage comme prédicteur individuel. Garder le même critère technique et interpréter prudemment.",
     "caution": "Proposition VH. Dépend du critère d’arrêt et de la technique. Une durée plus longue n’est pas nécessairement meilleure. Arrêter en cas de douleur."
   },
   {
