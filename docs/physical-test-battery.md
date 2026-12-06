@@ -17,7 +17,7 @@ Les mesures sont donc présentées avec des statuts explicites :
 | # | Test | Repère principal | Statut |
 |---|---|---|---|
 | 1 | Force isométrique des doigts | Charge totale maximale soutenue sur 5 s, main droite/gauche, poids corporel | Protocole MIFS étudié chez les grimpeurs ; fiabilité élevée sur arêtes fixes de 20–23 mm ; version VH fixée à 20 mm |
-| 2 | Tractions strictes | Endurance / force de tirage du haut du corps | Revue systématique 2025 : fiabilité et capacité à distinguer plusieurs niveaux rapportées dans certains groupes ; protocole à standardiser |
+| 2 | Tractions strictes | Endurance de force de tirage du haut du corps | Revue systématique escalade 2025 : fiabilité et discrimination de certains niveaux ; pas de seuil universel |
 | 3 | Pompes strictes | Endurance de poussée du haut du corps | Proposition VH |
 | 4 | Squat unilatéral vers une cible | Contrôle et répétitions valides par jambe | Proposition VH |
 | 5 | Saut vertical avec contre-mouvement | Hauteur de saut / puissance des membres inférieurs | Inclus dans une proposition de batterie FSC 2025 pour la vitesse ; ne pas généraliser aux autres disciplines |
