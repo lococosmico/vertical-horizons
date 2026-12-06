@@ -102,6 +102,7 @@ Si no hay competencias autorizadas, el panel explicará que el escalador aún no
 - Reutilizar `insertSafetyCompetencyObservation` para crear observaciones.
 - Reutilizar `loadTrainingAccount` en la vista del escalador y `loadCoachTraining` en la vista del instructor.
 - En el historial de cada persona, filtrar y agrupar por los IDs de competencia; no cruzar los registros con la autoevaluación.
+- Validar la fecha como fecha de calendario real, no solo con una expresión regular y \`Date.parse\`: por ejemplo, \`2026-02-31\` no debe aceptarse ni normalizarse silenciosamente.
 - Escapar siempre los textos introducidos por usuario antes de insertarlos en HTML.
 - No añadir una escritura de instructor en la tabla de autoevaluaciones.
 - No cambiar los permisos RLS para hacer que la interfaz funcione: si el acceso no está autorizado por base de datos, debe fallar de forma cerrada.
