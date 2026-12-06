@@ -1,0 +1,161 @@
+# My Progress — preparación UX de Technical & Safety
+
+**Estado:** propuesta funcional para revisión antes de implementar la interfaz.  
+**Rama de trabajo:** `my-progress-review`.  
+**Alcance:** permisos por competencia y observaciones estructuradas del instructor. No incluye certificaciones, licencias ni validación formal de competencias.
+
+## 1. Principio que no se debe romper
+
+My Progress debe mostrar dos perspectivas independientes:
+
+- **Autoevaluación del escalador:** lo que la persona declara sobre su experiencia. La modifica únicamente el propietario de la cuenta.
+- **Observación del instructor:** lo que un instructor ha podido observar directamente, en una fecha y un contexto concretos. Se añade como un registro separado y no modifica la autoevaluación.
+
+No se calculará una nota global ni se deducirá que una persona puede enseñar, asegurar o encuadrar a terceros a partir de un nivel declarado u observado.
+
+La nueva función se denominará **«Observations de l’instructeur»**, no «certification», «validation professionnelle» ni «habilitation».
+
+## 2. Vista del escalador
+
+### 2.1 Mantener la matriz actual
+
+La página «03 · Technical & Safety» conservará sus cinco grupos y las 26 competencias actuales:
+
+1. Escalade en salle
+2. Escalade sportive extérieure
+3. Voies longues / grandes voies
+4. Autoprotection / escalade traditionnelle
+5. Bloc
+
+La autoevaluación actual seguirá teniendo su propio formulario, escala y archivo histórico. No se mezclará con las observaciones del instructor.
+
+### 2.2 Añadir «Partage des observations par compétence»
+
+Debajo de la matriz (o en un bloque plegable inmediatamente posterior) se mostrará un control por competencia. Cada fila deberá identificar claramente:
+
+- contexto y nombre de la competencia;
+- permiso activado o desactivado;
+- fecha de expiración, si existe;
+- estado efectivo: activo, expirado o inactivo por retirada del consentimiento general.
+
+Reglas de interacción:
+
+- Los permisos individuales estarán desactivados por defecto.
+- El escalador podrá activar o revocar cada competencia por separado.
+- Una fecha de expiración vacía significa que el permiso no tiene vencimiento automático; la interfaz debe decirlo expresamente.
+- Revocar un permiso individual se guardará como `allow_coach_observation = false`. No se borrará la fila.
+- Si se retira el consentimiento general «Autoriser les observations du professeur», todos los permisos individuales quedarán inactivos a efectos de acceso. La interfaz explicará que las preferencias por competencia se conservan y que, al reactivar el consentimiento general, los permisos individuales aún vigentes volverán a estar operativos. La reactivación debe pedir confirmación explícita.
+- Mientras el consentimiento general esté desactivado, los controles individuales se mostrarán como inactivos y con una explicación; no se debe dar a entender que un permiso individual aislado concede acceso.
+- En modo demostración local no se simularán permisos ni observaciones de instructor. Se mostrará una nota informativa de que esta función requiere una cuenta Supabase TEST.
+
+### 2.3 Mostrar las observaciones recibidas
+
+En la misma página habrá una sección claramente separada: **«Observations de l’instructeur»**. Cada registro mostrará:
+
+- competencia y contexto;
+- fecha y entorno de observación;
+- instructor identificado por el nombre disponible en la relación de coaching;
+- estado de la evidencia;
+- nivel observado, solo cuando el estado sea «observed»;
+- descripción de lo observado y próximo punto de trabajo.
+
+El propietario podrá consultar su historial aunque posteriormente revoque el permiso. La revocación impide nuevos accesos del instructor según RLS, pero no elimina el registro que pertenece al escalador. No se ofrecerán botones de edición o borrado para estas observaciones append-only.
+
+## 3. Vista del instructor
+
+La función se integrará en el panel existente **«Suivi coaching»**, dentro de la ficha del escalador y del bloque «Entraînement». No se creará una segunda zona de coaching.
+
+La nueva sección se llamará **«Technical & Safety · compétences autorisées»**.
+
+El instructor verá únicamente las competencias cuyo permiso esté activo, no haya expirado y esté respaldado por el consentimiento general y una relación de coaching activa. Aunque la interfaz filtre los registros para presentarlos, RLS seguirá siendo la autoridad efectiva.
+
+Por cada competencia autorizada se mostrará:
+
+- la última observación registrada;
+- su fecha y entorno;
+- el historial disponible para esa competencia;
+- un acceso para añadir una nueva observación.
+
+Formulario de nueva observación:
+
+| Campo | Comportamiento |
+|---|---|
+| Escalador | Fijado por la ficha abierta; no editable en el formulario |
+| Contexto y competencia | Selector limitado a las competencias autorizadas |
+| Fecha | Obligatoria; valor inicial: fecha local de Europe/Zurich |
+| Estado de evidencia | «Observé la tarea» o «Evidencia insuficiente» |
+| Nivel observado | Obligatorio (1–4) solo si se observó la tarea |
+| Entorno / situación | Opcional |
+| Observación concreta | Obligatoria; describir conductas observables, no impresiones genéricas |
+| Próximo punto de trabajo | Opcional |
+
+«Evidencia insuficiente» no será un nivel cero ni una evaluación negativa. En ese caso no se guardará ningún nivel numérico. Los niveles 1–4 serán referencias contextuales de esta herramienta, no un baremo validado ni una acreditación.
+
+Las observaciones serán append-only: el instructor podrá añadir una nueva entrada, pero no editar ni eliminar las anteriores desde el cliente.
+
+Si no hay competencias autorizadas, el panel explicará que el escalador aún no ha compartido ninguna competencia para observación. Si el consentimiento general está desactivado, no se mostrará el formulario.
+
+## 4. Integración técnica prevista
+
+- Mantener una única fuente de verdad para IDs, contextos y etiquetas de las 26 competencias. Conviene extraer el catálogo que hoy está dentro de `training.js` a un módulo compartido para que la vista del escalador y la del instructor no dupliquen etiquetas.
+- Reutilizar `saveSafetyCompetencyPermission` para activar y revocar permisos.
+- Reutilizar `insertSafetyCompetencyObservation` para crear observaciones.
+- Reutilizar `loadTrainingAccount` en la vista del escalador y `loadCoachTraining` en la vista del instructor.
+- En el historial de cada persona, filtrar y agrupar por los IDs de competencia; no cruzar los registros con la autoevaluación.
+- Escapar siempre los textos introducidos por usuario antes de insertarlos en HTML.
+- No añadir una escritura de instructor en la tabla de autoevaluaciones.
+- No cambiar los permisos RLS para hacer que la interfaz funcione: si el acceso no está autorizado por base de datos, debe fallar de forma cerrada.
+
+## 5. Condiciones de seguridad y privacidad
+
+La autorización efectiva requiere simultáneamente:
+
+1. relación de coaching activa;
+2. aceptación legal vigente de ambas partes;
+3. consentimiento general del escalador para observaciones del instructor;
+4. permiso individual vigente para la competencia concreta.
+
+La ausencia de una fila de permiso debe equivaler a denegación. La fecha de expiración se debe comprobar tanto en la política RLS como en la presentación de la interfaz. La revocación debe bloquear inmediatamente nuevas lecturas y escrituras del instructor para esa competencia, sin borrar el historial propio del escalador.
+
+No se debe confiar en ocultar campos o botones: la protección depende de RLS.
+
+## 6. Pruebas necesarias antes de considerar el punto terminado
+
+### Interfaz y lógica
+
+- Render de los cinco contextos y 26 competencias sin alterar la matriz actual.
+- Todos los permisos empiezan desactivados cuando no hay filas.
+- Activar, expirar y revocar un permiso actualiza correctamente el estado mostrado.
+- Revocar el consentimiento general bloquea todos los permisos individuales; la reactivación informa de cuáles volverán a estar activos.
+- El formulario del instructor solo lista las competencias permitidas.
+- «Evidencia insuficiente» no permite enviar un nivel numérico.
+- Una observación aparece en el historial del escalador sin alterar su autoevaluación.
+- Layout probado en móvil, además de escritorio.
+
+### RLS / PostgreSQL
+
+Ampliar `supabase/tests/my_progress_training_rls.test.sql` con casos específicos de las tres tablas Safety:
+
+- propietario puede gestionar sus permisos y leer sus observaciones;
+- segundo usuario no puede gestionar permisos ni leer datos ajenos;
+- instructor autorizado puede leer e insertar para la competencia permitida;
+- permiso de otra competencia no concede acceso;
+- permiso desactivado o expirado impide lectura e inserción;
+- consentimiento general desactivado impide lectura e inserción;
+- relación de coaching revocada impide lectura e inserción;
+- falta de aceptación legal vigente impide el acceso;
+- no se permite actualizar ni borrar observaciones;
+- revocar una competencia no elimina el historial que el escalador puede leer.
+
+Los tests JavaScript con `fetch` simulado y los tests Playwright de presentación no sustituyen estos tests PostgreSQL.
+
+## 7. Estado real y bloqueos conocidos
+
+- La rama ya contiene la migración `202612060001_safety_competency_observations.sql` y las funciones de lectura/escritura.
+- La página Technical & Safety actual solo muestra la autoevaluación. El panel de instructor aún usa observaciones pedagógicas generales y no presenta las nuevas observaciones por competencia.
+- `tests/training-ui.test.mjs` todavía no cubre los permisos ni el formulario estructurado.
+- `supabase/tests/my_progress_training_rls.test.sql` todavía no contiene pruebas específicas de las nuevas tablas Safety.
+- La migración no se ha aplicado a Supabase TEST. Como `loadTrainingAccount` ya consulta las nuevas tablas, desplegar el código de cuenta antes de aplicar la migración haría fallar la carga de entrenamiento en un proyecto que aún no tenga ese esquema.
+- Las pruebas estáticas y simuladas de la rama no demuestran que PostgreSQL acepte la migración ni que las policies funcionen en una sesión real.
+
+**Por tanto, el punto no debe marcarse como terminado ni desplegarse hasta aplicar la migración únicamente en TEST con autorización, ejecutar las pruebas RLS y probar el flujo con una cuenta de escalador y otra de instructor.**
