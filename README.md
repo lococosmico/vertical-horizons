@@ -6,7 +6,7 @@ Sitio estático bilingüe (francés/inglés), publicado actualmente desde GitHub
 
 El bundle comprometido `my-progress/assets/app.js` en `main` se ha auditado y presenta una configuración incoherente: está compilado con `VH_ENV=production`, pero incorpora la URL del proyecto Supabase TEST (`rstclmqbwvyezlmyhqxb`). Es un artefacto legado y no debe considerarse un build de producción conforme ni utilizarse para datos reales de clientes. No sustituirlo ni desplegar otro bundle hasta disponer de un proyecto Supabase de producción separado, completar su configuración y revisar el resultado. Para pruebas locales, `npm.cmd run build:app:test` genera `my-progress/assets/app.test.js`, ignorado por Git y servido únicamente en `localhost:8000` con `?vh-env=test`.
 
-El archivo `my-progress-source.zip` de la rama de revisión incluye también entradas `supabase/.temp/` (metadatos locales del CLI) que están excluidas del repositorio por `.gitignore`. El ZIP no debe redistribuirse como paquete limpio hasta regenerarlo sin esa carpeta y revisar su contenido interno; la mera ausencia de nombres `.env` no demuestra que no haya credenciales incrustadas.
+El ZIP temporal subido para transferir el código fue retirado del árbol actual de `my-progress-review` porque incluía metadatos locales `supabase/.temp/` del CLI. No se reescribió el historial Git: el archivo sigue estando en el commit antiguo que lo introdujo. El escáner `scripts/audit-source-archive.py` queda disponible para revisar cualquier archivo `my-progress-source.zip` que se vuelva a aportar.
 
 El repositorio contiene siete migraciones locales y tres funciones Supabase Edge. El estado de aplicacion remota no se consulto en esta auditoria; no debe asumirse. El backfill de perfiles no inventa aceptaciones legales.
 
