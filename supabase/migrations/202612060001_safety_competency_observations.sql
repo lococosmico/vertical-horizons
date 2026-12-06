@@ -127,6 +127,11 @@ create policy "active coach reads safety competency permissions"
         and ca.coach_id = (select auth.uid())
         and ca.status = 'active'
         and c.allow_coach_observations
+        and training_safety_competency_permissions.allow_coach_observation
+        and (
+          training_safety_competency_permissions.expires_at is null
+          or training_safety_competency_permissions.expires_at > now()
+        )
     )
   );
 
