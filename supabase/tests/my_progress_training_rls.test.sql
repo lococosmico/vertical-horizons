@@ -1,7 +1,10 @@
 -- Integration checks for `supabase test db`; runs only against the local test DB.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(42);
+
+select is((select count(*) from public.training_test_catalog where published),8::bigint,'eight physical tests are published in the catalog');
+select is((select count(*) from public.training_test_protocol_versions where is_current),8::bigint,'all eight physical tests have a current immutable protocol snapshot');
 
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
