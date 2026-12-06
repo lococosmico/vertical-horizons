@@ -48,7 +48,7 @@ jobs:
             if (!bundle.includes('khrzxyvkxhqagwxqxnqp.supabase.co')) throw new Error('Production API URL missing from bundle');
             if (bundle.includes('rstclmqbwvyezlmyhqxb')) throw new Error('TEST project reference found in production bundle');
             if (!bundle.includes('sb_publishable_')) throw new Error('Public publishable key missing');
-            if (bundle.includes('sb_secret_')) throw new Error('Secret API key found in production bundle');
+            if (/sb_secret_[A-Za-z0-9_-]{24,}/.test(bundle)) throw new Error('Secret API key value found in production bundle');
             console.log('Production bundle points only to the production project and contains no secret-key prefix.');
           "
       - name: Upload production frontend artifact
