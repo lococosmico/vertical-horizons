@@ -1,26 +1,19 @@
 #!/usr/bin/env python3
-"""Prepare a TEST-only build from the already public Supabase client config.
+"""Prepare and validate an isolated TEST-only browser build configuration.
 
-The existing browser bundle contains a public anon/publishable key by design.
-This script extracts it only after checking the TEST project reference and key
-role. It never prints or commits the key; GitHub Actions receives it through
-its ephemeral GITHUB_ENV file.
+The TEST publishable key is public by design. It is passed explicitly by the
+quality workflow and is validated against the pinned TEST project reference.
+The key value is never printed and is written only to the ephemeral GITHUB_ENV
+file used by the remainder of the current workflow job.
 """
 from __future__ import annotations
 
 import base64
 import json
 import os
-import re
 import sys
-from urllib.parse import urlparse
 
 EXPECTED_REF = "rstclmqbwvyezlmyhqxb"
-BUNDLE_PATH = "my-progress/assets/app.js"
-CLIENT_PATTERN = re.compile(
-    r'Fn\("(https://[a-z0-9-]+\.supabase\.co)","([^"]+)",\{auth:',
-    re.IGNORECASE,
-)
 
 
 def key_role(key: str) -> str | None:
@@ -41,8 +34,6 @@ def key_role(key: str) -> str | None:
 
 
 def main() -> int:
-    # TEST's publishable key is deliberately public and kept as an explicit
-    # build input; production builds never consume this file or variable.
     url = os.environ.get("SUPABASE_TEST_URL", "").strip()
     project_ref = os.environ.get("SUPABASE_TEST_PROJECT_REF", "").strip()
     key = os.environ.get("SUPABASE_TEST_PUBLISHABLE_KEY", "").strip()
@@ -56,15 +47,15 @@ def main() -> int:
         url != f"https://{EXPECTED_REF}.supabase.co"
         or project_ref != EXPECTED_REF
         or role not in {"publishable", "anon"}
-        or key_role(key) == "secret"
         or key.startswith("sb_secret_")
+        or role == "service_role"
     ):
         print("The supplied client configuration is not an approved key for the pinned TEST project.", file=sys.stderr)
         return 2
 
     github_env = os.environ.get("GITHUB_ENV")
     if not github_env:
-        print("GITHUB_ENV is required; this script will not write build credentials to the repository.", file=sys.stderr)
+        print("GITHUB_ENV is required; no build configuration was written.", file=sys.stderr)
         return 2
 
     values = {
@@ -75,11 +66,11 @@ def main() -> int:
     }
     with open(github_env, "a", encoding="utf-8") as output:
         for name, value in values.items():
-            if "\\n" in value or "\\r" in value:
+            if "\n" in value or "\r" in value:
                 raise ValueError(f"Invalid newline in {name}")
-            output.write(f"{name}={value}\\n")
+            output.write(f"{name}={value}\n")
 
-    print("Prepared isolated TEST build configuration from the explicit public TEST client key; key value suppressed.")
+    print("Validated dedicated TEST project configuration; public key value suppressed.")
     return 0
 
 
