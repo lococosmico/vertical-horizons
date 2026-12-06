@@ -26,3 +26,22 @@ jobs:
       - run: npm run check:app
       - name: Audit the uploaded source archive for credentials
         run: python scripts/audit-source-archive.py
+      - name: Prepare isolated TEST build configuration
+        run: python scripts/prepare-test-build-env.py
+      - name: Build TEST-only browser bundle
+        run: npm run build:app:test
+      - name: Verify TEST bundle
+        run: node scripts/verify-test-build.mjs
+      - name: Install pinned Playwright browser runner
+        run: npm install --no-save --package-lock=false playwright@1.65.2
+      - name: Install Chromium for browser checks
+        run: npx playwright install --with-deps chromium
+      - name: Exercise all three dimensions in an isolated browser
+        run: npm run test:browser
+      - name: Upload isolated TEST preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-progress-test-preview
+          path: my-progress/assets/app.test.js
+          if-no-files-found: error
+          retention-days: 7
