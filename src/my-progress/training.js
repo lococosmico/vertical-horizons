@@ -8,15 +8,271 @@ let activeMode = 'account';
 let activeAccountData = null;
 let activeCatalog = [];
 const CATEGORIES = [
-  ['doigts', 'Force des doigts', 'Précision, placement et force sur les prises.'],
-  ['haut', 'Force du haut du corps', 'Tirage et maintien, dans un protocole reproductible.'],
-  ['mobilite', 'Mobilité', 'Amplitude observée, sans interprétation médicale.'],
+ ['doigts','Force des doigts','Force de préhension · mesure instrumentée.'],
+ ['haut','Force du haut du corps','Tirage et poussée, avec critères techniques fixes.'],
+ ['bas','Force et puissance des jambes','Contrôle unilatéral et impulsion.'],
+ ['endurance','Endurance du tronc','Maintien de positions standardisées.'],
+ ['mobilite','Mobilité','Amplitude articulaire suivie sans interprétation médicale.'],
+];
 ];
 
 export const TESTS = [
-  { id:'doigts-isometriques', name:'Force isométrique des doigts', category:'doigts', capacity:'Force maximale', status:'Recherche disponible · protocole à standardiser', level:'Usage de suivi documenté', evidence:'La littérature rapporte une fiabilité élevée pour certaines mesures isométriques standardisées chez des grimpeurs. Cela ne valide pas automatiquement chaque configuration.', source:'https://pubmed.ncbi.nlm.nih.gov/32149883/', equipment:'Réglette standardisée, capteur de force ou système de poulie sécurisé, chronomètre.', protocol:['Évaluation réservée aux grimpeurs expérimentés, sans douleur ni blessure récente.','Consigner la profondeur et la forme de la prise, la préhension, l’angle du coude, le côté et la position.','Après un échauffement progressif adapté, réaliser jusqu’à 3 efforts courts et contrôlés, avec récupération suffisante; noter le protocole exact et la meilleure mesure.','Arrêter dès qu’une douleur apparaît. Ne pas effectuer de suspension maximale sur une réglette sans encadrement compétent.'], unit:'kg', version:'VH exploratoire 1.0', caution:'Les procédures publiées varient. Cette fiche est un cadre de consignation, pas une prescription ni un barème. Faire valider le protocole par un professionnel avant de comparer les séances.' },
-  { id:'tractions-strictes', name:'Tractions strictes', category:'haut', capacity:'Force de tirage', status:'Évaluation de terrain · à valider', level:'Exploratoire', source:null, equipment:'Barre fixe adaptée, chronomètre facultatif.', protocol:['Noter la prise, l’écartement des mains et les règles de répétition utilisées.','Commencer bras tendus et réaliser uniquement des répétitions contrôlées, sans balancement; noter le nombre valide.','Interrompre en cas de douleur ou perte de contrôle. Consigner toute assistance.'], unit:'répétitions', version:'VH exploratoire 1.0', caution:'La variante, l’amplitude et les critères changent le résultat. Vertical Horizons n’a pas validé ce protocole ni établi de normes.' },
-  { id:'fente-cheville', name:'Fente genou-au-mur', category:'mobilite', capacity:'Dorsiflexion de cheville en charge', status:'Protocole de mobilité général · usage escalade indirect', level:'Fiabilité étudiée, transfert limité', source:'https://pubmed.ncbi.nlm.nih.gov/23997389/', equipment:'Mur, mètre ruban ou repère au sol.', protocol:['Pied nu ou chaussé: garder le talon au sol et le pied orienté vers le mur. Noter la condition choisie.','Avancer le genou vers le mur dans l’axe du pied, sans douleur et sans décoller le talon.','Consigner la distance maximale entre gros orteil et mur, pour chaque côté, avec la même méthode lors des répétitions.'], unit:'cm', version:'VH exploratoire 1.0', caution:'La fiabilité de mesures de dorsiflexion en charge a été étudiée, mais la mesure ne diagnostique rien et ne prédit pas la performance en escalade.' },
+  {
+    "id": "doigts-isometriques",
+    "name": "Force isométrique des doigts",
+    "category": "doigts",
+    "capacity": "Force maximale de préhension",
+    "unit": "kg",
+    "status": "Test spécifique escalade · fiabilité et validité étudiées",
+    "level": "Données chez grimpeurs · protocole et matériel à contrôler",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "equipment": "Réglette fixe de 20–23 mm et capteur de force ou système de poulie étalonné.",
+    "protocol": [
+      "Grimpeurs expérimentés uniquement, sans douleur récente.",
+      "Après échauffement progressif, fixer profondeur de prise (20 ou 23 mm), préhension et angle du bras.",
+      "Effectuer jusqu’à 3 contractions brèves et progressives, avec récupération; retenir la meilleure valeur valide.",
+      "Ne pas faire de suspension maximale. Arrêter en cas de douleur."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "trackBodyweight": true,
+    "step": "0.1",
+    "conditionsOptions": [
+      "Réglette 20 mm · demi-arquée · bras à 90°",
+      "Réglette 23 mm · demi-arquée · bras à 90°",
+      "Autre configuration (préciser en remarque)"
+    ],
+    "equipmentOptions": [
+      "Capteur de force étalonné",
+      "Système de poulie et charge étalonnée",
+      "Autre matériel"
+    ],
+    "transfer": "Étudiée chez les grimpeurs; repère utile si le protocole et le matériel sont strictement constants. Ne résume pas la performance.",
+    "caution": "Bonne fiabilité rapportée pour certains protocoles fixes. Pas une prescription. Ne pas tester sur réglette en cas de douleur."
+  },
+  {
+    "id": "tractions-strictes",
+    "name": "Tractions strictes",
+    "category": "haut",
+    "capacity": "Force de tirage du haut du corps",
+    "unit": "répétitions",
+    "status": "Test utilisé en recherche escalade · fiabilité rapportée",
+    "level": "Mesure générale · moins spécifique que la force des doigts",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8931302/",
+    "equipment": "Barre fixe stable.",
+    "protocol": [
+      "Définir et conserver la prise et l’amplitude.",
+      "Départ bras tendus; menton au-dessus de la barre sans élan ni balancement.",
+      "Compter les répétitions propres, arrêter dès que l’amplitude ou le contrôle n’est plus respecté.",
+      "Noter le poids corporel et l’assistance éventuelle."
+    ],
+    "version": "VH battery 1.0",
+    "trackBodyweight": true,
+    "step": "1",
+    "maxValue": 100,
+    "conditionsOptions": [
+      "Pronation · largeur épaules · amplitude complète",
+      "Supination · largeur épaules · amplitude complète",
+      "Autre prise ou amplitude (préciser)"
+    ],
+    "equipmentOptions": [
+      "Barre fixe standard",
+      "Barre avec poignées spécifiques",
+      "Autre installation"
+    ],
+    "transfer": "Utilisées dans la recherche en escalade; mesure générale du tirage, moins spécifique que les tests de doigts.",
+    "caution": "La prise, l’amplitude, le tempo et les critères changent le résultat. Garder la même technique. Arrêter en cas de douleur."
+  },
+  {
+    "id": "pompes-strictes",
+    "name": "Pompes strictes",
+    "category": "haut",
+    "capacity": "Endurance de poussée du haut du corps",
+    "unit": "répétitions",
+    "status": "Proposition VH · transfert à l’escalade non établi",
+    "level": "Standardisation proposée · pas de norme de performance",
+    "source": null,
+    "equipment": "Sol stable et repère de profondeur fixe.",
+    "protocol": [
+      "Définir largeur des mains, position des pieds et profondeur.",
+      "Garder tête-tronc-bassin alignés et toucher le repère sans douleur.",
+      "Revenir bras tendus; compter seulement les répétitions répondant aux critères.",
+      "Arrêter dès que la position ou l’amplitude n’est plus maintenue."
+    ],
+    "version": "VH battery 1.0",
+    "step": "1",
+    "maxValue": 150,
+    "conditionsOptions": [
+      "Mains largeur épaules · poitrine au repère fixe",
+      "Mains plus larges · poitrine au repère fixe",
+      "Pompes inclinées · hauteur d’appui à consigner"
+    ],
+    "equipmentOptions": [
+      "Sol et repère de profondeur",
+      "Banc / support incliné",
+      "Autre installation"
+    ],
+    "transfer": "Proposition descriptive de poussée et de suivi individuel. Aucune validité prédictive pour l’escalade n’est revendiquée.",
+    "caution": "Proposition VH non validée pour l’escalade. La profondeur, l’inclinaison, la largeur des mains et le tempo changent le résultat; garder la même variante."
+  },
+  {
+    "id": "squat-une-jambe",
+    "name": "Squat unilatéral vers une cible",
+    "category": "bas",
+    "capacity": "Contrôle et endurance de force unilatérale des jambes",
+    "unit": "répétitions valides / 5",
+    "status": "Proposition VH · transfert à l’escalade non établi",
+    "level": "Standardisation proposée · pas de score clinique",
+    "source": null,
+    "equipment": "Banc ou cible de hauteur constante.",
+    "protocol": [
+      "Choisir et mesurer une hauteur de cible sans douleur.",
+      "Faire jusqu’à 5 répétitions par jambe, sans aide des mains.",
+      "Valider si la cible est touchée de façon contrôlée, pied stable et équilibre conservé.",
+      "Arrêter en cas de douleur ou de perte d’équilibre; consigner gauche et droite séparément."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "step": "1",
+    "maxValue": 5,
+    "conditionsOptions": [
+      "Cible fixe · bras devant · 5 répétitions",
+      "Cible fixe · mains sur les hanches",
+      "Variante adaptée (préciser)"
+    ],
+    "equipmentOptions": [
+      "Banc / box stable",
+      "Chaise stable avec hauteur mesurée",
+      "Autre cible stable"
+    ],
+    "transfer": "Les tests de membres inférieurs apparaissent dans la littérature d’escalade, mais les données de fiabilité et de validité restent insuffisantes. Ceci est une proposition de suivi, pas un indicateur de niveau.",
+    "caution": "Proposition VH descriptive. Hauteur, équilibre, chaussures et amplitude constants. Aucun diagnostic. Arrêter en cas de douleur."
+  },
+  {
+    "id": "saut-contre-mouvement",
+    "name": "Saut vertical avec contre-mouvement",
+    "category": "bas",
+    "capacity": "Puissance des membres inférieurs",
+    "unit": "cm",
+    "status": "Test observé en recherche escalade · transfert dépendant de la discipline",
+    "level": "Résultats hétérogènes · aucune interprétation universelle",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/",
+    "equipment": "Tapis de saut, plateforme ou méthode de mesure documentée.",
+    "protocol": [
+      "Conserver surface, dispositif et méthode de calcul.",
+      "Standardiser les bras (mains sur les hanches recommandées), réaliser un saut maximal après contre-mouvement.",
+      "Faire jusqu’à 3 essais avec récupération; retenir le meilleur valide.",
+      "Noter la méthode de mesure; arrêter en cas de douleur ou d’instabilité à la réception."
+    ],
+    "version": "VH battery 1.0",
+    "step": "0.1",
+    "maxValue": 100,
+    "conditionsOptions": [
+      "Mains sur les hanches · contre-mouvement",
+      "Mains libres · contre-mouvement",
+      "Autre protocole (préciser)"
+    ],
+    "equipmentOptions": [
+      "Tapis de saut",
+      "Plateforme de force",
+      "Méthode vidéo documentée"
+    ],
+    "transfer": "Étudié en escalade, mais résultats hétérogènes selon discipline et groupes. Pas un prédicteur général de performance.",
+    "caution": "Matériel, technique et bras influencent la mesure. Aucun seuil ni barème VH. Comparer uniquement une méthode identique."
+  },
+  {
+    "id": "gainage-ventral",
+    "name": "Gainage ventral",
+    "category": "endurance",
+    "capacity": "Endurance isométrique du tronc en position ventrale",
+    "unit": "secondes",
+    "status": "Proposition VH · fiabilité générale étudiée, transfert escalade non établi",
+    "level": "Repère de terrain · pas de norme spécifique escalade",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/35064915/",
+    "equipment": "Tapis de sol et chronomètre.",
+    "protocol": [
+      "Avant-bras et pieds au sol, coudes sous épaules, corps aligné.",
+      "Démarrer lorsque la position est stabilisée.",
+      "Arrêter lorsque le bassin ou l’alignement ne sont plus maintenus ou si douleur.",
+      "Garder la même variante et appliquer une limite de 120 secondes."
+    ],
+    "version": "VH battery 1.0",
+    "step": "1",
+    "maxValue": 120,
+    "conditionsOptions": [
+      "Avant-bras · appui pieds · ligne neutre",
+      "Variante genoux au sol",
+      "Autre variante (préciser)"
+    ],
+    "equipmentOptions": [
+      "Tapis de sol",
+      "Sol stable sans tapis"
+    ],
+    "transfer": "La fiabilité de certains tests de gainage a été étudiée chez l’adulte; cela ne démontre pas un transfert à la performance en escalade.",
+    "caution": "Proposition VH. Dépend du critère d’arrêt et de la technique. Une durée plus longue n’est pas nécessairement meilleure. Arrêter en cas de douleur."
+  },
+  {
+    "id": "gainage-lateral",
+    "name": "Gainage latéral",
+    "category": "endurance",
+    "capacity": "Endurance isométrique latérale du tronc",
+    "unit": "secondes",
+    "status": "Proposition VH · mesure de suivi bilatérale",
+    "level": "Données générales limitées · transfert escalade non établi",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/35064915/",
+    "equipment": "Tapis de sol et chronomètre.",
+    "protocol": [
+      "Avant-bras au sol, coude sous épaule; jambes tendues ou variante choisie.",
+      "Aligner tête, tronc et bassin; démarrer une fois stable.",
+      "Arrêter dès que l’alignement est perdu ou en cas de douleur; limite de 90 secondes.",
+      "Mesurer séparément les deux côtés, dans les mêmes conditions."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "step": "1",
+    "maxValue": 90,
+    "conditionsOptions": [
+      "Jambes tendues · pieds empilés",
+      "Jambes tendues · pieds décalés",
+      "Genoux fléchis · variante adaptée"
+    ],
+    "equipmentOptions": [
+      "Tapis de sol",
+      "Sol stable sans tapis"
+    ],
+    "transfer": "Certaines variantes de side bridge ont des données de fiabilité modérées en population générale. Le lien avec la performance en escalade n’est pas établi.",
+    "caution": "Proposition VH. Comparer le même côté et la même variante. Les différences gauche/droite ne sont pas un diagnostic. Arrêter en cas de douleur."
+  },
+  {
+    "id": "fente-cheville",
+    "name": "Fente genou-au-mur",
+    "category": "mobilite",
+    "capacity": "Dorsiflexion de cheville en charge",
+    "unit": "cm",
+    "status": "Protocole de mobilité général · transfert à l’escalade limité",
+    "level": "Fiabilité étudiée en mobilité générale",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/23997389/",
+    "equipment": "Mur et règle ou repère au sol.",
+    "protocol": [
+      "Choisir pied nu ou chaussé et conserver la condition.",
+      "Garder le talon au sol et avancer le genou dans l’axe sans douleur.",
+      "Mesurer gros orteil–mur séparément gauche/droite.",
+      "Utiliser le même repère et la même méthode à chaque répétition."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "step": "0.1",
+    "conditionsOptions": [
+      "Pied nu · genou dans l’axe · talon au sol",
+      "Chaussures · genou dans l’axe · talon au sol"
+    ],
+    "equipmentOptions": [
+      "Mur et règle graduée",
+      "Repère au sol / mètre ruban"
+    ],
+    "transfer": "Renseigne la mobilité de cheville en charge. Transfert à la performance en escalade non établi.",
+    "caution": "Ne pose pas de diagnostic et ne prédit pas la performance. Chaussage, placement du pied et méthode changent le résultat."
+  }
 ];
 activeCatalog = TESTS;
 
@@ -120,33 +376,30 @@ function renderPillarCard(icon,number,title,description,meta,action,label) {
   return '<article class="tr-pillar-card"><div class="tr-pillar-top"><span class="tr-pillar-icon" aria-hidden="true">'+icon+'</span><span class="tr-pillar-number">'+number+'</span></div><p class="tr-overline">'+esc(label)+'</p><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p><div class="tr-pillar-meta">'+esc(meta)+'</div><button class="tr-outline-button" data-tr-action="'+action+'">Explorer <span aria-hidden="true">→</span></button></article>';
 }
 
-function testCard(test){return `<article class="tr-test-card"><div class="tr-card-top">${badge(test.level,'sage')}<span class="tr-card-mark" aria-hidden="true">↗</span></div><p class="tr-overline">${esc(CATEGORIES.find(x=>x[0]===test.category)?.[1]||'Évaluation')}</p><h3>${esc(test.name)}</h3><p>${esc(test.capacity)}</p><button class="tr-text-button" data-tr-action="test-detail" data-id="${test.id}">Voir le protocole <span aria-hidden="true">→</span></button></article>`;}
-function renderOverview(data){
- const mental=latestAssessment(data,MENTAL_VERSION);
- const safety=latestAssessment(data,SAFETY_VERSION);
- const evaluatedSafety=safety?Object.values(safety.scores||{}).filter(value=>value!=='not_assessed'&&value!==''&&value!==null).length:0;
- const totalSafety=SAFETY_GROUPS.reduce((sum,group)=>sum+group.skills.length,0);
- const latest=data.results.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
- return `
- <section class="tr-hero"><div><p class="tr-overline">VERTICAL HORIZONS · CLIMBING PROFILE</p><h1>Comprendre sa progression<br><em>dans toutes ses dimensions.</em></h1><p>Des repères physiques, psychologiques et techniques pour mieux connaître votre pratique, dialoguer avec un professionnel et définir vos prochains objectifs.</p><button class="tr-primary" data-tr-action="goto-physical">Explorer mon profil <span>↗</span></button></div><div class="tr-hero-art" aria-hidden="true"><div class="tr-sun"></div><div class="tr-ridge ridge-back"></div><div class="tr-ridge ridge-front"></div><span class="tr-art-label">CLIMBING PROFILE</span></div></section>
- <div class="tr-notice"><span class="tr-notice-dot"></span><div><strong>${activeMode==='demo'?'Mode démonstration local':'Compte Supabase TEST'}</strong><p>${activeMode==='demo'?'Les données restent dans ce navigateur.':'Vos résultats sont privés dans votre compte. Le partage avec un instructeur dépend de vos autorisations.'}</p></div><button class="tr-text-button" data-tr-action="privacy">Confidentialité →</button></div>
- <div class="tr-section-head"><div><p class="tr-overline">CLIMBING PROFILE</p><h2>Trois dimensions complémentaires</h2><p class="tr-muted">Aucun score global : chaque domaine possède ses propres méthodes et échelles.</p></div></div>
- <div class="tr-pillar-grid">
- ${renderPillarCard('◈','01','Physical','Force, puissance, endurance et mobilité.',data.results.length+' résultat(s) enregistré(s)','goto-physical','Tests & mesures')}
- ${renderPillarCard('◎','02','Mental','Confiance perçue, concentration et gestion de la pression.',mental?'Dernière auto-évaluation · '+dateLabel(mental.date):'Aucune auto-évaluation','goto-mental','Repères personnels')}
- ${renderPillarCard('◇','03','Technical & Safety','Compétences par contexte : salle, falaise, grandes voies, trad et bloc.',evaluatedSafety+' / '+totalSafety+' compétences renseignées','goto-safety','Carte des compétences')}
- </div>
- <div class="tr-overview-columns">
-   <section class="tr-overview-panel"><div class="tr-section-head"><div><p class="tr-overline">MENTAL · PROFIL PERSONNEL</p><h2>Votre dernier repère</h2></div><button class="tr-text-button" data-tr-action="goto-mental">Évaluer →</button></div>${renderMentalRadar(mental)}</section>
-   <section class="tr-overview-panel"><div class="tr-section-head"><div><p class="tr-overline">DONNÉES & PARTAGE</p><h2>Votre espace personnel</h2></div></div><div class="tr-stats tr-stats-compact"><article><span class="tr-stat-label">Tests physiques</span><strong>${data.results.length}</strong><small>Résultats enregistrés</small></article><article><span class="tr-stat-label">Auto-évaluations</span><strong>${data.reflections.filter(r=>r.questionnaireVersion===MENTAL_VERSION).length}</strong><small>Repères mentaux</small></article><article><span class="tr-stat-label">Partage</span><strong>${Object.values(data.sharing).some(Boolean)?'Actif':'Privé'}</strong><small>Autorisations séparées</small></article></div><p class="tr-footnote">Vous gardez le contrôle de vos données. Un instructeur ne voit que les catégories que vous avez explicitement choisi de partager.</p></section>
- </div>
- <div class="tr-goals-link"><div><p class="tr-overline">GARDER LE CAP</p><h2>Relier l’évaluation aux objectifs.</h2><p>Transformez vos observations en priorités de travail et retrouvez vos objectifs existants dans My Progress.</p></div><button class="tr-outline-button" data-tr-action="goto-goals">Mes objectifs <span>→</span></button></div>
- <div class="tr-section-head"><div><p class="tr-overline">DERNIERS REPÈRES</p><h2>Mesures physiques récentes</h2></div><button class="tr-text-button" data-tr-action="goto-progress">Voir l’évolution →</button></div>${latest.length?'<div class="tr-result-list">'+latest.map(r=>resultRow(r)).join('')+'</div>':'<div class="tr-empty"><div class="tr-empty-icon">⌁</div><div><h3>Tout commence ici</h3><p>Ajoutez un premier test reproductible pour construire votre historique physique.</p></div><button class="tr-primary" data-tr-action="goto-physical">Voir les tests</button></div>'}`;
+function testCard(test){
+ const proposed=/proposition|exploratoire/i.test(test.status||'');
+ return '<article class="tr-test-card '+(proposed?'tr-test-card-proposal':'')+'"><div class="tr-card-top">'+badge(test.level,'sage')+'<span class="tr-card-mark">'+(proposed?'VH':'↗')+'</span></div><p class="tr-overline">'+esc(CATEGORIES.find(x=>x[0]===test.category)?.[1]||'Évaluation')+'</p><h3>'+esc(test.name)+'</h3><p>'+esc(test.capacity)+'</p><span class="tr-evidence-tag '+(proposed?'is-proposal':'')+'">'+(proposed?'PROPOSITION VH':'ÉTAT DES CONNAISSANCES')+'</span><button class="tr-primary tr-test-open" data-tr-action="test-detail" data-id="'+test.id+'">Protocole & résultat →</button></article>';
 }
-function resultRow(r){const test=activeCatalog.find(t=>t.id===r.testId);const relative=r.unit==='kg'&&Number(r.bodyweight)>0?` · ${(Number(r.value)/Number(r.bodyweight)).toFixed(2)}× poids corporel`:`${r.bodyweight?` · poids corporel ${esc(r.bodyweight)} kg`:''}`;const managed=r.enteredBySelf!==false;return `<article class="tr-result-row"><span class="tr-result-icon">${test?.category==='mobilite'?'◌':'⌁'}</span><div><strong>${esc(test?.name||'Test')}</strong><small>${dateLabel(r.date)} · ${esc(r.protocolLabel||test?.version||'')} · ${managed?'Saisi par vous':'Saisi par le professeur'}${relative} · Matériel : ${r.equipment?esc(r.equipment):'non consigné'}</small></div><b>${esc(r.value)} <small>${esc(r.unit)}</small></b>${managed?`<span class="tr-row-actions"><button data-tr-edit-result="${esc(r.id)}" aria-label="Modifier le résultat">Modifier</button><button data-tr-delete-result="${esc(r.id)}" aria-label="Supprimer le résultat">Supprimer</button></span>`:''}</article>`;}
-function renderTests(data){return `<div class="tr-page-intro"><p class="tr-overline">ÉVALUATIONS PHYSIQUES</p><h1>Des repères, pas des verdicts.</h1><p>Chaque résultat dépend du protocole et des conditions. Choisissez une évaluation que vous pouvez reproduire sereinement.</p><div class="tr-callout">Les tests maximaux des doigts ne conviennent pas à tout le monde. En cas de doute, de douleur ou de blessure, ne les réalisez pas et demandez conseil à un professionnel.</div></div><div class="tr-filter-row"><span>${activeCatalog.length} fiches · protocoles versionnés</span><select id="tr-filter" aria-label="Filtrer par capacité"><option value="">Toutes les capacités</option>${CATEGORIES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></div>${CATEGORIES.map(([id,name,desc])=>`<section class="tr-category" data-tr-category="${id}"><div class="tr-section-head"><div><p class="tr-overline">CAPACITÉ</p><h2>${name}</h2><p>${desc}</p></div>${badge(`${activeCatalog.filter(t=>t.category===id).length} fiches`)}</div><div class="tr-test-grid">${activeCatalog.filter(t=>t.category===id).map(testCard).join('')}</div></section>`).join('')}<p class="tr-footnote">Aucun barème ni score de performance n’est fourni. Sources et limites sont indiquées sur chaque fiche.</p>${testDetail(data.selectedTest)}${resultDialog(data.selectedTest)}</section>`;}
-function testDetail(id){if(!id)return '';const t=activeCatalog.find(x=>x.id===id);if(!t)return '';return `<dialog class="tr-dialog" id="tr-detail"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">${esc(t.capacity)}</p><h2>${esc(t.name)}</h2>${badge(t.level,'sage')}<p class="tr-dialog-status">${esc(t.status)}</p><div class="tr-detail-grid"><div><h3>Matériel</h3><p>${esc(t.equipment)}</p><h3>Protocole · ${esc(t.version)}</h3><ol>${t.protocol.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><h3>Précautions & limites</h3><p>${esc(t.caution)}</p></div><aside><span class="tr-overline">À CONSIGNER</span><strong>${esc(t.unit)}</strong><p>Conditions, matériel et variante choisis. Gardez la même configuration pour suivre une évolution.</p>${t.source?`<a href="${t.source}" target="_blank" rel="noopener noreferrer">Étude de référence ↗</a>`:'<span>Source scientifique à vérifier avant toute affirmation de validité.</span>'}<button class="tr-primary" data-tr-action="record" data-id="${t.id}">Enregistrer un résultat</button></aside></div></dialog>`;}
-function resultDialog(id,existing=null){if(!id)return '';const t=activeCatalog.find(x=>x.id===id);if(!t)return '';const val=(key)=>esc(existing?.[key]??'');return `<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">${existing?'MODIFIER LE REPÈRE':'NOUVEAU REPÈRE'} · ${esc(existing?.protocolLabel||t.version)}</p><h2>${esc(t.name)}</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="${t.id}"><input type="hidden" name="protocolVersion" value="${esc(existing?.protocolLabel||t.version)}"><input type="hidden" name="resultUnit" value="${esc(existing?.unit||t.unit)}"><input type="hidden" name="id" value="${val('id')}"><label>Résultat (${esc(t.unit)})<input name="value" type="number" min="0" step="any" value="${val('value')}" required inputmode="decimal"></label><label>Date<input name="date" type="date" value="${val('date')||today()}" required></label><label>Côté évalué<select name="side"><option value="" ${!existing?.side?'selected':''}>Sans objet</option><option ${existing?.side==='Gauche'?'selected':''}>Gauche</option><option ${existing?.side==='Droit'?'selected':''}>Droit</option><option ${existing?.side==='Bilatéral'?'selected':''}>Bilatéral</option></select></label><label>Poids corporel (kg), si pertinent<input name="bodyweight" type="number" min="20" max="300" step="0.1" value="${val('bodyweight')}" inputmode="decimal"></label><label>Essai<input name="attempt" type="number" min="1" max="20" value="${existing?.attempt||1}" required></label><label class="tr-wide">Conditions & configuration<textarea name="conditions" maxlength="600" required placeholder="Ex. profondeur de prise, type de préhension, angle du coude…">${val('conditions')}</textarea></label><label class="tr-wide">Matériel réellement utilisé<textarea name="equipment" maxlength="1000" required placeholder="Matériel indiqué dans le protocole : ${esc(t.equipment)}. Confirmez et précisez ce que vous avez réellement utilisé.">${val('equipment')}</textarea></label><label class="tr-wide">Observations<textarea name="notes" maxlength="600" placeholder="Comment vous êtes-vous senti·e ?">${val('notes')}</textarea></label><p class="tr-form-note">${activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte TEST, protégé par les policies RLS.'} Les comparaisons ne sont utiles que si le protocole reste identique.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">${existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte TEST'}</button></form></dialog>`;}
+function renderTests(data){
+ const count=activeCatalog.length;
+ return '<div class="tr-page-intro tr-tests-intro"><p class="tr-overline">BATTERIE PHYSIQUE · 01 / 03</p><h1>Mesurer. Comparer.<br><em>Comprendre, sans surinterpréter.</em></h1><p>Huit repères pour suivre la force des doigts, le haut du corps, les jambes, le tronc et la mobilité. Les résultats restent individuels et dépendants du protocole.</p><div class="tr-tests-intro-meta"><strong>'+count+' tests</strong><span>Protocoles versionnés</span><span>Pas de score global</span></div></div><div class="tr-callout"><strong>Précaution :</strong> ces évaluations ne sont pas un bilan médical. Ne testez pas une zone douloureuse ou récemment blessée. Les tests maximaux, notamment des doigts, demandent une familiarité technique et un encadrement compétent. Arrêtez si douleur, vertige ou perte de contrôle.</div><div class="tr-filter-row"><span>'+count+' fiches · choisir un test pour consulter le protocole</span><select id="tr-filter" aria-label="Filtrer par capacité"><option value="">Toutes les capacités</option>'+CATEGORIES.map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')+'</select></div>'+CATEGORIES.map(([id,name,desc])=>'<section class="tr-category" data-tr-category="'+id+'"><div class="tr-section-head"><div><p class="tr-overline">CAPACITÉ</p><h2>'+name+'</h2><p>'+desc+'</p></div>'+badge(activeCatalog.filter(t=>t.category===id).length+' tests')+'</div><div class="tr-test-grid">'+activeCatalog.filter(t=>t.category===id).map(testCard).join('')+'</div></section>').join('')+'<p class="tr-footnote">Les tests marqués « Proposition VH » sont des mesures de suivi standardisées proposées par Vertical Horizons. Leur fiabilité dans ce protocole et leur transfert à la performance en escalade ne sont pas établis. Ils ne servent ni à classer les grimpeurs ni à produire un score global.</p>'+testDetail(data.selectedTest)+resultDialog(data.selectedTest)+'</section>';
+}
+function testDetail(id){
+ if(!id)return '';
+ const t=activeCatalog.find(x=>x.id===id);if(!t)return '';
+ const proposed=/proposition|exploratoire/i.test(t.status||'');
+ return '<dialog class="tr-dialog" id="tr-detail"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">'+esc(t.capacity)+'</p><h2>'+esc(t.name)+'</h2>'+badge(t.level,'sage')+'<p class="tr-dialog-status">'+esc(t.status)+'</p><div class="tr-detail-grid"><div><h3>Matériel</h3><p>'+esc(t.equipment)+'</p><h3>Protocole · '+esc(t.version)+'</h3><ol>'+t.protocol.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><h3>Transfert à l’escalade</h3><p>'+esc(t.transfer||(proposed?'Transfert à la performance en escalade non établi.':'Les résultats dépendent de la discipline, du niveau et du protocole; aucune conclusion individuelle ne peut être tirée d’une seule mesure.'))+'</p><h3>Précautions & limites</h3><p>'+esc(t.caution)+'</p></div><aside><span class="tr-overline">À CONSIGNER</span><strong>'+esc(t.unit)+'</strong><p>Gardez la même configuration et le même matériel pour suivre une évolution.</p>'+(t.source?'<a href="'+t.source+'" target="_blank" rel="noopener noreferrer">Étude / revue de référence ↗</a>':'<span>Aucune étude spécifique n’est revendiquée pour cette proposition.</span>')+'<button class="tr-primary" data-tr-action="record" data-id="'+t.id+'">Enregistrer un résultat</button></aside></div></dialog>';
+}
+function resultDialog(id,existing=null){
+ if(!id)return '';
+ const t=activeCatalog.find(x=>x.id===id);if(!t)return '';
+ const val=key=>esc(existing?.[key]??'');
+ const sideOptions=t.sideMode?'<label>Côté évalué<select name="side" required><option value="">Choisir</option><option value="Gauche" '+(existing?.side==='Gauche'?'selected':'')+'>Gauche</option><option value="Droit" '+(existing?.side==='Droit'?'selected':'')+'>Droit</option></select></label>':'';
+ const bodyweight=t.trackBodyweight?'<label>Poids corporel (kg), facultatif<input name="bodyweight" type="number" min="20" max="300" step="0.1" value="'+val('bodyweight')+'" inputmode="decimal"></label>':'';
+ const conditions=[...new Set([existing?.conditions,...(t.conditionsOptions||['Protocole standard de la fiche'])].filter(Boolean))];
+ const equipment=[...new Set([existing?.equipment,...(t.equipmentOptions||[t.equipment||'Matériel du protocole'])].filter(Boolean))];
+ return '<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">NOUVEAU REPÈRE · '+esc(existing?.protocolLabel||t.version)+'</p><h2>'+esc(t.name)+'</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="'+t.id+'"><input type="hidden" name="protocolVersion" value="'+esc(existing?.protocolLabel||t.version)+'"><input type="hidden" name="resultUnit" value="'+esc(existing?.unit||t.unit)+'"><input type="hidden" name="id" value="'+val('id')+'"><input type="hidden" name="attempt" value="'+(existing?.attempt||1)+'"><label class="tr-result-primary">Résultat · '+esc(t.unit)+'<input name="value" type="number" min="0" max="'+(t.maxValue||100000)+'" step="'+(t.step||'any')+'" value="'+val('value')+'" required inputmode="decimal" placeholder="Saisir la mesure"></label><label>Date<input name="date" type="date" value="'+(val('date')||today())+'" required></label>'+sideOptions+bodyweight+'<label class="tr-wide">Configuration réalisée<select name="conditions" required>'+conditions.map(option=>'<option value="'+esc(option)+'" '+(existing?.conditions===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><label class="tr-wide">Matériel utilisé<select name="equipment">'+equipment.map(option=>'<option value="'+esc(option)+'" '+(existing?.equipment===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><details class="tr-advanced-fields"><summary>Ajouter un commentaire ou une précision (facultatif)</summary><label>Remarque<textarea name="notes" maxlength="600" placeholder="Ex. hauteur de cible, assistance, sensations ou incident technique…">'+val('notes')+'</textarea></label></details><p class="tr-form-note">'+(activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte TEST, protégé par les policies RLS.')+' Pour comparer deux mesures, conservez la même variante, la même configuration et le même matériel.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">'+(existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte TEST')+'</button></form></dialog>';
+}
 function renderReflection(data){
  const ordered=data.reflections.filter(r=>r.questionnaireVersion===MENTAL_VERSION).slice().sort((a,b)=>b.date.localeCompare(a.date));
  const last=ordered[0]||null;
@@ -225,7 +478,7 @@ export async function renderTraining(view='training',state={}){
  let data;
  try {
    if(activeMode==='demo'){data=load();activeCatalog=TESTS;}
-   else {if(!state.userId)throw new TrainingDataError('TRAINING_ACCESS_DENIED',{code:'TRAINING_ACCESS_DENIED'});activeAccountData=await loadTrainingAccount(state.userId);data=activeAccountData;activeCatalog=activeAccountData.catalog;}
+   else {if(!state.userId)throw new TrainingDataError('TRAINING_ACCESS_DENIED',{code:'TRAINING_ACCESS_DENIED'});activeAccountData=await loadTrainingAccount(state.userId);data=activeAccountData;const localById=new Map(TESTS.map(item=>[item.id,item]));const remote=(activeAccountData.catalog||[]).map(item=>({...item,...(localById.get(item.id)||{})}));const present=new Set(remote.map(item=>item.id));activeCatalog=[...remote,...TESTS.filter(item=>!present.has(item.id))];}
    data.selectedTest=state.selectedTest||null;
    const content=view==='training-tests'?renderTests(data):view==='training-reflection'?renderReflection(data):view==='training-safety'?renderSafety(data):view==='training-progress'?renderProgress(data):view==='training-privacy'?renderPrivacy(data):renderOverview(data);
    return moduleFrame(view,activeMode,content);
