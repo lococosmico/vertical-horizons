@@ -1,4 +1,5 @@
 import { supabase, supabaseAuthStorageKey, requireSession, safeMessage } from './client.js';
+import { getAuthRedirectUrl } from './auth-redirects.js';
 import { renderTraining, bindTraining, SAFETY_GROUPS, TESTS } from './training.js';
 import { loadCoachTraining, loadTrainingCatalog, insertCoachObservation, insertSafetyCompetencyObservation, insertTrainingResult, trainingErrorMessage } from './training-data.js';
 import { zurichDateInput, zurichDateTimeInput, zurichDateParts, zurichCalendarMonth, toZurichIso, zurichEndLocal } from './date-time.js';
@@ -45,18 +46,26 @@ function initAuthPages() {
   if (register) register.addEventListener('submit', (e) => { e.preventDefault(); authAction(register, async () => {
     const fd = new FormData(register); if (fd.get('password') !== fd.get('confirm_password')) throw new Error('Les mots de passe ne correspondent pas.');
     if (!fd.get('terms')) throw new Error('Vous devez accepter les conditions et la politique de confidentialité.');
-    const { error } = await supabase.auth.signUp({ email: fd.get('email').trim(), password: fd.get('password'), options: { data: { display_name: fd.get('display_name').trim(), legal_accepted: true }, emailRedirectTo: `${location.origin}/my-progress/app.html` } });
+    const { error } = await supabase.auth.signUp({ email: fd.get('email').trim(), password: fd.get('password'), options: { data: { display_name: fd.get('display_name').trim(), legal_accepted: true }, emailRedirectTo: getAuthRedirectUrl('app.html', __VH_ENV__, location.origin) } });
     if (error) throw error;
     register.reset(); message(register, 'Compte créé. Consultez votre boîte mail pour confirmer votre adresse avant de vous connecter.');
   }); });
   const request = $('#reset-request-form');
   if (request) request.addEventListener('submit', (e) => { e.preventDefault(); authAction(request, async () => {
     const email = new FormData(request).get('email').trim();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/my-progress/reset.html` });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: getAuthRedirectUrl('reset.html', __VH_ENV__, location.origin) });
     if (error) throw error; request.reset(); message(request, 'Si cette adresse correspond à un compte, un lien de réinitialisation va être envoyé.');
   }); });
   const setPass = $('#reset-password-form');
   if (setPass) {
+    const callbackParams = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`);
+    const callbackError = callbackParams.get('error_code');
+    if (callbackError && request) {
+      const callbackMessage = callbackError === 'otp_expired'
+        ? 'Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien de réinitialisation.'
+        : 'Ce lien de réinitialisation ne peut pas être utilisé. Demandez un nouveau lien.';
+      message(request, callbackMessage, true);
+    }
     supabase.auth.getSession().then(({ data }) => { if (data.session) { setPass.hidden = false; $('#reset-heading').textContent = 'Choisir un nouveau mot de passe'; } });
     supabase.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') { setPass.hidden = false; $('#reset-heading').textContent = 'Choisir un nouveau mot de passe'; } });
     setPass.addEventListener('submit', (e) => { e.preventDefault(); authAction(setPass, async () => {
