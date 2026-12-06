@@ -29,7 +29,7 @@ const seed = {
 };
 store.set(storageKey, JSON.stringify(seed));
 
-const { renderTraining } = await import('../src/my-progress/training.js');
+const { renderTraining, SAFETY_GROUPS } = await import('../src/my-progress/training.js');
 
 test('overview keeps Physical, Mental and Technical & Safety distinct', async () => {
   const html = await renderTraining('training', { mode:'demo', userId });
@@ -67,6 +67,15 @@ test('Technical & Safety page renders five contexts and all 26 self-positioning 
   assert.equal((html.match(/name="safety-/g)||[]).length, 26);
   assert.match(html, /pas une certification ni une validation de sécurité/);
   assert.match(html, /Un niveau déclaré ne prouve pas une capacité à enseigner ou à encadrer/);
+});
+
+test('Safety permission sharing is clearly unavailable in local demonstration mode', async () => {
+  const html = await renderTraining('training-safety', { mode:'demo', userId });
+  assert.match(html, /Autorisations par compétence/);
+  assert.match(html, /nécessite un compte My Progress connecté à Supabase TEST/);
+  assert.doesNotMatch(html, /data-tr-safety-permission=/);
+  assert.equal(SAFETY_GROUPS.length, 5);
+  assert.equal(SAFETY_GROUPS.reduce((count, group) => count + group.skills.length, 0), 26);
 });
 
 test('progress chart keeps physical results in separate series when actual equipment differs', async () => {
