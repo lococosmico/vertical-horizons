@@ -1,7 +1,7 @@
 -- Integration checks for `supabase test db`; runs only against the local test DB.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(40);
 
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
@@ -55,7 +55,8 @@ select is((select count(*) from public.training_self_assessments),1::bigint,'ind
 select is((select count(*) from public.training_coach_observations),1::bigint,'observation consent enables coach observations');
 select is((select count(*) from public.coach_notes),1::bigint,'coach reads own private notes during active relationship');
 select is((select count(*) from public.coaching_sessions),1::bigint,'coach reads appointments during active relationship');
-select is((select count(*) from public.training_safety_competency_permissions),4::bigint,'coach reads Safety permissions only through active relationship and consent');
+select is((select count(*) from public.training_safety_competency_permissions),2::bigint,'coach reads only currently permitted and unexpired Safety permissions');
+select is((select count(*) from public.training_safety_competency_permissions where competency_id in ('indoor-checks','indoor-lead')),0::bigint,'coach cannot enumerate disabled or expired Safety permissions');
 select is((select count(*) from public.training_safety_competency_observations),1::bigint,'coach can read only currently permitted Safety competency observations');
 select is((select count(*) from public.training_safety_competency_observations where competency_id='indoor-lead'),0::bigint,'expired competency permission blocks Safety observation reads');
 select lives_ok($$insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-belay-second','2026-11-02','observed',3,'Contrôle autonome observé.')$$,'coach can insert a permitted Safety competency observation');
