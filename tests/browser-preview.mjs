@@ -205,29 +205,31 @@ try {
   }, { key:authStorageKey, session:fakeSession });
 
   await page.goto(`${origin}/my-progress/app.html?vh-env=test`, { waitUntil:'networkidle' });
-  await page.locator('.private-sidebar button[data-view="training"]').click();
+  await page.locator('.home-activity-chart').waitFor({ state:'visible' });
+  await page.locator('#app [data-view="training"]').click();
   await page.locator('.tr-hero h1').waitFor({ state:'visible' });
   assert.match(await page.locator('.tr-hero h1').innerText(), /Comprendre sa progression/);
 
   // PHYSICAL: create a result with the actual hardware recorded separately.
   await page.locator('[data-tr-view="training-tests"]').click();
   await page.locator('.tr-test-card').first().waitFor();
-  assert.equal(await page.locator('.tr-test-card').count(), 3);
+  assert.equal(await page.locator('.tr-test-card').count(), 8);
   await page.locator('[data-tr-action="test-detail"]').first().click();
   await page.locator('#tr-detail [data-tr-action="record"]').click();
   await page.locator('#tr-result-form [name="value"]').fill('42');
   await page.locator('#tr-result-form [name="date"]').fill('2026-12-06');
-  await page.locator('#tr-result-form [name="side"]').selectOption('Bilatéral');
+  await page.locator('#tr-result-form [name="side"]').selectOption('Gauche');
   await page.locator('#tr-result-form [name="bodyweight"]').fill('70');
-  await page.locator('#tr-result-form [name="attempt"]').fill('1');
-  await page.locator('#tr-result-form [name="conditions"]').fill('Prise 20 mm, arquée, coude à 90 degrés');
-  await page.locator('#tr-result-form [name="equipment"]').fill('Réglette 20 mm instrumentée');
+  await page.locator('#tr-result-form [name="conditions"]').selectOption('Réglette 20 mm · demi-arquée · bras à 90°');
+  await page.locator('#tr-result-form [name="equipment"]').selectOption('Capteur de force étalonné');
+  await page.locator('#tr-result-form .tr-advanced-fields summary').click();
   await page.locator('#tr-result-form [name="notes"]').fill('Essai QA browser');
   await page.locator('#tr-result-form button[type="submit"]').click();
-  await page.getByText('Matériel : Réglette 20 mm instrumentée').waitFor();
+  await page.locator('.tr-progress-card').first().waitFor({ state:'visible' });
+  await page.locator('.tr-progress-card').first().getByText('Force isométrique des doigts').waitFor();
   const physicalWrite = writes.find(item => item.table === 'training_test_results');
   assert.ok(physicalWrite, 'Physical result should be persisted through the TEST data adapter.');
-  assert.equal(physicalWrite.body.equipment, 'Réglette 20 mm instrumentée');
+  assert.equal(physicalWrite.body.equipment, 'Capteur de force étalonné');
   assert.equal(physicalWrite.body.user_id, userId);
 
   // MENTAL: save five independent personal reflection markers.
