@@ -379,7 +379,9 @@ function resultRow(item){
  const test=activeCatalog.find(candidate=>candidate.id===item.testId);
  const side=item.side?' · '+esc(item.side):'';
  const bodyweight=item.bodyweight?' · '+esc(item.bodyweight)+' kg':'';
- return '<article class="tr-result-row"><span class="tr-result-icon" aria-hidden="true">⌁</span><div><strong>'+esc(test?.name||'Test physique')+'</strong><small>'+dateLabel(item.date)+' · '+esc(item.protocolLabel||'')+side+bodyweight+'</small></div><b>'+esc(item.value)+' <small>'+esc(item.unit||'')+'</small></b></article>';
+ const conditions=item.conditions?' · '+esc(item.conditions):'';
+ const equipment=item.equipment?' · '+esc(item.equipment):'';
+ return '<article class="tr-result-row"><span class="tr-result-icon" aria-hidden="true">⌁</span><div><strong>'+esc(test?.name||'Test physique')+'</strong><small>'+dateLabel(item.date)+' · '+esc(item.protocolLabel||'')+side+bodyweight+'</small><small>'+conditions+equipment+'</small></div><b>'+esc(item.value)+' <small>'+esc(item.unit||'')+'</small></b></article>';
 }
 function renderPhysicalOverview(data){
  const total=activeCatalog.length||8,completed=new Set(data.results.map(item=>item.testId)).size,groups=new Map();
