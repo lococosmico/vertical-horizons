@@ -47,12 +47,12 @@ test('loads versioned catalog and account datasets from Supabase without using d
 
 test('uses owner identifiers and normalized values for result and reflection writes',async()=>{
   requests.length=0;
-  await data.insertTrainingResult('user-1','user-1',{testId:'finger',protocolLabel:'1.0',value:44,unit:'kg',date:'2026-11-03',side:'Droit',attempt:1,bodyweight:62,conditions:'same rung',notes:'fresh'});
+  await data.insertTrainingResult('user-1','user-1',{testId:'finger',protocolLabel:'1.0',value:44,unit:'kg',date:'2026-11-03',side:'Droit',attempt:1,bodyweight:62,conditions:'same rung',equipment:'Réglette 20 mm',notes:'fresh'});
   const inserted=JSON.parse(requests.at(-1).body);
-  assert.equal(inserted.user_id,'user-1');assert.equal(inserted.entered_by,'user-1');assert.equal(inserted.side,'right');assert.equal(inserted.result_value,44);
-  await data.updateTrainingResult('r1','user-1',{testId:'finger',protocolLabel:'1.0',value:45,unit:'kg',date:'2026-11-04',side:'Gauche',attempt:1,conditions:'same rung'});
+  assert.equal(inserted.user_id,'user-1');assert.equal(inserted.entered_by,'user-1');assert.equal(inserted.side,'right');assert.equal(inserted.result_value,44);assert.equal(inserted.equipment,'Réglette 20 mm');
+  await data.updateTrainingResult('r1','user-1',{testId:'finger',protocolLabel:'1.0',value:45,unit:'kg',date:'2026-11-04',side:'Gauche',attempt:1,conditions:'same rung',equipment:'Réglette 20 mm'});
   assert.equal(requests.at(-1).method,'PATCH');assert.match(requests.at(-1).url.search,/user_id=eq.user-1/);
-  const updated=JSON.parse(requests.at(-1).body);assert.equal(updated.result_value,45);assert.equal(Object.hasOwn(updated,'entered_by'),false);
+  const updated=JSON.parse(requests.at(-1).body);assert.equal(updated.result_value,45);assert.equal(updated.equipment,'Réglette 20 mm');assert.equal(Object.hasOwn(updated,'entered_by'),false);
   await data.insertSelfAssessment('user-1',{date:'2026-11-05',questionnaireVersion:'vh-reflection-1.0',scores:{'Mental-0':5},strength:'focus',growth:'rest',note:''});
   assert.equal(JSON.parse(requests.at(-1).body).questionnaire_version,'vh-reflection-1.0');
   await data.updateSelfAssessment('s1','user-1',{date:'2026-11-05',questionnaireVersion:'vh-reflection-1.0',scores:{'Mental-0':3}});
