@@ -207,7 +207,7 @@ test('Safety migration defines per-competency, expiring permissions and append-o
   assert.doesNotMatch(sql,/grant [^;]*(update|delete)[^;]*training_safety_competency_observations/i);
   assert.match(sql,/Append-only instructor observations/i);
   const training=await readFile(new URL('../src/my-progress/training.js',import.meta.url),'utf8');
-  const ids=[...training.matchAll(/\\['(indoor-[a-z-]+|outdoor-[a-z-]+|multi-[a-z-]+|trad-[a-z-]+|boulder-[a-z-]+)'/g)].map(match=>match[1]);
+  const ids=[...training.matchAll(/\['(indoor-[a-z-]+|outdoor-[a-z-]+|multi-[a-z-]+|trad-[a-z-]+|boulder-[a-z-]+)'/g)].map(match=>match[1]);
   for(const id of ids)assert.ok(sql.includes(`'${id}'`),`SQL catalog must include ${id}`);
   assert.equal(new Set(ids).size,26);
 });
