@@ -36,7 +36,7 @@ const seed = {
 };
 store.set(storageKey, JSON.stringify(seed));
 
-const { renderTraining, SAFETY_GROUPS } = await import('../src/my-progress/training.js');
+const { renderTraining, SAFETY_GROUPS, TESTS } = await import('../src/my-progress/training.js');
 
 test('overview keeps Physical, Mental and Technical & Safety distinct', async () => {
   const html = await renderTraining('training', { mode:'demo', userId });
@@ -47,13 +47,28 @@ test('overview keeps Physical, Mental and Technical & Safety distinct', async ()
   assert.match(html, /Aucun score global/);
 });
 
-test('Physical catalogue renders three initial test protocols and clear limitations', async () => {
+test('Physical catalogue renders the complete eight-test battery, evidence labels and low-friction forms', async () => {
   const html = await renderTraining('training-tests', { mode:'demo', userId });
-  assert.match(html, /Force isométrique des doigts/);
-  assert.match(html, /Tractions strictes/);
-  assert.match(html, /Fente genou-au-mur/);
-  assert.match(html, /Aucun barème ni score de performance/);
-  assert.match(html, /ne les réalisez pas et demandez conseil à un professionnel/);
+  assert.equal(TESTS.length, 8);
+  assert.equal(new Set(TESTS.map(item => item.id)).size, 8);
+  for (const name of ['Force isométrique des doigts','Tractions strictes','Pompes strictes','Squat unilatéral vers une cible','Saut vertical avec contre-mouvement','Gainage ventral','Gainage latéral','Fente genou-au-mur']) {
+    assert.ok(html.includes(name), `Missing physical test: ${name}`);
+  }
+  assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 8);
+  assert.match(html, /PROPOSITION VH/);
+  assert.match(html, /transfert à la performance en escalade ne sont pas établis/i);
+  assert.match(html, /name="conditions"/);
+  assert.match(html, /name="equipment"/);
+  assert.match(html, /Ajouter un commentaire ou une précision \(facultatif\)/);
+  assert.match(html, /Arrêtez si douleur, vertige ou perte de contrôle/);
+});
+
+test('dashboard highlights the eight-test battery and only plots comparable real measurements', async () => {
+  const html = await renderTraining('training', { mode:'demo', userId });
+  assert.match(html, /8 repères pour suivre les capacités physiques/);
+  assert.match(html, /Ouvrir les 8 tests/);
+  assert.match(html, /Deux mesures strictement comparables/);
+  assert.match(html, /aria-valuemax="8"/);
 });
 
 test('Mental page renders five distinct, non-clinical personal check-in items', async () => {
