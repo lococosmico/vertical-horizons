@@ -50,7 +50,7 @@ Le test MIFS de Torr et al. utilise une prise unilatérale sur une arête fixe d
 
 ### 2. Tractions strictes
 
-La revue systématique de Faggian et al. publiée en décembre 2025 rapporte que le nombre de tractions peut distinguer plusieurs niveaux d’escalade dans certains groupes et présente une bonne fiabilité. Les corrélations varient selon le niveau, le sexe et l’échantillon ; il ne s’agit pas d’une mesure exhaustive de la performance. La prise, l’amplitude et les critères de répétition doivent rester identiques. Compter uniquement les répétitions contrôlées, sans élan. Noter le poids corporel et toute assistance. Arrêter en cas de douleur à l’épaule ou au coude.
+La revue systématique de Faggian et al. publiée en décembre 2025 rapporte que le nombre de tractions peut distinguer certains niveaux de grimpeurs et présente une bonne fiabilité dans plusieurs groupes. Les résultats dépendent du niveau, du sexe et de l’échantillon : ce test mesure surtout l’endurance de force de tirage, pas la force maximale isolée. La prise, l’amplitude et les critères de répétition doivent rester identiques. Compter uniquement les répétitions contrôlées, sans élan. Noter le poids corporel et toute assistance. Arrêter en cas de douleur à l’épaule ou au coude.
 
 ### 3. Pompes strictes — proposition VH
 
