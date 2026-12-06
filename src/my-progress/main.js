@@ -300,8 +300,8 @@ async function showCoach() {
   const requestedStudent=new URLSearchParams(location.search).get('student');
   const selected=requestedStudent&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedStudent)?requestedStudent:null;
   let detail='';
-  if(selected){const rel=relations.find(r=>r.student_id===selected&&r.status==='active');if(rel){let trainingPanel='';try{const [shared,catalog]=await Promise.all([loadCoachTraining([rel]),coachCatalog()]);sharedTestCount=shared[0]?.results?.length||0;trainingPanel=coachTrainingPanel(selected,shared[0],catalog);}catch(error){trainingPanel=`<section class="panel"><h3>Entraînement</h3><p class="form-message error">${esc(trainingErrorMessage(error))}</p></section>`;}
-    if(rel.share_data){let sharedTestCount=0;const [profile,activities,goals,projects,ascents,training,notes]=await Promise.all([
+  if(selected){const rel=relations.find(r=>r.student_id===selected&&r.status==='active');if(rel){let trainingPanel='',sharedTestCount=0;try{const [shared,catalog]=await Promise.all([loadCoachTraining([rel]),coachCatalog()]);sharedTestCount=shared[0]?.results?.length||0;trainingPanel=coachTrainingPanel(selected,shared[0],catalog);}catch(error){trainingPanel=`<section class="panel"><h3>Entraînement</h3><p class="form-message error">${esc(trainingErrorMessage(error))}</p></section>`;}
+    if(rel.share_data){const [profile,activities,goals,projects,ascents,training,notes]=await Promise.all([
       supabase.from('profiles').select('display_name,preferred_name,objectives,current_levels').eq('id',selected).maybeSingle(),
       rows('activities',{eq:{user_id:selected},order:'activity_date',limit:30}),rows('goals',{eq:{user_id:selected}}),rows('projects',{eq:{user_id:selected}}),rows('ascents',{eq:{user_id:selected},order:'climbed_on',limit:30}),rows('training_exercises',{eq:{user_id:selected}}),rows('coach_notes',{eq:{student_id:selected,coach_id:currentSession.user.id},order:'noted_at'}),
     ]);
