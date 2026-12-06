@@ -1,6 +1,6 @@
 # My Progress — Technical & Safety: UX e implementación
 
-**Estado:** interfaz implementada en `my-progress-review`; pendiente de validación PostgreSQL/RLS y prueba entre dos cuentas en Supabase TEST.  
+**Estado:** interfaz implementada en `my-progress-review`; CI valida la migración en Supabase local aislado y supera 39/39 comprobaciones pgTAP, además de las pruebas JavaScript, build TEST y Playwright. Pendiente aplicar la migración en el proyecto remoto Supabase TEST y probar con dos cuentas reales.  
 **Rama de trabajo:** `my-progress-review`.  
 **Alcance:** permisos por competencia y observaciones estructuradas del instructor. No incluye certificaciones, licencias ni validación formal de competencias.
 
@@ -148,7 +148,7 @@ Ampliar `supabase/tests/my_progress_training_rls.test.sql` con casos específico
 - no se permite actualizar ni borrar observaciones;
 - revocar una competencia no elimina el historial que el escalador puede leer.
 
-Los tests JavaScript con `fetch` simulado y los tests Playwright de presentación no sustituyen estos tests PostgreSQL.
+Los tests JavaScript con `fetch` simulado y el navegador Playwright complementan, pero no sustituyen, las pruebas PostgreSQL. El workflow CI arranca una instancia Supabase local aislada, aplica todas las migraciones y ejecuta `supabase test db` contra ese PostgreSQL real. La prueba de navegador intercepta las llamadas Supabase con datos en memoria: no modifica el proyecto remoto.
 
 ## 7. Estado real y bloqueos conocidos
 
@@ -156,8 +156,8 @@ Los tests JavaScript con `fetch` simulado y los tests Playwright de presentació
 - El consentimiento general «Autoriser les observations du professeur» requiere confirmación al activarse o retirarse. La retirada suspende los permisos individuales sin eliminarlos; la reactivación advierte que los permisos individuales vigentes volverán a habilitarse.
 - El panel «Suivi coaching» ofrece solo competencias permitidas y no expiradas, con formulario independiente para «tâche observée» o «éléments insuffisants». El nivel se exige solo en el primer caso.
 - `tests/training-ui.test.mjs` cubre el render de cuenta, las 26 competencias, permisos activos/expirados e independencia entre autoevaluación e historial del instructor. El CI también ejecuta el build TEST y Playwright móvil.
-- `supabase/tests/my_progress_training_rls.test.sql` contiene 36 comprobaciones pgTAP para permisos, expiración, consentimiento general, revocación de competencia, relación de coaching, append-only e historial del propietario.
+- `supabase/tests/my_progress_training_rls.test.sql` contiene 39 comprobaciones pgTAP. CI las ejecuta contra PostgreSQL local aislado: permisos, expiración, consentimiento general, revocación de competencia, relación de coaching, append-only, historial del propietario y bloqueo de lectura/escritura cuando falta la aceptación legal vigente del escalador o del instructor.
 - La migración no se ha aplicado a Supabase TEST. Como `loadTrainingAccount` ya consulta las nuevas tablas, el código de cuenta no debe desplegarse en un entorno que aún no tenga ese esquema.
-- Los tests JavaScript usan `fetch` simulado y el CI actual no ejecuta la suite PostgreSQL. No demuestran que PostgreSQL acepte la migración ni que las policies funcionen en una sesión real.
+- La suite PostgreSQL y las policies RLS sí se han ejecutado en la base local aislada del CI. Esto verifica sintaxis, aplicación de migraciones y comportamiento de policies en PostgreSQL; no verifica la configuración real de Auth, Storage ni las relaciones/cuentas del proyecto Supabase remoto TEST.
 
-**Siguiente condición para cerrar el punto:** aplicar la migración únicamente en TEST con autorización, ejecutar `supabase test db` y probar el flujo con una cuenta de escalador y otra de instructor. No fusionar ni desplegar en producción antes de completar esa validación.
+**Siguiente condición para cerrar el punto:** con autorización explícita, aplicar la migración al proyecto Supabase remoto TEST y probar el flujo con una cuenta de escalador y otra de instructor: alta de permisos, expiración, revocación individual, retirada/reactivación del consentimiento general, observaciones y pérdida de aceptación legal. No fusionar ni desplegar en producción antes de completar esa validación. La ejecución CI de referencia es [47643322213](https://github.com/lococosmico/vertical-horizons/actions/runs/47643322213).
