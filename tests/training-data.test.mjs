@@ -98,6 +98,7 @@ test('a zero-row update is reported as denied instead of false success',async()=
 
 test('maps missing migration and RLS failures to non-sensitive error states',()=>{
   assert.equal(data.trainingErrorMessage({code:'TRAINING_MIGRATION_PENDING'}).includes('202611240003'),true);
+  assert.equal(data.trainingErrorMessage({code:'TRAINING_MIGRATION_PENDING'}).includes('202611250001'),true);
   assert.equal(data.trainingErrorMessage({code:'TRAINING_ACCESS_DENIED'}).includes('autorisations'),true);
   assert.equal(data.trainingErrorMessage({code:'OTHER'}).includes('test-project'),false);
 });
