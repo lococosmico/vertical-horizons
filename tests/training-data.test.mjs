@@ -145,6 +145,10 @@ test('final security migration scopes notes, Storage uploads, and legal document
   const rls=await readFile(new URL('../supabase/tests/my_progress_training_rls.test.sql',import.meta.url),'utf8');
   assert.match(rls,/coach note reads stop immediately after relationship revocation/);
   assert.match(rls,/observation revocation blocks subsequent writes/);
+  assert.match(rls,/coach can read only currently permitted Safety competency observations/);
+  assert.match(rls,/coach cannot insert Safety observation without competency permission/);
+  assert.match(rls,/Safety observations are append-only/);
+  assert.match(rls,/student retains own Safety observation history after revoking coach/);
   assert.match(rls,/student retains own appointment history after revoking coach/);
 });
 
@@ -194,6 +198,10 @@ test('safety observations keep instructor evidence separate and enforce evidence
     contextId:'indoor',competencyId:'indoor-checks',date:'2026-11-04',
     evidenceStatus:'insufficient_evidence',observedLevel:2,observation:'Contradictorio.'
   }),TypeError);
+  await assert.rejects(()=>data.insertSafetyCompetencyObservation('user-1','coach-1',{
+    contextId:'indoor',competencyId:'indoor-checks',date:'2026-02-31',
+    evidenceStatus:'observed',observedLevel:2,observation:'Fecha de calendario inexistente.'
+  }),TypeError);
 });
 
 test('Safety migration defines per-competency, expiring permissions and append-only observations',async()=>{
@@ -239,4 +247,15 @@ test('demo/account persistence paths remain isolated',async()=>{
   assert.match(main,/session\.user\?\.id!==currentSession\?\.user\?\.id\)location\.reload\(\)/);
   assert.doesNotMatch(main,/startsWith\('sb-'\)|sessionStorage\.clear\(\)/);
   assert.match(client,/sb-\$\{new URL\(__SUPABASE_URL__\)\.hostname\.split\('\.'\)\[0\]\}-auth-token/);
+});
+
+
+test('coach Safety panel lists only active permitted competencies and uses append-only structured observation writes',async()=>{
+  const main=await readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8');
+  assert.match(main,/id="coach-safety-observation-form"/);
+  assert.match(main,/shared\.safetyPermissions/);
+  assert.match(main,/item\.allowCoachObservation&&\(!item\.expiresAt\|\|Date\.parse\(item\.expiresAt\)>Date\.now\(\)\)/);
+  assert.match(main,/id="coach-safety-evidence-status"/);
+  assert.match(main,/insertSafetyCompetencyObservation/);
+  assert.match(main,/coach-safety-level-field/);
 });
