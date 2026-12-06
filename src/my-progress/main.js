@@ -89,18 +89,18 @@ function activityForm(item = {}, goals = [], selectedGoals = []) {
   const val = (key) => esc(item[key] ?? '');
   const dateValue = item.activity_date ? zurichDateTimeInput(new Date(item.activity_date)) : zurichDateTimeInput(new Date());
   const options = activityTypes.map((t) => `<option value="${t}" ${item.activity_type===t?'selected':''}>${humanType(t)}</option>`).join('');
+  const ratingOptions = (value) => `<option value="">Non renseignée</option>${Array.from({length:10},(_,index)=>index+1).map(level=>`<option value="${level}" ${Number(value)===level?'selected':''}>${level} / 10</option>`).join('')}`;
   return `<form class="app-form" id="activity-form"><input type="hidden" name="id" value="${val('id')}"><div class="form-grid">
     <label>Titre<input required name="title" maxlength="160" value="${val('title')}" placeholder="Séance du soir"></label>
     <label>Type<select required name="activity_type">${options}</select></label>
     <label>Date et heure<input type="datetime-local" required name="activity_date" value="${dateValue}"></label>
     <label>Lieu<input name="location" maxlength="240" value="${val('location')}" placeholder="Salle ou falaise"></label>
-    <label>Durée (minutes)<input type="number" name="duration_minutes" min="0" max="1440" value="${val('duration_minutes')}"></label>
-    <label>Intensité (1–10)<input type="number" name="intensity" min="1" max="10" value="${val('intensity')}"></label>
-    <label>Effort perçu (1–10)<input type="number" name="perceived_effort" min="1" max="10" value="${val('perceived_effort')}"></label>
+    <label>Durée (minutes)<input type="number" name="duration_minutes" min="0" max="1440" step="5" value="${val('duration_minutes')}" placeholder="Ex. 120"></label>
+    <label>Intensité<select name="intensity">${ratingOptions(item.intensity)}</select></label>
+    <label>Effort perçu<select name="perceived_effort">${ratingOptions(item.perceived_effort)}</select></label>
     <label>État<select name="status"><option value="completed" ${item.status!=='planned'?'selected':''}>Réalisée</option><option value="planned" ${item.status==='planned'?'selected':''}>Planifiée</option></select></label>
     <label class="wide">Objectifs liés (facultatif)<select name="goal_ids" multiple size="3">${goals.map(g=>`<option value="${g.id}" ${selectedGoals.includes(g.id)?'selected':''}>${esc(g.title)}</option>`).join('')}</select></label>
-    <label class="wide">Description<textarea name="description" maxlength="8000">${val('description')}</textarea></label>
-    <label class="wide">Notes personnelles<textarea name="personal_notes" maxlength="8000">${val('personal_notes')}</textarea></label>
+    <details class="wide form-optional"><summary>Ajouter des détails (facultatif)</summary><label>Description<textarea name="description" maxlength="8000">${val('description')}</textarea></label><label>Notes personnelles<textarea name="personal_notes" maxlength="8000">${val('personal_notes')}</textarea></label></details>
     <label class="wide">Photo facultative (JPEG, PNG ou WebP, max. 5 Mo)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
     <fieldset class="wide" id="exercise-fieldset" hidden><legend>Exercices de cette séance</legend><div class="exercise-fields" id="exercise-list"></div><button type="button" class="small-button" id="add-exercise">Ajouter un exercice</button></fieldset>
   </div><button class="button auth-button" type="submit">${item.id?'Enregistrer les modifications':'Enregistrer la séance'}</button><div class="form-message" role="status" aria-live="polite" hidden></div></form>`;
@@ -148,22 +148,31 @@ async function storeActivity(form) {
   return activityId;
 }
 
+function activityWeekChart(activities){
+ const now=zurichParts(new Date()),today=Date.UTC(Number(now.year),Number(now.month)-1,Number(now.day)),weekday=new Date(today).getUTCDay(),monday=today-((weekday+6)%7)*86400000;
+ const weeks=Array.from({length:6},(_,index)=>{const start=monday-(5-index)*7*86400000,date=new Date(start),key=date.toISOString().slice(0,10);return{start,key,label:new Intl.DateTimeFormat('fr-CH',{day:'2-digit',month:'short',timeZone:'UTC'}).format(date),count:0,minutes:0};});
+ for(const activity of activities){const p=zurichParts(new Date(activity.activity_date)),date=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)),week=weeks.find(item=>date>=item.start&&date<item.start+7*86400000);if(week){week.count++;if(activity.status==='completed')week.minutes+=Number(activity.duration_minutes||0);}}
+ const max=Math.max(1,...weeks.map(item=>item.count));
+ const bars=weeks.map((week,index)=>{const height=Math.max(3,week.count/max*58),x=18+index*48;return'<rect x="'+x+'" y="'+(72-height)+'" width="25" height="'+height+'" rx="5" class="home-chart-bar"><title>'+week.count+' activité(s), '+Math.round(week.minutes/60*10)/10+' h réalisées</title></rect><text x="'+(x+12.5)+'" y="89" text-anchor="middle">'+week.label+'</text>';}).join('');
+ return '<section class="home-activity-chart"><div class="home-chart-heading"><div><p class="eyebrow">VOTRE RYTHME</p><h2>Six dernières semaines</h2><p>Un aperçu du volume d’activités enregistré, sans objectif imposé.</p></div><strong>'+activities.length+'<small> activités récentes</small></strong></div><svg viewBox="0 0 330 100" role="img" aria-label="Nombre d’activités par semaine sur les six dernières semaines"><path d="M8 74H322" stroke="#dfe5de" fill="none"/>'+bars+'</svg><div class="home-chart-foot"><span>'+weeks.reduce((total,week)=>total+week.count,0)+' activités sur les six dernières semaines</span><span>Heures réalisées : '+Math.round(weeks.reduce((total,week)=>total+week.minutes,0)/60*10)/10+' h</span></div></section>';
+}
 async function showHome() {
-  const [profile,summaryResult,recentResult,upcomingResult,goals,projects] = await Promise.all([
+  const [profile,summaryResult,activityResult,upcomingResult,goals,projects] = await Promise.all([
     supabase.from('profiles').select('display_name').eq('id',currentSession.user.id).single(),
     supabase.rpc('my_progress_summary'),
-    supabase.from('activities').select('id,title,activity_type,activity_date,status,location,duration_minutes').order('activity_date',{ascending:false}).limit(5),
+    supabase.from('activities').select('id,title,activity_type,activity_date,status,location,duration_minutes').order('activity_date',{ascending:false}).limit(100),
     supabase.from('activities').select('id,title,activity_type,activity_date,status').eq('status','planned').gte('activity_date',new Date().toISOString()).order('activity_date',{ascending:true}).limit(4),
     rows('goals',{order:'created_at'}), rows('projects',{order:'created_at'}),
   ]);
-  if(profile.error) throw profile.error;if(summaryResult.error)throw summaryResult.error;if(recentResult.error)throw recentResult.error;if(upcomingResult.error)throw upcomingResult.error;
-  const summary=summaryResult.data?.[0]||{};const all=recentResult.data||[];const upcoming=upcomingResult.data||[];
-  const activeGoals=goals.filter(g=>['not_started','in_progress'].includes(g.status)); const activeProjects=projects.filter(p=>p.status==='active');
-  return shell(`Bonjour${profile.data.display_name?`, ${profile.data.display_name}`:''}`, 'Votre pratique, séance après séance.',
-    `<div class="row-actions"><button class="button button-primary" data-go="activity-new">Ajouter une activité</button><button class="button button-outline" data-go="logbook-new">Noter une voie</button><button class="button button-outline" data-go="goal-new">Créer un objectif</button></div>
+  if(profile.error) throw profile.error;if(summaryResult.error)throw summaryResult.error;if(activityResult.error)throw activityResult.error;if(upcomingResult.error)throw upcomingResult.error;
+  const summary=summaryResult.data?.[0]||{},all=activityResult.data||[],upcoming=upcomingResult.data||[];
+  const activeGoals=goals.filter(g=>['not_started','in_progress'].includes(g.status)),activeProjects=projects.filter(p=>p.status==='active');
+  return shell(`Bonjour${profile.data.display_name?`, ${profile.data.display_name}`:''}`,'Votre pratique, séance après séance.',
+    `<div class="home-quick-actions"><button class="button button-primary" data-go="activity-new"><span aria-hidden="true">＋</span> Ajouter une activité</button><button class="button button-outline" data-go="logbook-new">Noter une voie</button><button class="button button-outline" data-go="goal-new">Créer un objectif</button><button class="button button-outline" data-view="training">Suivre ma progression</button></div>
     <div class="summary-grid"><div class="summary"><span>Séances ce mois</span><strong>${Number(summary.activities_this_month||0)}</strong></div><div class="summary"><span>Activités enregistrées</span><strong>${Number(summary.activity_count||0)}</strong></div><div class="summary"><span>Temps de pratique</span><strong>${Math.round(Number(summary.completed_minutes||0)/60*10)/10} h</strong></div><div class="summary"><span>Séances d’escalade</span><strong>${Number(summary.climbing_sessions||0)}</strong></div><div class="summary"><span>Essais consignés</span><strong>${Number(summary.ascent_records||0)}</strong></div></div>
-    <section class="panel"><h2>Activités récentes</h2>${all.slice(0,5).length?`<div class="data-list">${all.slice(0,5).map(a=>`<article class="data-row"><div><h3>${esc(a.title)}</h3><p>${dateText(a.activity_date)} · ${humanType(a.activity_type)} · ${statusLabel(a.status)}${a.duration_minutes?` · ${durationText(a.duration_minutes)}`:''}</p></div></article>`).join('')}</div>`:empty('Vos séances enregistrées apparaîtront ici.')}</section>
-    <section class="panel"><h2>À venir</h2>${upcoming.map(a=>`<p>${dateText(a.activity_date)} · ${esc(a.title)} · ${humanType(a.activity_type)}</p>`).join('')||empty('Aucune activité planifiée pour le moment.')}</section>
+    ${activityWeekChart(all)}
+    <section class="panel"><div class="home-panel-heading"><h2>Activités récentes</h2><button class="small-button" data-view="activities">Tout l’historique →</button></div>${all.slice(0,5).length?`<div class="data-list">${all.slice(0,5).map(a=>`<article class="data-row"><div><h3>${esc(a.title)}</h3><p>${dateText(a.activity_date)} · ${humanType(a.activity_type)} · ${statusLabel(a.status)}${a.duration_minutes?` · ${durationText(a.duration_minutes)}`:''}</p></div></article>`).join('')}</div>`:empty('Vos séances enregistrées apparaîtront ici.')}</section>
+    <section class="panel"><div class="home-panel-heading"><h2>À venir</h2><button class="small-button" data-view="calendar">Ouvrir le calendrier →</button></div>${upcoming.map(a=>`<p>${dateText(a.activity_date)} · ${esc(a.title)} · ${humanType(a.activity_type)}</p>`).join('')||empty('Aucune activité planifiée pour le moment.')}</section>
     <div class="form-grid"><section class="panel"><h2>Objectifs actifs · ${Number(summary.active_goals||0)}</h2>${activeGoals.slice(0,4).map(g=>`<p>${esc(g.title)} · ${statusLabel(g.status)}</p>`).join('')||empty('Ajoutez un objectif quand vous le souhaitez.')}</section><section class="panel"><h2>Projets actifs · ${Number(summary.active_projects||0)}</h2>${activeProjects.slice(0,4).map(p=>`<p>${esc(p.name)}${p.grade?` · ${esc(p.grade)}`:''}</p>`).join('')||empty('Vos projets de voies et blocs apparaîtront ici.')}</section></div>`);
 }
 async function showActivities() {
