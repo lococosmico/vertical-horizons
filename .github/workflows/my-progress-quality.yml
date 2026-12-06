@@ -1,0 +1,58 @@
+name: My Progress quality checks
+
+on:
+  push:
+    branches:
+      - my-progress-review
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start isolated local Supabase stack and apply migrations
+        run: npx supabase start
+      - name: Run PostgreSQL RLS and pgTAP integration tests
+        run: npx supabase test db
+      - run: npm test
+      - run: npm run check:app
+      - name: Stop isolated local Supabase stack
+        if: always()
+        run: npx supabase stop --no-backup
+      - name: Audit an optional source archive for credentials
+        run: python scripts/audit-source-archive.py
+      - name: Prepare isolated TEST build configuration
+        env:
+          SUPABASE_TEST_URL: https://rstclmqbwvyezlmyhqxb.supabase.co
+          SUPABASE_TEST_PROJECT_REF: rstclmqbwvyezlmyhqxb
+          SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_DNwxI3h45yoY_NrVIBomjw_tirR8BIP
+        run: python scripts/prepare-test-build-env.py
+      - name: Build TEST-only browser bundle
+        run: npm run build:app:test
+      - name: Verify TEST bundle
+        run: node scripts/verify-test-build.mjs
+      - name: Install pinned Playwright browser runner
+        run: npm install --no-save --package-lock=false playwright@1.65.2
+      - name: Install Chromium for browser checks
+        run: npx playwright install --with-deps chromium
+      - name: Exercise all three dimensions in an isolated browser
+        run: npm run test:browser
+      - name: Upload isolated TEST preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-progress-test-preview
+          path: my-progress/assets/app.test.js
+          if-no-files-found: error
+          retention-days: 7
