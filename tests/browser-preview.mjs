@@ -229,7 +229,7 @@ try {
   await page.locator('.tr-progress-card').first().getByRole('heading', { name:'Force isométrique des doigts' }).waitFor();
   const physicalWrite = writes.find(item => item.table === 'training_test_results');
   assert.ok(physicalWrite, 'Physical result should be persisted through the TEST data adapter.');
-  assert.equal(physicalWrite.body.equipment, 'Capteur de force étalonné');
+  assert.equal(physicalWrite.body.equipment, 'Système de poulie et contrepoids étalonnés');
   assert.equal(physicalWrite.body.user_id, userId);
 
   // MENTAL: save five independent personal reflection markers.
