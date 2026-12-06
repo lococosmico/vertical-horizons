@@ -1,6 +1,6 @@
-# My Progress — preparación UX de Technical & Safety
+# My Progress — Technical & Safety: UX e implementación
 
-**Estado:** propuesta funcional para revisión antes de implementar la interfaz.  
+**Estado:** interfaz implementada en `my-progress-review`; pendiente de validación PostgreSQL/RLS y prueba entre dos cuentas en Supabase TEST.  
 **Rama de trabajo:** `my-progress-review`.  
 **Alcance:** permisos por competencia y observaciones estructuradas del instructor. No incluye certificaciones, licencias ni validación formal de competencias.
 
@@ -13,7 +13,7 @@ My Progress debe mostrar dos perspectivas independientes:
 
 No se calculará una nota global ni se deducirá que una persona puede enseñar, asegurar o encuadrar a terceros a partir de un nivel declarado u observado.
 
-La nueva función se denominará **«Observations de l’instructeur»**, no «certification», «validation professionnelle» ni «habilitation».
+La nueva función se denomina **«Observations de l’instructeur»**, no «certification», «validation professionnelle» ni «habilitation».
 
 ## 2. Vista del escalador
 
@@ -152,11 +152,12 @@ Los tests JavaScript con `fetch` simulado y los tests Playwright de presentació
 
 ## 7. Estado real y bloqueos conocidos
 
-- La rama ya contiene la migración `202612060001_safety_competency_observations.sql` y las funciones de lectura/escritura.
-- La página Technical & Safety actual solo muestra la autoevaluación. El panel de instructor aún usa observaciones pedagógicas generales y no presenta las nuevas observaciones por competencia.
-- `tests/training-ui.test.mjs` todavía no cubre los permisos ni el formulario estructurado.
-- `supabase/tests/my_progress_training_rls.test.sql` todavía no contiene pruebas específicas de las nuevas tablas Safety.
-- La migración no se ha aplicado a Supabase TEST. Como `loadTrainingAccount` ya consulta las nuevas tablas, desplegar el código de cuenta antes de aplicar la migración haría fallar la carga de entrenamiento en un proyecto que aún no tenga ese esquema.
-- Las pruebas estáticas y simuladas de la rama no demuestran que PostgreSQL acepte la migración ni que las policies funcionen en una sesión real.
+- La página Technical & Safety muestra la autoevaluación, el bloque de permisos por competencia y el historial estructurado de observaciones del instructor. En modo demostración no simula autorizaciones ni crea datos ficticios.
+- El consentimiento general «Autoriser les observations du professeur» requiere confirmación al activarse o retirarse. La retirada suspende los permisos individuales sin eliminarlos; la reactivación advierte que los permisos individuales vigentes volverán a habilitarse.
+- El panel «Suivi coaching» ofrece solo competencias permitidas y no expiradas, con formulario independiente para «tâche observée» o «éléments insuffisants». El nivel se exige solo en el primer caso.
+- `tests/training-ui.test.mjs` cubre el render de cuenta, las 26 competencias, permisos activos/expirados e independencia entre autoevaluación e historial del instructor. El CI también ejecuta el build TEST y Playwright móvil.
+- `supabase/tests/my_progress_training_rls.test.sql` contiene 36 comprobaciones pgTAP para permisos, expiración, consentimiento general, revocación de competencia, relación de coaching, append-only e historial del propietario.
+- La migración no se ha aplicado a Supabase TEST. Como `loadTrainingAccount` ya consulta las nuevas tablas, el código de cuenta no debe desplegarse en un entorno que aún no tenga ese esquema.
+- Los tests JavaScript usan `fetch` simulado y el CI actual no ejecuta la suite PostgreSQL. No demuestran que PostgreSQL acepte la migración ni que las policies funcionen en una sesión real.
 
-**Por tanto, el punto no debe marcarse como terminado ni desplegarse hasta aplicar la migración únicamente en TEST con autorización, ejecutar las pruebas RLS y probar el flujo con una cuenta de escalador y otra de instructor.**
+**Siguiente condición para cerrar el punto:** aplicar la migración únicamente en TEST con autorización, ejecutar `supabase test db` y probar el flujo con una cuenta de escalador y otra de instructor. No fusionar ni desplegar en producción antes de completar esa validación.
