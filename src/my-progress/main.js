@@ -58,7 +58,7 @@ function initAuthPages() {
   }); });
   const setPass = $('#reset-password-form');
   if (setPass) {
-    const callbackParams = new URLSearchParams(`${location.search.replace(/^\\?/, '')}&${location.hash.replace(/^#/, '')}`);
+    const callbackParams = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`);
     const callbackError = callbackParams.get('error_code');
     if (callbackError && request) {
       const callbackMessage = callbackError === 'otp_expired'
