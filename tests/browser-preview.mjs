@@ -242,6 +242,7 @@ try {
   // TECHNICAL & SAFETY: the self-assessment is separate from instructor validation.
   await page.locator('[data-tr-view="training-safety"]').click();
   await page.locator('#tr-safety-form select[name="safety-indoor-second"]').selectOption('3');
+  await page.locator('.tr-safety-group').nth(1).locator('summary').click();
   await page.locator('#tr-safety-form select[name="safety-outdoor-lead"]').selectOption('2');
   await page.locator('#tr-safety-form button[type="submit"]').click();
   await page.getByText('Compétences techniques').waitFor();
