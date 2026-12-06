@@ -32,6 +32,13 @@ const fromReflection=row=>({id:row.id,date:row.assessed_on,questionnaireVersion:
 const fromObservation=row=>({id:row.id,date:row.observed_on,domain:row.domain,observation:row.observation,nextFocus:row.next_focus||'',coachId:row.coach_id,createdAt:row.created_at});
 const fromSafetyObservation=row=>({id:row.id,userId:row.user_id,coachId:row.coach_id,contextId:row.context_id,competencyId:row.competency_id,date:row.observed_on,evidenceStatus:row.evidence_status,observedLevel:row.observed_level===null?null:Number(row.observed_level),setting:row.setting||'',observation:row.observation,nextFocus:row.next_focus||'',createdAt:row.created_at});
 const fromSafetyPermission=row=>({userId:row.user_id,contextId:row.context_id,competencyId:row.competency_id,allowCoachObservation:!!row.allow_coach_observation,expiresAt:row.expires_at||null,updatedAt:row.updated_at});
+function isRealCalendarDate(value){
+  const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||''));
+  if(!match)return false;
+  const [year,month,day]=match.slice(1).map(Number);
+  const date=new Date(Date.UTC(year,month-1,day));
+  return date.getUTCFullYear()===year&&date.getUTCMonth()+1===month&&date.getUTCDate()===day;
+}
 
 export async function loadTrainingAccount(userId) {
   requireTestEnvironment();
@@ -102,7 +109,7 @@ export async function insertSafetyCompetencyObservation(userId,coachId,row){
   requireTestEnvironment();
   if(typeof userId!=='string'||!userId.trim()||typeof coachId!=='string'||!coachId.trim()) throw new TypeError('A user and instructor are required');
   if(!row||typeof row.contextId!=='string'||!row.contextId.trim()||typeof row.competencyId!=='string'||!row.competencyId.trim()) throw new TypeError('A Safety context and competency are required');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(row.date||''))||!Number.isFinite(Date.parse(row.date))) throw new TypeError('A valid observation date is required');
+  if(!isRealCalendarDate(row.date)) throw new TypeError('A valid observation date is required');
   if(!['observed','insufficient_evidence'].includes(row.evidenceStatus)) throw new TypeError('The evidence status is invalid');
   const level=row.observedLevel==null||row.observedLevel===''?null:Number(row.observedLevel);
   if(row.evidenceStatus==='observed'&&(!Number.isInteger(level)||level<1||level>4)) throw new TypeError('An observed level between 1 and 4 is required');
