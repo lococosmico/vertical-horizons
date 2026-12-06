@@ -9,7 +9,7 @@ let activeAccountData = null;
 let activeCatalog = [];
 const CATEGORIES = [
  ['doigts','Force des doigts','Force de préhension · mesure instrumentée.'],
- ['haut','Force du haut du corps','Tirage et poussée, avec critères techniques fixes.'],
+ ['haut','Force et endurance du haut du corps','Tirage et poussée, avec critères techniques fixes.'],
  ['bas','Force et puissance des jambes','Contrôle unilatéral et impulsion.'],
  ['endurance','Endurance du tronc','Maintien de positions standardisées.'],
  ['mobilite','Mobilité','Amplitude articulaire suivie sans interprétation médicale.'],
@@ -54,10 +54,10 @@ export const TESTS = [
     "id": "tractions-strictes",
     "name": "Tractions strictes",
     "category": "haut",
-    "capacity": "Force de tirage du haut du corps",
+    "capacity": "Endurance de force de tirage du haut du corps",
     "unit": "répétitions",
-    "status": "Test cité dans la revue systématique de 2025 · endurance de tirage",
-    "level": "Association et fiabilité rapportées · mesure générale, moins spécifique que doigts",
+    "status": "Tractions citées dans une revue systématique escalade 2025 · niveau dépendant",
+    "level": "Fiabilité rapportée et discrimination de certains niveaux · pas de seuil universel",
     "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
     "equipment": "Barre fixe stable.",
     "protocol": [
@@ -80,7 +80,7 @@ export const TESTS = [
       "Barre avec poignées spécifiques",
       "Autre installation"
     ],
-    "transfer": "La revue systématique publiée en décembre 2025 rapporte que les tractions distinguent plusieurs niveaux d’escalade et qu’elles sont associées au niveau dans certains groupes. Elles restent une mesure générale de tirage/endurance, moins spécifique qu’une mesure de force sur prise.",
+    "transfer": "La revue Faggian et al. (2025) rapporte que le nombre de tractions peut distinguer certains niveaux de grimpeurs et présente une bonne fiabilité dans plusieurs groupes. Cette variante mesure surtout l’endurance de force de tirage; elle ne constitue pas une mesure isolée de force maximale.",
     "caution": "La prise, l’amplitude, le tempo et les critères changent le résultat. Garder la même technique. Arrêter en cas de douleur."
   },
   {
