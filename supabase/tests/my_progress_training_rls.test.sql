@@ -86,7 +86,7 @@ select is((select count(*) from public.training_coach_observations),0::bigint,'o
 select is((select count(*) from public.training_safety_competency_observations where competency_id='indoor-second'),0::bigint,'general observation consent revocation blocks Safety reads even when a competency permission remains active');
 select throws_ok($$insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-second','2026-11-03','observed',2,'General consent revoked.')$$,'42501',null,'general observation consent revocation blocks Safety writes');
 select is((select count(*) from public.training_test_results),1::bigint,'observation revocation leaves result access independent');
-select throws_ok($insert into public.training_coach_observations(user_id,coach_id,observed_on,domain,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','2026-11-02','technique','forbidden')$,'42501',null,'observation revocation blocks subsequent writes');
+select throws_ok($$insert into public.training_coach_observations(user_id,coach_id,observed_on,domain,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','2026-11-02','technique','forbidden')$$,'42501',null,'observation revocation blocks subsequent writes');
 reset role;
 
 set local role authenticated;
@@ -102,7 +102,7 @@ select is((select count(*) from public.training_test_results),0::bigint,'all coa
 select is((select count(*) from public.coaching_sessions),0::bigint,'coach appointment reads stop after relationship revocation');
 select is((select count(*) from public.training_safety_competency_observations),0::bigint,'revoked coaching relationship blocks Safety observation reads');
 select throws_ok($$insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-second','2026-11-04','observed',2,'Relationship revoked.')$$,'42501',null,'revoked coaching relationship blocks Safety observation writes');
-select throws_ok($insert into public.coach_notes(student_id,coach_id,note) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','forbidden')$,'42501',null,'coach note writes stop after relationship revocation');
+select throws_ok($$insert into public.coach_notes(student_id,coach_id,note) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','forbidden')$$,'42501',null,'coach note writes stop after relationship revocation');
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
