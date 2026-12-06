@@ -238,6 +238,7 @@ try {
   for (const [id, value] of Object.entries(mentalValues)) {
     await page.locator(`#tr-mental-form input[name="mental-${id}"][value="${value}"]`).check();
   }
+  await page.locator('#tr-mental-form .tr-advanced-fields summary').click();
   await page.locator('#tr-mental-form [name="strength"]').fill('Je retrouve mon attention après un essai.');
   await page.locator('#tr-mental-form [name="growth"]').fill('Travailler la confiance en tête.');
   await page.locator('#tr-mental-form [name="note"]').fill('QA automatisée sans données réelles.');
