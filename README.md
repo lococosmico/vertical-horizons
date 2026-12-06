@@ -50,7 +50,12 @@ El entrenamiento se almacena en `training_exercises` ligado a una actividad tipo
 
 ## Entornos My Progress (TEST / PRODUCTION)
 
-El proyecto Supabase disponible es exclusivamente de pruebas: `rstclmqbwvyezlmyhqxb` (`https://rstclmqbwvyezlmyhqxb.supabase.co`, Zurich). La web pública `verticalhorizons.ch` no debe usarlo. No existe aún proyecto de producción. Las páginas públicas actuales y su bundle seguro no se han conectado.
+Hay dos proyectos Supabase independientes en la región de Zúrich (`eu-central-2`):
+
+- **TEST:** `rstclmqbwvyezlmyhqxb` — `https://rstclmqbwvyezlmyhqxb.supabase.co`. Solo pruebas; nunca usar datos reales.
+- **PRODUCTION:** `khrzxyvkxhqagwxqxnqp` — `https://khrzxyvkxhqagwxqxnqp.supabase.co`. Proyecto nuevo del plan Free, sin datos de prueba importados.
+
+El frontend público de producción debe compilarse exclusivamente con la URL y la publishable key del proyecto PRODUCTION. Las claves publishable/anon están diseñadas para el navegador; las claves secret/service-role no deben aparecer nunca en el frontend.
 
 ### Build y ejecución TEST local
 
@@ -83,9 +88,11 @@ El archivo `app.test.js` está excluido por `.gitignore`. No subirlo a Git, no c
 
 La prueba de navegador de CI utiliza un usuario sintético y respuestas Supabase simuladas en memoria. Verifica las interacciones de Physical, Mental, Technical & Safety, el guardado de datos y la independencia de consentimientos, pero no realiza escrituras en el proyecto Supabase remoto ni sustituye la prueba manual con dos cuentas reales, RLS y revocación.
 
-### Build PRODUCTION (preparado, no activado)
+### Build PRODUCTION
 
-Cuando exista un proyecto de producción distinto, completar `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`. Luego `npm run build:app:production` o `npm run build:production` para compilar también CSS. El build falla mientras falte configuración y rechaza explícitamente la referencia TEST. No hay fallback a TEST ni despliegue automático. Revisar el bundle y el destino de publicación antes de cualquier publicación. No publicar un build TEST ni copiar `app.test.js` al sitio público.
+La workflow `.github/workflows/my-progress-production-build.yml` compila el bundle de navegador con la configuración exclusiva del proyecto PRODUCTION, comprueba que no contiene la referencia TEST ni un valor de clave secreta y prepara `my-progress/assets/app.js` más `css/site.css`. La publishable key es pública por diseño. El artefacto TEST (`app.test.js`) nunca se copia al sitio público.
+
+Para compilación local, usar un archivo local ignorado por Git `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`, y ejecutar `npm run build:production`. No reutilizar la URL, el bundle ni las cuentas de TEST.
 
 ### Auth y callbacks del proyecto TEST
 
@@ -99,9 +106,14 @@ Las tres funciones comparten allowlist CORS de coincidencia exacta. Cada entorno
 
 Las funciones también requieren `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` desde secretos gestionados en el servidor Supabase. Nunca ponerlos en archivos del frontend. `delete-activity` y `delete-photo` conservan `verify_jwt=true`. `delete-account` conserva `verify_jwt=false` porque permite completar la recuperación tras borrar Auth; valida por sí misma JWT, identidad, reautenticación reciente y el token aleatorio de recuperación.
 
-### Pendiente para crear producción
+### Pendiente antes de abrir registros públicos
 
-Crear un proyecto independiente, elegir región y registrar su Project Reference; establecer Auth URL/callbacks y SMTP de producción; definir su allowlist CORS HTTPS; configurar secretos por entorno; aplicar y verificar migraciones y RLS en ese proyecto; obtener publishable key de producción; probar Auth, Storage y funciones con cuentas separadas; configurar un pipeline de publicación que construya explícitamente PRODUCTION y nunca reutilice artefactos TEST. Nada de esta lista se ejecuta en esta fase.
+- Configurar en Supabase PRODUCTION la Site URL `https://verticalhorizons.ch` y las Redirect URLs exactas `https://verticalhorizons.ch/my-progress/app.html`, `https://verticalhorizons.ch/my-progress/reset.html` y `https://verticalhorizons.ch/my-progress/login.html`.
+- Mantener Email signup y Confirm email activados, Secure password change y mínimo 10 caracteres.
+- Configurar un proveedor SMTP propio. El SMTP integrado de Supabase solo entrega a miembros del equipo del proyecto y no es apto para confirmar cuentas de cualquier visitante ni para recuperación pública.
+- Crear la cuenta de instructor en PRODUCTION y provisionarla explícitamente en `coach_admins` después de que el usuario la confirme. No se copian identidades de TEST.
+- Completar pruebas reales de registro/confirmación, inicio/cierre de sesión, recuperación, almacenamiento privado, borrado de actividad/cuenta y permisos de coach con dos cuentas independientes.
+- Fusionar el PR de revisión con `main` solo tras terminar las comprobaciones y tener SMTP/Auth configurados. GitHub Pages publica desde el sitio principal; no usar TEST en ese dominio.
 ## Privacidad, exportación y borrado
 
 - La exportación genera JSON paginado en el navegador; comprueba conteos, duplicados y hace una segunda lectura de verificación antes de descargar. Incluye correo y datos pertinentes de Auth, eventos legales, datos propios y archivos de fotos codificados en base64 con checksum SHA-256, pero no tokens ni notas privadas del coach. No es una instantánea transaccional única.
@@ -115,15 +127,14 @@ Debe revisarse legalmente la información de privacidad, finalidades, plazos de 
 
 ## Límites conocidos y pruebas pendientes
 
-- Aún no hay proyecto Supabase ni configuración real: las pantallas y consultas no se han ejecutado contra base de datos.
-- No se ha ejecutado la migración con Postgres/Supabase ni se ha hecho una revisión automatizada con dos cuentas. Las garantías RLS deben verificarse en el proyecto final antes de producción.
-- No hay sistema de auditoría inmutable, librería de ejercicios compartida, fotos de perfil, filtros avanzados por grado/fecha/sector, vista semanal, flujo de sesiones coach independientes, ni gestión de notificaciones/email de solicitud.
-- La recuperación y confirmación dependen de configurar correo y URLs de retorno en Supabase.
-- Las funciones de borrado requieren `SUPABASE_SERVICE_ROLE_KEY` solo en secretos de Supabase y aún deben desplegarse y probarse.
-- La aceptación de documentos posteriores se exige en la interfaz y las políticas RLS comprueban las versiones actuales antes de permitir lecturas/escrituras privadas ordinarias. Los documentos pendientes y los propios eventos de aceptación siguen disponibles para completar el flujo.
-- La planificación de sesión se realiza como actividad planificada; no hay integración con calendarios externos.
-- Los archivos se borran al eliminar una actividad desde la interfaz; al borrar la cuenta los limpia la Edge Function. No habilitar nuevos buckets públicos.
-- Los trabajos de eliminación de cuenta deben tener una política operativa de retención/limpieza. Las copias de seguridad del proveedor siguen su propio plazo y no desaparecen en el momento del borrado.
+- El proyecto PRODUCTION está creado y las nueve migraciones están aplicadas. Tiene 24 tablas públicas con RLS activado, bucket de fotos privado, 8 tests físicos y 26 competencias Safety. No se ha importado ningún usuario ni dato de TEST.
+- Las tres Edge Functions de borrado están desplegadas en PRODUCTION; aún falta verificar invocaciones reales de extremo a extremo desde el dominio web.
+- Auth y SMTP no están todavía configurados para registro público: no abrir los registros hasta completar URL/callbacks y proveedor SMTP.
+- La cuenta de coach debe crearse directamente en PRODUCTION y añadirse a `coach_admins`; el alta de coach en TEST no se traslada.
+- La prueba de integración automatizada con dos cuentas reales, recuperación por correo, almacenamiento y revocación de permisos queda pendiente.
+- No hay sistema de auditoría inmutable, librería de ejercicios compartida, fotos de perfil, filtros avanzados por grado/fecha/sector, vista semanal ni integración con calendarios externos.
+- Los archivos se borran al eliminar una actividad desde la interfaz; al borrar la cuenta los limpia la Edge Function. El bucket de fotos es privado.
+- Los trabajos de eliminación de cuenta deben tener una política operativa de retención/limpieza. El plan Free no incluye copias de seguridad descargables; revisar las limitaciones del proveedor antes de guardar datos de mayor sensibilidad.
 
 ## Hardening, CSP y validación
 
@@ -131,4 +142,4 @@ La guía de aceptación, exportación, borrados, límites de backups y la polít
 
 ## Hosting y costes
 
-GitHub Pages puede seguir sirviendo el frontend estático según la cuenta y sus límites. Supabase publica un nivel Free de **0 USD/mes**, con cuotas y pausa de proyectos inactivos, y un nivel Pro desde **25 USD/mes**, con copias diarias de siete días. El almacenamiento Free publicado es 1 GB. SMTP de producción, dominio/servicios opcionales, copias adicionales y exceso de uso pueden añadir coste. Revisar los precios antes de lanzamiento: [Supabase Pricing](https://supabase.com/pricing). No se ha elegido ni creado un proyecto, y esta implementación no ha generado gastos de hosting.
+My Progress PRODUCTION está en el plan Supabase Free: **0 USD/mes**. Los límites publicados incluyen 500 MB de base de datos, 1 GB de almacenamiento, 5 GB de egress y 50 000 MAU; el plan permite como máximo dos proyectos activos gratuitos por organización y puede pausar proyectos con actividad insuficiente durante siete días. No incluye copias de seguridad descargables. La entrega de correo a visitantes requiere un proveedor SMTP propio, que puede tener condiciones o costes independientes. GitHub Pages sigue alojando los archivos estáticos. Consultar las [cuotas y el precio vigente de Supabase](https://supabase.com/pricing) antes de aumentar el uso.
