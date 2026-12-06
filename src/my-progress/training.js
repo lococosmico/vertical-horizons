@@ -22,8 +22,8 @@ export const TESTS = [
     "category": "doigts",
     "capacity": "Force maximale de préhension",
     "unit": "kg",
-    "status": "Test spécifique escalade · fiabilité et validité étudiées",
-    "level": "Données chez grimpeurs · protocole et matériel à contrôler",
+    "status": "Méthode MIFS étudiée en escalade · adaptation VH à standardiser",
+    "level": "Preuves sur certains protocoles MIFS · configuration VH non validée",
     "source": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
     "equipment": "Réglette fixe de 20–23 mm et capteur de force ou système de poulie étalonné.",
     "protocol": [
@@ -55,8 +55,8 @@ export const TESTS = [
     "category": "haut",
     "capacity": "Force de tirage du haut du corps",
     "unit": "répétitions",
-    "status": "Test utilisé en recherche escalade · fiabilité rapportée",
-    "level": "Mesure générale · moins spécifique que la force des doigts",
+    "status": "Test cité en revue systématique · force du haut du corps",
+    "level": "Domaine documenté · protocole, amplitude et critères à standardiser",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8931302/",
     "equipment": "Barre fixe stable.",
     "protocol": [
