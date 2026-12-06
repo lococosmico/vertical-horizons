@@ -7,7 +7,10 @@ const file = await stat(bundlePath);
 const required = [
   'https://rstclmqbwvyezlmyhqxb.supabase.co',
   'Comprendre sa progression',
-  'Force isométrique des doigts',
+  'doigts-isometriques',
+  'training_test_protocol_versions',
+  'training_test_results',
+  'training_self_assessments',
   'vh-mental-checkin-1.0',
   'vh-safety-self-assessment-1.0',
 ];
