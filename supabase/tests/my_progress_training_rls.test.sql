@@ -1,7 +1,7 @@
 -- Integration checks for `supabase test db`; runs only against the local test DB.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(39);
 
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
@@ -92,7 +92,28 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select is((select count(*) from public.training_test_results),1::bigint,'unrelated sharing revocations do not hide private owner data');
+reset role;
+delete from public.legal_acceptances where user_id='10000000-0000-4000-8000-000000000001' and document_type='privacy';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+select is((select count(*) from public.training_safety_competency_observations),0::bigint,'owner cannot read Safety history without current legal acceptance');
+reset role;
+insert into public.legal_acceptances(user_id,document_type,document_version,acceptance_type,context)
+select '10000000-0000-4000-8000-000000000001',document_type,version,'renewal','web_renewal'
+from public.legal_documents where document_type='privacy';
 update public.training_data_consents set allow_coach_observations=true where user_id='10000000-0000-4000-8000-000000000001';
+reset role;
+delete from public.legal_acceptances where user_id='10000000-0000-4000-8000-000000000003' and document_type='privacy';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
+select is((select count(*) from public.training_safety_competency_observations),0::bigint,'coach cannot read Safety observations without current legal acceptance');
+select throws_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-second','2026-11-03','observed',2,'Coach legal acceptance missing.')$,'42501',null,'coach cannot insert Safety observations without current legal acceptance');
+reset role;
+insert into public.legal_acceptances(user_id,document_type,document_version,acceptance_type,context)
+select '10000000-0000-4000-8000-000000000003',document_type,version,'renewal','web_renewal'
+from public.legal_documents where document_type='privacy';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select public.revoke_coach_access();
 reset role;
 set local role authenticated;
