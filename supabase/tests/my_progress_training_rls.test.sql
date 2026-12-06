@@ -107,7 +107,7 @@ delete from public.legal_acceptances where user_id='10000000-0000-4000-8000-0000
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
 select is((select count(*) from public.training_safety_competency_observations),0::bigint,'coach cannot read Safety observations without current legal acceptance');
-select throws_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-second','2026-11-03','observed',2,'Coach legal acceptance missing.')$,'42501',null,'coach cannot insert Safety observations without current legal acceptance');
+select throws_ok($$insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-second','2026-11-03','observed',2,'Coach legal acceptance missing.')$$,'42501',null,'coach cannot insert Safety observations without current legal acceptance');
 reset role;
 insert into public.legal_acceptances(user_id,document_type,document_version,acceptance_type,context)
 select '10000000-0000-4000-8000-000000000003',document_type,version,'renewal','web_renewal'
