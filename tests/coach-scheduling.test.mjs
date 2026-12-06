@@ -16,5 +16,5 @@ test('coach scheduling controls have a mobile layout',async()=>{
   const css=await readFile(new URL('../my-progress/my-progress.css',import.meta.url),'utf8');
   assert.match(css,/\.coach-time-grid\{display:grid;grid-template-columns:1fr 1fr 1fr/);
   assert.match(css,/\.coach-time-grid\{grid-template-columns:1fr 1fr\}/);
-  assert.match(css,/\.coach-time-grid\{grid-template-columns:1fr\}/);
+  assert.match(css,/\.coach-time-grid(?:,\.coach-quick-form \.form-grid)?\{grid-template-columns:1fr\}/);
 });
