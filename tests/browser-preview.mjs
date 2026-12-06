@@ -186,10 +186,10 @@ let serverAddress;
 try {
   await new Promise((resolvePromise, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolvePromise);
+    server.listen(8000, resolvePromise);
   });
   serverAddress = server.address();
-  const origin = `http://127.0.0.1:${serverAddress.port}`;
+  const origin = 'http://localhost:8000';
   const page = await browser.newPage({ viewport:{ width:1440, height:1100 } });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -198,7 +198,7 @@ try {
     localStorage.setItem(key, JSON.stringify(session));
   }, { key:authStorageKey, session:fakeSession });
 
-  await page.goto(`${origin}/my-progress/app.html`, { waitUntil:'networkidle' });
+  await page.goto(`${origin}/my-progress/app.html?vh-env=test`, { waitUntil:'networkidle' });
   await page.locator('.private-sidebar button[data-view="training"]').click();
   await page.locator('.tr-hero h1').waitFor({ state:'visible' });
   assert.match(await page.locator('.tr-hero h1').innerText(), /Comprendre sa progression/);
@@ -253,7 +253,11 @@ try {
 
   // Privacy: each permission is independent and disabled by default.
   await page.locator('[data-tr-view="training-privacy"]').click();
+  const consentResponse = page.waitForResponse(response =>
+    response.url().includes('/rest/v1/training_data_consents') &&
+    response.request().method() === 'POST');
   await page.locator('[data-tr-share="results"]').check();
+  await consentResponse;
   await page.locator('[data-tr-share="results"]').waitFor({ state:'visible' });
   const consent = database.training_data_consents.find(item => item.user_id === userId);
   assert.equal(consent.share_test_results, true);
