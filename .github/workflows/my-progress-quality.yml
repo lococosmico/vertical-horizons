@@ -24,3 +24,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check:app
+      - name: Audit the uploaded source archive for credentials
+        run: python scripts/audit-source-archive.py
