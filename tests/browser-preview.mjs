@@ -220,8 +220,8 @@ try {
   await page.locator('#tr-result-form [name="date"]').fill('2026-12-06');
   await page.locator('#tr-result-form [name="side"]').selectOption('Gauche');
   await page.locator('#tr-result-form [name="bodyweight"]').fill('70');
-  await page.locator('#tr-result-form [name="conditions"]').selectOption('Réglette 20 mm · demi-arquée · bras à 90°');
-  await page.locator('#tr-result-form [name="equipment"]').selectOption('Capteur de force étalonné');
+  await page.locator('#tr-result-form [name="conditions"]').selectOption('Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s');
+  await page.locator('#tr-result-form [name="equipment"]').selectOption('Système de poulie et contrepoids étalonnés');
   await page.locator('#tr-result-form .tr-advanced-fields summary').click();
   await page.locator('#tr-result-form [name="notes"]').fill('Essai QA browser');
   await page.locator('#tr-result-form button[type="submit"]').click();
