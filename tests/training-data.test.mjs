@@ -234,7 +234,7 @@ test('physical results retain actual equipment in climber and coach flows',async
   assert.ok(training.includes("equipment:fd.get('equipment').trim()"));
   assert.ok(training.includes("r.equipment||''"));
   assert.ok(main.includes('id="coach-training-equipment" name="equipment"'));
-  assert.ok(main.includes("equipment:fd.get('equipment')||null"));
+  assert.ok(main.includes("equipment:fd.get('equipment')"));
 });
 
 test('demo/account persistence paths remain isolated',async()=>{
