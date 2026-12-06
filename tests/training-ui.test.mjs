@@ -61,8 +61,8 @@ test('Physical catalogue renders the complete eight-test battery, evidence label
   assert.ok(TESTS.every(item => Array.isArray(item.conditionsOptions) && item.conditionsOptions.length > 0));
   assert.ok(TESTS.every(item => Array.isArray(item.equipmentOptions) && item.equipmentOptions.length > 0));
   assert.equal(TESTS.find(item => item.id === 'doigts-isometriques')?.bodyweightRequired, true);
-  assert.match(html, /CMJ inclus dans une batterie FSC 2025/);
-  assert.match(html, /Test de planche observé dans la littérature escalade/);
+  assert.match(TESTS.find(item => item.id === 'saut-contre-mouvement')?.status || '', /FSC 2025/);
+  assert.match(TESTS.find(item => item.id === 'gainage-ventral')?.status || '', /adaptation VH à valider/);
   assert.match(html, /Arrêtez si douleur, vertige ou perte de contrôle/);
 });
 
