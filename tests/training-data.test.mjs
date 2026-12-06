@@ -140,6 +140,16 @@ test('account data adapter refuses non-TEST builds before making a request',()=>
   assert.match(output,/Production guard passed/);
 });
 
+test('physical results retain actual equipment in climber and coach flows',async()=>{
+  const training=await readFile(new URL('../src/my-progress/training.js',import.meta.url),'utf8');
+  const main=await readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8');
+  assert.ok(training.includes('name="equipment" maxlength="1000" required'));
+  assert.ok(training.includes("equipment:fd.get('equipment').trim()"));
+  assert.ok(training.includes("r.equipment||''"));
+  assert.ok(main.includes('name="equipment" maxlength="1000" required'));
+  assert.ok(main.includes("equipment:fd.get('equipment').trim()"));
+});
+
 test('demo/account persistence paths remain isolated',async()=>{
   const source=await readFile(new URL('../src/my-progress/training.js',import.meta.url),'utf8');
   const adapter=await readFile(new URL('../src/my-progress/training-data.js',import.meta.url),'utf8');
