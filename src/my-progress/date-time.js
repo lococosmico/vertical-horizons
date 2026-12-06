@@ -50,3 +50,24 @@ export function toZurichIso(value) {
   if (candidates.length > 1) throw new ZurichDateTimeError('ZURICH_AMBIGUOUS_TIME');
   return new Date(candidates[0]).toISOString();
 }
+
+export function zurichEndLocal(dateValue, timeValue, durationMinutes) {
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateValue || ''));
+  const timeMatch = /^(\d{2}):(\d{2})$/.exec(String(timeValue || ''));
+  const duration = Number(durationMinutes);
+  if (!dateMatch || !timeMatch || !Number.isInteger(duration) || duration <= 0 || duration > 1440) {
+    throw new TypeError('Invalid Zurich local session date, time or duration');
+  }
+  const [year, month, day] = dateMatch.slice(1).map(Number);
+  const [hour, minute] = timeMatch.slice(1).map(Number);
+  const start = new Date(Date.UTC(year, month - 1, day, hour, minute));
+  if (start.getUTCFullYear() !== year || start.getUTCMonth() + 1 !== month || start.getUTCDate() !== day || hour > 23 || minute > 59) {
+    throw new TypeError('Invalid Zurich local session date or time');
+  }
+  const end = new Date(start.getTime() + duration * 60 * 1000);
+  const pad = value => String(value).padStart(2, '0');
+  return {
+    local: end.getUTCFullYear() + '-' + pad(end.getUTCMonth() + 1) + '-' + pad(end.getUTCDate()) + 'T' + pad(end.getUTCHours()) + ':' + pad(end.getUTCMinutes()),
+    time: pad(end.getUTCHours()) + ':' + pad(end.getUTCMinutes()),
+  };
+}

@@ -1,6 +1,6 @@
-import { loadTrainingAccount, insertTrainingResult, updateTrainingResult, deleteTrainingResult, insertSelfAssessment, updateSelfAssessment, deleteSelfAssessment, saveTrainingConsent, trainingErrorMessage, TrainingDataError } from './training-data.js';
+import { loadTrainingAccount, insertTrainingResult, updateTrainingResult, deleteTrainingResult, insertSelfAssessment, updateSelfAssessment, deleteSelfAssessment, saveTrainingConsent, saveSafetyCompetencyPermission, trainingErrorMessage, TrainingDataError } from './training-data.js';
 import { supabaseEnvironment } from './client.js';
-import { zurichDateInput } from './date-time.js';
+import { toZurichIso, zurichDateInput } from './date-time.js';
 
 const KEY = 'vh.my-progress.training-demo.v1';
 let activeStorageKey = KEY;
@@ -8,15 +8,271 @@ let activeMode = 'account';
 let activeAccountData = null;
 let activeCatalog = [];
 const CATEGORIES = [
-  ['doigts', 'Force des doigts', 'Précision, placement et force sur les prises.'],
-  ['haut', 'Force du haut du corps', 'Tirage et maintien, dans un protocole reproductible.'],
-  ['mobilite', 'Mobilité', 'Amplitude observée, sans interprétation médicale.'],
+ ['doigts','Force des doigts','Force de préhension · mesure instrumentée.'],
+ ['haut','Force et endurance du haut du corps','Tirage et poussée, avec critères techniques fixes.'],
+ ['bas','Force et puissance des jambes','Contrôle unilatéral et impulsion.'],
+ ['endurance','Endurance du tronc','Maintien de positions standardisées.'],
+ ['mobilite','Mobilité','Amplitude articulaire suivie sans interprétation médicale.'],
 ];
 
 export const TESTS = [
-  { id:'doigts-isometriques', name:'Force isométrique des doigts', category:'doigts', capacity:'Force maximale', status:'Recherche disponible · protocole à standardiser', level:'Usage de suivi documenté', evidence:'La littérature rapporte une fiabilité élevée pour certaines mesures isométriques standardisées chez des grimpeurs. Cela ne valide pas automatiquement chaque configuration.', source:'https://pubmed.ncbi.nlm.nih.gov/32149883/', equipment:'Réglette standardisée, capteur de force ou système de poulie sécurisé, chronomètre.', protocol:['Évaluation réservée aux grimpeurs expérimentés, sans douleur ni blessure récente.','Consigner la profondeur et la forme de la prise, la préhension, l’angle du coude, le côté et la position.','Après un échauffement progressif adapté, réaliser jusqu’à 3 efforts courts et contrôlés, avec récupération suffisante; noter le protocole exact et la meilleure mesure.','Arrêter dès qu’une douleur apparaît. Ne pas effectuer de suspension maximale sur une réglette sans encadrement compétent.'], unit:'kg', version:'VH exploratoire 1.0', caution:'Les procédures publiées varient. Cette fiche est un cadre de consignation, pas une prescription ni un barème. Faire valider le protocole par un professionnel avant de comparer les séances.' },
-  { id:'tractions-strictes', name:'Tractions strictes', category:'haut', capacity:'Force de tirage', status:'Évaluation de terrain · à valider', level:'Exploratoire', source:null, equipment:'Barre fixe adaptée, chronomètre facultatif.', protocol:['Noter la prise, l’écartement des mains et les règles de répétition utilisées.','Commencer bras tendus et réaliser uniquement des répétitions contrôlées, sans balancement; noter le nombre valide.','Interrompre en cas de douleur ou perte de contrôle. Consigner toute assistance.'], unit:'répétitions', version:'VH exploratoire 1.0', caution:'La variante, l’amplitude et les critères changent le résultat. Vertical Horizons n’a pas validé ce protocole ni établi de normes.' },
-  { id:'fente-cheville', name:'Fente genou-au-mur', category:'mobilite', capacity:'Dorsiflexion de cheville en charge', status:'Protocole de mobilité général · usage escalade indirect', level:'Fiabilité étudiée, transfert limité', source:'https://pubmed.ncbi.nlm.nih.gov/23997389/', equipment:'Mur, mètre ruban ou repère au sol.', protocol:['Pied nu ou chaussé: garder le talon au sol et le pied orienté vers le mur. Noter la condition choisie.','Avancer le genou vers le mur dans l’axe du pied, sans douleur et sans décoller le talon.','Consigner la distance maximale entre gros orteil et mur, pour chaque côté, avec la même méthode lors des répétitions.'], unit:'cm', version:'VH exploratoire 1.0', caution:'La fiabilité de mesures de dorsiflexion en charge a été étudiée, mais la mesure ne diagnostique rien et ne prédit pas la performance en escalade.' },
+  {
+    "id": "doigts-isometriques",
+    "name": "Force isométrique des doigts",
+    "category": "doigts",
+    "capacity": "Charge totale maximale soutenue en prise pendant 5 secondes",
+    "unit": "kg",
+    "status": "Test MIFS étudié chez les grimpeurs · protocole de référence à conserver",
+    "level": "Fiabilité test-retest élevée et association modérée au niveau dans l’étude",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/41103490/",
+    "equipment": "Réglette de 20 mm, système de poulie/contrepoids étalonné et chronomètre.",
+    "protocol": [
+      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Faire un échauffement progressif.",
+      "Fixer une réglette de 20 mm, une préhension demi-arquée et une prise unilatérale. Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé de 5 secondes.",
+      "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
+      "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "trackBodyweight": true,
+    "step": "0.1",
+    "conditionsOptions": [
+      "Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s",
+      "Autre profondeur ou position (hors protocole de référence, à préciser en remarque)"
+    ],
+    "equipmentOptions": [
+      "Système de poulie et contrepoids étalonnés",
+      "Système de charge / décharge calibré",
+      "Autre dispositif (à préciser en remarque)"
+    ],
+    "transfer": "Le protocole MIFS de Torr et al. (prise unilatérale de 20 mm, maintien de 5 s avec charge ajoutée ou assistance par poulie) a présenté une fiabilité test-retest élevée et une association modérée avec le niveau chez des grimpeurs intermédiaires à haut niveau. Cela valide le protocole étudié, pas toutes les variantes ni un score universel.",
+    "caution": "Test exigeant pour les doigts, réservé aux grimpeurs expérimentés et sans douleur. Le résultat est une charge selon le montage, pas une force directement comparable entre appareils. Respecter l'échauffement, le maintien de 5 s, la prise et la récupération. Arrêter si douleur.",
+    "bodyweightRequired": true
+  },
+  {
+    "id": "tractions-strictes",
+    "name": "Tractions strictes",
+    "category": "haut",
+    "capacity": "Endurance de force de tirage du haut du corps",
+    "unit": "répétitions",
+    "status": "Tractions citées dans une revue systématique escalade 2025 · niveau dépendant",
+    "level": "Fiabilité rapportée et discrimination de certains niveaux · pas de seuil universel",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
+    "equipment": "Barre fixe stable.",
+    "protocol": [
+      "Définir et conserver la prise et l’amplitude.",
+      "Départ bras tendus; menton au-dessus de la barre sans élan ni balancement.",
+      "Compter les répétitions propres, arrêter dès que l’amplitude ou le contrôle n’est plus respecté.",
+      "Noter le poids corporel et l’assistance éventuelle."
+    ],
+    "version": "VH battery 1.0",
+    "trackBodyweight": true,
+    "step": "1",
+    "maxValue": 100,
+    "conditionsOptions": [
+      "Pronation · largeur épaules · amplitude complète",
+      "Supination · largeur épaules · amplitude complète",
+      "Autre prise ou amplitude (préciser)"
+    ],
+    "equipmentOptions": [
+      "Barre fixe standard",
+      "Barre avec poignées spécifiques",
+      "Autre installation"
+    ],
+    "transfer": "La revue Faggian et al. (2025) rapporte que le nombre de tractions peut distinguer certains niveaux de grimpeurs et présente une bonne fiabilité dans plusieurs groupes. Cette variante mesure surtout l’endurance de force de tirage; elle ne constitue pas une mesure isolée de force maximale.",
+    "caution": "La prise, l’amplitude, le tempo et les critères changent le résultat. Garder la même technique. Arrêter en cas de douleur."
+  },
+  {
+    "id": "pompes-strictes",
+    "name": "Pompes strictes",
+    "category": "haut",
+    "capacity": "Endurance de poussée du haut du corps",
+    "unit": "répétitions",
+    "status": "Proposition VH · transfert à l’escalade non établi",
+    "level": "Standardisation proposée · pas de norme de performance",
+    "source": null,
+    "equipment": "Sol stable et repère de profondeur fixe.",
+    "protocol": [
+      "Définir largeur des mains, position des pieds et profondeur.",
+      "Garder tête-tronc-bassin alignés et toucher le repère sans douleur.",
+      "Revenir bras tendus; compter seulement les répétitions répondant aux critères.",
+      "Arrêter dès que la position ou l’amplitude n’est plus maintenue."
+    ],
+    "version": "VH battery 1.0",
+    "step": "1",
+    "maxValue": 150,
+    "conditionsOptions": [
+      "Mains largeur épaules · poitrine au repère fixe",
+      "Mains plus larges · poitrine au repère fixe",
+      "Pompes inclinées · hauteur d’appui à consigner"
+    ],
+    "equipmentOptions": [
+      "Sol et repère de profondeur",
+      "Banc / support incliné",
+      "Autre installation"
+    ],
+    "transfer": "Proposition descriptive de poussée et de suivi individuel. Aucune validité prédictive pour l’escalade n’est revendiquée.",
+    "caution": "Proposition VH non validée pour l’escalade. La profondeur, l’inclinaison, la largeur des mains et le tempo changent le résultat; garder la même variante."
+  },
+  {
+    "id": "squat-une-jambe",
+    "name": "Squat unilatéral vers une cible",
+    "category": "bas",
+    "capacity": "Contrôle et endurance de force unilatérale des jambes",
+    "unit": "répétitions valides / 5",
+    "status": "Proposition VH · transfert à l’escalade non établi",
+    "level": "Standardisation proposée · pas de score clinique",
+    "source": null,
+    "equipment": "Banc ou cible de hauteur constante.",
+    "protocol": [
+      "Choisir et mesurer une hauteur de cible sans douleur.",
+      "Faire jusqu’à 5 répétitions par jambe, sans aide des mains.",
+      "Valider si la cible est touchée de façon contrôlée, pied stable et équilibre conservé.",
+      "Arrêter en cas de douleur ou de perte d’équilibre; consigner gauche et droite séparément."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "step": "1",
+    "maxValue": 5,
+    "conditionsOptions": [
+      "Cible fixe · bras devant · 5 répétitions",
+      "Cible fixe · mains sur les hanches",
+      "Variante adaptée (préciser)"
+    ],
+    "equipmentOptions": [
+      "Banc / box stable",
+      "Chaise stable avec hauteur mesurée",
+      "Autre cible stable"
+    ],
+    "transfer": "Les tests de membres inférieurs apparaissent dans la littérature d’escalade, mais les données de fiabilité et de validité restent insuffisantes. Ceci est une proposition de suivi, pas un indicateur de niveau.",
+    "caution": "Proposition VH descriptive. Hauteur, équilibre, chaussures et amplitude constants. Aucun diagnostic. Arrêter en cas de douleur."
+  },
+  {
+    "id": "saut-contre-mouvement",
+    "name": "Saut vertical avec contre-mouvement",
+    "category": "bas",
+    "capacity": "Puissance des membres inférieurs",
+    "unit": "cm",
+    "status": "CMJ inclus dans une batterie FSC 2025 pour l’escalade de vitesse · interprétation spécifique",
+    "level": "Étudié pour la puissance en vitesse · ne pas généraliser au bloc ou à la difficulté",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
+    "equipment": "Tapis de saut, plateforme ou méthode de mesure documentée.",
+    "protocol": [
+      "Conserver surface, dispositif et méthode de calcul.",
+      "Standardiser les bras (mains sur les hanches recommandées), réaliser un saut maximal après contre-mouvement.",
+      "Faire jusqu’à 3 essais avec récupération; retenir le meilleur valide.",
+      "Noter la méthode de mesure; arrêter en cas de douleur ou d’instabilité à la réception."
+    ],
+    "version": "VH battery 1.0",
+    "step": "0.1",
+    "maxValue": 100,
+    "conditionsOptions": [
+      "Mains sur les hanches · contre-mouvement",
+      "Mains libres · contre-mouvement",
+      "Autre protocole (préciser)"
+    ],
+    "equipmentOptions": [
+      "Tapis de saut",
+      "Plateforme de force",
+      "Méthode vidéo documentée"
+    ],
+    "transfer": "La revue Faggian et al. (2025) inclut le CMJ dans sa proposition de batterie FSC pour mesurer la puissance musculaire spécifique à la vitesse. Cela ne valide pas le CMJ comme prédicteur de performance en bloc ou en difficulté. Les conditions et le dispositif restent à standardiser.",
+    "caution": "Matériel, technique et bras influencent la mesure. Aucun seuil ni barème VH. Comparer uniquement une méthode identique."
+  },
+  {
+    "id": "gainage-ventral",
+    "name": "Gainage ventral",
+    "category": "endurance",
+    "capacity": "Endurance isométrique du tronc en position ventrale",
+    "unit": "secondes",
+    "status": "Test de planche observé dans la littérature escalade · adaptation VH à valider",
+    "level": "Signal limité selon le niveau · protocole VH non validé",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
+    "equipment": "Tapis de sol et chronomètre.",
+    "protocol": [
+      "Avant-bras et pieds au sol, coudes sous épaules, corps aligné.",
+      "Démarrer lorsque la position est stabilisée.",
+      "Arrêter lorsque le bassin ou l’alignement ne sont plus maintenus ou si douleur.",
+      "Garder la même variante et appliquer une limite de 120 secondes."
+    ],
+    "version": "VH battery 1.0",
+    "step": "1",
+    "maxValue": 120,
+    "conditionsOptions": [
+      "Avant-bras · appui pieds · ligne neutre",
+      "Variante genoux au sol",
+      "Autre variante (préciser)"
+    ],
+    "equipmentOptions": [
+      "Tapis de sol",
+      "Sol stable sans tapis"
+    ],
+    "transfer": "Une revue de 2025 rapporte que le temps de maintien en planche distinguait certains groupes de grimpeurs de bas niveau et intermédiaires, sans démontrer une relation universelle à la performance. La variante VH de 120 secondes reste une proposition de suivi à valider.",
+    "caution": "La littérature rapporte un signal discriminant limité entre niveaux bas et intermédiaires, pas une mesure générale du niveau. La variante VH et le plafond de 120 s restent à valider. Le critère d’arrêt et la technique influencent fortement le résultat. Arrêter en cas de douleur."
+  },
+  {
+    "id": "gainage-lateral",
+    "name": "Gainage latéral",
+    "category": "endurance",
+    "capacity": "Endurance isométrique latérale du tronc",
+    "unit": "secondes",
+    "status": "Proposition VH · mesure de suivi bilatérale",
+    "level": "Données générales limitées · transfert escalade non établi",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/35064915/",
+    "equipment": "Tapis de sol et chronomètre.",
+    "protocol": [
+      "Avant-bras au sol, coude sous épaule; jambes tendues ou variante choisie.",
+      "Aligner tête, tronc et bassin; démarrer une fois stable.",
+      "Arrêter dès que l’alignement est perdu ou en cas de douleur; limite de 90 secondes.",
+      "Mesurer séparément les deux côtés, dans les mêmes conditions."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "step": "1",
+    "maxValue": 90,
+    "conditionsOptions": [
+      "Jambes tendues · pieds empilés",
+      "Jambes tendues · pieds décalés",
+      "Genoux fléchis · variante adaptée"
+    ],
+    "equipmentOptions": [
+      "Tapis de sol",
+      "Sol stable sans tapis"
+    ],
+    "transfer": "Certaines variantes de side bridge ont des données de fiabilité modérées en population générale. Le lien avec la performance en escalade n’est pas établi.",
+    "caution": "Proposition VH. Comparer le même côté et la même variante. Les différences gauche/droite ne sont pas un diagnostic. Arrêter en cas de douleur."
+  },
+  {
+    "id": "fente-cheville",
+    "name": "Fente genou-au-mur",
+    "category": "mobilite",
+    "capacity": "Dorsiflexion de cheville en charge",
+    "unit": "cm",
+    "status": "Protocole de mobilité général · transfert à l’escalade limité",
+    "level": "Fiabilité étudiée en mobilité générale",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/23997389/",
+    "equipment": "Mur et règle ou repère au sol.",
+    "protocol": [
+      "Choisir pied nu ou chaussé et conserver la condition.",
+      "Garder le talon au sol et avancer le genou dans l’axe sans douleur.",
+      "Mesurer gros orteil–mur séparément gauche/droite.",
+      "Utiliser le même repère et la même méthode à chaque répétition."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "step": "0.1",
+    "conditionsOptions": [
+      "Pied nu · genou dans l’axe · talon au sol",
+      "Chaussures · genou dans l’axe · talon au sol"
+    ],
+    "equipmentOptions": [
+      "Mur et règle graduée",
+      "Repère au sol / mètre ruban"
+    ],
+    "transfer": "Renseigne la mobilité de cheville en charge. Transfert à la performance en escalade non établi.",
+    "caution": "Ne pose pas de diagnostic et ne prédit pas la performance. Chaussage, placement du pied et méthode changent le résultat."
+  }
 ];
 activeCatalog = TESTS;
 
@@ -35,6 +291,63 @@ function load(){if(activeMode==='account')return activeAccountData||blank();try{
 function save(data){if(activeMode==='account')throw new Error('Use the Supabase training repository for account data.');localStorage.setItem(activeStorageKey,JSON.stringify(data));}
 const average = values => values.length ? (values.reduce((a,b)=>a+b,0)/values.length).toFixed(1) : '—';
 
+const MENTAL_ITEMS = [
+  { id:'confidence', label:'Confiance perçue', prompt:'Je me sens capable de gérer les difficultés adaptées à mon niveau.' },
+  { id:'focus', label:'Concentration', prompt:'Je parviens à maintenir mon attention sur les informations utiles pendant l’ascension.' },
+  { id:'apprehension', label:'Gestion de l’appréhension', prompt:'Je reconnais mon appréhension et prends mes décisions sans précipitation.' },
+  { id:'pressure', label:'Gestion de la pression', prompt:'Sous pression, je conserve la capacité de choisir une action adaptée.' },
+  { id:'recovery', label:'Récupération mentale', prompt:'Après un essai difficile, je retrouve un état propice à la suite.' },
+];
+export const SAFETY_GROUPS = [
+  { id:'indoor', title:'Escalade en salle', context:'Moulinette et voies équipées en structure artificielle', skills:[
+    ['indoor-second','Escalader en moulinette / de second'],
+    ['indoor-belay-second','Assurer un grimpeur en moulinette'],
+    ['indoor-lead','Escalader de premier'],
+    ['indoor-belay-lead','Assurer un premier de cordée'],
+    ['indoor-checks','Effectuer le contrôle mutuel et communiquer'],
+    ['indoor-fall','Gérer l’assurage et les situations de chute dans un cadre adapté'],
+  ]},
+  { id:'outdoor', title:'Escalade sportive extérieure', context:'Voies équipées sur rocher', skills:[
+    ['outdoor-second','Escalader de second en falaise'],
+    ['outdoor-lead','Escalader de premier en falaise'],
+    ['outdoor-belay','Assurer un premier en falaise'],
+    ['outdoor-rope','Gérer le clippage et la corde selon la voie'],
+    ['outdoor-anchor','Effectuer les manœuvres de haut de voie adaptées au site'],
+    ['outdoor-risk','Évaluer l’équipement, l’environnement et les conditions'],
+  ]},
+  { id:'multipitch', title:'Voies longues / grandes voies', context:'Progression en plusieurs longueurs et gestion des relais', skills:[
+    ['multi-rope','Organiser et gérer les cordes'],
+    ['multi-anchor','Construire et contrôler un relais adapté'],
+    ['multi-belay','Assurer depuis un relais'],
+    ['multi-changeover','Gérer les transitions entre longueurs'],
+    ['multi-rappel','Préparer et effectuer une descente en rappel'],
+    ['multi-retreat','Évaluer une retraite et gérer les imprévus'],
+  ]},
+  { id:'trad', title:'Autoprotection / escalade traditionnelle', context:'Protections amovibles et choix des placements', skills:[
+    ['trad-equipment','Identifier et choisir les protections adaptées'],
+    ['trad-placement','Placer et évaluer des protections amovibles'],
+    ['trad-anchor','Construire et contrôler un relais sur protections'],
+    ['trad-risk','Évaluer la qualité du rocher et les conséquences d’une protection'],
+  ]},
+  { id:'boulder', title:'Bloc', context:'Salle et extérieur', skills:[
+    ['boulder-landing','Identifier les zones de réception et les risques'],
+    ['boulder-mats','Placer et ajuster les tapis / crash pads'],
+    ['boulder-spotting','Assurer une parade adaptée lorsque nécessaire'],
+    ['boulder-fall','Adopter une réception et une conduite de chute adaptées au contexte'],
+  ]},
+];
+const SAFETY_LEVELS = [
+  ['not_assessed','Non évalué'],
+  ['1','1 · Connaît les principes'],
+  ['2','2 · Réalise avec supervision'],
+  ['3','3 · Autonome en situations habituelles'],
+  ['4','4 · S’adapte à des situations complexes'],
+];
+const MENTAL_VERSION = 'vh-mental-checkin-1.0';
+const SAFETY_VERSION = 'vh-safety-self-assessment-1.0';
+const latestAssessment = (data, version) => data.reflections.filter(item=>item.questionnaireVersion===version).slice().sort((a,b)=>b.date.localeCompare(a.date))[0] || null;
+
+
 function badge(text,kind='') { return `<span class="tr-badge ${kind}">${esc(text)}</span>`; }
 function chart(values,label){
   if(values.length<2)return `<div class="tr-chart-empty">Deux évaluations comparables ou plus permettront d’afficher une évolution.</div>`;
@@ -42,28 +355,155 @@ function chart(values,label){
   const pts=values.map((v,i)=>`${30+i*260/(values.length-1)},${110-(Number(v.value)-min)*78/range}`).join(' ');
   return `<div class="tr-chart-wrap"><svg viewBox="0 0 300 132" role="img" aria-label="${esc(label)}"><path d="M30 14V110H290" fill="none" stroke="#c9cec5" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#d58c55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${values.map((v,i)=>`<circle cx="${30+i*260/(values.length-1)}" cy="${110-(Number(v.value)-min)*78/range}" r="4" fill="#203c35"><title>${esc(dateLabel(v.date))}: ${esc(v.value)} ${esc(v.unit||'')}</title></circle>`).join('')}</svg><p class="tr-chart-caption">${esc(label)} · ${esc(values[0].unit||'')} · protocole identique requis</p></div>`;
 }
-function testCard(test){return `<article class="tr-test-card"><div class="tr-card-top">${badge(test.level,'sage')}<span class="tr-card-mark" aria-hidden="true">↗</span></div><p class="tr-overline">${esc(CATEGORIES.find(x=>x[0]===test.category)?.[1]||'Évaluation')}</p><h3>${esc(test.name)}</h3><p>${esc(test.capacity)}</p><button class="tr-text-button" data-tr-action="test-detail" data-id="${test.id}">Voir le protocole <span aria-hidden="true">→</span></button></article>`;}
-function renderOverview(data){
- const latest=data.results.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
- return `<section class="tr-hero"><div><p class="tr-overline">ENTRAÎNEMENT · VOTRE ESPACE</p><h1>Construire une progression<br><em>qui vous ressemble.</em></h1><p>Évaluez, prenez du recul, observez ce qui change. Vos décisions restent les vôtres, avec votre professeur si vous le souhaitez.</p><button class="tr-primary" data-tr-action="goto-tests">Découvrir les tests <span>↗</span></button></div><div class="tr-hero-art" aria-hidden="true"><div class="tr-sun"></div><div class="tr-ridge ridge-back"></div><div class="tr-ridge ridge-front"></div><span class="tr-art-label">PRENDRE DE LA HAUTEUR</span></div></section>
- <div class="tr-notice"><span class="tr-notice-dot"></span><div><strong>${activeMode==='demo'?'Mode démonstration local':'Compte Supabase TEST'}</strong><p>${activeMode==='demo'?'Les évaluations restent dans ce navigateur. Elles ne sont ni envoyées à Supabase ni visibles par votre professeur.':'Vos résultats sont chargés depuis votre compte et protégés par les policies RLS.'}</p></div><button class="tr-text-button" data-tr-action="privacy">Confidentialité →</button></div>
- <div class="tr-section-head"><div><p class="tr-overline">POINT DE DÉPART</p><h2>Votre entraînement, en un regard</h2></div><span class="tr-muted">Aucun score global</span></div>
- <div class="tr-stats"><article><span class="tr-stat-icon">◷</span><span class="tr-stat-label">Tests enregistrés</span><strong>${data.results.length}</strong><small>${data.results.length?(activeMode==='demo'?'historique local':'dans votre compte TEST'):'À vous de commencer'}</small></article><article><span class="tr-stat-icon">◉</span><span class="tr-stat-label">Dernière auto-évaluation</span><strong>${data.reflections.length?dateLabel(data.reflections[0].date):'—'}</strong><small>${data.reflections.length?'Votre ressenti, votre regard':'Pas encore renseignée'}</small></article><article><span class="tr-stat-icon">↗</span><span class="tr-stat-label">Partage avec le coach</span><strong>${Object.values(data.sharing).some(Boolean)?'Partiel':'Privé'}</strong><small>Vous gardez le contrôle</small></article></div>
- <div class="tr-feature-grid"><article class="tr-feature tr-feature-dark"><p class="tr-overline">MESURER AVEC ATTENTION</p><h2>La progression commence par un repère.</h2><p>Choisissez un test, conservez les mêmes conditions et notez ce que vous observez.</p><button class="tr-light-button" data-tr-action="goto-tests">Explorer les tests <span>→</span></button><span class="tr-feature-number">01</span></article><article class="tr-feature tr-feature-stone"><p class="tr-overline">PRENDRE DU RECUL</p><h2>Votre ressenti fait partie du chemin.</h2><p>Une réflexion personnelle pour repérer vos points d’appui et vos envies de progression.</p><button class="tr-outline-button" data-tr-action="goto-reflection">Faire le point <span>→</span></button><span class="tr-feature-number">02</span></article></div><div class="tr-goals-link"><div><p class="tr-overline">GARDER LE CAP</p><h2>Vos objectifs restent au cœur de la progression.</h2><p>Retrouvez les objectifs et projets que vous avez déjà définis dans My Progress.</p></div><button class="tr-outline-button" data-tr-action="goto-goals">Mes objectifs <span>→</span></button></div>
- <div class="tr-section-head"><div><p class="tr-overline">DERNIERS REPÈRES</p><h2>Ce que vous avez évalué</h2></div><button class="tr-text-button" data-tr-action="goto-progress">Voir ma progression →</button></div>${latest.length?`<div class="tr-result-list">${latest.map(r=>resultRow(r)).join('')}</div>`:`<div class="tr-empty"><div class="tr-empty-icon">⌁</div><div><h3>Tout commence ici</h3><p>Vous n’avez pas encore enregistré d’évaluation. Votre historique prendra forme à votre rythme.</p></div><button class="tr-primary" data-tr-action="goto-tests">Faire un premier test</button></div>`}`;
+function renderTestChart(test,series,label){
+ if(test?.id==='doigts-isometriques'){
+  const relative=series.filter(item=>Number(item.bodyweight)>0).map(item=>({...item,value:Number(item.value)/Number(item.bodyweight)*100,unit:'% du poids corporel'}));
+  if(relative.length<2)return '<div class="tr-chart-empty">Pour afficher la courbe MIFS relative, il faut au moins deux mesures comparables avec le poids corporel renseigné.</div>';
+  return chart(relative,label+' · charge relative au poids corporel');
+ }
+ return chart(series,label);
 }
-function resultRow(r){const test=activeCatalog.find(t=>t.id===r.testId);const relative=r.unit==='kg'&&Number(r.bodyweight)>0?` · ${(Number(r.value)/Number(r.bodyweight)).toFixed(2)}× poids corporel`:`${r.bodyweight?` · poids corporel ${esc(r.bodyweight)} kg`:''}`;const managed=r.enteredBySelf!==false;return `<article class="tr-result-row"><span class="tr-result-icon">${test?.category==='mobilite'?'◌':'⌁'}</span><div><strong>${esc(test?.name||'Test')}</strong><small>${dateLabel(r.date)} · ${esc(r.protocolLabel||test?.version||'')} · ${managed?'Saisi par vous':'Saisi par le professeur'}${relative}</small></div><b>${esc(r.value)} <small>${esc(r.unit)}</small></b>${managed?`<span class="tr-row-actions"><button data-tr-edit-result="${esc(r.id)}" aria-label="Modifier le résultat">Modifier</button><button data-tr-delete-result="${esc(r.id)}" aria-label="Supprimer le résultat">Supprimer</button></span>`:''}</article>`;}
-function renderTests(data){return `<div class="tr-page-intro"><p class="tr-overline">ÉVALUATIONS PHYSIQUES</p><h1>Des repères, pas des verdicts.</h1><p>Chaque résultat dépend du protocole et des conditions. Choisissez une évaluation que vous pouvez reproduire sereinement.</p><div class="tr-callout">Les tests maximaux des doigts ne conviennent pas à tout le monde. En cas de doute, de douleur ou de blessure, ne les réalisez pas et demandez conseil à un professionnel.</div></div><div class="tr-filter-row"><span>${activeCatalog.length} fiches · protocoles versionnés</span><select id="tr-filter" aria-label="Filtrer par capacité"><option value="">Toutes les capacités</option>${CATEGORIES.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></div>${CATEGORIES.map(([id,name,desc])=>`<section class="tr-category" data-tr-category="${id}"><div class="tr-section-head"><div><p class="tr-overline">CAPACITÉ</p><h2>${name}</h2><p>${desc}</p></div>${badge(`${activeCatalog.filter(t=>t.category===id).length} fiches`)}</div><div class="tr-test-grid">${activeCatalog.filter(t=>t.category===id).map(testCard).join('')}</div></section>`).join('')}<p class="tr-footnote">Aucun barème ni score de performance n’est fourni. Sources et limites sont indiquées sur chaque fiche.</p>${testDetail(data.selectedTest)}${resultDialog(data.selectedTest)}</section>`;}
-function testDetail(id){if(!id)return '';const t=activeCatalog.find(x=>x.id===id);if(!t)return '';return `<dialog class="tr-dialog" id="tr-detail"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">${esc(t.capacity)}</p><h2>${esc(t.name)}</h2>${badge(t.level,'sage')}<p class="tr-dialog-status">${esc(t.status)}</p><div class="tr-detail-grid"><div><h3>Matériel</h3><p>${esc(t.equipment)}</p><h3>Protocole · ${esc(t.version)}</h3><ol>${t.protocol.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><h3>Précautions & limites</h3><p>${esc(t.caution)}</p></div><aside><span class="tr-overline">À CONSIGNER</span><strong>${esc(t.unit)}</strong><p>Conditions, matériel et variante choisis. Gardez la même configuration pour suivre une évolution.</p>${t.source?`<a href="${t.source}" target="_blank" rel="noopener noreferrer">Étude de référence ↗</a>`:'<span>Source scientifique à vérifier avant toute affirmation de validité.</span>'}<button class="tr-primary" data-tr-action="record" data-id="${t.id}">Enregistrer un résultat</button></aside></div></dialog>`;}
-function resultDialog(id,existing=null){if(!id)return '';const t=activeCatalog.find(x=>x.id===id);if(!t)return '';const val=(key)=>esc(existing?.[key]??'');return `<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">${existing?'MODIFIER LE REPÈRE':'NOUVEAU REPÈRE'} · ${esc(existing?.protocolLabel||t.version)}</p><h2>${esc(t.name)}</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="${t.id}"><input type="hidden" name="protocolVersion" value="${esc(existing?.protocolLabel||t.version)}"><input type="hidden" name="resultUnit" value="${esc(existing?.unit||t.unit)}"><input type="hidden" name="id" value="${val('id')}"><label>Résultat (${esc(t.unit)})<input name="value" type="number" min="0" step="any" value="${val('value')}" required inputmode="decimal"></label><label>Date<input name="date" type="date" value="${val('date')||today()}" required></label><label>Côté évalué<select name="side"><option value="" ${!existing?.side?'selected':''}>Sans objet</option><option ${existing?.side==='Gauche'?'selected':''}>Gauche</option><option ${existing?.side==='Droit'?'selected':''}>Droit</option><option ${existing?.side==='Bilatéral'?'selected':''}>Bilatéral</option></select></label><label>Poids corporel (kg), si pertinent<input name="bodyweight" type="number" min="20" max="300" step="0.1" value="${val('bodyweight')}" inputmode="decimal"></label><label>Essai<input name="attempt" type="number" min="1" max="20" value="${existing?.attempt||1}" required></label><label class="tr-wide">Conditions, matériel et configuration<textarea name="conditions" maxlength="600" required placeholder="Ex. profondeur de prise, préhension, angle…">${val('conditions')}</textarea></label><label class="tr-wide">Observations<textarea name="notes" maxlength="600" placeholder="Comment vous êtes-vous senti·e ?">${val('notes')}</textarea></label><p class="tr-form-note">${activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte TEST, protégé par les policies RLS.'} Les comparaisons ne sont utiles que si le protocole reste identique.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">${existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte TEST'}</button></form></dialog>`;}
-function renderReflection(data){const ordered=data.reflections.slice().sort((a,b)=>b.date.localeCompare(a.date)),last=ordered[0];return `<div class="tr-page-intro"><p class="tr-overline">AUTO-ÉVALUATION</p><h1>Comment vous sentez-vous<br><em>dans votre pratique ?</em></h1><p>Un temps de réflexion rapide, guidé par votre propre perception. Répétez-le quand cela vous semble utile.</p><div class="tr-callout">Questions de réflexion créées pour ce module. Elles ne sont pas psychométriquement validées, ne constituent pas un diagnostic et ne mesurent pas une valeur objective.</div></div><form id="tr-reflection-form" class="tr-reflection-form"><input type="hidden" name="id"><div class="tr-form-top"><div><span class="tr-overline">NOUVELLE ÉVALUATION</span><h2>Votre regard, aujourd’hui</h2></div><label>Date<input name="date" type="date" value="${today()}" required></label></div><p class="tr-scale-hint">Pour chaque phrase, choisissez une note de 1 (pas du tout en ce moment) à 5 (tout à fait en ce moment). Il n’y a pas de bonne réponse.</p>${Object.entries(DIMENSIONS).map(([group,items])=>`<fieldset class="tr-dimension"><legend><span>${group}</span><small>${items.length} repères</small></legend>${items.map((item,i)=>`<div class="tr-rating"><span>${item}</span><div role="radiogroup" aria-label="${group} : ${item}">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${group}-${i}" value="${n}" ${last?.scores?.[`${group}-${i}`]===n?'checked':''} required><span>${n}</span></label>`).join('')}</div></div>`).join('')}</fieldset>`).join('')}<div class="tr-form-grid"><label>Un point d’appui que je remarque<textarea name="strength" maxlength="500" placeholder="Une sensation, une habitude, un progrès…"></textarea></label><label>Un aspect que j’aimerais explorer<textarea name="growth" maxlength="500" placeholder="Une envie ou une question pour la suite…"></textarea></label><label class="tr-wide">Une note pour moi-même<textarea name="note" maxlength="700"></textarea></label></div><div class="tr-form-error" id="tr-reflection-error" role="alert"></div><button class="tr-primary" type="submit">Enregistrer mon auto-évaluation</button></form>${data.reflections.length?`<section class="tr-history"><div class="tr-section-head"><div><p class="tr-overline">VOTRE HISTORIQUE</p><h2>Vos évaluations précédentes</h2></div></div>${ordered.map((r,i)=>`<article class="tr-reflection-row"><div><strong>${dateLabel(r.date)}</strong><small>${i===0?'La plus récente':'Auto-évaluation personnelle'}</small></div><div class="tr-score-chips">${Object.keys(DIMENSIONS).map(k=>`<span>${k.slice(0,3)} <b>${average(Object.entries(r.scores).filter(([key])=>key.startsWith(k+'-')).map(([,v])=>v))}/5</b></span>`).join('')}</div><span class="tr-row-actions"><button data-tr-edit-reflection="${esc(r.id)}">Modifier</button><button data-tr-delete-reflection="${esc(r.id)}">Supprimer</button></span></article>`).join('')}</section>`:''}`;}
+
+
+function renderMentalRadar(assessment) {
+  if (!assessment) return '<div class="tr-chart-empty">Votre profil mental apparaîtra après votre première auto-évaluation.</div>';
+  const count = MENTAL_ITEMS.length, cx = 145, cy = 128, radius = 82;
+  const point = (index, value) => {
+    const angle = (-Math.PI/2) + index * Math.PI*2/count;
+    const r = radius * Math.max(0,Math.min(5,Number(value)||0)) / 5;
+    return [cx + Math.cos(angle)*r, cy + Math.sin(angle)*r];
+  };
+  const ring = level => MENTAL_ITEMS.map((_,i)=>{const p=point(i,level);return p.join(',');}).join(' ');
+  const values = MENTAL_ITEMS.map(item=>Number(assessment.scores?.['mental-'+item.id]||0));
+  const polygon = values.map((value,i)=>point(i,value).join(',')).join(' ');
+  const axes = MENTAL_ITEMS.map((item,i)=>{const p=point(i,5);return '<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" class="tr-radar-axis"/>';}).join('');
+  const rings = [1,2,3,4,5].map(level=>'<polygon points="'+ring(level)+'" class="tr-radar-ring"/>').join('');
+  const dots = values.map((value,i)=>{const p=point(i,value);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" class="tr-radar-dot"><title>'+esc(MENTAL_ITEMS[i].label)+': '+value+'/5</title></circle>';}).join('');
+  return '<div class="tr-radar-layout"><svg class="tr-radar" viewBox="0 0 290 256" role="img" aria-label="Profil personnel de cinq facteurs psychologiques, échelle de 1 à 5">'+rings+axes+'<polygon points="'+polygon+'" class="tr-radar-profile"/>'+dots+'</svg><div class="tr-radar-legend">'+MENTAL_ITEMS.map((item,i)=>'<div><span>'+esc(item.label)+'</span><b>'+values[i]+'/5</b></div>').join('')+'</div></div><p class="tr-footnote">Auto-évaluation personnelle sur 5 · outil de réflexion VH non validé psychométriquement · dernière saisie : '+dateLabel(assessment.date)+'.</p>';
+}
+function renderPillarCard(icon,number,title,description,meta,action,label) {
+  return '<article class="tr-pillar-card"><div class="tr-pillar-top"><span class="tr-pillar-icon" aria-hidden="true">'+icon+'</span><span class="tr-pillar-number">'+number+'</span></div><p class="tr-overline">'+esc(label)+'</p><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p><div class="tr-pillar-meta">'+esc(meta)+'</div><button class="tr-outline-button" data-tr-action="'+action+'">Explorer <span aria-hidden="true">→</span></button></article>';
+}
+
+function resultRow(item){
+ const test=activeCatalog.find(candidate=>candidate.id===item.testId);
+ const side=item.side?' · '+esc(item.side):'';
+ const bodyweight=item.bodyweight?' · '+esc(item.bodyweight)+' kg':'';
+ const conditions=item.conditions?' · '+esc(item.conditions):'';
+ const equipment=item.equipment?' · '+esc(item.equipment):'';
+ return '<article class="tr-result-row"><span class="tr-result-icon" aria-hidden="true">⌁</span><div><strong>'+esc(test?.name||'Test physique')+'</strong><small>'+dateLabel(item.date)+' · '+esc(item.protocolLabel||'')+side+bodyweight+'</small><small>'+conditions+equipment+'</small></div><b>'+esc(item.value)+' <small>'+esc(item.unit||'')+'</small></b></article>';
+}
+function renderPhysicalOverview(data){
+ const total=activeCatalog.length||8,completed=new Set(data.results.map(item=>item.testId)).size,groups=new Map();
+ for(const item of data.results){
+  const key=JSON.stringify([item.testId,item.protocolLabel,item.side||'',item.conditions||'',item.equipment||'',item.unit]);
+  groups.set(key,[...(groups.get(key)||[]),item]);
+ }
+ const series=[...groups.values()].filter(items=>items.length>=2).map(items=>items.slice().sort((a,b)=>a.date.localeCompare(b.date)));
+ series.sort((a,b)=>b[b.length-1].date.localeCompare(a[a.length-1].date));
+ const chosen=series[0]||[],test=chosen.length?activeCatalog.find(item=>item.id===chosen[0].testId):null;
+ const progress=Math.min(100,Math.round(completed/Math.max(1,total)*100));
+ return '<section class="tr-physical-highlight"><div class="tr-physical-highlight-head"><div><p class="tr-overline">BATTERIE PHYSIQUE · VERTICAL HORIZONS</p><h2>8 repères pour suivre les capacités physiques</h2><p>Des mesures séparées, répétables et interprétées avec prudence. Aucun score global.</p></div><div class="tr-battery-count"><strong>'+completed+'<small> / '+total+'</small></strong><span>tests renseignés</span></div></div><div class="tr-battery-progress" role="progressbar" aria-label="Tests physiques renseignés" aria-valuenow="'+completed+'" aria-valuemin="0" aria-valuemax="'+total+'"><span style="width:'+progress+'%"></span></div><div class="tr-physical-highlight-bottom"><div class="tr-physical-chart"><p class="tr-overline">'+(chosen.length?esc(test?.name||'Évolution physique'):'ÉVOLUTION PHYSIQUE')+'</p>'+(chosen.length?renderTestChart(test,chosen.slice(-6),test?.name||'Mesure physique'):'<div class="tr-chart-empty">Deux mesures strictement comparables sont nécessaires pour afficher une courbe. Les résultats de tests différents ne sont jamais fusionnés.</div>')+'</div><div class="tr-physical-actions"><button class="tr-primary" data-tr-action="goto-physical">Ouvrir les 8 tests →</button><button class="tr-outline-button" data-tr-action="goto-progress">Voir mon historique ↗</button><p class="tr-footnote">'+data.results.length+' résultat(s) sauvegardé(s) · '+series.length+' série(s) comparable(s)</p></div></div></section>';
+}
+function renderOverview(data){
+ const mental=latestAssessment(data,MENTAL_VERSION),safety=latestAssessment(data,SAFETY_VERSION);
+ const evaluatedSafety=safety?Object.values(safety.scores||{}).filter(value=>value!=='not_assessed'&&value!==''&&value!==null).length:0;
+ const totalSafety=SAFETY_GROUPS.reduce((sum,group)=>sum+group.skills.length,0);
+ const latest=data.results.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+ return '<section class="tr-hero"><div><p class="tr-overline">VERTICAL HORIZONS · CLIMBING PROFILE</p><h1>Comprendre sa progression<br><em>dans toutes ses dimensions.</em></h1><p>Un tableau de bord pour relier tests physiques, ressenti personnel et compétences techniques, sans mélanger leurs échelles.</p><div class="tr-hero-actions"><button class="tr-primary" data-tr-action="goto-physical">Commencer les tests ↗</button><button class="tr-hero-link" data-tr-action="goto-progress">Voir l’évolution</button></div></div><div class="tr-hero-art" aria-hidden="true"><div class="tr-sun"></div><div class="tr-ridge ridge-back"></div><div class="tr-ridge ridge-front"></div><span class="tr-art-label">CLIMBING PROFILE</span></div></section><div class="tr-notice"><span class="tr-notice-dot"></span><div><strong>'+(activeMode==='demo'?'Mode démonstration local':'Compte Supabase TEST')+'</strong><p>'+(activeMode==='demo'?'Les données restent dans ce navigateur.':'Vos résultats sont privés dans votre compte. Le partage avec un instructeur dépend de vos autorisations.')+'</p></div><button class="tr-text-button" data-tr-action="privacy">Confidentialité →</button></div>'+renderPhysicalOverview(data)+'<div class="tr-section-head"><div><p class="tr-overline">CLIMBING PROFILE</p><h2>Trois dimensions complémentaires</h2><p class="tr-muted">Aucun score global : chaque domaine possède ses propres méthodes et échelles.</p></div></div><div class="tr-pillar-grid">'+renderPillarCard('◈','01','Physical','Force, puissance, endurance et mobilité.',data.results.length+' résultat(s) enregistré(s)','goto-physical','8 tests & mesures')+renderPillarCard('◎','02','Mental','Confiance perçue, concentration et gestion de la pression.',mental?'Dernière auto-évaluation · '+dateLabel(mental.date):'Aucune auto-évaluation','goto-mental','Repères personnels')+renderPillarCard('◇','03','Technical & Safety','Compétences par contexte : salle, falaise, grandes voies, trad et bloc.',evaluatedSafety+' / '+totalSafety+' compétences renseignées','goto-safety','Carte des compétences')+'</div><div class="tr-overview-columns"><section class="tr-overview-panel"><div class="tr-section-head"><div><p class="tr-overline">MENTAL · PROFIL PERSONNEL</p><h2>Votre dernier repère</h2></div><button class="tr-text-button" data-tr-action="goto-mental">Évaluer →</button></div>'+renderMentalRadar(mental)+'</section><section class="tr-overview-panel"><div class="tr-section-head"><div><p class="tr-overline">DONNÉES & PARTAGE</p><h2>Votre espace personnel</h2></div></div><div class="tr-stats tr-stats-compact"><article><span class="tr-stat-label">Tests physiques</span><strong>'+data.results.length+'</strong><small>Résultats enregistrés</small></article><article><span class="tr-stat-label">Auto-évaluations</span><strong>'+data.reflections.filter(item=>item.questionnaireVersion===MENTAL_VERSION).length+'</strong><small>Repères mentaux</small></article><article><span class="tr-stat-label">Partage</span><strong>'+(Object.values(data.sharing).some(Boolean)?'Actif':'Privé')+'</strong><small>Autorisations séparées</small></article></div><p class="tr-footnote">Vous gardez le contrôle de vos données. Un instructeur ne voit que les catégories que vous avez explicitement choisi de partager.</p></section></div><div class="tr-goals-link"><div><p class="tr-overline">GARDER LE CAP</p><h2>Relier l’évaluation aux objectifs.</h2><p>Transformez vos observations en priorités de travail et retrouvez vos objectifs existants dans My Progress.</p></div><button class="tr-outline-button" data-tr-action="goto-goals">Mes objectifs →</button></div><div class="tr-section-head"><div><p class="tr-overline">DERNIERS REPÈRES</p><h2>Mesures physiques récentes</h2></div><button class="tr-text-button" data-tr-action="goto-progress">Voir l’évolution →</button></div>'+(latest.length?'<div class="tr-result-list">'+latest.map(resultRow).join('')+'</div>':'<div class="tr-empty"><div class="tr-empty-icon">⌁</div><div><h3>Tout commence ici</h3><p>Ajoutez un premier test reproductible pour construire votre historique physique.</p></div><button class="tr-primary" data-tr-action="goto-physical">Voir les tests</button></div>');
+}
+function testCard(test){
+ const proposed=/proposition|exploratoire|adaptation VH à valider/i.test(test.status||'');
+ return '<article class="tr-test-card '+(proposed?'tr-test-card-proposal':'')+'"><div class="tr-card-top">'+badge(test.level,'sage')+'<span class="tr-card-mark">'+(proposed?'VH':'↗')+'</span></div><p class="tr-overline">'+esc(CATEGORIES.find(x=>x[0]===test.category)?.[1]||'Évaluation')+'</p><h3>'+esc(test.name)+'</h3><p>'+esc(test.capacity)+'</p><span class="tr-evidence-tag '+(proposed?'is-proposal':'')+'">'+(proposed?'PROPOSITION VH':'ÉTAT DES CONNAISSANCES')+'</span><button class="tr-primary tr-test-open" data-tr-action="test-detail" data-id="'+test.id+'">Protocole & résultat →</button></article>';
+}
+function renderTests(data){
+ const count=activeCatalog.length;
+ return '<div class="tr-page-intro tr-tests-intro"><p class="tr-overline">BATTERIE PHYSIQUE · 01 / 03</p><h1>Mesurer. Comparer.<br><em>Comprendre, sans surinterpréter.</em></h1><p>Huit repères pour suivre la force des doigts, le haut du corps, les jambes, le tronc et la mobilité. Les résultats restent individuels et dépendants du protocole.</p><div class="tr-tests-intro-meta"><strong>'+count+' tests</strong><span>Protocoles versionnés</span><span>Pas de score global</span></div></div><div class="tr-callout"><strong>Précaution :</strong> ces évaluations ne sont pas un bilan médical. Ne testez pas une zone douloureuse ou récemment blessée. Les tests maximaux, notamment des doigts, demandent une familiarité technique et un encadrement compétent. Arrêtez si douleur, vertige ou perte de contrôle.</div><div class="tr-filter-row"><span>'+count+' fiches · choisir un test pour consulter le protocole</span><select id="tr-filter" aria-label="Filtrer par capacité"><option value="">Toutes les capacités</option>'+CATEGORIES.map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')+'</select></div>'+CATEGORIES.map(([id,name,desc])=>'<section class="tr-category" data-tr-category="'+id+'"><div class="tr-section-head"><div><p class="tr-overline">CAPACITÉ</p><h2>'+name+'</h2><p>'+desc+'</p></div>'+badge(activeCatalog.filter(t=>t.category===id).length+' '+(activeCatalog.filter(t=>t.category===id).length===1?'test':'tests'))+'</div><div class="tr-test-grid">'+activeCatalog.filter(t=>t.category===id).map(testCard).join('')+'</div></section>').join('')+'<p class="tr-footnote">Les tests marqués « Proposition VH » sont des mesures de suivi standardisées proposées par Vertical Horizons. Leur fiabilité dans ce protocole et leur transfert à la performance en escalade ne sont pas établis. Ils ne servent ni à classer les grimpeurs ni à produire un score global.</p>'+testDetail(data.selectedTest)+resultDialog(data.selectedTest)+'</section>';
+}
+function testDetail(id){
+ if(!id)return '';
+ const t=activeCatalog.find(x=>x.id===id);if(!t)return '';
+ const proposed=/proposition|exploratoire|adaptation VH à valider/i.test(t.status||'');
+ return '<dialog class="tr-dialog" id="tr-detail"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">'+esc(t.capacity)+'</p><h2>'+esc(t.name)+'</h2>'+badge(t.level,'sage')+'<p class="tr-dialog-status">'+esc(t.status)+'</p><div class="tr-detail-grid"><div><h3>Matériel</h3><p>'+esc(t.equipment)+'</p><h3>Protocole · '+esc(t.version)+'</h3><ol>'+t.protocol.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><h3>Transfert à l’escalade</h3><p>'+esc(t.transfer||(proposed?'Transfert à la performance en escalade non établi.':'Les résultats dépendent de la discipline, du niveau et du protocole; aucune conclusion individuelle ne peut être tirée d’une seule mesure.'))+'</p><h3>Précautions & limites</h3><p>'+esc(t.caution)+'</p></div><aside><span class="tr-overline">À CONSIGNER</span><strong>'+esc(t.unit)+'</strong><p>Gardez la même configuration et le même matériel pour suivre une évolution.</p>'+(t.source?'<a href="'+t.source+'" target="_blank" rel="noopener noreferrer">Étude / revue de référence ↗</a>':'<span>Aucune étude spécifique n’est revendiquée pour cette proposition.</span>')+(t.secondarySource?'<a href="'+t.secondarySource+'" target="_blank" rel="noopener noreferrer">Revue systématique MIFS · 2025 ↗</a>':'')+'<button class="tr-primary" data-tr-action="record" data-id="'+t.id+'">Enregistrer un résultat</button></aside></div></dialog>';
+}
+function resultDialog(id,existing=null){
+ if(!id)return '';
+ const t=activeCatalog.find(x=>x.id===id);if(!t)return '';
+ const val=key=>esc(existing?.[key]??'');
+ const sideOptions=t.sideMode?'<label>Côté évalué<select name="side" required><option value="">Choisir</option><option value="Gauche" '+(existing?.side==='Gauche'?'selected':'')+'>Gauche</option><option value="Droit" '+(existing?.side==='Droit'?'selected':'')+'>Droit</option></select></label>':'';
+ const bodyweight=t.trackBodyweight?'<label>Poids corporel (kg)'+(t.bodyweightRequired?' · obligatoire':' · facultatif')+'<input name="bodyweight" type="number" min="20" max="300" step="0.1" value="'+val('bodyweight')+'" '+(t.bodyweightRequired?'required':'')+' inputmode="decimal"></label>':'';
+ const conditions=[...new Set([existing?.conditions,...(t.conditionsOptions||['Protocole standard de la fiche'])].filter(Boolean))];
+ const equipment=[...new Set([existing?.equipment,...(t.equipmentOptions||[t.equipment||'Matériel du protocole'])].filter(Boolean))];
+ return '<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">NOUVEAU REPÈRE · '+esc(existing?.protocolLabel||t.version)+'</p><h2>'+esc(t.name)+'</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="'+t.id+'"><input type="hidden" name="protocolVersion" value="'+esc(existing?.protocolLabel||t.version)+'"><input type="hidden" name="resultUnit" value="'+esc(existing?.unit||t.unit)+'"><input type="hidden" name="id" value="'+val('id')+'"><input type="hidden" name="attempt" value="'+(existing?.attempt||1)+'"><label class="tr-result-primary">Résultat · '+esc(t.unit)+'<input name="value" type="number" min="0" max="'+(t.maxValue||100000)+'" step="'+(t.step||'any')+'" value="'+val('value')+'" required inputmode="decimal" placeholder="Saisir la mesure"></label><label>Date<input name="date" type="date" value="'+(val('date')||today())+'" required></label>'+sideOptions+bodyweight+'<label class="tr-wide">Configuration réalisée<select name="conditions" required>'+conditions.map(option=>'<option value="'+esc(option)+'" '+(existing?.conditions===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><label class="tr-wide">Matériel utilisé<select name="equipment">'+equipment.map(option=>'<option value="'+esc(option)+'" '+(existing?.equipment===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><details class="tr-advanced-fields"><summary>Ajouter un commentaire ou une précision (facultatif)</summary><label>Remarque<textarea name="notes" maxlength="600" placeholder="Ex. hauteur de cible, assistance, sensations ou incident technique…">'+val('notes')+'</textarea></label></details><p class="tr-form-note">'+(activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte TEST, protégé par les policies RLS.')+' Pour comparer deux mesures, conservez la même variante, la même configuration et le même matériel.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">'+(existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte TEST')+'</button></form></dialog>';
+}
+function renderReflection(data){
+ const ordered=data.reflections.filter(r=>r.questionnaireVersion===MENTAL_VERSION).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ const last=ordered[0]||null;
+ const rows=ordered.map((r,i)=>'<article class="tr-reflection-row"><div><strong>'+dateLabel(r.date)+'</strong><small>'+ (i===0?'Dernière saisie':'Repère personnel') +'</small></div><div class="tr-score-chips">'+MENTAL_ITEMS.map(item=>'<span>'+esc(item.label.slice(0,7))+' <b>'+esc(r.scores?.['mental-'+item.id]??'—')+'/5</b></span>').join('')+'</div><span class="tr-row-actions"><button data-tr-edit-assessment="mental" data-id="'+esc(r.id)+'">Modifier</button><button data-tr-delete-assessment data-id="'+esc(r.id)+'">Supprimer</button></span></article>').join('');
+ return '<div class="tr-page-intro"><p class="tr-overline">02 · MENTAL</p><h1>Votre expérience compte.<br><em>Apprenez à l’observer.</em></h1><p>Un point de repère personnel sur la confiance, l’attention et la gestion de la pression en escalade.</p><div class="tr-callout">Cet outil de réflexion a été créé pour My Progress. Il n’est pas un questionnaire psychométrique validé, ne constitue pas un diagnostic et ne remplace pas la CAS-20 ou un accompagnement psychologique. Les instruments scientifiques seront intégrés séparément, après vérification des versions et des droits d’utilisation.</div></div><section class="tr-mental-summary"><div class="tr-section-head"><div><p class="tr-overline">VOTRE PROFIL</p><h2>Radar de perception personnelle</h2></div></div>'+renderMentalRadar(last)+'</section><form id="tr-mental-form" class="tr-reflection-form" data-assessment-version="'+MENTAL_VERSION+'"><input type="hidden" name="id"><div class="tr-form-top"><div><span class="tr-overline">NOUVELLE AUTO-ÉVALUATION</span><h2>Comment vous vous situez aujourd’hui</h2></div><label>Date<input name="date" type="date" value="'+today()+'" required></label></div><p class="tr-scale-hint">Pour chaque phrase, choisissez une valeur de 1 (pas du tout) à 5 (tout à fait). Répondez selon votre expérience récente, sans chercher la « bonne » réponse.</p>'+MENTAL_ITEMS.map(item=>'<fieldset class="tr-dimension"><legend><span>'+esc(item.label)+'</span><small>1 à 5</small></legend><p class="tr-question-prompt">'+esc(item.prompt)+'</p><div class="tr-rating"><span class="tr-scale-end">Pas du tout</span><div role="radiogroup" aria-label="'+esc(item.label)+'">'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="mental-'+item.id+'" value="'+n+'" '+(last?.scores?.['mental-'+item.id]===n?'checked':'')+' required><span>'+n+'</span></label>').join('')+'</div><span class="tr-scale-end">Tout à fait</span></div></fieldset>').join('')+'<details class="tr-advanced-fields"><summary>Ajouter des précisions personnelles (facultatif)</summary><div class="tr-form-grid"><label>Un point d’appui<textarea name="strength" maxlength="500" placeholder="Dans quelles situations vous sentez-vous à l’aise ?"></textarea></label><label>Un aspect à travailler<textarea name="growth" maxlength="500" placeholder="Quel aspect aimeriez-vous développer ?"></textarea></label><label class="tr-wide">Contexte / note personnelle<textarea name="note" maxlength="700"></textarea></label></div></details><div class="tr-form-error" id="tr-mental-error" role="alert"></div><button class="tr-primary" type="submit">Enregistrer mon repère mental</button></form>'+(rows?'<section class="tr-history"><div class="tr-section-head"><div><p class="tr-overline">HISTORIQUE</p><h2>Évaluations précédentes</h2></div></div>'+rows+'</section>':'');
+}
+
+
+function safetyPermissionStatus(permission,generalConsent,now=Date.now()){
+ if(!generalConsent)return 'Suspendu · consentement général désactivé';
+ if(!permission?.allowCoachObservation)return 'Non autorisé';
+ if(permission.expiresAt&&Date.parse(permission.expiresAt)<=now)return 'Expiré · modifiez la date pour réactiver';
+ return permission.expiresAt?'Autorisé jusqu’au '+dateLabel(permission.expiresAt):'Autorisé sans date d’expiration';
+}
+function renderSafetyPermissionControls(data){
+ if(activeMode==='demo')return '<section class="tr-safety-sharing"><div><p class="tr-overline">PARTAGE DES OBSERVATIONS</p><h2>Autorisations par compétence</h2></div><div class="tr-callout">Cette fonction nécessite un compte My Progress connecté à Supabase TEST. Le mode démonstration ne crée ni permissions ni observations fictives.</div></section>';
+ const permissions=new Map((data.safetyPermissions||[]).map(item=>[item.contextId+':'+item.competencyId,item]));
+ const generalConsent=!!data.sharing?.observations;
+ const groups=SAFETY_GROUPS.map((group,index)=>{
+  const rows=group.skills.map(([id,label])=>{
+   const key=group.id+':'+id,permission=permissions.get(key),checked=!!permission?.allowCoachObservation,expiry=permission?.expiresAt?String(permission.expiresAt).slice(0,10):'';
+   return '<article class="tr-permission-row"><div class="tr-permission-name"><strong>'+esc(label)+'</strong><small>'+esc(safetyPermissionStatus(permission,generalConsent))+'</small></div><label class="tr-permission-toggle"><input type="checkbox" data-tr-safety-permission="'+esc(key)+'" '+(checked?'checked':'')+' '+(generalConsent?'':'disabled')+'><span>Autoriser</span></label><label class="tr-permission-expiry">Date d’expiration <input type="date" data-tr-safety-expiry="'+esc(key)+'" value="'+esc(expiry)+'" '+(generalConsent?'':'disabled')+'></label></article>';
+  }).join('');
+  const count=generalConsent?group.skills.filter(([id])=>{const permission=permissions.get(group.id+':'+id);return permission?.allowCoachObservation&&(!permission.expiresAt||Date.parse(permission.expiresAt)>Date.now());}).length:0;
+  return '<details class="tr-safety-group tr-permission-group" '+(index===0?'open':'')+'><summary><span><b>'+String(index+1).padStart(2,'0')+' · '+esc(group.title)+'</b><small>'+esc(group.context)+'</small></span><span class="tr-safety-count">'+count+' / '+group.skills.length+' actives</span></summary><div class="tr-permission-list">'+rows+'</div></details>';
+ }).join('');
+ return '<section class="tr-safety-sharing"><div class="tr-section-head"><div><p class="tr-overline">PARTAGE DES OBSERVATIONS</p><h2>Choisir ce que l’instructeur peut observer</h2><p>Vous autorisez chaque compétence séparément. Une absence d’autorisation signifie aucun accès.</p></div><button class="tr-text-button" type="button" data-tr-action="privacy">Consentement général →</button></div>'+(generalConsent?'<p class="tr-permission-state is-active">Consentement général actif · seules les compétences autorisées et non expirées sont accessibles.</p>':'<div class="tr-callout">Le consentement général « Autoriser les observations du professeur » est désactivé. Vos choix individuels sont conservés, mais aucun instructeur ne peut les consulter ni ajouter une observation.</div>')+'<form id="tr-safety-permissions-form">'+groups+'<p class="tr-footnote">Sans date : autorisation sans expiration automatique. La révocation empêche les prochains accès de l’instructeur, mais ne supprime pas votre historique.</p><div class="tr-form-error" id="tr-safety-permissions-error" role="alert"></div><button class="tr-primary" type="submit" '+(generalConsent?'':'disabled')+'>Enregistrer mes autorisations</button></form></section>';
+}
+function renderSafetyObservationHistory(data){
+ const observations=(data.safetyObservations||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ if(!observations.length)return '<section class="tr-safety-observations"><div class="tr-section-head"><div><p class="tr-overline">REGARD DE L’INSTRUCTEUR</p><h2>Observations par compétence</h2></div></div><div class="tr-empty"><div class="tr-empty-icon">◇</div><div><h3>Aucune observation structurée</h3><p>Les observations apparaîtront ici lorsqu’un instructeur aura consigné une tâche autorisée. Votre autoévaluation restera indépendante.</p></div></div></section>';
+ const labels=new Map(SAFETY_GROUPS.flatMap(group=>group.skills.map(([id,label])=>[group.id+':'+id,{label,context:group.title}])));
+ const rows=observations.map(item=>{
+  const meta=labels.get(item.contextId+':'+item.competencyId)||{label:item.competencyId,context:item.contextId};
+  const observed=item.evidenceStatus==='observed';
+  return '<article class="tr-safety-observation"><div class="tr-safety-observation-top"><div><small>'+esc(meta.context)+' · '+dateLabel(item.date)+'</small><h3>'+esc(meta.label)+'</h3></div>'+badge(observed?'Niveau observé · '+item.observedLevel+'/4':'Éléments insuffisants',observed?'sage':'')+'</div>'+(item.setting?'<p class="tr-observation-setting">Situation · '+esc(item.setting)+'</p>':'')+'<p>'+esc(item.observation)+'</p>'+(item.nextFocus?'<small>Prochain point de travail · '+esc(item.nextFocus)+'</small>':'')+'<small class="tr-observation-author">Observation enregistrée par un instructeur autorisé</small></article>';
+ }).join('');
+ return '<section class="tr-safety-observations"><div class="tr-section-head"><div><p class="tr-overline">REGARD DE L’INSTRUCTEUR</p><h2>Observations par compétence</h2><p>Éléments observés en situation · distincts de votre autoévaluation.</p></div>'+badge(observations.length+' observation(s)')+'</div><div class="tr-safety-observation-list">'+rows+'</div><p class="tr-footnote">Les niveaux sont contextuels et descriptifs. Ils ne constituent ni une certification, ni une qualification, ni une autorisation d’encadrer.</p></section>';
+}
+
+function renderSafety(data){
+ const ordered=data.reflections.filter(r=>r.questionnaireVersion===SAFETY_VERSION).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ const last=ordered[0]||null;
+ const assessed=last?Object.values(last.scores||{}).filter(value=>value!=='not_assessed'&&value!==''&&value!==null).length:0;
+ const total=SAFETY_GROUPS.reduce((sum,group)=>sum+group.skills.length,0);
+ const groupMarkup=SAFETY_GROUPS.map((group,index)=>'<details class="tr-safety-group" '+(index===0?'open':'')+'><summary><span><b>'+String(index+1).padStart(2,'0')+' · '+esc(group.title)+'</b><small>'+esc(group.context)+'</small></span><span class="tr-safety-count">'+group.skills.filter(([id])=>last?.scores?.['safety-'+id]&&last.scores['safety-'+id]!=='not_assessed').length+' / '+group.skills.length+'</span></summary><div class="tr-safety-skills">'+group.skills.map(([id,label])=>'<label class="tr-safety-skill"><span>'+esc(label)+'</span><select name="safety-'+id+'" aria-label="'+esc(label)+'">'+SAFETY_LEVELS.map(([value,text])=>'<option value="'+value+'" '+((last?.scores?.['safety-'+id]??'not_assessed')===value?'selected':'')+'>'+text+'</option>').join('')+'</select></label>').join('')+'</div></details>').join('');
+ const history=ordered.map((r,i)=>'<article class="tr-reflection-row"><div><strong>'+dateLabel(r.date)+'</strong><small>'+ (i===0?'Dernière autoévaluation':'Historique') +'</small></div><div class="tr-score-chips"><span>Compétences renseignées <b>'+Object.values(r.scores||{}).filter(v=>v!=='not_assessed'&&v!==''&&v!==null).length+'/'+total+'</b></span></div><span class="tr-row-actions"><button data-tr-edit-assessment="safety" data-id="'+esc(r.id)+'">Modifier</button><button data-tr-delete-assessment data-id="'+esc(r.id)+'">Supprimer</button></span></article>').join('');
+ return '<div class="tr-page-intro"><p class="tr-overline">03 · TECHNICAL & SAFETY</p><h1>Compétences techniques.<br><em>Autonomie et vigilance.</em></h1><p>Cartographiez votre expérience par discipline et par contexte, sans confondre autoévaluation, compétence observée et qualification professionnelle.</p><div class="tr-callout"><strong>Important :</strong> cette matrice est un outil d’auto-positionnement, pas une certification ni une validation de sécurité. Les manœuvres critiques doivent être évaluées en situation réelle par un professionnel compétent. Un niveau déclaré ne prouve pas une capacité à enseigner ou à encadrer.</div></div><section class="tr-safety-overview"><div><p class="tr-overline">COUVERTURE DU PROFIL</p><strong>'+assessed+' <small>/ '+total+'</small></strong><p>compétences renseignées dans la dernière autoévaluation</p></div><div class="tr-coverage-track"><span style="width:'+Math.round(assessed/total*100)+'%"></span></div></section><form id="tr-safety-form" class="tr-reflection-form" data-assessment-version="'+SAFETY_VERSION+'"><input type="hidden" name="id"><div class="tr-form-top"><div><span class="tr-overline">AUTOÉVALUATION TECHNIQUE</span><h2>Mon niveau actuel par compétence</h2></div><label>Date<input name="date" type="date" value="'+today()+'" required></label></div><p class="tr-scale-hint">Choisissez le niveau qui décrit le mieux votre expérience actuelle. « Non évalué » signifie que vous ne souhaitez pas encore vous positionner.</p>'+groupMarkup+'<details class="tr-advanced-fields"><summary>Ajouter mon expérience et des notes (facultatif)</summary><div class="tr-form-grid"><label class="tr-wide">Expérience et contexte<textarea name="note" maxlength="1500" placeholder="Sites, fréquence de pratique, conditions rencontrées, formations suivies…"></textarea></label><label>Points maîtrisés<textarea name="strength" maxlength="500"></textarea></label><label>Compétences à travailler<textarea name="growth" maxlength="500"></textarea></label></div></details><div class="tr-form-error" id="tr-safety-error" role="alert"></div><button class="tr-primary" type="submit">Enregistrer mon profil technique</button></form>'+renderSafetyPermissionControls(data)+renderSafetyObservationHistory(data)+(history?'<section class="tr-history"><div class="tr-section-head"><div><p class="tr-overline">HISTORIQUE</p><h2>Évaluations précédentes</h2></div></div>'+history+'</section>':'');
+}
+
 function renderCoachSection(data){if(data.coachNotes.length)return data.coachNotes.map(note=>`<article class="tr-coach-note"><div><strong>${dateLabel(note.date)} · ${esc(note.domain)}</strong><p>${esc(note.observation)}</p>${note.nextFocus?`<small>Prochain point de travail · ${esc(note.nextFocus)}</small>`:''}</div></article>`).join('');return `<div class="tr-empty tr-coach-empty"><div class="tr-empty-icon">◎</div><div><h3>${activeMode==='demo'?'Aucune observation de démonstration':'Aucune observation partagée pour le moment'}</h3><p>${activeMode==='demo'?'Le mode démo ne crée pas de faux commentaires de professeur.':'Les observations apparaîtront après saisie du professeur, si vous avez autorisé ce partage.'}</p></div>${activeMode==='account'?`<button class="tr-text-button" data-tr-action="privacy">Gérer l’autorisation →</button>`:''}</div>`;}
 
-function renderProgress(data){return `<div class="tr-page-intro"><p class="tr-overline">MA PROGRESSION</p><h1>Suivre ce qui compte<br><em>pour vous.</em></h1><p>Des fils distincts, pour une vision plus juste de votre évolution. Aucun score total ne résume votre pratique.</p></div><section class="tr-progress-section"><div class="tr-section-head"><div><p class="tr-overline">TESTS PHYSIQUES</p><h2>Mesures consignées</h2></div>${badge(`${data.results.length} résultats`)}</div>${data.results.length?activeCatalog.filter(t=>data.results.some(r=>r.testId===t.id)).map(t=>{const testRows=data.results.filter(r=>r.testId===t.id),groups=new Map();for(const r of testRows){const key=JSON.stringify([r.protocolLabel,r.side||'',r.conditions,r.unit]);groups.set(key,[...(groups.get(key)||[]),r]);}return [...groups.values()].map((series,index)=>{series.sort((a,b)=>a.date.localeCompare(b.date));return `<article class="tr-progress-card"><div><h3>${esc(t.name)}${groups.size>1?` · Configuration ${index+1}`:''}</h3><p>Cette série contient uniquement des entrées dont le côté, l’unité, le protocole et les conditions consignées sont identiques. Vérifiez que la configuration réelle l’est aussi.</p></div>${chart(series,t.name)}${series.slice().reverse().map(resultRow).join('')}</article>`;}).join('');}).join(''):`<div class="tr-empty"><div class="tr-empty-icon">↗</div><div><h3>Vos mesures apparaîtront ici</h3><p>Enregistrez plusieurs résultats avec un protocole stable pour visualiser une tendance.</p></div><button class="tr-outline-button" data-tr-action="goto-tests">Voir les évaluations</button></div>`}</section><section class="tr-progress-section"><div class="tr-section-head"><div><p class="tr-overline">RESSENTI PERSONNEL</p><h2>Auto-évaluations</h2></div>${badge(`${data.reflections.length} évaluations`)}</div>${data.reflections.length?Object.keys(DIMENSIONS).map(k=>{const series=data.reflections.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>({date:r.date,value:Number(average(Object.entries(r.scores).filter(([key])=>key.startsWith(k+'-')).map(([,v])=>v))),unit:'/5'}));return `<article class="tr-progress-card tr-dimension-progress"><div><h3>${k}</h3><p>Moyenne de vos réponses · repère personnel, sans seuil ni interprétation normative.</p><strong>${series.at(-1).value}<small> / 5</small></strong></div>${chart(series,k)}</article>`;}).join(''):`<div class="tr-empty"><div class="tr-empty-icon">◉</div><div><h3>Votre ressenti a sa propre place</h3><p>Les évaluations personnelles apparaîtront séparément des tests physiques.</p></div><button class="tr-outline-button" data-tr-action="goto-reflection">Faire le point</button></div>`}</section><section class="tr-progress-section"><div class="tr-section-head"><div><p class="tr-overline">REGARD DU PROFESSEUR</p><h2>Observations partagées</h2></div>${badge('Autorisation distincte')}</div>${renderCoachSection(data)}</section>`;}
+function renderProgress(data){
+ const physical=data.results.length?activeCatalog.filter(t=>data.results.some(r=>r.testId===t.id)).map(t=>{const testRows=data.results.filter(r=>r.testId===t.id),groups=new Map();for(const r of testRows){const key=JSON.stringify([r.protocolLabel,r.side||'',r.conditions,r.equipment||'',r.unit]);groups.set(key,[...(groups.get(key)||[]),r]);}return [...groups.values()].map((series,index)=>{series.sort((a,b)=>a.date.localeCompare(b.date));return '<article class="tr-progress-card"><div><h3>'+esc(t.name)+(groups.size>1?' · Configuration '+(index+1):'')+'</h3><p>Cette série regroupe uniquement les entrées dont le côté, l’unité, le protocole, les conditions et le matériel consignés sont identiques. Vérifiez que la configuration réelle l’est aussi.</p></div>'+renderTestChart(t,series,t.name)+series.slice().reverse().map(resultRow).join('')+'</article>';}).join('');}).join(''):'<div class="tr-empty"><div class="tr-empty-icon">↗</div><div><h3>Vos mesures apparaîtront ici</h3><p>Enregistrez plusieurs résultats avec un protocole stable pour visualiser une tendance.</p></div><button class="tr-outline-button" data-tr-action="goto-physical">Voir les tests</button></div>';
+ const mental=data.reflections.filter(r=>r.questionnaireVersion===MENTAL_VERSION).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const safety=data.reflections.filter(r=>r.questionnaireVersion===SAFETY_VERSION).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ const legacy=data.reflections.filter(r=>r.questionnaireVersion==='vh-reflection-1.0');
+ const mentalHistory=mental.length?MENTAL_ITEMS.map(item=>{const series=mental.filter(r=>Number.isFinite(Number(r.scores?.['mental-'+item.id]))).map(r=>({date:r.date,value:Number(r.scores['mental-'+item.id]),unit:'/5'}));return '<article class="tr-progress-card tr-dimension-progress"><div><h3>'+esc(item.label)+'</h3><p>Repère subjectif personnel · échelle 1–5 · aucune norme ni interprétation clinique.</p><strong>'+(series.length?series.at(-1).value:'—')+'<small> / 5</small></strong></div>'+chart(series,item.label)+'</article>';}).join(''):'<div class="tr-empty"><div class="tr-empty-icon">◎</div><div><h3>Votre profil mental apparaîtra ici</h3><p>Enregistrez plusieurs autoévaluations pour observer vos propres tendances.</p></div><button class="tr-outline-button" data-tr-action="goto-mental">Faire le point</button></div>';
+ const latestSafety=safety[0]||null;
+ const safetyCount=latestSafety?Object.values(latestSafety.scores||{}).filter(v=>v!=='not_assessed'&&v!==''&&v!==null).length:0;
+ const safetySummary=latestSafety?'<div class="tr-safety-overview"><div><p class="tr-overline">DERNIÈRE AUTOÉVALUATION · '+dateLabel(latestSafety.date)+'</p><strong>'+safetyCount+' <small>/ '+SAFETY_GROUPS.reduce((n,g)=>n+g.skills.length,0)+'</small></strong><p>compétences renseignées · niveaux déclarés, non validés</p></div></div>':'<div class="tr-empty"><div class="tr-empty-icon">◇</div><div><h3>Aucune compétence renseignée</h3><p>La matrice technique et sécurité vous permettra de noter votre expérience par discipline.</p></div><button class="tr-outline-button" data-tr-action="goto-safety">Ouvrir la matrice</button></div>';
+ const legacyHistory=legacy.length?'<details class="tr-legacy-history"><summary>Anciennes autoévaluations générales ('+legacy.length+')</summary>'+legacy.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>'<p>'+dateLabel(r.date)+' · '+Object.entries(r.scores||{}).map(([k,v])=>esc(k)+': '+esc(v)+'/5').join(' · ')+'</p>').join('')+'</details>':'';
+ return '<div class="tr-page-intro"><p class="tr-overline">PROGRESSION · HISTORIQUE</p><h1>Observer les évolutions,<br><em>sans mélanger les mesures.</em></h1><p>Les séries sont séparées par protocole et par type d’évaluation. Une progression personnelle n’est pas une norme de performance.</p></div><section class="tr-progress-section"><div class="tr-section-head"><div><p class="tr-overline">01 · PHYSICAL</p><h2>Mesures physiques</h2></div>'+badge(data.results.length+' résultats')+'</div>'+physical+'</section><section class="tr-progress-section"><div class="tr-section-head"><div><p class="tr-overline">02 · MENTAL</p><h2>Repères psychologiques personnels</h2></div>'+badge(mental.length+' évaluations')+'</div>'+mentalHistory+legacyHistory+'</section><section class="tr-progress-section"><div class="tr-section-head"><div><p class="tr-overline">03 · TECHNICAL & SAFETY</p><h2>Compétences techniques</h2></div>'+badge(safety.length+' évaluations')+'</div>'+safetySummary+'</section><section class="tr-progress-section"><div class="tr-section-head"><div><p class="tr-overline">REGARD DU PROFESSEUR</p><h2>Observations partagées</h2></div>'+badge('Autorisation distincte')+'</div>'+renderCoachSection(data)+'</section>';
+}
 function renderPrivacy(data){return `<div class="tr-page-intro"><p class="tr-overline">VOS DONNÉES</p><h1>Le partage, à votre rythme.</h1><p>${activeMode==='demo'?'En démonstration, ces réglages ne donnent aucun accès réel au professeur.':'Ces autorisations sont enregistrées séparément dans votre compte TEST et imposées par RLS.'}</p></div><div class="tr-privacy-card"><div class="tr-callout">${activeMode==='demo'?'DÉMO LOCALE · Les commutateurs sont enregistrés uniquement dans ce navigateur.':'Chaque autorisation est distincte. Les données restent privées par défaut; une relation de coaching active et les règles RLS sont également requises.'}</div>${[['results','Partager mes résultats de tests'],['reflections','Partager mes auto-évaluations'],['observations','Autoriser les observations du professeur']].map(([key,label])=>`<label class="tr-consent"><span><strong>${label}</strong><small>Autorisation séparée · désactivée par défaut</small></span><input type="checkbox" data-tr-share="${key}" ${data.sharing[key]?'checked':''}><i aria-hidden="true"></i></label>`).join('')}${activeMode==='demo'?'<button class="tr-outline-button" data-tr-action="reset-demo">Effacer les données de démonstration</button>':''}<p class="tr-footnote">La révocation bloque les accès suivants via RLS. Elle ne supprime pas les données déjà enregistrées.</p></div>`;}
 
 function moduleFrame(view,mode,content){
- const nav=[['training','Vue d’ensemble'],['training-tests','Tests physiques'],['training-reflection','Auto-évaluation'],['training-progress','Ma progression'],['training-privacy','Confidentialité']];
+ const nav=[['training','Vue d’ensemble'],['training-tests','01 · Physical'],['training-reflection','02 · Mental'],['training-safety','03 · Technical & Safety'],['training-progress','Progression'],['training-privacy','Partage & confidentialité']];
  const title=nav.find(([id])=>id===view)?.[1]||nav[0][1];
  return `<div class="training-module"><div class="tr-module-heading"><div><p class="tr-overline">VERTICAL HORIZONS · MY PROGRESS</p><h1>Entraînement</h1></div><label class="tr-mode-control"><span>Source des données</span><select data-tr-mode aria-label="Choisir le mode de données"><option value="account" ${mode==='account'?'selected':''} ${supabaseEnvironment==='test'?'':'disabled'}>Mon compte Supabase</option><option value="demo" ${mode==='demo'?'selected':''}>Démonstration locale</option></select></label></div><nav class="tr-tabs" aria-label="Navigation Entraînement">${nav.map(([id,label])=>`<button data-tr-view="${id}" class="${id===view?'active':''}" ${id===view?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div class="tr-content" data-tr-current="${title}">${content}</div></div>`;
 }
@@ -74,9 +514,9 @@ export async function renderTraining(view='training',state={}){
  let data;
  try {
    if(activeMode==='demo'){data=load();activeCatalog=TESTS;}
-   else {if(!state.userId)throw new TrainingDataError('TRAINING_ACCESS_DENIED',{code:'TRAINING_ACCESS_DENIED'});activeAccountData=await loadTrainingAccount(state.userId);data=activeAccountData;activeCatalog=activeAccountData.catalog;}
+   else {if(!state.userId)throw new TrainingDataError('TRAINING_ACCESS_DENIED',{code:'TRAINING_ACCESS_DENIED'});activeAccountData=await loadTrainingAccount(state.userId);data=activeAccountData;const localById=new Map(TESTS.map(item=>[item.id,item]));const remote=(activeAccountData.catalog||[]).map(item=>({...item,...(localById.get(item.id)||{})}));const present=new Set(remote.map(item=>item.id));activeCatalog=[...remote,...TESTS.filter(item=>!present.has(item.id))];}
    data.selectedTest=state.selectedTest||null;
-   const content=view==='training-tests'?renderTests(data):view==='training-reflection'?renderReflection(data):view==='training-progress'?renderProgress(data):view==='training-privacy'?renderPrivacy(data):renderOverview(data);
+   const content=view==='training-tests'?renderTests(data):view==='training-reflection'?renderReflection(data):view==='training-safety'?renderSafety(data):view==='training-progress'?renderProgress(data):view==='training-privacy'?renderPrivacy(data):renderOverview(data);
    return moduleFrame(view,activeMode,content);
  } catch(error) {
    activeAccountData=null;activeCatalog=[];
@@ -87,8 +527,9 @@ export async function renderTraining(view='training',state={}){
 
 export function bindTraining(app,navigate,{userId,mode=activeMode,onModeChange=()=>{}}={}){
  app.querySelectorAll('[data-tr-view]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.trView)));
- app.querySelectorAll('[data-tr-action="goto-tests"]').forEach(button=>button.addEventListener('click',()=>navigate('training-tests')));
- app.querySelectorAll('[data-tr-action="goto-reflection"]').forEach(button=>button.addEventListener('click',()=>navigate('training-reflection')));
+ app.querySelectorAll('[data-tr-action="goto-tests"],[data-tr-action="goto-physical"]').forEach(button=>button.addEventListener('click',()=>navigate('training-tests')));
+ app.querySelectorAll('[data-tr-action="goto-reflection"],[data-tr-action="goto-mental"]').forEach(button=>button.addEventListener('click',()=>navigate('training-reflection')));
+ app.querySelectorAll('[data-tr-action="goto-safety"]').forEach(button=>button.addEventListener('click',()=>navigate('training-safety')));
  app.querySelectorAll('[data-tr-action="goto-progress"]').forEach(button=>button.addEventListener('click',()=>navigate('training-progress')));
  app.querySelectorAll('[data-tr-action="goto-goals"]').forEach(button=>button.addEventListener('click',()=>navigate('goals')));
  app.querySelectorAll('[data-tr-action="privacy"]').forEach(button=>button.addEventListener('click',()=>navigate('training-privacy')));
@@ -98,18 +539,108 @@ export function bindTraining(app,navigate,{userId,mode=activeMode,onModeChange=(
  app.querySelectorAll('[data-tr-edit-result]').forEach(button=>button.addEventListener('click',()=>{const item=load().results.find(row=>row.id===button.dataset.trEditResult),holder=document.createElement('div');if(!item)return;const current=activeCatalog.find(test=>test.id===item.testId);if(!current||current.version!==item.protocolLabel){showTrainingError(app,'Ce protocole historique n’est pas disponible pour modifier ce résultat. La version enregistrée est conservée.');return;}holder.innerHTML=resultDialog(item.testId,item);const dialog=holder.firstElementChild;document.body.append(dialog);dialog.showModal();dialog.querySelector('[data-tr-action="close-dialog"]').addEventListener('click',()=>{dialog.close();dialog.remove();});bindResultForm(dialog,app,navigate,{userId,mode});}));
  app.querySelectorAll('[data-tr-delete-result]').forEach(button=>button.addEventListener('click',()=>deleteResult(button.dataset.trDeleteResult,app,navigate,{userId,mode})));
  const filter=app.querySelector('#tr-filter');filter?.addEventListener('change',()=>app.querySelectorAll('[data-tr-category]').forEach(section=>section.hidden=!!filter.value&&section.dataset.trCategory!==filter.value));
- app.querySelectorAll('[data-tr-share]').forEach(input=>input.addEventListener('change',async()=>{const data=load(),key=input.dataset.trShare,previous=data.sharing[key];data.sharing[key]=input.checked;try{if(mode==='demo')save(data);else await saveTrainingConsent(userId,key,input.checked);if(mode==='account')navigate('training-privacy');}catch(error){input.checked=previous;showTrainingError(app,trainingErrorMessage(error));}}));
+ app.querySelectorAll('[data-tr-share]').forEach(input=>input.addEventListener('change',async()=>{
+  const data=load(),key=input.dataset.trShare,previous=data.sharing[key];
+  if(key==='observations'&&input.checked!==previous){
+   const message=input.checked
+    ?'Réactiver le consentement général rendra de nouveau accessibles les compétences individuelles encore autorisées et non expirées. Continuer ?'
+    :'Retirer le consentement général suspendra immédiatement les accès de l’instructeur. Vos autorisations par compétence seront conservées, mais inactives. Continuer ?';
+   if(!confirm(message)){input.checked=previous;return;}
+  }
+  data.sharing[key]=input.checked;
+  try{if(mode==='demo')save(data);else await saveTrainingConsent(userId,key,input.checked);if(mode==='account')navigate('training-privacy');}
+  catch(error){input.checked=previous;showTrainingError(app,trainingErrorMessage(error));}
+ }));
  app.querySelector('[data-tr-action="reset-demo"]')?.addEventListener('click',()=>{if(mode==='demo'&&confirm('Effacer les résultats et auto-évaluations de démonstration de ce navigateur ?')){save(blank());navigate('training-privacy');}});
  app.querySelector('#tr-result-form')?.addEventListener('submit',e=>{e.preventDefault();persistResult(e.currentTarget,app,navigate,{userId,mode});});
  app.querySelector('#tr-reflection-form')?.addEventListener('submit',e=>{e.preventDefault();persistReflection(e.currentTarget,app,navigate,{userId,mode});});
+ app.querySelector('#tr-mental-form')?.addEventListener('submit',e=>{e.preventDefault();persistProfileAssessment(e.currentTarget,app,navigate,{userId,mode},MENTAL_VERSION,MENTAL_ITEMS.map(item=>'mental-'+item.id),'tr-mental-error');});
+ app.querySelector('#tr-safety-form')?.addEventListener('submit',e=>{e.preventDefault();persistProfileAssessment(e.currentTarget,app,navigate,{userId,mode},SAFETY_VERSION,SAFETY_GROUPS.flatMap(group=>group.skills.map(([id])=>'safety-'+id)),'tr-safety-error');});
+ app.querySelector('#tr-safety-permissions-form')?.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(mode!=='account'||!userId)return;
+  const form=e.currentTarget,errorNode=form.querySelector('#tr-safety-permissions-error'),button=form.querySelector('button[type="submit"]');
+  const existing=new Map((activeAccountData?.safetyPermissions||[]).map(item=>[item.contextId+':'+item.competencyId,item]));
+  const changes=[];
+  for(const group of SAFETY_GROUPS)for(const [id] of group.skills){
+   const key=group.id+':'+id,checkbox=form.querySelector('[data-tr-safety-permission="'+key+'"]'),dateInput=form.querySelector('[data-tr-safety-expiry="'+key+'"]');
+   if(!checkbox||!dateInput)continue;
+   const previous=existing.get(key),allowed=checkbox.checked,expiryDate=dateInput.value;
+   if(expiryDate&&expiryDate<today()&&allowed){errorNode.textContent='Une date d’expiration ne peut pas être antérieure à aujourd’hui.';return;}
+   let expiresAt=null;
+   try{expiresAt=expiryDate?toZurichIso(expiryDate+'T23:59'):null;}catch{errorNode.textContent='Vérifiez les dates d’expiration saisies.';return;}
+   const previousDate=previous?.expiresAt?String(previous.expiresAt).slice(0,10):'';
+   if(!previous&&!allowed&&!expiresAt)continue;
+   if(previous&&previous.allowCoachObservation===allowed&&previousDate===expiryDate)continue;
+   changes.push({contextId:group.id,competencyId:id,allowed,expiresAt});
+  }
+  if(!changes.length){errorNode.textContent='Aucune modification à enregistrer.';return;}
+  button.disabled=true;errorNode.textContent='';
+  try{
+   for(const item of changes)await saveSafetyCompetencyPermission(userId,item.contextId,item.competencyId,item.allowed,item.expiresAt);
+   activeAccountData=null;navigate('training-safety');
+  }catch(error){errorNode.textContent=trainingErrorMessage(error);}
+  finally{button.disabled=false;}
+ });
+ app.querySelectorAll('[data-tr-edit-assessment]').forEach(button=>button.addEventListener('click',()=>editProfileAssessment(app,button.dataset.trEditAssessment,button.dataset.id)));
+ app.querySelectorAll('[data-tr-delete-assessment]').forEach(button=>button.addEventListener('click',()=>deleteProfileAssessment(button.dataset.id,app,navigate,{userId,mode},app.querySelector('#tr-safety-form')?'training-safety':'training-reflection')));
  app.querySelectorAll('[data-tr-edit-reflection]').forEach(button=>button.addEventListener('click',()=>editReflectionForm(app,button.dataset.trEditReflection)));
  app.querySelectorAll('[data-tr-delete-reflection]').forEach(button=>button.addEventListener('click',()=>deleteReflection(button.dataset.trDeleteReflection,app,navigate,{userId,mode})));
 }
+
+function editProfileAssessment(app,type,id){
+ const form=app.querySelector(type==='mental'?'#tr-mental-form':'#tr-safety-form');
+ const item=load().reflections.find(row=>row.id===id);
+ if(!form||!item)return;
+ form.elements.id.value=item.id;
+ form.elements.date.value=item.date;
+ for(const [key,value] of Object.entries(item.scores||{})){
+   const field=form.elements.namedItem(key);
+   if(!field)continue;
+   if(field instanceof RadioNodeList){const input=form.querySelector('input[name="'+CSS.escape(key)+'"][value="'+CSS.escape(String(value))+'"]');if(input)input.checked=true;}
+   else field.value=String(value);
+ }
+ for(const key of ['strength','growth','note'])if(form.elements.namedItem(key))form.elements.namedItem(key).value=item[key]||'';
+ form.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function deleteProfileAssessment(id,app,navigate,ctx,returnView){
+ if(!confirm('Supprimer cette auto-évaluation ? Cette action est définitive.'))return;
+ try{
+   if(ctx.mode==='demo'){const data=load();data.reflections=data.reflections.filter(row=>row.id!==id);save(data);}
+   else await deleteSelfAssessment(id,ctx.userId);
+   activeAccountData=null;navigate(returnView);
+ }catch(error){showTrainingError(app,trainingErrorMessage(error));}
+}
+
+async function persistProfileAssessment(form,app,navigate,ctx,version,keys,errorId){
+ const fd=new FormData(form),scores={},errorNode=app.querySelector('#'+errorId);
+ for(const key of keys){
+   const raw=fd.get(key);
+   if(raw===null||raw===''){errorNode.textContent='Complétez les repères avant d’enregistrer.';return;}
+   scores[key]=raw==='not_assessed'?'not_assessed':Number(raw);
+ }
+ const id=fd.get('id')||null;
+ const row={id,date:fd.get('date'),questionnaireVersion:version,scores,strength:String(fd.get('strength')||'').trim(),growth:String(fd.get('growth')||'').trim(),note:String(fd.get('note')||'').trim(),enteredBySelf:true};
+ const button=form.querySelector('button[type=submit]');button.disabled=true;errorNode.textContent='';
+ try{
+   if(ctx.mode==='demo'){
+     const data=load();
+     if(id)data.reflections=data.reflections.map(item=>item.id===id?{...item,...row}:item);
+     else data.reflections.push({...row,id:crypto.randomUUID()});
+     save(data);
+   }else if(id)await updateSelfAssessment(id,ctx.userId,row);
+   else await insertSelfAssessment(ctx.userId,row);
+   activeAccountData=null;navigate('training-progress');
+ }catch(error){errorNode.textContent=trainingErrorMessage(error);}
+ finally{button.disabled=false;}
+}
+
 function showTrainingError(app,message){let node=app.querySelector('#tr-operation-error');if(!node){node=document.createElement('p');node.id='tr-operation-error';node.className='tr-form-error';node.setAttribute('role','alert');app.prepend(node);}node.textContent=message;}
 async function persistResult(form,app,navigate,ctx,dialogRoot=form.closest('dialog')){
  const fd=new FormData(form),value=Number(fd.get('value')),err=form.querySelector('#tr-result-error');if(!Number.isFinite(value)||value<0){err.textContent='Saisissez une valeur positive.';return;}
  const test=activeCatalog.find(t=>t.id===fd.get('testId'));if(!test){err.textContent='Ce test n’est plus dans le catalogue. Rechargez la page.';return;}
- const id=fd.get('id')||null,row={id,testId:test.id,value,unit:fd.get('resultUnit')||test.unit,date:fd.get('date'),side:fd.get('side'),attempt:Number(fd.get('attempt')),bodyweight:fd.get('bodyweight')?Number(fd.get('bodyweight')):null,conditions:fd.get('conditions').trim(),notes:fd.get('notes').trim(),protocolLabel:fd.get('protocolVersion')||test.version};
+ const id=fd.get('id')||null,row={id,testId:test.id,value,unit:fd.get('resultUnit')||test.unit,date:fd.get('date'),side:fd.get('side'),attempt:Number(fd.get('attempt')),bodyweight:fd.get('bodyweight')?Number(fd.get('bodyweight')):null,conditions:fd.get('conditions').trim(),equipment:fd.get('equipment').trim(),notes:fd.get('notes').trim(),protocolLabel:fd.get('protocolVersion')||test.version};
  const button=form.querySelector('button[type=submit]');button.disabled=true;
  try{if(ctx.mode==='demo'){const data=load();if(id)data.results=data.results.map(item=>item.id===id?{...item,...row,enteredBy:'client'}:item);else data.results.push({...row,id:crypto.randomUUID(),enteredBy:'client',enteredBySelf:true});save(data);}else if(id)await updateTrainingResult(id,ctx.userId,row);else await insertTrainingResult(ctx.userId,ctx.userId,row);if(dialogRoot){dialogRoot.close();dialogRoot.remove();}activeAccountData=null;navigate('training-progress');}catch(error){err.textContent=trainingErrorMessage(error);}finally{button.disabled=false;}
 }

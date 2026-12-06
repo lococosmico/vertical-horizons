@@ -4,7 +4,9 @@ Sitio estático bilingüe (francés/inglés), publicado actualmente desde GitHub
 
 ## My Progress — estado
 
-El archivo publico `assets/app.js` es un fallback seguro. Para pruebas locales, se genera el bundle ignorado por Git con `npm.cmd run build:app:test`; produccion sigue desactivada hasta que exista un proyecto separado.
+El bundle comprometido `my-progress/assets/app.js` en `main` se ha auditado y presenta una configuración incoherente: está compilado con `VH_ENV=production`, pero incorpora la URL del proyecto Supabase TEST (`rstclmqbwvyezlmyhqxb`). Es un artefacto legado y no debe considerarse un build de producción conforme ni utilizarse para datos reales de clientes. No sustituirlo ni desplegar otro bundle hasta disponer de un proyecto Supabase de producción separado, completar su configuración y revisar el resultado. Para pruebas locales, `npm.cmd run build:app:test` genera `my-progress/assets/app.test.js`, ignorado por Git y servido únicamente en `localhost:8000` con `?vh-env=test`.
+
+El ZIP temporal subido para transferir el código fue retirado del árbol actual de `my-progress-review` porque incluía metadatos locales `supabase/.temp/` del CLI. No se reescribió el historial Git: el archivo sigue estando en el commit antiguo que lo introdujo. El escáner `scripts/audit-source-archive.py` queda disponible para revisar cualquier archivo `my-progress-source.zip` que se vuelva a aportar.
 
 El repositorio contiene siete migraciones locales y tres funciones Supabase Edge. El estado de aplicacion remota no se consulto en esta auditoria; no debe asumirse. El backfill de perfiles no inventa aceptaciones legales.
 
@@ -64,6 +66,22 @@ El proyecto Supabase disponible es exclusivamente de pruebas: `rstclmqbwvyezlmyh
 3. Servir la raíz desde otra terminal con `py -m http.server 8000`. Abrir `http://localhost:8000/my-progress/login.html?vh-env=test`. El selector TEST solo funciona en el origen exacto localhost; la web pública siempre carga `assets/app.js`.
 4. Para compilar solo la app, usar `npm run build:app:test`. El build genérico `npm run build` requiere definir explícitamente `$env:VH_ENV="test"` antes de ejecutarlo.
 Variables en `.env.test.local`: `VH_ENV=test`, `SUPABASE_TEST_URL=https://rstclmqbwvyezlmyhqxb.supabase.co`, `SUPABASE_TEST_PROJECT_REF=rstclmqbwvyezlmyhqxb` y `SUPABASE_TEST_PUBLISHABLE_KEY=<clave pública del proyecto de pruebas>`. No configurar `SUPABASE_URL` genérica ni aceptar otra referencia.
+
+### Previsualización TEST generada por GitHub Actions
+
+La workflow `My Progress quality checks`, en la rama `my-progress-review`, prepara el build TEST de forma aislada a partir de la clave pública del proyecto TEST ya incorporada en el bundle histórico. El script valida que la URL y la referencia sean exactamente `rstclmqbwvyezlmyhqxb` y que la clave tenga rol publicable/anon; nunca extrae ni acepta una clave secreta. El valor solo se entrega al proceso de build a través de `GITHUB_ENV`, sin escribirlo en el repositorio.
+
+Cuando la workflow termina correctamente, publica el artefacto `my-progress-test-preview` durante 7 días. Contiene únicamente `my-progress/assets/app.test.js`; no contiene una copia del sitio completo.
+
+Para abrir la previsualización en un checkout local de la rama `my-progress-review`:
+1. Descargar `my-progress-test-preview` desde la sección **Artifacts** de la ejecución exitosa de GitHub Actions.
+2. Copiar el archivo `app.test.js` descargado a `my-progress/assets/app.test.js` en el checkout local.
+3. Servir la raíz del repositorio con `py -m http.server 8000`.
+4. Abrir `http://localhost:8000/my-progress/login.html?vh-env=test` e iniciar sesión con una cuenta del proyecto Supabase TEST.
+
+El archivo `app.test.js` está excluido por `.gitignore`. No subirlo a Git, no copiarlo sobre `app.js` y no publicarlo en el dominio. No usar cuentas ni datos reales de clientes en el proyecto TEST.
+
+La prueba de navegador de CI utiliza un usuario sintético y respuestas Supabase simuladas en memoria. Verifica las interacciones de Physical, Mental, Technical & Safety, el guardado de datos y la independencia de consentimientos, pero no realiza escrituras en el proyecto Supabase remoto ni sustituye la prueba manual con dos cuentas reales, RLS y revocación.
 
 ### Build PRODUCTION (preparado, no activado)
 

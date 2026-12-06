@@ -32,3 +32,12 @@ La migration aditiva `202611250001_training_protocol_version_history.sql` conser
 La lectura del coach comprueba primero el consentimiento y solo solicita las categorias autorizadas. Esto no sustituye RLS: las policies siguen protegiendo cada lectura y escritura. Cada cambio modifica una categoria.
 
 Las pruebas unitarias usan fetch simulado y no prueban PostgreSQL/RLS real.
+
+
+## Technical & Safety — permisos por competencia y observaciones del instructor
+
+La página «Technical & Safety» conserva las 26 autoevaluaciones y añade permisos independientes por competencia. Los permisos están desactivados por defecto, pueden tener una fecha de expiración y se pueden revocar. El consentimiento general de observaciones funciona como condición adicional: al retirarlo, los permisos individuales se conservan pero quedan suspendidos; al reactivarlo, la interfaz avisa de que los permisos individuales que sigan vigentes volverán a permitir el acceso.
+
+El panel «Suivi coaching» solo ofrece las competencias autorizadas y no expiradas. El instructor registra fecha, competencia, evidencia observada o insuficiente, nivel contextual cuando existe observación, entorno, descripción y próximo punto de trabajo. Los registros son append-only y no modifican la autoevaluación del escalador.
+
+La migración `202612060001_safety_competency_observations.sql` añade el catálogo, los permisos y las observaciones estructuradas. **Aún no se ha aplicado a Supabase TEST.** El CI comprueba el frontend, los tests JavaScript, el build TEST y Playwright, pero no ejecuta PostgreSQL/pgTAP. Antes de habilitar la función en TEST se deben ejecutar las 36 comprobaciones de `supabase/tests/my_progress_training_rls.test.sql` mediante `supabase test db` y completar el ensayo con dos cuentas distintas.

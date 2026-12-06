@@ -1,0 +1,150 @@
+/* Vertical Horizons · My Progress visual system v1
+   Editorial alpine palette, clear hierarchy, accessible controls and responsive layouts. */
+:root{
+  --vh-forest:#203f38;--vh-forest-deep:#172f2b;--vh-sage:#82988a;--vh-sage-soft:#edf2ed;
+  --vh-clay:#bd8053;--vh-clay-soft:#f7eee6;--vh-paper:#f6f6f1;--vh-ink:#202c29;
+  --vh-muted:#687570;--vh-line:#dfe5df;--vh-card:#fff;--vh-radius:16px;
+  --vh-shadow:0 12px 34px rgba(27,54,46,.07);
+}
+html{scroll-behavior:smooth}
+body{color:var(--vh-ink);background:#fbfcfa}
+::selection{background:#d9e5dc;color:var(--vh-forest-deep)}
+:focus-visible{outline:3px solid #c58a5d!important;outline-offset:3px}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+.site-header{position:relative;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(32,63,56,.05)}
+.brand{letter-spacing:-.025em}
+.brand img{box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.site-header nav a{font-weight:600;transition:color .18s ease}
+.site-header nav a:hover{color:var(--vh-clay)}
+.site-footer{background:var(--vh-forest-deep)}
+/* Public My Progress pages */
+.hero{background:linear-gradient(135deg,#f6f6f1 0%,#eef2ed 100%)}
+.hero-copy{position:relative;z-index:1}
+.hero h1{letter-spacing:-.085em}
+.hero h1 span{color:var(--vh-clay)}
+.hero-art{background:linear-gradient(145deg,#dce6df,#c5d4cb 55%,#9eafa3)}
+.hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.08),transparent 65%),radial-gradient(circle at 78% 22%,rgba(255,255,255,.3),transparent 25%);pointer-events:none}
+.ridge-back{background:#8da397}
+.ridge-front{background:linear-gradient(145deg,#294d43,#1a3731)}
+.button{border-radius:7px;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+.button:hover{transform:translateY(-1px)}
+.button-primary{background:var(--vh-forest);box-shadow:0 6px 18px rgba(32,63,56,.15)}
+.button-outline{border-color:#9eafa4;background:rgba(255,255,255,.55)}
+.feature{transition:background .18s ease}
+.feature:hover{background:rgba(237,242,237,.55)}
+.privacy-band{background:var(--vh-sage-soft)}
+/* Authentication */
+.auth-main{background:radial-gradient(ellipse at 15% 12%,#e8eee8 0,transparent 40%),linear-gradient(145deg,#f7f7f2,#eef2ed);padding:clamp(36px,7vw,76px) 18px}
+.auth-box{border:1px solid rgba(32,63,56,.1);border-radius:20px;padding:clamp(26px,5vw,48px);box-shadow:0 24px 65px rgba(26,54,45,.09)}
+.auth-box h1{font-size:clamp(2rem,5vw,2.55rem);letter-spacing:-.055em}
+.auth-intro{line-height:1.65}
+.auth-form{gap:17px}
+.auth-form label{gap:7px;color:#34443d}
+.auth-form input,.auth-form select,.auth-form textarea{min-height:48px;border:1px solid #d5ded6;border-radius:8px;padding:12px 13px;background:#fcfdfb;transition:border-color .18s ease,box-shadow .18s ease}
+.auth-form input:focus,.auth-form select:focus,.auth-form textarea:focus{outline:0;box-shadow:0 0 0 4px rgba(130,152,138,.18);border-color:#82988a}
+.auth-form .check-label{line-height:1.55}
+.auth-button{min-height:50px;border-radius:8px;font-weight:700;letter-spacing:.01em;box-shadow:0 6px 16px rgba(32,63,56,.13)}
+.form-message{border-radius:9px;line-height:1.55}
+.form-links{flex-wrap:wrap}
+.form-links a{font-weight:600;text-underline-offset:3px}
+/* Authenticated application frame */
+body:has(.private-layout){background:#f7f8f5}
+.private-layout{grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 78px);background:#f7f8f5}
+.private-sidebar{position:sticky;top:0;height:calc(100vh - 78px);min-height:560px;padding:25px 16px 18px;background:linear-gradient(180deg,#203f38 0%,#172f2b 100%);gap:6px}
+.private-sidebar .side-brand{padding:8px 12px 25px;font-size:.78rem;letter-spacing:.18em;color:#dce8df}
+.private-sidebar button,.private-sidebar a{border-radius:9px;padding:11px 13px;color:#d5e0d9;font-size:.9rem;font-weight:550;transition:background .18s ease,color .18s ease,transform .18s ease}
+.private-sidebar button:hover,.private-sidebar a:hover{background:rgba(255,255,255,.1);color:#fff;transform:translateX(2px)}
+.private-sidebar button.active{background:#f5f7f2;color:var(--vh-forest-deep);font-weight:750;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.private-sidebar .logout{margin-top:auto;border-top:1px solid rgba(255,255,255,.17);border-radius:0;padding-top:17px}
+.private-content{max-width:1380px;padding:clamp(25px,4vw,58px) clamp(20px,4.5vw,68px);margin:0 auto}
+.page-heading{margin-bottom:30px;align-items:flex-end}
+.page-heading .eyebrow{margin:0 0 9px;letter-spacing:.19em}
+.private-content h1{font-size:clamp(2rem,4vw,2.9rem);letter-spacing:-.065em;font-weight:760}
+.view-intro{max-width:700px;color:#718078;font-size:.98rem;line-height:1.65}
+.private-content h2,.private-content h3{letter-spacing:-.025em}
+.summary-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin:26px 0}
+.summary{position:relative;overflow:hidden;border:1px solid var(--vh-line);border-radius:13px;padding:18px 19px;background:var(--vh-card);box-shadow:0 4px 15px rgba(32,63,56,.035)}
+.summary:before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--vh-sage)}
+.summary span{font-size:.75rem;font-weight:600;letter-spacing:.015em}
+.summary strong{font-size:clamp(1.6rem,3vw,2rem);letter-spacing:-.055em}
+.panel{border:1px solid var(--vh-line);border-radius:14px;padding:22px 23px;margin:17px 0;background:#fff;box-shadow:0 4px 16px rgba(32,63,56,.025)}
+.panel h2{font-size:1.12rem;font-weight:750}
+.home-panel-heading{margin-bottom:10px}
+.home-activity-chart{border:1px solid #dce6dc;border-radius:15px;background:linear-gradient(135deg,#edf3ed,#f8f7f1);padding:20px 22px;box-shadow:var(--vh-shadow)}
+.home-chart-heading h2{font-size:1.3rem;letter-spacing:-.035em}
+.home-chart-heading>strong{border:1px solid #e2e8e1;min-width:76px;text-align:center;font-size:1.5rem}
+.home-chart-bar{fill:#78917d;transition:fill .18s ease}
+.home-quick-actions .button{border-radius:9px;box-shadow:none}
+.home-quick-actions .button-primary{box-shadow:0 7px 18px rgba(32,63,56,.15)}
+/* Lists, forms and controls */
+.data-list{gap:8px}
+.data-row{border:1px solid var(--vh-line);border-radius:11px;padding:15px 16px;background:#fff;transition:border-color .18s ease,box-shadow .18s ease}
+.data-row:hover{border-color:#c6d3c8;box-shadow:0 5px 16px rgba(32,63,56,.045)}
+.data-row h3{font-size:.96rem;color:#29443a}
+.data-row p{line-height:1.55}
+.row-actions{align-items:center}
+.small-button{min-height:38px;border-radius:7px;padding:8px 12px;border-color:#c7d2c9;font-weight:650;transition:background .16s ease,border-color .16s ease}
+.small-button:hover{background:#edf3ed;border-color:#8da397}
+.small-button.danger{color:#8b3d31;border-color:#e4c8c1}
+.small-button.danger:hover{background:#fbefec}
+.app-form{max-width:850px;gap:17px}
+.app-form label{gap:7px;color:#35463e;font-weight:650}
+.app-form input,.app-form select,.app-form textarea,.coach-quick-form input,.coach-quick-form select,.coach-scheduler input,.coach-scheduler select,.coach-scheduler textarea{min-height:46px;border:1px solid #d5ded6;border-radius:8px;padding:10px 12px;background:#fcfdfb;transition:border-color .18s ease,box-shadow .18s ease}
+.app-form textarea,.coach-quick-form textarea,.coach-scheduler textarea{min-height:100px}
+.app-form input:focus,.app-form select:focus,.app-form textarea:focus,.coach-quick-form input:focus,.coach-quick-form select:focus,.coach-scheduler input:focus,.coach-scheduler select:focus,.coach-scheduler textarea:focus{outline:0;border-color:#82988a;box-shadow:0 0 0 4px rgba(130,152,138,.16)}
+.app-form .button,.coach-scheduler .button{min-height:49px;border-radius:8px;font-weight:700}
+.empty-state{border:1px dashed #c6d2c8;border-radius:10px;background:#fafbf8;padding:18px 20px;line-height:1.6}
+.form-optional,.coach-optional-fields{border-radius:10px;background:#f8faf7}
+.coach-student-identity{border-radius:15px;padding:19px 21px;background:linear-gradient(120deg,#edf3ed,#f8f4ec);box-shadow:0 5px 18px rgba(32,63,56,.04)}
+.coach-training-results,.coach-scheduler{border-radius:15px;padding:18px 20px}
+.coach-metric-grid article{border-radius:12px;padding:15px;background:#fff;box-shadow:0 4px 14px rgba(32,63,56,.04)}
+.coach-chart,.coach-chart-empty{border-radius:11px}
+.coach-quick-form{border-radius:12px}
+.calendar-grid{border-radius:10px;overflow:hidden}
+.calendar-cell{background:#fff}
+.calendar-cell strong{font-weight:750}
+.calendar-event{border-radius:5px;background:#edf3ed}
+/* Training module visual consistency */
+.training-module{border:1px solid #e1e6df;border-radius:18px;box-shadow:0 10px 30px rgba(32,63,56,.045)}
+.training-module button,.training-module input,.training-module select,.training-module textarea{font:inherit}
+.tr-module-heading{padding-top:2rem}
+.tr-pillar-card,.tr-test-card{border-radius:14px!important;box-shadow:0 5px 18px rgba(32,63,56,.045)!important}
+.tr-pillar-card:hover,.tr-test-card:hover{box-shadow:0 12px 26px rgba(32,63,56,.1)!important}
+.tr-primary,.tr-outline-button,.tr-test-open{border-radius:8px!important;min-height:44px}
+.tr-form-dialog{border:1px solid #dce5dc;border-radius:18px;box-shadow:0 24px 80px rgba(18,39,32,.24)}
+.tr-form-dialog::backdrop{background:rgba(20,39,33,.58);backdrop-filter:blur(3px)}
+.tr-advanced-fields{border-radius:10px;background:#f8faf7}
+.tr-chart-wrap,.tr-chart-empty{border-radius:11px}
+.tr-badge{border-radius:999px}
+.tr-tabs{scrollbar-width:thin}
+@media(max-width:900px){
+ .private-layout{grid-template-columns:1fr}
+ .private-sidebar{position:sticky;top:0;height:auto;min-height:0;flex-direction:row;align-items:center;overflow-x:auto;z-index:20;padding:9px 12px;box-shadow:0 5px 18px rgba(20,45,36,.14);scrollbar-width:thin}
+ .private-sidebar .side-brand{display:none}
+ .private-sidebar button,.private-sidebar a{flex:none;white-space:nowrap;padding:10px 12px;font-size:.82rem}
+ .private-sidebar .logout{margin:0 0 0 auto;border:0;padding:10px 12px}
+ .private-content{padding:28px clamp(16px,4vw,36px)}
+}
+@media(max-width:620px){
+ .private-sidebar{gap:4px}
+ .private-sidebar button,.private-sidebar a{padding:9px 10px;font-size:.78rem}
+ .private-content{padding:23px 15px 40px}
+ .page-heading{margin-bottom:22px}
+ .summary-grid{gap:9px}
+ .summary{padding:14px}
+ .panel{padding:17px 15px;border-radius:12px}
+ .data-row{display:grid;gap:10px;padding:13px}
+ .data-row>.row-actions{justify-content:flex-start}
+ .home-activity-chart{padding:16px}
+ .home-chart-heading{gap:10px}
+ .home-chart-heading>strong{min-width:65px}
+ .app-form .form-grid{gap:12px}
+ .coach-metric-grid{gap:8px}
+ .coach-metric-grid article{padding:12px}
+ .site-header{padding-inline:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition:none!important;animation:none!important}
+}
