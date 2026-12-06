@@ -41,28 +41,25 @@ def key_role(key: str) -> str | None:
 
 
 def main() -> int:
-    path = os.environ.get("VH_TEST_PUBLIC_BUNDLE", BUNDLE_PATH)
-    try:
-        source = open(path, "r", encoding="utf-8").read()
-    except OSError as error:
-        print(f"Cannot read the existing public browser bundle: {error}", file=sys.stderr)
+    # TEST's publishable key is deliberately public and kept as an explicit
+    # build input; production builds never consume this file or variable.
+    url = os.environ.get("SUPABASE_TEST_URL", "").strip()
+    project_ref = os.environ.get("SUPABASE_TEST_PROJECT_REF", "").strip()
+    key = os.environ.get("SUPABASE_TEST_PUBLISHABLE_KEY", "").strip()
+
+    if not all((url, project_ref, key)):
+        print("Missing explicit TEST URL, project reference or publishable key.", file=sys.stderr)
         return 2
 
-    matches = list(CLIENT_PATTERN.finditer(source))
-    if len(matches) != 1:
-        print("Expected exactly one embedded Supabase browser client; refusing to build.", file=sys.stderr)
-        return 2
-
-    url, key = matches[0].groups()
-    project_ref = urlparse(url).hostname.removesuffix(".supabase.co")
     role = key_role(key)
     if (
         url != f"https://{EXPECTED_REF}.supabase.co"
         or project_ref != EXPECTED_REF
         or role not in {"publishable", "anon"}
         or key_role(key) == "secret"
+        or key.startswith("sb_secret_")
     ):
-        print("The existing public bundle does not contain an approved key for the pinned TEST project.", file=sys.stderr)
+        print("The supplied client configuration is not an approved key for the pinned TEST project.", file=sys.stderr)
         return 2
 
     github_env = os.environ.get("GITHUB_ENV")
@@ -78,11 +75,11 @@ def main() -> int:
     }
     with open(github_env, "a", encoding="utf-8") as output:
         for name, value in values.items():
-            if "\n" in value or "\r" in value:
+            if "\\n" in value or "\\r" in value:
                 raise ValueError(f"Invalid newline in {name}")
-            output.write(f"{name}={value}\n")
+            output.write(f"{name}={value}\\n")
 
-    print("Prepared an isolated TEST build configuration from the existing public client key; key value suppressed.")
+    print("Prepared isolated TEST build configuration from the explicit public TEST client key; key value suppressed.")
     return 0
 
 
