@@ -21,7 +21,7 @@ function requireRow(data){if(!data)throw new TrainingDataError('TRAINING_ACCESS_
 function requireDeleted(data){if(!data?.length)throw new TrainingDataError('TRAINING_ACCESS_DENIED',{code:'TRAINING_ACCESS_DENIED'});}
 
 export function trainingErrorMessage(error) {
-  if(error?.code==='TRAINING_MIGRATION_PENDING') return 'Les tables Entraînement ne sont pas encore installées sur Supabase TEST. La migration locale 202611240003 doit être revue puis appliquée par un administrateur. Vos données de démonstration restent séparées.';
+  if(error?.code==='TRAINING_MIGRATION_PENDING') return 'Les tables d’évaluation ou l’historique des protocoles ne sont pas disponibles sur Supabase TEST. Vérifiez les migrations locales 202611240003 et 202611250001 avant de les appliquer par un administrateur. Vos données de démonstration restent séparées.';
   if(error?.code==='TRAINING_TEST_ONLY') return 'La connexion au compte d’entraînement est activée uniquement dans le build TEST. Aucun accès aux données d’entraînement n’a été effectué.';
   if(error?.code==='TRAINING_ACCESS_DENIED') return 'Votre session ou les autorisations de partage ne permettent pas cette opération. Vérifiez votre connexion et les autorisations accordées.';
   return 'Impossible de charger ou d’enregistrer ces données. Vérifiez votre connexion et réessayez.';
