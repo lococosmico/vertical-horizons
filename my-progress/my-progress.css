@@ -74,3 +74,13 @@
  .coach-scheduler-heading{display:block}
  .coach-scheduler-icon{display:none}
 }
+
+.coach-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:.9rem 0 1.2rem}
+.coach-metric-grid article{display:grid;gap:.15rem;min-width:0;padding:.85rem .9rem;background:#f2f5f0;border:1px solid #e2e8e0;border-radius:9px}
+.coach-metric-grid span{color:#65736b;font-size:.66rem;line-height:1.35}
+.coach-metric-grid strong{color:#2f4f4f;font:800 1.45rem Manrope,"Segoe UI",sans-serif}
+.coach-metric-grid small{color:#89938d;font-size:.62rem}
+.coach-timeline-row{margin:.35rem 0;padding:.7rem .85rem}
+.coach-timeline-row strong{color:#30473b;font-size:.8rem}
+.coach-timeline-row p{margin:.18rem 0 0;color:#748077;font-size:.68rem}
+@media(max-width:680px){.coach-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
