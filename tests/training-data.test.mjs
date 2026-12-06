@@ -232,9 +232,11 @@ test('physical results retain actual equipment in climber and coach flows',async
   assert.ok(training.includes('<select name="equipment">'));
   assert.ok(training.includes('<select name="conditions" required>'));
   assert.ok(training.includes("equipment:fd.get('equipment').trim()"));
+  assert.ok(training.includes("t.bodyweightRequired?'required':''"));
   assert.ok(training.includes("r.equipment||''"));
   assert.ok(main.includes('id="coach-training-equipment" name="equipment"'));
   assert.ok(main.includes("equipment:fd.get('equipment')"));
+  assert.ok(main.includes("data-bodyweight-required=\"'+(test.bodyweightRequired?'true':'false')+'\""));
 });
 
 test('demo/account persistence paths remain isolated',async()=>{
