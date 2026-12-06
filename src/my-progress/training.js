@@ -20,35 +20,35 @@ export const TESTS = [
     "id": "doigts-isometriques",
     "name": "Force isométrique des doigts",
     "category": "doigts",
-    "capacity": "Force maximale de préhension",
+    "capacity": "Charge totale maximale soutenue en prise pendant 5 secondes",
     "unit": "kg",
-    "status": "Méthode MIFS étudiée en escalade · adaptation VH à standardiser",
-    "level": "Preuves sur certains protocoles MIFS · configuration VH non validée",
+    "status": "Test MIFS étudié chez les grimpeurs · protocole de référence à conserver",
+    "level": "Fiabilité test-retest élevée et association modérée au niveau dans l’étude",
     "source": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
     "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/41103490/",
-    "equipment": "Réglette fixe de 20–23 mm et capteur de force ou système de poulie étalonné.",
+    "equipment": "Réglette de 20 mm, système de poulie/contrepoids étalonné et chronomètre.",
     "protocol": [
-      "Grimpeurs expérimentés uniquement, sans douleur récente.",
-      "Après échauffement progressif, fixer profondeur de prise (20 ou 23 mm), préhension et angle du bras.",
-      "Effectuer jusqu’à 3 contractions brèves et progressives, avec récupération; retenir la meilleure valeur valide.",
-      "Ne pas faire de suspension maximale. Arrêter en cas de douleur."
+      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Faire un échauffement progressif.",
+      "Fixer une réglette de 20 mm, une préhension demi-arquée et une prise unilatérale. Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé de 5 secondes.",
+      "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
+      "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur."
     ],
     "version": "VH battery 1.0",
     "sideMode": true,
     "trackBodyweight": true,
     "step": "0.1",
     "conditionsOptions": [
-      "Réglette 20 mm · demi-arquée · bras à 90°",
-      "Réglette 23 mm · demi-arquée · bras à 90°",
-      "Autre configuration (préciser en remarque)"
+      "Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s",
+      "Autre profondeur ou position (hors protocole de référence, à préciser en remarque)"
     ],
     "equipmentOptions": [
-      "Capteur de force étalonné",
-      "Système de poulie et charge étalonnée",
-      "Autre matériel"
+      "Système de poulie et contrepoids étalonnés",
+      "Système de charge / décharge calibré",
+      "Autre dispositif (à préciser en remarque)"
     ],
-    "transfer": "Une étude MIFS a rapporté une fiabilité test-retest élevée et une association avec le niveau. Une revue systématique de 2025 (15 études, 747 grimpeurs) rapporte une fiabilité élevée pour la force isométrique maximale, surtout sur des arêtes fixes d’environ 20–23 mm. Cela ne valide pas automatiquement le montage VH : matériel, prise, position et méthode doivent rester constants.",
-    "caution": "La revue de 2025 recommande de privilégier les prises fixes autour de 20–23 mm pour harmoniser le suivi. Le protocole VH et chaque dispositif doivent néanmoins être vérifiés localement. Pas une prescription. Ne pas tester sur réglette en cas de douleur."
+    "transfer": "Le protocole MIFS de Torr et al. (prise unilatérale de 20 mm, maintien de 5 s avec charge ajoutée ou assistance par poulie) a présenté une fiabilité test-retest élevée et une association modérée avec le niveau chez des grimpeurs intermédiaires à haut niveau. Cela valide le protocole étudié, pas toutes les variantes ni un score universel.",
+    "caution": "Test exigeant pour les doigts, réservé aux grimpeurs expérimentés et sans douleur. Le résultat est une charge selon le montage, pas une force directement comparable entre appareils. Respecter l'échauffement, le maintien de 5 s, la prise et la récupération. Arrêter si douleur.",
+    "bodyweightRequired": true
   },
   {
     "id": "tractions-strictes",
@@ -422,7 +422,7 @@ function resultDialog(id,existing=null){
  const t=activeCatalog.find(x=>x.id===id);if(!t)return '';
  const val=key=>esc(existing?.[key]??'');
  const sideOptions=t.sideMode?'<label>Côté évalué<select name="side" required><option value="">Choisir</option><option value="Gauche" '+(existing?.side==='Gauche'?'selected':'')+'>Gauche</option><option value="Droit" '+(existing?.side==='Droit'?'selected':'')+'>Droit</option></select></label>':'';
- const bodyweight=t.trackBodyweight?'<label>Poids corporel (kg), facultatif<input name="bodyweight" type="number" min="20" max="300" step="0.1" value="'+val('bodyweight')+'" inputmode="decimal"></label>':'';
+ const bodyweight=t.trackBodyweight?'<label>Poids corporel (kg)'+(t.bodyweightRequired?' · obligatoire':' · facultatif')+'<input name="bodyweight" type="number" min="20" max="300" step="0.1" value="'+val('bodyweight')+'" '+(t.bodyweightRequired?'required':'')+' inputmode="decimal"></label>':'';
  const conditions=[...new Set([existing?.conditions,...(t.conditionsOptions||['Protocole standard de la fiche'])].filter(Boolean))];
  const equipment=[...new Set([existing?.equipment,...(t.equipmentOptions||[t.equipment||'Matériel du protocole'])].filter(Boolean))];
  return '<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">NOUVEAU REPÈRE · '+esc(existing?.protocolLabel||t.version)+'</p><h2>'+esc(t.name)+'</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="'+t.id+'"><input type="hidden" name="protocolVersion" value="'+esc(existing?.protocolLabel||t.version)+'"><input type="hidden" name="resultUnit" value="'+esc(existing?.unit||t.unit)+'"><input type="hidden" name="id" value="'+val('id')+'"><input type="hidden" name="attempt" value="'+(existing?.attempt||1)+'"><label class="tr-result-primary">Résultat · '+esc(t.unit)+'<input name="value" type="number" min="0" max="'+(t.maxValue||100000)+'" step="'+(t.step||'any')+'" value="'+val('value')+'" required inputmode="decimal" placeholder="Saisir la mesure"></label><label>Date<input name="date" type="date" value="'+(val('date')||today())+'" required></label>'+sideOptions+bodyweight+'<label class="tr-wide">Configuration réalisée<select name="conditions" required>'+conditions.map(option=>'<option value="'+esc(option)+'" '+(existing?.conditions===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><label class="tr-wide">Matériel utilisé<select name="equipment">'+equipment.map(option=>'<option value="'+esc(option)+'" '+(existing?.equipment===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><details class="tr-advanced-fields"><summary>Ajouter un commentaire ou une précision (facultatif)</summary><label>Remarque<textarea name="notes" maxlength="600" placeholder="Ex. hauteur de cible, assistance, sensations ou incident technique…">'+val('notes')+'</textarea></label></details><p class="tr-form-note">'+(activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte TEST, protégé par les policies RLS.')+' Pour comparer deux mesures, conservez la même variante, la même configuration et le même matériel.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">'+(existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte TEST')+'</button></form></dialog>';
