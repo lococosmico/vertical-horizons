@@ -13,6 +13,13 @@ globalThis.__VH_ENV__ = 'test';
 globalThis.__SUPABASE_URL__ = 'https://rstclmqbwvyezlmyhqxb.supabase.co';
 globalThis.__SUPABASE_PUBLISHABLE_KEY__ = 'sb_publishable_unit_test_key';
 
+let accountFixture = null;
+globalThis.fetch = async (input, init={}) => {
+  const url = new URL(String(input));
+  const table = url.pathname.split('/').at(-1);
+  const rows = accountFixture?.[table] || [];
+  return new Response(JSON.stringify(rows), { status:200, headers:{'Content-Type':'application/json','Content-Range':'0-'+Math.max(0,rows.length-1)+'/'+rows.length} });
+};
 const userId = 'ui-render-test';
 const storageKey = `vh.my-progress.training-demo.v1.${userId}`;
 const seed = {
@@ -76,6 +83,44 @@ test('Safety permission sharing is clearly unavailable in local demonstration mo
   assert.doesNotMatch(html, /data-tr-safety-permission=/);
   assert.equal(SAFETY_GROUPS.length, 5);
   assert.equal(SAFETY_GROUPS.reduce((count, group) => count + group.skills.length, 0), 26);
+});
+
+test('account Safety screen renders granular permissions and instructor evidence separately from self-assessment', async () => {
+  accountFixture = {
+    training_test_protocol_versions: [],
+    training_test_results: [],
+    training_self_assessments: [{
+      id:'safety-self', user_id:userId, assessed_on:'2026-12-03',
+      questionnaire_version:'vh-safety-self-assessment-1.0',
+      scores:{'safety-indoor-second':3}, strength_note:'Autoévaluation personnelle',
+      growth_note:null, personal_note:null, entered_by:userId, created_at:'2026-12-03T10:00:00Z'
+    }],
+    training_coach_observations: [],
+    training_data_consents: [{user_id:userId,share_test_results:false,share_self_assessments:false,allow_coach_observations:true}],
+    training_safety_competency_permissions: [
+      {user_id:userId,context_id:'indoor',competency_id:'indoor-belay-second',allow_coach_observation:true,expires_at:'2026-12-31T22:59:00Z'},
+      {user_id:userId,context_id:'indoor',competency_id:'indoor-lead',allow_coach_observation:true,expires_at:'2026-01-01T00:00:00Z'}
+    ],
+    training_safety_competency_observations: [{
+      id:'safety-observation',user_id:userId,coach_id:'coach-1',context_id:'indoor',
+      competency_id:'indoor-belay-second',observed_on:'2026-12-04',
+      evidence_status:'observed',observed_level:3,setting:'Salle principale',
+      observation:'Contrôle croisé effectué sans rappel.',next_focus:'Fluidifier les échanges',
+      created_at:'2026-12-04T10:00:00Z'
+    }]
+  };
+  try {
+    const html = await renderTraining('training-safety', { mode:'account', userId });
+    assert.equal((html.match(/data-tr-safety-permission=/g)||[]).length,26);
+    assert.match(html,/data-tr-safety-permission="indoor:indoor-belay-second" checked/);
+    assert.match(html,/Expiré/);
+    assert.match(html,/Niveau observé · 3\/4/);
+    assert.match(html,/Contrôle croisé effectué sans rappel/);
+    assert.match(html,/name="safety-indoor-second"/);
+    assert.match(html,/distincts de votre autoévaluation/);
+  } finally {
+    accountFixture = null;
+  }
 });
 
 test('progress chart keeps physical results in separate series when actual equipment differs', async () => {
