@@ -4,7 +4,7 @@ Sitio estático bilingüe (francés/inglés), publicado actualmente desde GitHub
 
 ## My Progress — estado
 
-El archivo publico `assets/app.js` es un fallback seguro. Para pruebas locales, se genera el bundle ignorado por Git con `npm.cmd run build:app:test`; produccion sigue desactivada hasta que exista un proyecto separado.
+El bundle comprometido `my-progress/assets/app.js` en `main` se ha auditado y presenta una configuración incoherente: está compilado con `VH_ENV=production`, pero incorpora la URL del proyecto Supabase TEST (`rstclmqbwvyezlmyhqxb`). Es un artefacto legado y no debe considerarse un build de producción conforme ni utilizarse para datos reales de clientes. No sustituirlo ni desplegar otro bundle hasta disponer de un proyecto Supabase de producción separado, completar su configuración y revisar el resultado. Para pruebas locales, `npm.cmd run build:app:test` genera `my-progress/assets/app.test.js`, ignorado por Git y servido únicamente en `localhost:8000` con `?vh-env=test`.
 
 El repositorio contiene siete migraciones locales y tres funciones Supabase Edge. El estado de aplicacion remota no se consulto en esta auditoria; no debe asumirse. El backfill de perfiles no inventa aceptaciones legales.
 
