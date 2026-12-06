@@ -1,7 +1,7 @@
 -- Integration checks for `supabase test db`; runs only against the local test DB.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(36);
 
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
@@ -24,12 +24,24 @@ insert into public.coach_notes(student_id,coach_id,note)
 values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','private fixture');
 insert into public.coaching_sessions(student_id,coach_id,title,starts_at,ends_at)
 values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','fixture','2026-12-01 09:00:00+00','2026-12-01 10:00:00+00');
+insert into public.training_safety_competency_permissions(user_id,context_id,competency_id,allow_coach_observation,expires_at)
+values
+ ('10000000-0000-4000-8000-000000000001','indoor','indoor-belay-second',true,null),
+ ('10000000-0000-4000-8000-000000000001','indoor','indoor-checks',false,null),
+ ('10000000-0000-4000-8000-000000000001','indoor','indoor-lead',true,now()-interval '1 day'),
+ ('10000000-0000-4000-8000-000000000001','indoor','indoor-second',true,null);
+insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,setting,observation,next_focus)
+values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-belay-second','2026-11-01','observed',2,'Salle principale','Contrôle mutuel réalisé.','Fluidifier la communication');
+
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select is((select count(*) from public.training_test_results),1::bigint,'student reads own training result');
 select is((select count(*) from public.training_test_results where user_id='10000000-0000-4000-8000-000000000002'),0::bigint,'student cannot read another account result');
-select throws_ok($$insert into public.training_test_results(user_id,test_id,protocol_version,result_value,result_unit,assessed_on,conditions,entered_by) values ('10000000-0000-4000-8000-000000000002','doigts-isometriques','1.0',10,'kg','2026-11-01','forbidden','10000000-0000-4000-8000-000000000001')$$,'42501','cross-account result insert is rejected');
+select throws_ok($insert into public.training_test_results(user_id,test_id,protocol_version,result_value,result_unit,assessed_on,conditions,entered_by) values ('10000000-0000-4000-8000-000000000002','doigts-isometriques','1.0',10,'kg','2026-11-01','forbidden','10000000-0000-4000-8000-000000000001')$,'42501','cross-account result insert is rejected');
+select is((select count(*) from public.training_safety_competency_permissions),4::bigint,'student reads own Safety competency permissions');
+select is((select count(*) from public.training_safety_competency_observations),1::bigint,'student reads own Safety observation history');
+select is((select count(*) from public.training_safety_competency_observations where user_id='10000000-0000-4000-8000-000000000002'),0::bigint,'student cannot read another account Safety observations');
 update public.training_data_consents set share_self_assessments=true where user_id='10000000-0000-4000-8000-000000000001';
 reset role;
 
@@ -40,8 +52,26 @@ select is((select count(*) from public.training_self_assessments),1::bigint,'ind
 select is((select count(*) from public.training_coach_observations),1::bigint,'observation consent enables coach observations');
 select is((select count(*) from public.coach_notes),1::bigint,'coach reads own private notes during active relationship');
 select is((select count(*) from public.coaching_sessions),1::bigint,'coach reads appointments during active relationship');
+select is((select count(*) from public.training_safety_competency_permissions),4::bigint,'coach reads Safety permissions only through active relationship and consent');
+select is((select count(*) from public.training_safety_competency_observations),1::bigint,'coach can read only currently permitted Safety competency observations');
+select lives_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-belay-second','2026-11-02','observed',3,'Contrôle autonome observé.')$,'coach can insert a permitted Safety competency observation');
+select lives_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-second','2026-11-02','observed',2,'Progression observée en moulinette.')$,'coach can insert another individually permitted Safety observation');
+select throws_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-checks','2026-11-02','observed',2,'No permission.')$,'42501','coach cannot insert Safety observation without competency permission');
+select throws_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-lead','2026-11-02','observed',2,'Expired permission.')$,'42501','expired competency permission blocks Safety observation insert');
+select throws_ok($update public.training_safety_competency_observations set observation='edited' where competency_id='indoor-belay-second'$,'42501','Safety observations are append-only');
+select throws_ok($delete from public.training_safety_competency_observations where competency_id='indoor-belay-second'$,'42501','coach cannot delete append-only Safety observations');
 reset role;
 
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+update public.training_safety_competency_permissions set allow_coach_observation=false,updated_at=now()
+where user_id='10000000-0000-4000-8000-000000000001' and context_id='indoor' and competency_id='indoor-belay-second';
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
+select is((select count(*) from public.training_safety_competency_observations where competency_id='indoor-belay-second'),0::bigint,'specific competency revocation blocks subsequent Safety observation reads');
+select throws_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-belay-second','2026-11-03','observed',2,'Revoked permission.')$,'42501','specific competency revocation blocks subsequent Safety observation writes');
+reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 update public.training_data_consents set allow_coach_observations=false where user_id='10000000-0000-4000-8000-000000000001';
@@ -49,6 +79,8 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
 select is((select count(*) from public.training_coach_observations),0::bigint,'observation revocation blocks subsequent reads');
+select is((select count(*) from public.training_safety_competency_observations where competency_id='indoor-second'),0::bigint,'general observation consent revocation blocks Safety reads even when a competency permission remains active');
+select throws_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-second','2026-11-03','observed',2,'General consent revoked.')$,'42501','general observation consent revocation blocks Safety writes');
 select is((select count(*) from public.training_test_results),1::bigint,'observation revocation leaves result access independent');
 select throws_ok($$insert into public.training_coach_observations(user_id,coach_id,observed_on,domain,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','2026-11-02','technique','forbidden')$$,'42501','observation revocation blocks subsequent writes');
 reset role;
@@ -56,6 +88,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select is((select count(*) from public.training_test_results),1::bigint,'unrelated sharing revocations do not hide private owner data');
+update public.training_data_consents set allow_coach_observations=true where user_id='10000000-0000-4000-8000-000000000001';
 select public.revoke_coach_access();
 reset role;
 set local role authenticated;
@@ -63,11 +96,14 @@ select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003'
 select is((select count(*) from public.coach_notes),0::bigint,'coach note reads stop immediately after relationship revocation');
 select is((select count(*) from public.training_test_results),0::bigint,'all coach result reads stop after relationship revocation');
 select is((select count(*) from public.coaching_sessions),0::bigint,'coach appointment reads stop after relationship revocation');
+select is((select count(*) from public.training_safety_competency_observations),0::bigint,'revoked coaching relationship blocks Safety observation reads');
+select throws_ok($insert into public.training_safety_competency_observations(user_id,coach_id,context_id,competency_id,observed_on,evidence_status,observed_level,observation) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','indoor','indoor-second','2026-11-04','observed',2,'Relationship revoked.')$,'42501','revoked coaching relationship blocks Safety observation writes');
 select throws_ok($$insert into public.coach_notes(student_id,coach_id,note) values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','forbidden')$$,'42501','coach note writes stop after relationship revocation');
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select is((select count(*) from public.coaching_sessions),1::bigint,'student retains own appointment history after revoking coach');
+select is((select count(*) from public.training_safety_competency_observations),3::bigint,'student retains own Safety observation history after revoking coach');
 reset role;
 select * from finish();
 rollback;
