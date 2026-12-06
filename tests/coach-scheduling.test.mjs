@@ -8,7 +8,7 @@ test('coach scheduler uses simple date, half-hour start slots and duration choic
   assert.match(source,/name="start_time"/);
   assert.match(source,/name="duration_minutes"/);
   assert.match(source,/index\*30/);
-  assert.match(source,/minutes===180\?'selected':'/);
+  assert.match(source,/minutes===120\?'selected':'/);
   assert.match(source,/Fin prévue/);
   assert.match(source,/zurichEndLocal\(fd\.get\('session_date'\)/);
   assert.doesNotMatch(source,/id="coach-session-form"[\s\S]{0,1800}type="datetime-local"/);
