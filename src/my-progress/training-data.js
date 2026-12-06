@@ -3,7 +3,7 @@ import { supabase, supabaseEnvironment } from './client.js';
 export class TrainingDataError extends Error {
   constructor(message, options={}) { super(message); this.name='TrainingDataError'; this.code=options.code||''; this.cause=options.cause; }
 }
-function requireTestEnvironment(){if(!['test','production'].includes(supabaseEnvironment))throw new TrainingDataError('TRAINING_ENVIRONMENT_UNAVAILABLE',{code:'TRAINING_ENVIRONMENT_UNAVAILABLE'});}
+function requireTestEnvironment(){if(supabaseEnvironment!=='test')throw new TrainingDataError('TRAINING_TEST_ONLY',{code:'TRAINING_TEST_ONLY'});}
 
 function check(result) {
   if (!result?.error) return result?.data;
