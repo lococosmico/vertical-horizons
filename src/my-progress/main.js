@@ -243,13 +243,26 @@ async function coachCatalog(){
 }
 function coachResultChart(results,catalog){
  const groups=new Map();
- for(const item of results||[]){const key=JSON.stringify([item.testId,item.protocolLabel,item.side||'',item.conditions||'',item.equipment||'',item.unit]);groups.set(key,[...(groups.get(key)||[]),item]);}
+ for(const item of results||[]){
+  const key=JSON.stringify([item.testId,item.protocolLabel,item.side||'',item.conditions||'',item.equipment||'',item.unit]);
+  groups.set(key,[...(groups.get(key)||[]),item]);
+ }
  const series=[...groups.values()].filter(items=>items.length>=2).map(items=>items.sort((a,b)=>a.date.localeCompare(b.date)));
- series.sort((a,b)=>b[b.length-1].date.localeCompare(a[a.length-1].date));const chosen=series[0];
- if(!chosen)return '<div class="coach-chart-empty">Deux résultats strictement comparables sont nécessaires pour afficher une courbe.</div>';
- const min=Math.min(...chosen.map(item=>Number(item.value))),max=Math.max(...chosen.map(item=>Number(item.value))),range=max-min||1;
- const points=chosen.map((item,index)=>(24+index*252/(chosen.length-1))+','+(105-(Number(item.value)-min)*75/range)).join(' '),test=catalog.find(item=>item.id===chosen[0].testId);
- return '<div class="coach-chart"><small>ÉVOLUTION · SÉRIE COMPARABLE</small><strong>'+esc(test?.name||'Test physique')+'</strong><svg viewBox="0 0 300 125" role="img" aria-label="Évolution de '+esc(test?.name||'test physique')+'"><path d="M24 12V105H282" fill="none" stroke="#cbd4cc"/><polyline points="'+points+'" fill="none" stroke="#d58c55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+chosen.map((item,index)=>'<circle cx="'+(24+index*252/(chosen.length-1))+'" cy="'+(105-(Number(item.value)-min)*75/range)+'" r="4" fill="#203c35"><title>'+dateText(item.date)+': '+esc(item.value)+' '+esc(item.unit||'')+'</title></circle>').join('')+'</svg><p>'+chosen.length+' mesures · '+esc(chosen[0].unit||'')+' · même configuration requise</p></div>';
+ series.sort((a,b)=>b[b.length-1].date.localeCompare(a[a.length-1].date));
+ const chosen=series[0];
+ if(!chosen)return '<div class="coach-chart-empty">Deux résultats avec le même protocole, le même côté et le même matériel seront nécessaires pour afficher une courbe.</div>';
+ const test=catalog.find(item=>item.id===chosen[0].testId);
+ let plotted=chosen;
+ let unit=chosen[0].unit||'';
+ let label=test?.name||'Test physique';
+ if(chosen[0].testId==='doigts-isometriques'){
+  plotted=chosen.filter(item=>Number(item.bodyweight)>0).map(item=>({...item,value:Number(item.value)/Number(item.bodyweight)*100}));
+  if(plotted.length<2)return '<div class="coach-chart-empty">Pour afficher la courbe MIFS relative, il faut au moins deux mesures comparables avec le poids corporel renseigné.</div>';
+  unit='% du poids corporel';label+=' · charge relative';
+ }
+ const min=Math.min(...plotted.map(item=>Number(item.value))),max=Math.max(...plotted.map(item=>Number(item.value))),range=max-min||1;
+ const points=plotted.map((item,index)=>(24+index*252/(plotted.length-1))+','+(105-(Number(item.value)-min)*75/range)).join(' ');
+ return '<div class="coach-chart"><small>ÉVOLUTION · SÉRIE COMPARABLE</small><strong>'+esc(label)+'</strong><svg viewBox="0 0 300 125" role="img" aria-label="Évolution de '+esc(label)+'"><path d="M24 12V105H282" fill="none" stroke="#cbd4cc"/><polyline points="'+points+'" fill="none" stroke="#d58c55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+plotted.map((item,index)=>'<circle cx="'+(24+index*252/(plotted.length-1))+'" cy="'+(105-(Number(item.value)-min)*75/range)+'" r="4" fill="#203c35"><title>'+dateText(item.date)+': '+esc(item.value)+' '+esc(unit)+'</title></circle>').join('')+'</svg><p>'+plotted.length+' mesures · '+esc(unit)+' · configuration identique requise</p></div>';
 }
 function coachTrainingResultForm(studentId,catalog){
  if(!catalog.length)return '<p class="empty-state">Aucun test disponible.</p>';
