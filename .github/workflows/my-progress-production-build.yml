@@ -1,0 +1,73 @@
+name: My Progress production bundle
+
+on:
+  push:
+    branches:
+      - my-progress-review
+    paths:
+      - "src/my-progress/**"
+      - "my-progress/**"
+      - "css/**"
+      - "scripts/build-app.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/my-progress-production-build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: my-progress-review
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit and source checks
+        run: |
+          npm test
+          npm run check:app
+      - name: Build production frontend
+        env:
+          VH_ENV: production
+          SUPABASE_PRODUCTION_URL: https://khrzxyvkxhqagwxqxnqp.supabase.co
+          SUPABASE_PRODUCTION_PROJECT_REF: khrzxyvkxhqagwxqxnqp
+          SUPABASE_PRODUCTION_PUBLISHABLE_KEY: sb_publishable_LJdpUITzP7K7uU6iX6KdEw_QaTzCs8c
+        run: npm run build:production
+      - name: Verify production bundle does not point to TEST
+        run: |
+          node --input-type=module -e "
+            import { readFile } from 'node:fs/promises';
+            const bundle = await readFile('my-progress/assets/app.js', 'utf8');
+            if (!bundle.includes('khrzxyvkxhqagwxqxnqp.supabase.co')) throw new Error('Production API URL missing from bundle');
+            if (bundle.includes('rstclmqbwvyezlmyhqxb')) throw new Error('TEST project reference found in production bundle');
+            if (!bundle.includes('sb_publishable_')) throw new Error('Public publishable key missing');
+            if (bundle.includes('sb_secret_')) throw new Error('Secret API key found in production bundle');
+            console.log('Production bundle points only to the production project and contains no secret-key prefix.');
+          "
+      - name: Upload production frontend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-progress-production
+          path: |
+            my-progress/assets/app.js
+            css/site.css
+          if-no-files-found: error
+          retention-days: 14
+      - name: Commit production bundle to review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add my-progress/assets/app.js css/site.css
+          if git diff --cached --quiet; then
+            echo "Production bundle already up to date."
+            exit 0
+          fi
+          git commit -m "build: compile My Progress for production Supabase"
+          git push origin HEAD:my-progress-review
