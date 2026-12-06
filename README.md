@@ -102,9 +102,7 @@ La configuración local no modifica el Dashboard remoto. Antes de conectar/despl
 
 ### CORS y secretos de Edge Functions
 
-Las tres funciones comparten allowlist CORS de coincidencia exacta. Cada entorno requiere configuración del servidor `VH_ENVIRONMENT` y `VH_ALLOWED_ORIGINS` como secretos/configuración de Edge Functions. Para TEST usar `VH_ENVIRONMENT=test` y únicamente `VH_ALLOWED_ORIGINS=http://localhost:8000`. Para producción usar `VH_ENVIRONMENT=production` y una lista separada por comas de orígenes HTTPS de producción expresamente elegidos; localhost y dominios `*.supabase.co` se rechazan. Si falta configuración, todos los orígenes se rechazan. Maneja OPTIONS solo después de validar origen.
-
-Las funciones también requieren `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` desde secretos gestionados en el servidor Supabase. Nunca ponerlos en archivos del frontend. `delete-activity` y `delete-photo` conservan `verify_jwt=true`. `delete-account` conserva `verify_jwt=false` porque permite completar la recuperación tras borrar Auth; valida por sí misma JWT, identidad, reautenticación reciente y el token aleatorio de recuperación.
+En PRODUCTION, las tres funciones desplegadas aplican CORS por coincidencia exacta y solo aceptan el origen `https://verticalhorizons.ch`. No se necesita una allowlist dinámica ni guardar `VH_*` como secretos. Supabase inyecta las variables de plataforma `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` en el runtime de Edge Functions; el valor service-role permanece únicamente en el servidor. `delete-activity` y `delete-photo` conservan `verify_jwt=true`. `delete-account` conserva `verify_jwt=false` porque permite terminar una eliminación ya autenticada mediante un token aleatorio de recuperación; la función valida por sí misma JWT, identidad, reautenticación reciente y dicho token.
 
 ### Pendiente antes de abrir registros públicos
 
