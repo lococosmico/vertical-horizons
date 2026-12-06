@@ -59,7 +59,7 @@ const SAFETY_GROUPS = [
     ['outdoor-anchor','Effectuer les manœuvres de haut de voie adaptées au site'],
     ['outdoor-risk','Évaluer l’équipement, l’environnement et les conditions'],
   ]},
-  { id:'multipitch', title:'Vies longues / grandes voies', context:'Progression en plusieurs longueurs et gestion des relais', skills:[
+  { id:'multipitch', title:'Voies longues / grandes voies', context:'Progression en plusieurs longueurs et gestion des relais', skills:[
     ['multi-rope','Organiser et gérer les cordes'],
     ['multi-anchor','Construire et contrôler un relais adapté'],
     ['multi-belay','Assurer depuis un relais'],
