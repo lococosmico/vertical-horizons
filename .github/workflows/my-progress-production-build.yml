@@ -15,6 +15,10 @@ on:
       - "README.md"
       - ".github/workflows/my-progress-production-build.yml"
 
+concurrency:
+  group: my-progress-production-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
