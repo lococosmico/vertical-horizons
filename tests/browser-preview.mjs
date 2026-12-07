@@ -245,13 +245,13 @@ try {
     }));
     throw new Error('i18n switch missing: '+JSON.stringify({details,errors:landingErrors,error:error.message}));
   }
-  await landingPage.getByRole('button',{name:'English'}).click();
+  await landingPage.locator('.language-switch [data-lang="en"]').click();
   await landingPage.getByRole('heading',{name:'Your progress, at your own pace.'}).waitFor();
   assert.equal(await landingPage.locator('html').getAttribute('lang'),'en');
-  await landingPage.getByRole('button',{name:'Español'}).click();
+  await landingPage.locator('.language-switch [data-lang="es"]').click();
   await landingPage.getByRole('heading',{name:'Tu progreso, a tu ritmo.'}).waitFor();
   assert.equal(await landingPage.locator('html').getAttribute('lang'),'es');
-  await landingPage.getByRole('button',{name:'Français'}).click();
+  await landingPage.locator('.language-switch [data-lang="fr"]').click();
   await landingPage.getByRole('heading',{name:/Votre progression/}).waitFor();
 
   assert.match(await landingPage.locator('#hero-title').innerText(), /Votre progression/);
@@ -269,9 +269,17 @@ try {
   await landingPage.waitForURL('**/register.html');
   await landingPage.locator('#register-form').waitFor({state:'visible'});
   assert.ok(await landingPage.locator('#register-form input[name="email"]').isVisible());
+  await landingPage.locator('.language-switch [data-lang="en"]').click();
+  await landingPage.waitForFunction(() => document.documentElement.lang==='en');
+  await landingPage.getByRole('heading',{name:'Create an account'}).waitFor();
   await landingPage.locator('.form-links a[href="login.html"]').click();
   await landingPage.waitForURL('**/login.html');
   await landingPage.locator('#login-form').waitFor({state:'visible'});
+  await landingPage.getByRole('heading',{name:'Log in'}).waitFor();
+  await landingPage.locator('.language-switch [data-lang="es"]').click();
+  await landingPage.getByRole('heading',{name:'Iniciar sesión'}).waitFor();
+  await landingPage.locator('.language-switch [data-lang="fr"]').click();
+  await landingPage.getByRole('heading',{name:'Connexion'}).waitFor();
   assert.ok(await landingPage.locator('#login-form button[type="submit"]').isVisible());
   assert.deepEqual(landingErrors,[],`Public/auth page errors: ${landingErrors.join('; ')}`);
   await landingPage.close();
@@ -293,13 +301,13 @@ try {
     throw new Error(`Initial dashboard did not render the activity chart. URL=${page.url()} · app=${initialAppText} · pageErrors=${pageErrors.join('; ')} · consoleErrors=${consoleErrors.join('; ')} · failedRequests=${failedRequests.join('; ')}`);
   }
   await page.locator('.home-activity-chart').waitFor({ state:'visible' });
-  await page.getByRole('button',{name:'English'}).click();
+  await page.locator('.language-switch [data-lang="en"]').click();
   await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hello'));
   assert.equal(await page.locator('html').getAttribute('lang'),'en');
-  await page.getByRole('button',{name:'Español'}).click();
+  await page.locator('.language-switch [data-lang="es"]').click();
   await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hola'));
   assert.equal(await page.locator('html').getAttribute('lang'),'es');
-  await page.getByRole('button',{name:'Français'}).click();
+  await page.locator('.language-switch [data-lang="fr"]').click();
   await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Bonjour'));
 
 
