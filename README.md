@@ -8,7 +8,7 @@ El bundle histórico que llegó a `main` estaba compilado como `production` pero
 
 El ZIP temporal subido para transferir el código fue retirado del árbol actual de `my-progress-review` porque incluía metadatos locales `supabase/.temp/` del CLI. No se reescribió el historial Git: el archivo sigue estando en el commit antiguo que lo introdujo. El escáner `scripts/audit-source-archive.py` queda disponible para revisar cualquier archivo `my-progress-source.zip` que se vuelva a aportar.
 
-El repositorio contiene diez migraciones y tres funciones Supabase Edge. Las diez migraciones están aplicadas y verificadas en el proyecto Supabase PRODUCTION `khrzxyvkxhqagwxqxnqp`; las tres funciones de borrado están desplegadas allí. No se han importado cuentas ni datos del proyecto TEST. El alta pública sigue cerrada hasta completar Auth URL/callbacks y SMTP personalizado.
+El repositorio contiene diez migraciones y tres funciones Supabase Edge. Las diez migraciones están aplicadas y verificadas en el proyecto Supabase PRODUCTION `khrzxyvkxhqagwxqxnqp`; las tres funciones de borrado están desplegadas allí. No se han importado cuentas ni datos del proyecto TEST. En PRODUCTION ya están configuradas la Site URL y las Redirect URLs de My Progress, y el SMTP personalizado de Infomaniak ha entregado correctamente los correos de confirmación y recuperación. El 7 de diciembre de 2026 se comprobó el ciclo de recuperación: correo recibido, enlace abierto, contraseña actualizada y nuevo inicio de sesión correcto. El alta pública sigue cerrada hasta completar pruebas de extremo a extremo con cuentas independientes de usuario y coach, permisos, consentimientos, revocación, almacenamiento y borrado.
 
 ## Arquitectura
 
