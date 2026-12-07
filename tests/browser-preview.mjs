@@ -233,6 +233,27 @@ try {
   await landingPage.route(`${testOrigin}/**`,handleSupabase);
   await landingPage.addInitScript(()=>sessionStorage.setItem('vh-env','test'));
   await landingPage.goto(`${origin}/my-progress/`, { waitUntil:'networkidle' });
+  try { await landingPage.locator('.language-switch [data-lang="en"]').waitFor({state:'visible',timeout:10000}); }
+  catch (error) {
+    const details = await landingPage.evaluate(() => ({
+      readyState:document.readyState,
+      apiAvailable:!!window.VH_I18N,
+      headerNav:!!document.querySelector('.site-header nav'),
+      scripts:[...document.scripts].map(item=>item.src),
+      bodyText:document.body.innerText.slice(0,500),
+      navHtml:document.querySelector('.site-header nav')?.innerHTML
+    }));
+    throw new Error('i18n switch missing: '+JSON.stringify({details,errors:landingErrors,error:error.message}));
+  }
+  await landingPage.locator('.language-switch [data-lang="en"]').click();
+  await landingPage.getByRole('heading',{name:'Your progress, at your own pace.'}).waitFor();
+  assert.equal(await landingPage.locator('html').getAttribute('lang'),'en');
+  await landingPage.locator('.language-switch [data-lang="es"]').click();
+  await landingPage.getByRole('heading',{name:'Tu progreso, a tu ritmo.'}).waitFor();
+  assert.equal(await landingPage.locator('html').getAttribute('lang'),'es');
+  await landingPage.locator('.language-switch [data-lang="fr"]').click();
+  await landingPage.getByRole('heading',{name:/Votre progression/}).waitFor();
+
   assert.match(await landingPage.locator('#hero-title').innerText(), /Votre progression/);
   const landingCopy = await landingPage.locator('body').innerText();
   assert.doesNotMatch(landingCopy,/comptes ne sont pas encore ouverts|service est en préparation|l’accès sera ouvert/i);
@@ -248,9 +269,17 @@ try {
   await landingPage.waitForURL('**/register.html');
   await landingPage.locator('#register-form').waitFor({state:'visible'});
   assert.ok(await landingPage.locator('#register-form input[name="email"]').isVisible());
+  await landingPage.locator('.language-switch [data-lang="en"]').click();
+  await landingPage.waitForFunction(() => document.documentElement.lang==='en');
+  await landingPage.getByRole('heading',{name:'Create an account'}).waitFor();
   await landingPage.locator('.form-links a[href="login.html"]').click();
   await landingPage.waitForURL('**/login.html');
   await landingPage.locator('#login-form').waitFor({state:'visible'});
+  await landingPage.getByRole('heading',{name:'Log in'}).waitFor();
+  await landingPage.locator('.language-switch [data-lang="es"]').click();
+  await landingPage.getByRole('heading',{name:'Iniciar sesión'}).waitFor();
+  await landingPage.locator('.language-switch [data-lang="fr"]').click();
+  await landingPage.getByRole('heading',{name:'Connexion'}).waitFor();
   assert.ok(await landingPage.locator('#login-form button[type="submit"]').isVisible());
   assert.deepEqual(landingErrors,[],`Public/auth page errors: ${landingErrors.join('; ')}`);
   await landingPage.close();
@@ -272,6 +301,30 @@ try {
     throw new Error(`Initial dashboard did not render the activity chart. URL=${page.url()} · app=${initialAppText} · pageErrors=${pageErrors.join('; ')} · consoleErrors=${consoleErrors.join('; ')} · failedRequests=${failedRequests.join('; ')}`);
   }
   await page.locator('.home-activity-chart').waitFor({ state:'visible' });
+  await page.locator('#app').evaluate(root=>{
+    const node=document.createElement('p');
+    node.dataset.noTranslate='';
+    node.textContent='Projet';
+    node.title='Projet';
+    node.id='user-authored-translation-guard';
+    root.append(node);
+  });
+  await page.locator('.language-switch [data-lang="en"]').click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hello'));
+  assert.equal(await page.locator('#user-authored-translation-guard').innerText(),'Projet');
+  assert.equal(await page.locator('#user-authored-translation-guard').getAttribute('title'),'Projet');
+  await page.locator('#user-authored-translation-guard').evaluate(node=>node.remove());
+  await page.locator('.language-switch [data-lang="fr"]').click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Bonjour'));
+  await page.locator('.language-switch [data-lang="en"]').click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hello'));
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  await page.locator('.language-switch [data-lang="es"]').click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hola'));
+  assert.equal(await page.locator('html').getAttribute('lang'),'es');
+  await page.locator('.language-switch [data-lang="fr"]').click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Bonjour'));
+
 
   // The three most-used shortcuts should open concise, usable entry forms.
   await page.locator('[data-go="activity-new"]').click();
