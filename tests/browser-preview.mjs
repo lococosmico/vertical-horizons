@@ -126,7 +126,14 @@ async function handleSupabase(route) {
     return jsonResponse(route, { message:'Unexpected request in isolated browser test.' }, 400);
   }
 
-  if (method === 'GET') return jsonResponse(route, database[table]);
+  if (method === 'GET') {
+    if(table==='training_data_consents'){
+      const filter=url.searchParams.get('user_id')||'';
+      const owner=filter.startsWith('eq.')?filter.slice(3):'';
+      return jsonResponse(route,owner?database[table].filter(item=>item.user_id===owner):database[table]);
+    }
+    return jsonResponse(route, database[table]);
+  }
 
   if (method === 'POST') {
     const body = request.postDataJSON();
