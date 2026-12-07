@@ -63,13 +63,36 @@ const rows=[
 ["Anciennes autoévaluations générales","Previous general self-assessments","Autoevaluaciones generales anteriores"],
 ["Nouveau projet","New project","Nuevo proyecto"],
 ["Modifier un projet","Edit project","Editar proyecto"],
-["Les essais peuvent ensuite être rattachés au projet dans le carnet.","You can link attempts to this project in your logbook later.","Después podrás vincular los intentos a este proyecto en tu diario."]
+["Les essais peuvent ensuite être rattachés au projet dans le carnet.","You can link attempts to this project in your logbook later.","Después podrás vincular los intentos a este proyecto en tu diario."],
+["Deux résultats avec le même protocole, le même côté et le même matériel seront nécessaires pour afficher une courbe.","Two results using the same protocol, side and equipment are required to display a chart.","Se necesitan dos resultados con el mismo protocolo, lado y material para mostrar una gráfica."],
+["Pour afficher la courbe MIFS relative, il faut au moins deux mesures comparables avec le poids corporel renseigné.","To display the relative MIFS chart, at least two comparable measurements with body weight recorded are required.","Para mostrar la gráfica MIFS relativa, se necesitan al menos dos mediciones comparables con el peso corporal registrado."],
+["ÉVOLUTION · SÉRIE COMPARABLE","PROGRESS · COMPARABLE SERIES","EVOLUCIÓN · SERIE COMPARABLE"],
+["AJOUT RAPIDE · ÉVALUATION PHYSIQUE","QUICK ADD · PHYSICAL ASSESSMENT","REGISTRO RÁPIDO · EVALUACIÓN FÍSICA"],
+["Précision ou remarque (facultatif)","Additional detail or note (optional)","Detalle o comentario (opcional)"],
+["PHYSICAL · MESURES PARTAGÉES","PHYSICAL · SHARED MEASUREMENTS","PHYSICAL · MEDICIONES COMPARTIDAS"],
+["2 · Réalisé avec supervision","2 · Performs with supervision","2 · Realiza con supervisión"],
+["4 · Adaptation à des situations complexes","4 · Adapts to complex situations","4 · Se adapta a situaciones complejas"],
+["Les données ci-dessous sont affichées selon les consentements dédiés et les policies RLS. Retirer « Partage du carnet » ne remplace pas ces permissions d’entraînement.","The data below is displayed according to the dedicated consents and RLS policies. Revoking “Logbook sharing” does not replace these training permissions.","Los datos siguientes se muestran según los consentimientos específicos y las políticas RLS. Revocar «Compartir el diario» no sustituye estos permisos de entrenamiento."],
+["Observations pédagogiques générales","General coaching observations","Observaciones formativas generales"],
+["Technical & Safety · compétences autorisées","Technical & Safety · authorised skills","Technical & Safety · competencias autorizadas"],
+["Lieu et informations complémentaires (facultatifs)","Location and additional information (optional)","Lugar e información adicional (opcional)"],
+["Autorisés ci-dessus","Authorised above","Autorizados arriba"],
+["Blocs d’entraînement","Training blocks","Bloques de entrenamiento"],
+["Pas encore de séance partagée.","No sessions have been shared yet.","Todavía no hay sesiones compartidas."],
+["séries · répétitions","sets · repetitions","series · repeticiones"],
+["Séances planifiées","Scheduled sessions","Sesiones planificadas"],
+["Documents mis à jour","Updated documents","Documentos actualizados"],
+["Veuillez consulter et accepter les documents requis pour continuer à utiliser votre espace.","Please review and accept the required documents to continue using your space.","Consulta y acepta los documentos obligatorios para seguir utilizando tu espacio."],
+["J’accepte les versions indiquées ci-dessus.","I accept the versions listed above.","Acepto las versiones indicadas arriba."],
+["Vérification requise","Review required","Verificación necesaria"],
+["Voir l’évolution →","View progress →","Ver evolución →"],
+["DONNÉES DU COMPTE","ACCOUNT DATA","DATOS DE LA CUENTA"]
 ];
 const translations={en:{},es:{}};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];});
 let lang='fr';
 const originals=new WeakMap(),lastRendered=new WeakMap(),attrOriginals=new WeakMap(),attrRendered=new WeakMap();
 function preferred(){const q=new URLSearchParams(location.search).get('lang');if(languages.includes(q))return q;try{const s=localStorage.getItem(KEY);if(languages.includes(s))return s;}catch{}return 'fr';}
-function t(value){if(lang==='fr'||!value)return value;const map=translations[lang],trim=value.trim();if(Object.prototype.hasOwnProperty.call(map,trim))return value.replace(trim,map[trim]);let out=value;for(const key of Object.keys(map).filter(k=>k.length>=11).sort((a,b)=>b.length-a.length)){if(out.includes(key))out=out.split(key).join(map[key]);}for(const key of Object.keys(map).filter(k=>k.length>=5).sort((a,b)=>b.length-a.length)){if(out.startsWith(key)&&/^[,!: ]/.test(out.slice(key.length,key.length+1))){out=map[key]+out.slice(key.length);break;}}return out;}
+function t(value){if(lang==='fr'||!value)return value;const map=translations[lang],trim=value.trim();if(Object.prototype.hasOwnProperty.call(map,trim))return value.replace(trim,map[trim]);let out=value;for(const key of Object.keys(map).filter(k=>k.length>=11).sort((a,b)=>b.length-a.length)){if(out.includes(key))out=out.split(key).join(map[key]);}for(const key of Object.keys(map).filter(k=>k.length>=5).sort((a,b)=>b.length-a.length)){if(out.startsWith(key)&&/^[,!:;·(\\s]/.test(out.slice(key.length,key.length+1))){out=map[key]+out.slice(key.length);break;}}return out;}
 function skip(node){const p=node.parentElement;return !p||!!p.closest('script,style,noscript,textarea,code,pre,[contenteditable="true"],[data-no-translate]');}
 function textNode(node){if(!node||skip(node)||!node.nodeValue||!node.nodeValue.trim())return;const now=node.nodeValue,last=lastRendered.get(node);if(!originals.has(node)||(last!==undefined&&last!==now))originals.set(node,now);const next=t(originals.get(node));if(next!==now)node.nodeValue=next;lastRendered.set(node,next);}
 function attrs(root){if(!root||root.nodeType!==1)return;for(const el of [root,...root.querySelectorAll('*')]){for(const name of ['placeholder','title','aria-label','aria-description','alt','content']){if(!el.hasAttribute(name))continue;const now=el.getAttribute(name);let base=attrOriginals.get(el)||{};let last=attrRendered.get(el)||{};if(!(name in base)||(name in last&&now!==last[name]))base[name]=now;const next=t(base[name]);if(next!==now)el.setAttribute(name,next);last[name]=next;attrOriginals.set(el,base);attrRendered.set(el,last);}}}
