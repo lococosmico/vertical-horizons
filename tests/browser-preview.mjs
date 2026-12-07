@@ -49,7 +49,9 @@ const database = {
   training_self_assessments: [],
   training_coach_observations: [],
   training_data_consents: [],
+  coach_access: [],
 };
+let fakeIsCoach = false;
 const writes = [];
 
 const corsHeaders = {
@@ -102,8 +104,17 @@ async function handleSupabase(route) {
   if (method === 'OPTIONS') return route.fulfill({ status:204, headers:corsHeaders, body:'' });
 
   if (pathname.endsWith('/rpc/get_pending_legal_documents')) return jsonResponse(route, []);
-  if (pathname.endsWith('/rpc/is_coach')) return jsonResponse(route, false);
+  if (pathname.endsWith('/rpc/is_coach')) return jsonResponse(route, fakeIsCoach);
   if (pathname.endsWith('/rpc/my_progress_summary')) return jsonResponse(route, [{}]);
+  if (pathname.endsWith('/rpc/decide_coach_access')) {
+    const body=request.postDataJSON();
+    const relation=database.coach_access.find(item=>item.student_id===body.student);
+    if(relation){
+      relation.status=body.approved?'active':'revoked';
+      relation.decided_at=isoNow;
+    }
+    return jsonResponse(route, true);
+  }
   if (pathname === '/auth/v1/user') return jsonResponse(route, fakeUser);
 
   const table = pathname.split('/').at(-1);
@@ -196,6 +207,34 @@ try {
   });
   serverAddress = server.address();
   const origin = 'http://localhost:8000';
+
+  // PUBLIC LANDING + AUTH ENTRY: ensure the live service is presented as open.
+  const landingPage = await browser.newPage({ viewport:{ width:1440, height:1000 } });
+  const landingErrors = [];
+  landingPage.on('pageerror', error => landingErrors.push(error.message));
+  await landingPage.goto(`${origin}/my-progress/`, { waitUntil:'networkidle' });
+  assert.match(await landingPage.locator('#hero-title').innerText(), /Votre progression/);
+  const landingCopy = await landingPage.locator('body').innerText();
+  assert.doesNotMatch(landingCopy,/comptes ne sont pas encore ouverts|service est en préparation|l’accès sera ouvert/i);
+  assert.ok(await landingPage.locator('a[href="register.html"]').count() >= 1);
+  assert.ok(await landingPage.locator('a[href="login.html"]').count() >= 1);
+  assert.equal(await landingPage.locator('#service-status').count(),0);
+  for (const width of [320,375,390,768,1024,1440]) {
+    await landingPage.setViewportSize({ width, height:900 });
+    const dimensions=await landingPage.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
+    assert.ok(dimensions.scrollWidth<=dimensions.width+2,`Public landing overflows at ${width}px: ${JSON.stringify(dimensions)}`);
+  }
+  await landingPage.locator('.hero .button-primary').click();
+  await landingPage.waitForURL('**/register.html');
+  await landingPage.locator('#register-form').waitFor({state:'visible'});
+  assert.ok(await landingPage.locator('#register-form input[name="email"]').isVisible());
+  await landingPage.locator('.form-links a[href="login.html"]').click();
+  await landingPage.waitForURL('**/login.html');
+  await landingPage.locator('#login-form').waitFor({state:'visible'});
+  assert.ok(await landingPage.locator('#login-form button[type="submit"]').isVisible());
+  assert.deepEqual(landingErrors,[],`Public/auth page errors: ${landingErrors.join('; ')}`);
+  await landingPage.close();
+
   const page = await browser.newPage({ viewport:{ width:1440, height:1100 } });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -274,17 +313,57 @@ try {
   assert.equal(consent.share_self_assessments, false);
   assert.equal(consent.allow_coach_observations, false);
 
-  // Check the key layout does not overflow on a narrow viewport.
-  await page.setViewportSize({ width:390, height:844 });
-  await page.locator('[data-tr-view="training-safety"]').click();
-  const dimensions = await page.locator('.tr-content').evaluate(node => ({
-    clientWidth:node.clientWidth, scrollWidth:node.scrollWidth,
-  }));
-  assert.ok(dimensions.scrollWidth <= dimensions.clientWidth + 2,
-    `Training content overflows on mobile: ${JSON.stringify(dimensions)}`);
+  // Check the training and complete private shell at phone, tablet and desktop widths.
+  for (const width of [320,360,390,430,768,1024,1440]) {
+    await page.setViewportSize({ width, height:900 });
+    await page.locator('[data-tr-view="training-safety"]').click();
+    const dimensions = await page.evaluate(() => ({
+      width:document.documentElement.clientWidth,
+      scrollWidth:document.documentElement.scrollWidth,
+      moduleWidth:document.querySelector('.tr-content')?.clientWidth||0,
+      moduleScrollWidth:document.querySelector('.tr-content')?.scrollWidth||0,
+    }));
+    assert.ok(dimensions.scrollWidth<=dimensions.width+2,
+      `Private app shell overflows at ${width}px: ${JSON.stringify(dimensions)}`);
+    assert.ok(dimensions.moduleScrollWidth<=dimensions.moduleWidth+2,
+      `Training content overflows at ${width}px: ${JSON.stringify(dimensions)}`);
+  }
+
+  // Exercise all primary user sections; each navigation item must lead to a real view.
+  await page.setViewportSize({ width:1280, height:900 });
+  const userViews=[
+    ['home',/Bonjour/],
+    ['activities',/Activités/],
+    ['logbook',/Carnet d’escalade/],
+    ['goals',/Objectifs/],
+    ['projects',/Projets/],
+    ['calendar',/Calendrier/],
+    ['profile',/Profil & données/],
+  ];
+  for(const [view,heading] of userViews){
+    await page.locator(`.private-sidebar button[data-view="${view}"]`).click();
+    await page.locator('#app h1').first().waitFor({state:'visible'});
+    assert.match(await page.locator('#app h1').first().innerText(),heading);
+    assert.equal(await page.locator(`.private-sidebar button[data-view="${view}"]`).getAttribute('aria-current'),'page');
+  }
+
+  // Coach workflow in an isolated fixture: approve one request, then confirm
+  // that the student's identity stays hidden while carnet sharing is off.
+  const studentId='20000000-0000-4000-8000-000000000092';
+  database.coach_access.push({student_id:studentId,coach_id:userId,status:'requested',share_data:false,requested_at:isoNow});
+  fakeIsCoach=true;
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator('#coach-nav').waitFor({state:'visible'});
+  await page.locator('#coach-nav').click();
+  await page.locator(`[data-approve="${studentId}"][data-value="true"]`).click();
+  await page.locator(`a[href="?student=${studentId}"]`).waitFor({state:'visible'});
+  await page.locator(`a[href="?student=${studentId}"]`).click();
+  await page.locator('.coach-identity-private').waitFor({state:'visible'});
+  assert.match(await page.locator('.coach-identity-private').innerText(),/Identité non partagée/);
+  assert.match(await page.locator('#app').innerText(),/n’a pas activé le partage de son carnet/);
   assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join('; ')}`);
 
-  console.log('Browser preview checks passed: Physical save, Mental save, Technical & Safety save, independent sharing, mobile layout.');
+  console.log('Browser preview checks passed: public signup/login, seven user views, coach approval/privacy, Physical/Mental/Safety saves, independent consent and responsive layout.');
 } finally {
   await browser.close();
   await new Promise(resolvePromise => server.close(resolvePromise));
