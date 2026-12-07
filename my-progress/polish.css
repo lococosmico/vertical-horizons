@@ -306,3 +306,10 @@ a,button{-webkit-tap-highlight-color:rgba(79,111,88,.12)}
 @media(prefers-reduced-motion:reduce){
  .site-header nav a,.button,.small-button,.data-row,.private-sidebar button,.faq-list summary{transition:none!important}
 }
+
+@media(max-width:760px){
+ .hero-art .art-label{left:7%;right:auto;bottom:4%}
+}
+@media(max-width:430px){
+ .hero-floating-note{display:none}
+}
