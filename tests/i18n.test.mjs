@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const source = await readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8');
+const rowsStart = source.indexOf('const rows=') + 'const rows='.length;
+const rowsEnd = source.indexOf('\\n];\\nconst translations=', rowsStart);
+
+test('the localization script parses and defines all three languages', () => {
+  assert.doesNotThrow(() => new Function(source));
+  assert.ok(source.includes("languages=['fr','en','es']"));
+  assert.ok(rowsStart >= 'const rows='.length && rowsEnd > rowsStart, 'the translation catalogue must be present');
+});
+
+test('every French source string has complete English and Spanish translations', () => {
+  const rows = new Function('return (' + source.slice(rowsStart, rowsEnd + 2) + ')')();
+  assert.ok(rows.length >= 550, 'the catalogue should cover the full My Progress interface');
+  for (const [index, row] of rows.entries()) {
+    assert.ok(Array.isArray(row), `row ${index} must be an array`);
+    assert.equal(row.length, 3, `row ${index} must contain FR, EN and ES`);
+    for (const value of row) assert.equal(typeof value, 'string', `row ${index} values must be strings`);
+    for (const value of row) assert.ok(value.trim(), `row ${index} values must not be empty`);
+  }
+  const unique = new Map();
+  for (const row of rows) {
+    const previous = unique.get(row[0]);
+    if (previous) assert.deepEqual(row.slice(1), previous.slice(1), `duplicate source text has conflicting translations: ${row[0]}`);
+    else unique.set(row[0], row);
+  }
+});
+
+test('the language switcher and browser preference are wired', () => {
+  assert.ok(source.includes('data-lang="fr"'));
+  assert.ok(source.includes('data-lang="en"'));
+  assert.ok(source.includes('data-lang="es"'));
+  assert.ok(source.includes('vh.my-progress.language.v1'));
+});
