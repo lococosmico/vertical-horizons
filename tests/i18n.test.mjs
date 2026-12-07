@@ -34,4 +34,5 @@ test('the language switcher and browser preference are wired', () => {
   assert.ok(source.includes('data-lang="en"'));
   assert.ok(source.includes('data-lang="es"'));
   assert.ok(source.includes('vh.my-progress.language.v1'));
+  assert.ok(source.includes('/^[,!:;·( ]/'), 'dynamic text prefixes must accept a following space');
 });
