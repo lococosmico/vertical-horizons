@@ -354,7 +354,7 @@ async function showCoach() {
 }
 async function render(view=currentView) {
   currentView=view;
-  $('.private-sidebar [data-view]').forEach(button=>{
+  $$('.private-sidebar [data-view]').forEach(button=>{
     const active=button.dataset.view===(view.startsWith('training-')?'training':view);
     button.classList.toggle('active',active);
     if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
