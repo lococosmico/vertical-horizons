@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 
 const store = new Map();
 globalThis.localStorage = {
@@ -96,10 +97,16 @@ test('Technical & Safety page renders five contexts and all 26 self-positioning 
   assert.match(html, /Ajouter mon expérience et des notes \(facultatif\)/);
 });
 
+test('PRODUCTION build enables the connected training account in the UI',()=>{
+  const script=`globalThis.__VH_ENV__='production';globalThis.__SUPABASE_URL__='https://khrzxyvkxhqagwxqxnqp.supabase.co';globalThis.__SUPABASE_PUBLISHABLE_KEY__='sb_publishable_unit_test_key';globalThis.fetch=async()=>Response.json([],{headers:{'Content-Type':'application/json','Content-Range':'0-0/0'}});const {renderTraining}=await import('./src/my-progress/training.js');const html=await renderTraining('training',{userId:'production-ui-test'});if(!html.includes('Compte Supabase connecté')||!/<option value="account"[^>]*selected(?![^>]*disabled)/.test(html)||html.includes('Connexion Entraînement indisponible'))process.exit(2);console.log('Production training UI passed')`;
+  const output=execFileSync(process.execPath,['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON','--input-type=module','-e',script],{cwd:process.cwd(),encoding:'utf8'});
+  assert.match(output,/Production training UI passed/);
+});
+
 test('Safety permission sharing is clearly unavailable in local demonstration mode', async () => {
   const html = await renderTraining('training-safety', { mode:'demo', userId });
   assert.match(html, /Autorisations par compétence/);
-  assert.match(html, /nécessite un compte My Progress connecté à Supabase TEST/);
+  assert.match(html, /nécessite un compte My Progress connecté/);
   assert.doesNotMatch(html, /data-tr-safety-permission=/);
   assert.equal(SAFETY_GROUPS.length, 5);
   assert.equal(SAFETY_GROUPS.reduce((count, group) => count + group.skills.length, 0), 26);
