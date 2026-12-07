@@ -80,7 +80,7 @@ function initAuthPages() {
       const fd = new FormData(setPass); if (fd.get('password') !== fd.get('confirm_password')) throw new Error('Les mots de passe ne correspondent pas.');
       const { error } = await supabase.auth.updateUser({ password: fd.get('password') }); if (error) throw error;
       message(setPass, 'Mot de passe enregistré.'); setPass.reset();
-      $('label, button[type="submit"]', setPass).forEach((node) => { node.hidden = true; });
+      $$('label, button[type="submit"]', setPass).forEach((node) => { node.hidden = true; });
       if (heading) heading.textContent = 'Mot de passe modifié';
       if (intro) intro.textContent = 'Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.';
     }); });
