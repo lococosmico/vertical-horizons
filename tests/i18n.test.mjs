@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const source = await readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8');
 const rowsStart = source.indexOf('const rows=') + 'const rows='.length;
-const rowsEnd = source.indexOf('\\n];\\nconst translations=', rowsStart);
+const rowsEnd = source.indexOf('\n];\nconst translations=', rowsStart);
 
 test('the localization script parses and defines all three languages', () => {
   assert.doesNotThrow(() => new Function(source));
