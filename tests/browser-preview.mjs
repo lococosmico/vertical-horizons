@@ -106,6 +106,12 @@ async function handleSupabase(route) {
   if (pathname.endsWith('/rpc/get_pending_legal_documents')) return jsonResponse(route, []);
   if (pathname.endsWith('/rpc/is_coach')) return jsonResponse(route, fakeIsCoach);
   if (pathname.endsWith('/rpc/my_progress_summary')) return jsonResponse(route, [{}]);
+  if (pathname.endsWith('/rpc/request_coach_access')) {
+    if(!database.coach_access.some(item=>item.student_id===userId)){
+      database.coach_access.push({student_id:userId,coach_id:'30000000-0000-4000-8000-000000000093',status:'requested',share_data:false,requested_at:isoNow});
+    }
+    return jsonResponse(route, true);
+  }
   if (pathname.endsWith('/rpc/decide_coach_access')) {
     const body=request.postDataJSON();
     const relation=database.coach_access.find(item=>item.student_id===body.student);
@@ -131,6 +137,11 @@ async function handleSupabase(route) {
       const filter=url.searchParams.get('user_id')||'';
       const owner=filter.startsWith('eq.')?filter.slice(3):'';
       return jsonResponse(route,owner?database[table].filter(item=>item.user_id===owner):database[table]);
+    }
+    if(table==='coach_access'){
+      const filter=url.searchParams.get('student_id')||'';
+      const owner=filter.startsWith('eq.')?filter.slice(3):'';
+      return jsonResponse(route,owner?database[table].filter(item=>item.student_id===owner):database[table]);
     }
     return jsonResponse(route, database[table]);
   }
@@ -354,6 +365,10 @@ try {
     await page.locator('#app h1').first().waitFor({state:'visible'});
     assert.match(await page.locator('#app h1').first().innerText(),heading);
     assert.equal(await page.locator(`.private-sidebar button[data-view="${view}"]`).getAttribute('aria-current'),'page');
+    if(view==='profile'){
+      await page.locator('#request-coach').click();
+      await page.getByText('Votre demande attend la réponse du professeur.').waitFor();
+    }
   }
 
   // Coach workflow in an isolated fixture: approve one request, then confirm
