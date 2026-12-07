@@ -3,7 +3,11 @@ import { supabase, supabaseEnvironment } from './client.js';
 export class TrainingDataError extends Error {
   constructor(message, options={}) { super(message); this.name='TrainingDataError'; this.code=options.code||''; this.cause=options.cause; }
 }
-function requireTestEnvironment(){if(supabaseEnvironment!=='test')throw new TrainingDataError('TRAINING_TEST_ONLY',{code:'TRAINING_TEST_ONLY'});}
+function requireSupportedEnvironment(){
+  if(!['test','production'].includes(supabaseEnvironment)){
+    throw new TrainingDataError('TRAINING_ENVIRONMENT_UNSUPPORTED',{code:'TRAINING_ENVIRONMENT_UNSUPPORTED'});
+  }
+}
 
 function check(result) {
   if (!result?.error) return result?.data;
@@ -21,8 +25,8 @@ function requireRow(data){if(!data)throw new TrainingDataError('TRAINING_ACCESS_
 function requireDeleted(data){if(!data?.length)throw new TrainingDataError('TRAINING_ACCESS_DENIED',{code:'TRAINING_ACCESS_DENIED'});}
 
 export function trainingErrorMessage(error) {
-  if(error?.code==='TRAINING_MIGRATION_PENDING') return 'Les tables d’évaluation, l’historique des protocoles ou la matrice Safety ne sont pas disponibles sur Supabase TEST. Vérifiez les migrations 202611240003, 202611250001 et 202612060001 avant toute application administrative. Vos données de démonstration restent séparées.';
-  if(error?.code==='TRAINING_TEST_ONLY') return 'La connexion au compte d’entraînement est activée uniquement dans le build TEST. Aucun accès aux données d’entraînement n’a été effectué.';
+  if(error?.code==='TRAINING_MIGRATION_PENDING') return 'Le schéma des évaluations, des protocoles ou des compétences Safety est incomplet dans le service configuré. Aucun enregistrement ne sera effectué tant que les migrations requises ne seront pas disponibles.';
+  if(error?.code==='TRAINING_ENVIRONMENT_UNSUPPORTED') return 'La connexion à l’entraînement est indisponible dans cet environnement. Aucun accès aux données d’entraînement n’a été effectué.';
   if(error?.code==='TRAINING_ACCESS_DENIED') return 'Votre session ou les autorisations de partage ne permettent pas cette opération. Vérifiez votre connexion et les autorisations accordées.';
   return 'Impossible de charger ou d’enregistrer ces données. Vérifiez votre connexion et réessayez.';
 }
@@ -41,7 +45,7 @@ function isRealCalendarDate(value){
 }
 
 export async function loadTrainingAccount(userId) {
-  requireTestEnvironment();
+  requireSupportedEnvironment();
   const [catalogResult,resultsResult,reflectionsResult,observationsResult,consentResult,safetyObservationsResult,safetyPermissionsResult] = await Promise.all([
     supabase.from('training_test_protocol_versions').select('test_id,category,name,capacity,unit,status,evidence_level,source_url,equipment,protocol_steps,protocol_version,precautions').eq('is_current',true).order('category').order('name'),
     supabase.from('training_test_results').select('*').eq('user_id',userId).order('assessed_on',{ascending:false}).limit(300),
@@ -63,7 +67,7 @@ export async function loadTrainingAccount(userId) {
 }
 
 export async function loadTrainingCatalog(){
-  requireTestEnvironment();
+  requireSupportedEnvironment();
   const result=await supabase.from('training_test_protocol_versions').select('test_id,category,name,capacity,unit,status,evidence_level,source_url,equipment,protocol_steps,protocol_version,precautions').eq('is_current',true).order('category').order('name');
   return (check(result)||[]).map(row=>({id:row.test_id,category:row.category,name:row.name,capacity:row.capacity,unit:row.unit,status:row.status,level:row.evidence_level,source:row.source_url,equipment:row.equipment,protocol:row.protocol_steps,version:row.protocol_version,caution:row.precautions,published:true}));
 }
@@ -71,17 +75,17 @@ export async function loadTrainingCatalog(){
 function dbSide(value){return ({Gauche:'left',Droit:'right',Bilatéral:'bilateral','':'not_applicable'})[value]||'not_applicable';}
 function resultPayload(userId,actorId,row){return {user_id:userId,test_id:row.testId,protocol_version:row.protocolLabel,result_value:Number(row.value),result_unit:row.unit,assessed_on:row.date,side:dbSide(row.side),attempt_number:Number(row.attempt||1),bodyweight_kg:row.bodyweight?Number(row.bodyweight):null,conditions:String(row.conditions||'').trim(),equipment:row.equipment||null,notes:row.notes||null,entered_by:actorId};}
 
-export async function insertTrainingResult(userId,actorId,row){requireTestEnvironment();return check(await supabase.from('training_test_results').insert(resultPayload(userId,actorId,row)).select('*').single()).id;}
-export async function updateTrainingResult(id,userId,row){requireTestEnvironment();const {entered_by,...payload}=resultPayload(userId,userId,row);return requireRow(check(await supabase.from('training_test_results').update(payload).eq('id',id).eq('user_id',userId).select('id').single()));}
-export async function deleteTrainingResult(id,userId){requireTestEnvironment();requireDeleted(check(await supabase.from('training_test_results').delete().eq('id',id).eq('user_id',userId).select('id')));}
+export async function insertTrainingResult(userId,actorId,row){requireSupportedEnvironment();return check(await supabase.from('training_test_results').insert(resultPayload(userId,actorId,row)).select('*').single()).id;}
+export async function updateTrainingResult(id,userId,row){requireSupportedEnvironment();const {entered_by,...payload}=resultPayload(userId,userId,row);return requireRow(check(await supabase.from('training_test_results').update(payload).eq('id',id).eq('user_id',userId).select('id').single()));}
+export async function deleteTrainingResult(id,userId){requireSupportedEnvironment();requireDeleted(check(await supabase.from('training_test_results').delete().eq('id',id).eq('user_id',userId).select('id')));}
 
 function reflectionPayload(userId,row){return {user_id:userId,assessed_on:row.date,questionnaire_version:row.questionnaireVersion,scores:row.scores,strength_note:row.strength||null,growth_note:row.growth||null,personal_note:row.note||null,entered_by:userId};}
-export async function insertSelfAssessment(userId,row){requireTestEnvironment();return check(await supabase.from('training_self_assessments').insert(reflectionPayload(userId,row)).select('id').single());}
-export async function updateSelfAssessment(id,userId,row){requireTestEnvironment();return requireRow(check(await supabase.from('training_self_assessments').update(reflectionPayload(userId,row)).eq('id',id).eq('user_id',userId).select('id').single()));}
-export async function deleteSelfAssessment(id,userId){requireTestEnvironment();requireDeleted(check(await supabase.from('training_self_assessments').delete().eq('id',id).eq('user_id',userId).select('id')));}
+export async function insertSelfAssessment(userId,row){requireSupportedEnvironment();return check(await supabase.from('training_self_assessments').insert(reflectionPayload(userId,row)).select('id').single());}
+export async function updateSelfAssessment(id,userId,row){requireSupportedEnvironment();return requireRow(check(await supabase.from('training_self_assessments').update(reflectionPayload(userId,row)).eq('id',id).eq('user_id',userId).select('id').single()));}
+export async function deleteSelfAssessment(id,userId){requireSupportedEnvironment();requireDeleted(check(await supabase.from('training_self_assessments').delete().eq('id',id).eq('user_id',userId).select('id')));}
 
 export async function saveTrainingConsent(userId,category,value){
-  requireTestEnvironment();
+  requireSupportedEnvironment();
   const column={results:'share_test_results',reflections:'share_self_assessments',observations:'allow_coach_observations'}[category];
   if(!column) throw new TypeError('Unknown training consent category');
   const update=()=>supabase.from('training_data_consents').update({[column]:!!value,updated_at:new Date().toISOString()}).eq('user_id',userId).select('user_id');
@@ -95,7 +99,7 @@ export async function saveTrainingConsent(userId,category,value){
 }
 
 export async function saveSafetyCompetencyPermission(userId,contextId,competencyId,allowed,expiresAt=null){
-  requireTestEnvironment();
+  requireSupportedEnvironment();
   if(typeof userId!=='string'||!userId.trim()||typeof contextId!=='string'||!contextId.trim()||typeof competencyId!=='string'||!competencyId.trim()) throw new TypeError('A user, context and competency are required');
   if(typeof allowed!=='boolean') throw new TypeError('The observation permission must be boolean');
   const expiry=expiresAt==null||expiresAt===''?null:new Date(expiresAt);
@@ -106,7 +110,7 @@ export async function saveSafetyCompetencyPermission(userId,contextId,competency
 }
 
 export async function insertSafetyCompetencyObservation(userId,coachId,row){
-  requireTestEnvironment();
+  requireSupportedEnvironment();
   if(typeof userId!=='string'||!userId.trim()||typeof coachId!=='string'||!coachId.trim()) throw new TypeError('A user and instructor are required');
   if(!row||typeof row.contextId!=='string'||!row.contextId.trim()||typeof row.competencyId!=='string'||!row.competencyId.trim()) throw new TypeError('A Safety context and competency are required');
   if(!isRealCalendarDate(row.date)) throw new TypeError('A valid observation date is required');
@@ -121,7 +125,7 @@ export async function insertSafetyCompetencyObservation(userId,coachId,row){
 }
 
 export async function loadCoachTraining(students){
-  requireTestEnvironment();
+  requireSupportedEnvironment();
   const result=[];
   for(const relation of students){
     const consentQ=await supabase.from('training_data_consents').select('share_test_results,share_self_assessments,allow_coach_observations').eq('user_id',relation.student_id).maybeSingle();
@@ -141,6 +145,6 @@ export async function loadCoachTraining(students){
 }
 
 export async function insertCoachObservation(userId,coachId,row){
-  requireTestEnvironment();
+  requireSupportedEnvironment();
   return check(await supabase.from('training_coach_observations').insert({user_id:userId,coach_id:coachId,observed_on:row.date,domain:row.domain,observation:row.observation.trim(),next_focus:row.nextFocus.trim()||null}).select('id').single());
 }
