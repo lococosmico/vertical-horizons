@@ -219,6 +219,8 @@ try {
   const landingPage = await browser.newPage({ viewport:{ width:1440, height:1000 } });
   const landingErrors = [];
   landingPage.on('pageerror', error => landingErrors.push(error.message));
+  await landingPage.route(`${testOrigin}/**`,handleSupabase);
+  await landingPage.addInitScript(()=>sessionStorage.setItem('vh-env','test'));
   await landingPage.goto(`${origin}/my-progress/`, { waitUntil:'networkidle' });
   assert.match(await landingPage.locator('#hero-title').innerText(), /Votre progression/);
   const landingCopy = await landingPage.locator('body').innerText();
