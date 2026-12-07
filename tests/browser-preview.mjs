@@ -233,6 +233,18 @@ try {
   await landingPage.route(`${testOrigin}/**`,handleSupabase);
   await landingPage.addInitScript(()=>sessionStorage.setItem('vh-env','test'));
   await landingPage.goto(`${origin}/my-progress/`, { waitUntil:'networkidle' });
+  try { await landingPage.locator('.language-switch [data-lang="en"]').waitFor({state:'visible',timeout:10000}); }
+  catch (error) {
+    const details = await landingPage.evaluate(() => ({
+      readyState:document.readyState,
+      apiAvailable:!!window.VH_I18N,
+      headerNav:!!document.querySelector('.site-header nav'),
+      scripts:[...document.scripts].map(item=>item.src),
+      bodyText:document.body.innerText.slice(0,500),
+      navHtml:document.querySelector('.site-header nav')?.innerHTML
+    }));
+    throw new Error('i18n switch missing: '+JSON.stringify({details,errors:landingErrors,error:error.message}));
+  }
   await landingPage.getByRole('button',{name:'English'}).click();
   await landingPage.getByRole('heading',{name:'Your progress, at your own pace.'}).waitFor();
   assert.equal(await landingPage.locator('html').getAttribute('lang'),'en');
