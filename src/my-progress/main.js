@@ -353,7 +353,12 @@ async function showCoach() {
   return shell('Suivi coaching','Demandes, élèves ayant autorisé le partage et notes privées.',`<label>Rechercher un élève <input id="coach-search" type="search" placeholder="Nom ou identifiant"></label><div class="data-list">${entries.map(({r,profile})=>`<article class="data-row" data-coach-student data-search="${esc(`${profile?.display_name||profile?.preferred_name||'identité non partagée '+r.student_id}`.toLowerCase())}"><div><h3>${esc(profile?.display_name||profile?.preferred_name||'Identité non partagée')}</h3><p>${statusLabel(r.status)} · ${r.share_data?'Partage autorisé':'Partage désactivé'} · demande ${dateText(r.requested_at)}</p></div><div class="row-actions">${r.status==='requested'?`<button class="small-button" data-approve="${r.student_id}" data-value="true">Accepter</button><button class="small-button danger" data-approve="${r.student_id}" data-value="false">Refuser</button>`:''}${r.status==='active'?`<a class="small-button" href="?student=${r.student_id}">Consulter</a>`:''}</div></article>`).join('')||empty('Aucune demande de suivi.')}</div>${detail}`);
 }
 async function render(view=currentView) {
-  currentView=view;$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===(view.startsWith('training-')?'training':view)));
+  currentView=view;
+  $$('.private-sidebar [data-view]').forEach(button=>{
+    const active=button.dataset.view===(view.startsWith('training-')?'training':view);
+    button.classList.toggle('active',active);
+    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
   photoObjectUrls.forEach(url=>URL.revokeObjectURL(url));photoObjectUrls=[];
   try {
     if(view.startsWith('training')) { app.innerHTML=await renderTraining(view,{userId:currentSession?.user?.id,mode:currentTrainingMode});bindTraining(app,navigate,{userId:currentSession?.user?.id,mode:currentTrainingMode,onModeChange:(mode)=>{currentTrainingMode=mode;render(currentView);}}); }
@@ -426,9 +431,17 @@ async function initApp() {
   if(!currentSession){location.replace('login.html');return;}
   try{if(await enforceCurrentLegalAcceptance())return;}catch(error){app.innerHTML=`<h1>Vérification requise</h1><p class="form-message error">${esc(friendly(error))}</p>`;return;}
   $$('.private-sidebar [data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
-  let coachLookupError=false;try{const {data:isCoach,error}=await supabase.rpc('is_coach');coachLookupError=!!error;if(!error&&isCoach)$('#coach-nav').hidden=false;}catch{coachLookupError=true;}
+  let coachLookupError=false,isCoachAccount=false;
+  try{
+    const {data:isCoach,error}=await supabase.rpc('is_coach');
+    coachLookupError=!!error;
+    isCoachAccount=!error&&!!isCoach;
+    if(isCoachAccount)$('#coach-nav').hidden=false;
+  }catch{coachLookupError=true;}
   $('#logout').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){alert(friendly(error));return;}location.replace('index.html');});
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)location.replace('login.html');else if(session.user?.id!==currentSession?.user?.id)location.reload();});
-  await render('home');if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La verification des acces coach est temporairement indisponible.';app.prepend(warning);}
+  const requestedStudent=new URLSearchParams(location.search).get('student');
+  await render(isCoachAccount&&requestedStudent?'coach':'home');
+  if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La vérification des accès coach est temporairement indisponible.';app.prepend(warning);}
 }
 initAuthPages();initApp();initDeletionPending();
