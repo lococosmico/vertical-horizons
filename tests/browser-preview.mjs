@@ -256,14 +256,21 @@ try {
   await landingPage.close();
 
   const page = await browser.newPage({ viewport:{ width:1440, height:1100 } });
-  const pageErrors = [];
+  const pageErrors = [], consoleErrors = [], failedRequests = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => { if(message.type()==='error') consoleErrors.push(message.text()); });
+  page.on('requestfailed', request => failedRequests.push(`${request.method()} ${request.url()} · ${request.failure()?.errorText||'failed'}`));
   await page.route(`${testOrigin}/**`, handleSupabase);
   await page.addInitScript(({ key, session }) => {
     localStorage.setItem(key, JSON.stringify(session));
   }, { key:authStorageKey, session:fakeSession });
 
   await page.goto(`${origin}/my-progress/app.html?vh-env=test`, { waitUntil:'networkidle' });
+  await page.waitForTimeout(800);
+  const initialAppText=await page.locator('#app').innerText();
+  if(!(await page.locator('.home-activity-chart').count())){
+    throw new Error(`Initial dashboard did not render the activity chart. URL=${page.url()} · app=${initialAppText} · pageErrors=${pageErrors.join('; ')} · consoleErrors=${consoleErrors.join('; ')} · failedRequests=${failedRequests.join('; ')}`);
+  }
   await page.locator('.home-activity-chart').waitFor({ state:'visible' });
   await page.locator('#app [data-view="training"]').click();
   await page.locator('.tr-hero h1').waitFor({ state:'visible' });
@@ -386,8 +393,10 @@ try {
   assert.match(await page.locator('.coach-identity-private').innerText(),/Identité non partagée/);
   assert.match(await page.locator('#app').innerText(),/n’a pas activé le partage de son carnet/);
   assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join('; ')}`);
+  assert.deepEqual(consoleErrors, [], `Browser console errors: ${consoleErrors.join('; ')}`);
+  assert.deepEqual(failedRequests, [], `Failed requests: ${failedRequests.join('; ')}`);
 
-  console.log('Browser preview checks passed: public signup/login, seven user views, coach approval/privacy, Physical/Mental/Safety saves, independent consent and responsive layout.');
+  console.log('Browser preview checks passed: public signup/login, seven user views, coach request/approval/privacy, Physical/Mental/Safety saves, independent consent and responsive layout.');
 } finally {
   await browser.close();
   await new Promise(resolvePromise => server.close(resolvePromise));
