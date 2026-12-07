@@ -58,6 +58,14 @@ function initAuthPages() {
   }); });
   const setPass = $('#reset-password-form');
   if (setPass) {
+    const heading = $('#reset-heading');
+    const intro = $('#reset-intro');
+    const showPasswordForm = () => {
+      if (request) request.hidden = true;
+      setPass.hidden = false;
+      if (heading) heading.textContent = 'Choisir un nouveau mot de passe';
+      if (intro) intro.textContent = 'Choisissez et confirmez le nouveau mot de passe de votre compte.';
+    };
     const callbackParams = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`);
     const callbackError = callbackParams.get('error_code');
     if (callbackError && request) {
@@ -66,12 +74,15 @@ function initAuthPages() {
         : 'Ce lien de réinitialisation ne peut pas être utilisé. Demandez un nouveau lien.';
       message(request, callbackMessage, true);
     }
-    supabase.auth.getSession().then(({ data }) => { if (data.session) { setPass.hidden = false; $('#reset-heading').textContent = 'Choisir un nouveau mot de passe'; } });
-    supabase.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') { setPass.hidden = false; $('#reset-heading').textContent = 'Choisir un nouveau mot de passe'; } });
+    supabase.auth.getSession().then(({ data }) => { if (data.session) showPasswordForm(); });
+    supabase.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') showPasswordForm(); });
     setPass.addEventListener('submit', (e) => { e.preventDefault(); authAction(setPass, async () => {
       const fd = new FormData(setPass); if (fd.get('password') !== fd.get('confirm_password')) throw new Error('Les mots de passe ne correspondent pas.');
       const { error } = await supabase.auth.updateUser({ password: fd.get('password') }); if (error) throw error;
-      message(setPass, 'Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.'); setPass.reset();
+      message(setPass, 'Mot de passe enregistré.'); setPass.reset();
+      $('label, button[type="submit"]', setPass).forEach((node) => { node.hidden = true; });
+      if (heading) heading.textContent = 'Mot de passe modifié';
+      if (intro) intro.textContent = 'Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.';
     }); });
   }
 }
