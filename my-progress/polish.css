@@ -318,3 +318,9 @@ a,button{-webkit-tap-highlight-color:rgba(79,111,88,.12)}
 .hero-dashboard-top,.hero-dashboard-bottom{color:#5f6f63}
 .dimension-index{color:#66766a}
 .dimension-copy small{color:#5f6f63}
+
+@media(max-width:900px){
+ .private-layout{grid-template-columns:minmax(0,1fr);min-width:0}
+ .private-sidebar{min-width:0;width:100%;max-width:100%}
+ .private-content{min-width:0;max-width:100%}
+}
