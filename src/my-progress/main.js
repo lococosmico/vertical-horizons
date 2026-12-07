@@ -431,9 +431,17 @@ async function initApp() {
   if(!currentSession){location.replace('login.html');return;}
   try{if(await enforceCurrentLegalAcceptance())return;}catch(error){app.innerHTML=`<h1>Vérification requise</h1><p class="form-message error">${esc(friendly(error))}</p>`;return;}
   $$('.private-sidebar [data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
-  let coachLookupError=false;try{const {data:isCoach,error}=await supabase.rpc('is_coach');coachLookupError=!!error;if(!error&&isCoach)$('#coach-nav').hidden=false;}catch{coachLookupError=true;}
+  let coachLookupError=false,isCoachAccount=false;
+  try{
+    const {data:isCoach,error}=await supabase.rpc('is_coach');
+    coachLookupError=!!error;
+    isCoachAccount=!error&&!!isCoach;
+    if(isCoachAccount)$('#coach-nav').hidden=false;
+  }catch{coachLookupError=true;}
   $('#logout').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){alert(friendly(error));return;}location.replace('index.html');});
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)location.replace('login.html');else if(session.user?.id!==currentSession?.user?.id)location.reload();});
-  await render('home');if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La verification des acces coach est temporairement indisponible.';app.prepend(warning);}
+  const requestedStudent=new URLSearchParams(location.search).get('student');
+  await render(isCoachAccount&&requestedStudent?'coach':'home');
+  if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La vérification des accès coach est temporairement indisponible.';app.prepend(warning);}
 }
 initAuthPages();initApp();initDeletionPending();
