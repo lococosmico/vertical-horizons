@@ -301,6 +301,21 @@ try {
     throw new Error(`Initial dashboard did not render the activity chart. URL=${page.url()} · app=${initialAppText} · pageErrors=${pageErrors.join('; ')} · consoleErrors=${consoleErrors.join('; ')} · failedRequests=${failedRequests.join('; ')}`);
   }
   await page.locator('.home-activity-chart').waitFor({ state:'visible' });
+  await page.locator('#app').evaluate(root=>{
+    const node=document.createElement('p');
+    node.dataset.noTranslate='';
+    node.textContent='Projet';
+    node.title='Projet';
+    node.id='user-authored-translation-guard';
+    root.append(node);
+  });
+  await page.locator('.language-switch [data-lang="en"]').click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hello'));
+  assert.equal(await page.locator('#user-authored-translation-guard').innerText(),'Projet');
+  assert.equal(await page.locator('#user-authored-translation-guard').getAttribute('title'),'Projet');
+  await page.locator('#user-authored-translation-guard').remove();
+  await page.locator('.language-switch [data-lang="fr"]').click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Bonjour'));
   await page.locator('.language-switch [data-lang="en"]').click();
   await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hello'));
   assert.equal(await page.locator('html').getAttribute('lang'),'en');

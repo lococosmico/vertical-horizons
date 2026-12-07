@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const source = await readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8');
+const mainSource = await readFile(new URL('../src/my-progress/main.js', import.meta.url), 'utf8');
+const trainingSource = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
 const rowsStart = source.indexOf('const rows=') + 'const rows='.length;
 const rowsEnd = source.indexOf('\n];\nconst translations=', rowsStart);
 
@@ -35,4 +37,12 @@ test('the language switcher and browser preference are wired', () => {
   assert.ok(source.includes('data-lang="es"'));
   assert.ok(source.includes('vh.my-progress.language.v1'));
   assert.ok(source.includes('/^[,!:;·( ]/'), 'dynamic text prefixes must accept a following space');
+});
+
+test('user-authored text and attributes are excluded from localization', () => {
+  assert.ok(source.includes("p.closest('[data-no-translate]')"));
+  assert.ok(source.includes("el.closest('[data-no-translate]')"));
+  assert.ok(mainSource.includes('const userText = (value = \'\') => `<span data-no-translate>${esc(value)}</span>`;'));
+  assert.ok(mainSource.includes('<option data-no-translate'));
+  assert.ok(trainingSource.includes('data-no-translate'));
 });
