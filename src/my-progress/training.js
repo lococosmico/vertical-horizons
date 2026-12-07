@@ -285,7 +285,7 @@ const DIMENSIONS = {
   Autonomie:['Échauffement','Sécurité','Planification','Choix des objectifs','Analyse de ses erreurs'],
 };
 const esc = (value='') => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dateLabel = (value) => new Intl.DateTimeFormat(window.VH_I18N?.locale || 'fr-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(value));
+const dateLabel = (value) => new Intl.DateTimeFormat(globalThis.VH_I18N?.locale || 'fr-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(value));
 const today = () => zurichDateInput();
 const blank = () => ({ results:[], reflections:[], coachNotes:[], sharing:{results:false,reflections:false,observations:false} });
 function load(){if(activeMode==='account')return activeAccountData||blank();try{const raw=JSON.parse(localStorage.getItem(activeStorageKey));if(!raw||!Array.isArray(raw.results)||!Array.isArray(raw.reflections))return blank();return {...blank(),...raw,sharing:{...blank().sharing,...(raw.sharing||{})}};}catch{return blank();}}
