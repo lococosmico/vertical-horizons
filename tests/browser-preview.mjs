@@ -313,7 +313,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hello'));
   assert.equal(await page.locator('#user-authored-translation-guard').innerText(),'Projet');
   assert.equal(await page.locator('#user-authored-translation-guard').getAttribute('title'),'Projet');
-  await page.locator('#user-authored-translation-guard').remove();
+  await page.locator('#user-authored-translation-guard').evaluate(node=>node.remove());
   await page.locator('.language-switch [data-lang="fr"]').click();
   await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Bonjour'));
   await page.locator('.language-switch [data-lang="en"]').click();
