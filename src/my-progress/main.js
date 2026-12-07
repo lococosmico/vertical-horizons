@@ -8,7 +8,7 @@ import { exportPhotoFiles } from './export-photos.js';
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = (value = '') => String(value).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const dateText = (value) => value ? new Intl.DateTimeFormat('fr-CH', { dateStyle: 'medium', timeZone: 'Europe/Zurich' }).format(new Date(value)) : '—';
+const dateText = (value) => value ? new Intl.DateTimeFormat(window.VH_I18N?.locale || 'fr-CH', { dateStyle: 'medium', timeZone: 'Europe/Zurich' }).format(new Date(value)) : '—';
 const zurichParts = zurichDateParts;
 const durationText = (minutes = 0) => `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 const humanType = (key) => ({ sport_climbing:'Escalade sportive',bouldering:'Bloc',indoor_climbing:'Escalade en salle',outdoor_climbing:'Escalade en falaise',multipitch:'Grande voie',climbing_training:'Entraînement escalade',strength_training:'Renforcement',running:'Course',trail_running:'Trail',hiking:'Randonnée',skiing:'Ski',cycling:'Vélo',yoga:'Yoga',mobility:'Mobilité',other:'Autre' }[key] || key);
@@ -170,7 +170,7 @@ async function storeActivity(form) {
 
 function activityWeekChart(activities){
  const now=zurichParts(new Date()),today=Date.UTC(Number(now.year),Number(now.month)-1,Number(now.day)),weekday=new Date(today).getUTCDay(),monday=today-((weekday+6)%7)*86400000;
- const weeks=Array.from({length:6},(_,index)=>{const start=monday-(5-index)*7*86400000,date=new Date(start),key=date.toISOString().slice(0,10);return{start,key,label:new Intl.DateTimeFormat('fr-CH',{day:'2-digit',month:'short',timeZone:'UTC'}).format(date),count:0,minutes:0};});
+ const weeks=Array.from({length:6},(_,index)=>{const start=monday-(5-index)*7*86400000,date=new Date(start),key=date.toISOString().slice(0,10);return{start,key,label:new Intl.DateTimeFormat(window.VH_I18N?.locale || 'fr-CH',{day:'2-digit',month:'short',timeZone:'UTC'}).format(date),count:0,minutes:0};});
  for(const activity of activities){const p=zurichParts(new Date(activity.activity_date)),date=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)),week=weeks.find(item=>date>=item.start&&date<item.start+7*86400000);if(week){week.count++;if(activity.status==='completed')week.minutes+=Number(activity.duration_minutes||0);}}
  const max=Math.max(1,...weeks.map(item=>item.count));
  const bars=weeks.map((week,index)=>{const height=week.count===0?0:Math.max(3,week.count/max*58),x=18+index*48;return'<rect x="'+x+'" y="'+(72-height)+'" width="25" height="'+height+'" rx="5" class="home-chart-bar"><title>'+week.count+' activité(s), '+Math.round(week.minutes/60*10)/10+' h réalisées</title></rect><text x="'+(x+12.5)+'" y="89" text-anchor="middle">'+week.label+'</text>';}).join('');
@@ -242,7 +242,7 @@ async function showCalendar() {
   const y=calendarMonth.getUTCFullYear(),m=calendarMonth.getUTCMonth();const first=new Date(Date.UTC(y,m,1));const offset=(first.getUTCDay()+6)%7;const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
   const weeks=Math.ceil((offset+days)/7);let cells='';
   for(let i=0;i<weeks*7;i++){const day=i-offset+1;if(day<1||day>days){cells+='<div class="calendar-cell" aria-hidden="true"></div>';continue;}const key=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const todays=calendarItems.filter(a=>{const d=zurichParts(new Date(a.date));return `${d.year}-${d.month}-${d.day}`===key;});cells+=`<div class="calendar-cell"><strong>${day}</strong>${todays.map(a=>`<span class="calendar-event" title="${esc(a.title)} · ${statusLabel(a.status)}">${esc(a.title)}</span>`).join('')}</div>`;}
-  const label=new Intl.DateTimeFormat('fr-CH',{month:'long',year:'numeric',timeZone:'Europe/Zurich'}).format(first);
+  const label=new Intl.DateTimeFormat(window.VH_I18N?.locale || 'fr-CH',{month:'long',year:'numeric',timeZone:'Europe/Zurich'}).format(first);
   return shell('Calendrier','Votre agenda personnel · fuseau Europe/Zurich.',`<div class="page-heading"><button class="small-button" id="calendar-prev" aria-label="Mois précédent">←</button><strong>${esc(label)}</strong><button class="small-button" id="calendar-next" aria-label="Mois suivant">→</button><button class="small-button" data-go="activity-new">Planifier</button></div><div class="calendar-grid" role="grid" aria-label="Calendrier du mois"><div class="calendar-cell"><strong>Lun</strong></div><div class="calendar-cell"><strong>Mar</strong></div><div class="calendar-cell"><strong>Mer</strong></div><div class="calendar-cell"><strong>Jeu</strong></div><div class="calendar-cell"><strong>Ven</strong></div><div class="calendar-cell"><strong>Sam</strong></div><div class="calendar-cell"><strong>Dim</strong></div>${cells}</div><section class="panel"><h2>Éléments du mois</h2>${calendarItems.filter(a=>{const d=zurichParts(new Date(a.date));return +d.year===y&&+d.month===m+1;}).map(a=>`<p>${dateText(a.date)} · ${esc(a.title)} · ${statusLabel(a.status)}</p>`).join('')||empty('Aucune activité planifiée ce mois.')}</section>`);
 }
 async function showProfile() {

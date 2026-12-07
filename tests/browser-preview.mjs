@@ -233,6 +233,15 @@ try {
   await landingPage.route(`${testOrigin}/**`,handleSupabase);
   await landingPage.addInitScript(()=>sessionStorage.setItem('vh-env','test'));
   await landingPage.goto(`${origin}/my-progress/`, { waitUntil:'networkidle' });
+  await landingPage.getByRole('button',{name:'English'}).click();
+  await landingPage.getByRole('heading',{name:'Your progress, at your own pace.'}).waitFor();
+  assert.equal(await landingPage.locator('html').getAttribute('lang'),'en');
+  await landingPage.getByRole('button',{name:'Español'}).click();
+  await landingPage.getByRole('heading',{name:'Tu progreso, a tu ritmo.'}).waitFor();
+  assert.equal(await landingPage.locator('html').getAttribute('lang'),'es');
+  await landingPage.getByRole('button',{name:'Français'}).click();
+  await landingPage.getByRole('heading',{name:/Votre progression/}).waitFor();
+
   assert.match(await landingPage.locator('#hero-title').innerText(), /Votre progression/);
   const landingCopy = await landingPage.locator('body').innerText();
   assert.doesNotMatch(landingCopy,/comptes ne sont pas encore ouverts|service est en préparation|l’accès sera ouvert/i);
@@ -272,6 +281,15 @@ try {
     throw new Error(`Initial dashboard did not render the activity chart. URL=${page.url()} · app=${initialAppText} · pageErrors=${pageErrors.join('; ')} · consoleErrors=${consoleErrors.join('; ')} · failedRequests=${failedRequests.join('; ')}`);
   }
   await page.locator('.home-activity-chart').waitFor({ state:'visible' });
+  await page.getByRole('button',{name:'English'}).click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hello'));
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  await page.getByRole('button',{name:'Español'}).click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Hola'));
+  assert.equal(await page.locator('html').getAttribute('lang'),'es');
+  await page.getByRole('button',{name:'Français'}).click();
+  await page.waitForFunction(() => document.querySelector('#app h1')?.innerText.startsWith('Bonjour'));
+
 
   // The three most-used shortcuts should open concise, usable entry forms.
   await page.locator('[data-go="activity-new"]').click();
