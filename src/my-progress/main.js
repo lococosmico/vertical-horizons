@@ -353,7 +353,12 @@ async function showCoach() {
   return shell('Suivi coaching','Demandes, élèves ayant autorisé le partage et notes privées.',`<label>Rechercher un élève <input id="coach-search" type="search" placeholder="Nom ou identifiant"></label><div class="data-list">${entries.map(({r,profile})=>`<article class="data-row" data-coach-student data-search="${esc(`${profile?.display_name||profile?.preferred_name||'identité non partagée '+r.student_id}`.toLowerCase())}"><div><h3>${esc(profile?.display_name||profile?.preferred_name||'Identité non partagée')}</h3><p>${statusLabel(r.status)} · ${r.share_data?'Partage autorisé':'Partage désactivé'} · demande ${dateText(r.requested_at)}</p></div><div class="row-actions">${r.status==='requested'?`<button class="small-button" data-approve="${r.student_id}" data-value="true">Accepter</button><button class="small-button danger" data-approve="${r.student_id}" data-value="false">Refuser</button>`:''}${r.status==='active'?`<a class="small-button" href="?student=${r.student_id}">Consulter</a>`:''}</div></article>`).join('')||empty('Aucune demande de suivi.')}</div>${detail}`);
 }
 async function render(view=currentView) {
-  currentView=view;$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===(view.startsWith('training-')?'training':view)));
+  currentView=view;
+  $('.private-sidebar [data-view]').forEach(button=>{
+    const active=button.dataset.view===(view.startsWith('training-')?'training':view);
+    button.classList.toggle('active',active);
+    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
   photoObjectUrls.forEach(url=>URL.revokeObjectURL(url));photoObjectUrls=[];
   try {
     if(view.startsWith('training')) { app.innerHTML=await renderTraining(view,{userId:currentSession?.user?.id,mode:currentTrainingMode});bindTraining(app,navigate,{userId:currentSession?.user?.id,mode:currentTrainingMode,onModeChange:(mode)=>{currentTrainingMode=mode;render(currentView);}}); }
