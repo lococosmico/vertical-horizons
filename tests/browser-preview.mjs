@@ -272,6 +272,27 @@ try {
     throw new Error(`Initial dashboard did not render the activity chart. URL=${page.url()} · app=${initialAppText} · pageErrors=${pageErrors.join('; ')} · consoleErrors=${consoleErrors.join('; ')} · failedRequests=${failedRequests.join('; ')}`);
   }
   await page.locator('.home-activity-chart').waitFor({ state:'visible' });
+
+  // The three most-used shortcuts should open concise, usable entry forms.
+  await page.locator('[data-go="activity-new"]').click();
+  await page.locator('#activity-form').waitFor({state:'visible'});
+  assert.ok(await page.locator('#activity-form [name="title"]').isVisible());
+  assert.ok(await page.locator('#activity-form button[type="submit"]').isEnabled());
+  await page.locator('.private-sidebar [data-view="home"]').click();
+  await page.locator('.home-activity-chart').waitFor({state:'visible'});
+
+  await page.locator('[data-go="logbook-new"]').click();
+  await page.locator('#ascent-form').waitFor({state:'visible'});
+  assert.ok(await page.locator('#ascent-form [name="route_name"]').isVisible());
+  await page.locator('.private-sidebar [data-view="home"]').click();
+  await page.locator('.home-activity-chart').waitFor({state:'visible'});
+
+  await page.locator('[data-go="goal-new"]').click();
+  await page.locator('#goal-form').waitFor({state:'visible'});
+  assert.ok(await page.locator('#goal-form [name="title"]').isVisible());
+  await page.locator('.private-sidebar [data-view="home"]').click();
+  await page.locator('.home-activity-chart').waitFor({state:'visible'});
+
   await page.locator('#app [data-view="training"]').click();
   await page.locator('.tr-hero h1').waitFor({ state:'visible' });
   assert.match(await page.locator('.tr-hero h1').innerText(), /Comprendre sa progression/);
@@ -372,6 +393,12 @@ try {
     await page.locator('#app h1').first().waitFor({state:'visible'});
     assert.match(await page.locator('#app h1').first().innerText(),heading);
     assert.equal(await page.locator(`.private-sidebar button[data-view="${view}"]`).getAttribute('aria-current'),'page');
+    if(view==='projects'){
+      await page.locator('#app [data-go="project-new"]').click();
+      await page.locator('#project-form').waitFor({state:'visible'});
+      assert.ok(await page.locator('#project-form [name="name"]').isVisible());
+      await page.locator('.private-sidebar button[data-view="projects"]').click();
+    }
     if(view==='profile'){
       await page.locator('#request-coach').click();
       await page.getByText('Votre demande attend la réponse du professeur.').waitFor();
