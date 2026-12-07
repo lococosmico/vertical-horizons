@@ -380,24 +380,25 @@ try {
   // Exercise all primary user sections; each navigation item must lead to a real view.
   await page.setViewportSize({ width:1280, height:900 });
   const userViews=[
-    ['home',/Bonjour/],
-    ['activities',/Activités/],
-    ['logbook',/Carnet d’escalade/],
-    ['goals',/Objectifs/],
-    ['projects',/Projets/],
-    ['calendar',/Calendrier/],
-    ['profile',/Profil & données/],
+    ['home','Bonjour'],
+    ['activities','Activités'],
+    ['logbook','Carnet d’escalade'],
+    ['goals','Objectifs'],
+    ['projects','Projets'],
+    ['calendar','Calendrier'],
+    ['profile','Profil & données'],
   ];
   for(const [view,heading] of userViews){
     await page.locator(`.private-sidebar button[data-view="${view}"]`).click();
-    await page.locator('#app h1').first().waitFor({state:'visible'});
-    assert.match(await page.locator('#app h1').first().innerText(),heading);
+    await page.waitForFunction((expected)=>document.querySelector('#app h1')?.textContent.includes(expected),heading,{timeout:10000});
+    assert.ok((await page.locator('#app h1').first().innerText()).includes(heading));
     assert.equal(await page.locator(`.private-sidebar button[data-view="${view}"]`).getAttribute('aria-current'),'page');
     if(view==='projects'){
       await page.locator('#app [data-go="project-new"]').click();
       await page.locator('#project-form').waitFor({state:'visible'});
       assert.ok(await page.locator('#project-form [name="name"]').isVisible());
       await page.locator('.private-sidebar button[data-view="projects"]').click();
+      await page.waitForFunction(()=>document.querySelector('#app h1')?.textContent.includes('Projets'),null,{timeout:10000});
     }
     if(view==='profile'){
       await page.locator('#request-coach').click();
