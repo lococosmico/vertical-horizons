@@ -288,3 +288,21 @@ body:has(.private-layout){background:#f7f8f5}
 @media(prefers-reduced-motion:reduce){
  .hero .button,.feature-card,.hero-dashboard,.hero-floating-note{transition:none!important;transform:none!important}
 }
+
+
+/* Readability and touch targets across the product */
+.eyebrow,.feature-number{color:#735d42}
+.private-sidebar button,.private-sidebar a{min-height:44px}
+.small-button{min-height:42px}
+.tr-overline{color:#5b725f}
+.tr-tabs button{min-height:46px;color:#5d6a61}
+.tr-text-button{min-height:40px;padding:.5rem .55rem}
+.tr-row-actions button{min-height:40px}
+.tr-stats small{color:#5f6c63}
+.tr-muted,.tr-footnote{color:#5d6b62}
+.faq-list summary{min-height:44px;display:flex;align-items:center;line-height:1.5}
+button:disabled,.button[aria-disabled="true"],.tr-primary:disabled,.tr-outline-button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+a,button{-webkit-tap-highlight-color:rgba(79,111,88,.12)}
+@media(prefers-reduced-motion:reduce){
+ .site-header nav a,.button,.small-button,.data-row,.private-sidebar button,.faq-list summary{transition:none!important}
+}
