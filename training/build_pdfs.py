@@ -172,7 +172,7 @@ story += [PageBreak(),heading('03  /  Macro ciclo anual de 52 semanas'),
  ('G. Mantenimiento / segundo pico','4 sem.','Mantener fuerza y potencia, alternar proyectos y vias de volumen.','Conservar forma y sostener una segunda ventana de rendimiento.'),
  ('H. Transicion final','4 sem.','Reducir carga, recuperar motivacion, revisar y reiniciar.','Cerrar el ciclo sin arrastrar fatiga.')
  ],[36*mm,21*mm,75*mm,CONTENT_W-132*mm]),
- Spacer(1,5),callout('COMO AVANZAR POR LOS BLOQUES', 'Cada mesociclo de 4 semanas usa 3 semanas de carga progresiva + 1 semana de descarga. En bloques de 8 semanas: repetir el patron dos veces, cambiando solo una variable principal. En bloques de 12 semanas: tres ciclos. El bloque de 6 semanas de resistencia de potencia puede organizarse como 2 semanas de carga + 1 descarga, repetido dos veces, si la asistencia es irregular.'),
+ Spacer(1,5),callout('COMO AVANZAR POR LOS BLOQUES', 'Cada mesociclo de 4 semanas usa 3 semanas de carga progresiva + 1 semana de descarga. En bloques de 8 semanas: repetir el patron dos veces, cambiando solo una variable principal. En bloques de 12 semanas: tres ciclos. El bloque de 8 semanas de resistencia de potencia sigue dos ciclos 3:1 (3 semanas de carga + 1 de descarga), ajustando el volumen a la asistencia real.'),
  heading('A. Transicion y diagnostico - 4 semanas',2),
  bullets(['Semana 1: 40-60% del volumen habitual, escalada facil y movilidad; nada de tests maximos.',
  'Semanas 2-3: 2 sesiones faciles/moderadas y una sesion tecnica; registrar RPE, intentos y sensacion de dedos.',
