@@ -45,6 +45,10 @@ jobs:
               > training/build_pdfs.py
           python -m py_compile training/build_pdfs.py
           python training/build_pdfs.py
+          python training/build_assessment_docs.py
+          test -s training/VH_Formulario_Inicial_Cliente_Escalada.pdf
+          test -s training/VH_Bateria_Tests_Protocolo_Entrenador.pdf
+          test -s training/VH_Ficha_Resultados_Bateria_Escalada.pdf
           test -s training/VH_Plan_Anual_Escalada_2027.pdf
           test -s training/VH_Manual_Sesiones_Escalada.pdf
           test -s training/VH_Diario_Entrenamiento_Escalada.pdf
