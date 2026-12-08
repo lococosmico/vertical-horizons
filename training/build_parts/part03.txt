@@ -1,0 +1,87 @@
+ P('La evidencia disponible apoya la utilidad potencial del entrenamiento de fuerza y de los intervalos especificos para mejorar variables como fuerza de dedos, tasa de desarrollo de fuerza y resistencia local. Sin embargo, el numero de ensayos en escaladores avanzados es limitado y la transferencia al rendimiento real no es uniforme. Por eso este programa prioriza la especificidad, la calidad y la medicion individual.'),
+ P('<b>Referencias seleccionadas</b>','h3'),
+ P('1. Stien N. et al. (2023). <i>Effects of climbing- and resistance-training on climbing-specific performance: a systematic review and meta-analysis.</i> Biology of Sport, 40(1), 179-191. <link href="https://pubmed.ncbi.nlm.nih.gov/36636194/" color="#168B76">PubMed</link>.', 'small'),
+ P('2. Saeterbakken A.H. et al. (2024). <i>The Connection Between Resistance Training, Climbing Performance, and Injury Prevention.</i> Sports Medicine - Open, 10, 10. <link href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10798940/" color="#168B76">Texto completo</link>.', 'small'),
+ P('3. Langer K. et al. (2023). <i>Strength Training in Climbing: A Systematic Review.</i> Journal of Strength and Conditioning Research, 37(3), 751-767. <link href="https://pubmed.ncbi.nlm.nih.gov/36820707/" color="#168B76">PubMed</link>.', 'small'),
+ P('4. López-Rivera E. &amp; González-Badillo J.J. (2019). <i>Comparison of the Effects of Three Hangboard Strength and Endurance Training Programs on Grip Endurance in Sport Climbers.</i> Journal of Human Kinetics, 66, 183-195. <link href="https://pubmed.ncbi.nlm.nih.gov/30988852/" color="#168B76">PubMed</link>.', 'small'),
+ P('5. Quarmby A. et al. (2023). <i>Risk factors and injury prevention strategies for overuse injuries in adult climbers: a systematic review.</i> Frontiers in Sports and Active Living, 5, 1269870. <link href="https://pubmed.ncbi.nlm.nih.gov/38162697/" color="#168B76">PubMed</link>.', 'small'),
+ callout('SIGUIENTE AJUSTE DEL PLAN', 'Tras las primeras 4 semanas, revisar el diario y decidir si la prioridad real es fuerza maxima, potencia dinamica, resistencia de potencia, recuperacion entre pegues, tecnica de reposo o estrategia de proyecto. No tiene sentido especializar el bloque sin ese diagnostico.',bg=PALEBLUE,border=NAVY)]
+
+pdf1=os.path.join(OUT,'VH_Plan_Anual_Escalada_2027.pdf')
+doc=VHDocTemplate(pdf1,'Plan anual','Escalada avanzada')
+doc.build(story)
+
+# ---------------- SESSION CATALOGUE ----------------
+s=[]
+cover(s,'Manual practico de sesiones para el perfil descrito: escalada deportiva avanzada, foco en vias y roca, con un dia indoor estructurado y dos dias potenciales de roca.',
+      'MANUAL DE SESIONES',
+      'Fichas de trabajo: fuerza, potencia, resistencia, tecnica, proyecto y preparacion fisica',
+      ['Incluye 12 protocolos adaptables y criterios de carga',
+       'Duraciones orientativas; ajustar al muro, estilo, condiciones y disponibilidad',
+       'Usar junto al Plan Anual: no combinar todas las fichas en una misma semana'])
+s += [heading('Como elegir una sesion'),
+ P('Cada ficha tiene un estimulo principal. Selecciona la ficha segun el bloque del macro ciclo y la recuperacion disponible. El entrenamiento de escalada ya carga dedos, codos y hombros: no anadas de forma automatica hangs, campus, bloque limite y vias al limite en un solo dia.'),
+ callout('REGLA DE DOSIS', 'En una semana con tres dias de escalada, cuenta la roca dura como una sesion intensa. Empieza con un maximo de dos dias duros de dedos por semana; deja al menos 48-72 horas entre estimulos maximos y convierte el tercer dia en tecnica, volumen submaximo o recuperacion.'),
+ heading('Calentamiento comun - 20 a 30 minutos'),
+ make_table(['Parte','Duracion','Contenido'],[
+ ('Activacion general','5-7 min','Subir temperatura: caminar rapido, bici suave o movilidad dinamica general.'),
+ ('Movilidad especifica','4-6 min','Munecas, dedos, codos, hombros, escapulas, torax, cadera y tobillos. Sin estirar agresivamente.'),
+ ('Escalada progresiva','8-12 min','Vias muy faciles / bloques faciles; aumentar gradualmente longitud e inclinacion.'),
+ ('Reclutamiento','3-5 min','2-3 secuencias progresivas; evitar saltar directamente a regletas pequenas o movimientos maximos.'),
+ ('Entrada al estimulo','2-3 min','1-2 esfuerzos controlados cerca de la intensidad objetivo y descanso completo.')
+ ],[34*mm,22*mm,CONTENT_W-56*mm]),
+ callout('PARA HANGS O BLOQUE LIMITE', 'El calentamiento debe ser mas largo si el ambiente es frio o las manos estan frias. Empezar con agarres grandes, luego medianos y solo entonces el agarre previsto. No testear el maximo como parte del calentamiento.'),
+ heading('Escala RPE para este manual'),
+ make_table(['RPE','Sensacion','Uso habitual'],[
+ ('3-4','Facil, margen grande, respiracion controlada.','ARC, tecnica facil, recuperacion.'),
+ ('5-6','Moderado; quedan bastantes movimientos en reserva.','Volumen tecnico, vias submaximas, fuerza general.'),
+ ('7','Duro pero repetible sin fallo; tecnica estable.','Intervalos moderados, resistencia local.'),
+ ('8','Muy duro; 1-2 unidades de margen.','Fuerza de calidad / potencia controlada.'),
+ ('9','Casi maximo, muy pocas repeticiones de calidad.','Intentos limite o proyecto; uso limitado.'),
+ ('10','Maximo / fallo.','No es objetivo habitual de las sesiones programadas.')
+ ],[18*mm,75*mm,CONTENT_W-93*mm]),PageBreak()]
+
+sessions=[
+('S1','Bloque limite: fuerza y coordinacion','Aumentar la capacidad de resolver movimientos de alta intensidad sin acumular intentos fatigados.','75-100 min','Alta; RPE 8-9 en pocos esfuerzos','Muro de bloque / spray wall',[
+ 'Despues del calentamiento, elegir 4-6 problemas/secuencias de 3-6 movimientos, con estilos relevantes para tus vias (regleta, compresion, desplome, taloneo, coordinacion).',
+ 'Trabajar 2-4 intentos de calidad por problema, con 3-5 min de descanso entre intentos y 4-6 min entre bloques si hace falta.',
+ 'Priorizar lectura y ejecucion. Cambiar beta si un intento aporta informacion; evitar repetir sin proposito.',
+ 'Volumen inicial: 12-20 movimientos duros de alta calidad, no una cifra obligatoria de pegues.',
+ 'Terminar con 10 min de tecnica facil o movilidad, no con otro circuito al fallo.'
+ ],'La velocidad, precision y tension corporal deben mantenerse. Finalizar cuando dos intentos seguidos caigan claramente por debajo del nivel inicial o la tecnica se deteriore.','Añadir una secuencia o un intento de calidad, no ambos. Subir dificultad solo si la ejecucion es limpia.','No combinar con hangs maximos completos en la misma sesion. No perseguir el fallo ni hacer campus maximo si no forma parte de una progresion especifica.'),
+('S2','Fuerza maxima de dedos: hangs controlados','Elevar la reserva de fuerza de dedos solo cuando exista una razon concreta para ello.','45-70 min','Alta; RPE 8, sin fallo','Fingerboard con canto estable y cronometro',[
+ 'Calentamiento general + especifico de dedos de 20-30 min.',
+ 'Elegir un canto que permita mantener posicion estable; preferir agarre semi-arqueo o abierto. No usar un canto minimo por ego.',
+ 'Realizar 4-6 series de 7-10 s a RPE 8 (aprox. 1-2 s en reserva), descansando 2.5-3.5 min.',
+ 'Usar asistencia con pies, contrapeso o carga adicional para ajustar la intensidad. Mantener el mismo protocolo durante el bloque.',
+ 'Un solo agarre principal por sesion; si se usan dos, dividir el volumen y reducir series totales.'
+ ],'La posicion de hombro y escapula es estable; no hay dolor; el tiempo y la carga se mantienen sin temblor o deformacion progresiva.','Aumentar ligeramente la carga o reducir un poco la asistencia solo cuando todas las series sean limpias. No reducir el canto y subir la carga a la vez.','No entrenar con dolor, rigidez localizada o sensibilidad de poleas. No llegar al fallo. Empezar con 1 exposicion semanal como maximo; con mucha roca dura puede bastar una cada 7-10 dias.'),
+('S3','Potencia dinamica y contacto','Mejorar velocidad de aplicacion de fuerza, coordinacion y precision en movimientos dinamicos.','60-90 min','Alta pero volumen bajo; RPE 8-9','Muro de bloque con presas grandes/medianas',[
+ 'Seleccionar 3-5 movimientos dinamicos o lanzamientos controlables, empezando por amplitud y dificultad moderadas.',
+ 'Realizar 3-5 series de 2-3 intentos; descansar 2-4 min entre intentos.',
+ 'Practicar recepcion silenciosa, contacto preciso, cadera y control de hombro.',
+ 'Aumentar la dificultad por amplitud, velocidad o menor calidad de presa, de una variable cada vez.',
+ 'Cerrar si la recepcion pierde control o aparece carga no habitual en hombro/codo.'
+ ],'El movimiento es rapido y la recepcion controlada. No acumular intentos cuando se pierde precision.','Subir una variable cada 1-2 semanas si no hay sintomas y la tecnica se mantiene.','No realizar dinamicos maximos fatigado. No es obligatorio usar campus para desarrollar potencia.'),
+('S4','Resistencia de potencia: circuitos cortos','Sostener secuencias intensas y aprender a recuperar en posiciones utiles.','75-100 min','RPE 7-8','Muro de bloque o via/circuito',[
+ 'Elegir 2-3 circuitos de 12-25 movimientos o 4-6 bloques de dificultad moderada-alta enlazados.',
+ 'Realizar 2-4 repeticiones por circuito, dejando 4-7 min de descanso entre repeticiones.',
+ 'Objetivo: mantener calidad de pies y fluidez hasta el final, con pump significativo pero sin colapso.',
+ 'Alternativa 4x4: 2-3 rondas de 4 bloques submaximos encadenados, con poca pausa entre bloques y 4-6 min entre rondas.',
+ 'Empezar con 2 rondas/series; progresar a 3-4 solo si la calidad permanece.'
+ ],'La ultima repeticion debe ser dura pero tecnicamente reconocible. Si se cae por fallo muscular repetido, bajar grado o longitud.','Aumentar primero una repeticion o una ronda. Despues subir longitud o dificultad.','No usar la sesion de 4x4 como test maximo. No sumar luego hangs de resistencia al fallo.'),
+('S5','Resistencia especifica en via: intervalos','Mejorar el mantenimiento de fuerza y la recuperacion local en esfuerzos largos.','80-120 min','RPE 7-8','Muro de cuerda, travesia o circuito continuo',[
+ 'Elegir una via/circuito que permita 2-4 min de escalada continua sin crux unico imposible.',
+ 'Realizar 4-6 intervalos de 2-4 min a ritmo controlado, con 3-5 min de reposo.',
+ 'En una segunda variante, enlazar 20-40 movimientos a intensidad alta controlada, 3-4 repeticiones con 5-8 min de reposo.',
+ 'Practicar sacudidas, respiracion, reposos, clipping eficiente y ritmo.',
+ 'Detener la serie cuando la calidad se desplome o la recuperacion entre intervalos sea claramente peor.'
+ ],'La duracion y la calidad se mantienen relativamente estables. No debe convertirse en 4-6 pegues maximos.','Añadir un intervalo o ampliar 15-30 s la duracion total; no subir volumen e intensidad simultaneamente.','No hacer intervalos duros menos de 48 h antes de un proyecto prioritario si sigues fatigado.'),
+('S6','Continuidad aerobica local: ARC','Desarrollar volumen facil y capacidad de moverse durante tiempo prolongado con poco pump.','35-60 min de trabajo; 60-80 min total','RPE 3-4','Muro continuo, travesia o vias faciles',[
+ '2 bloques de 10-20 min de escalada continua en presas comodas y terreno moderado.',
+ 'Descansar 4-6 min entre bloques.',
+ 'Mantener pump bajo, respiracion fluida, pies silenciosos y brazos relajados cuando sea posible.',
+ 'Si el pump sube por encima de 4/10, bajar inclinacion/dificultad o parar unos minutos.',
+ 'Usar travesia o vias faciles; el objetivo no es mejorar el grado.'
+ ],'Terminar con sensacion de frescura y margen. La sesion no debe afectar al dia siguiente.','Aumentar 2-3 min por bloque, hasta 2x20 min, antes de aumentar dificultad.','No hacer ARC en desplome o presas pequeñas si genera fatiga intensa de dedos.'),
+('S7','Roca: dia de proyecto / redpoint','Transferir las capacidades al objetivo y mejorar decisiones, ejecucion y calidad de intentos.','3-5 h en roca, segun accesos y condiciones','Alta; 2-4 pegues prioritarios','Via objetivo, cuerda, equipo habitual',[
