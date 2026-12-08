@@ -1,0 +1,121 @@
+ 'Calentar en vias faciles y progresivas; preparar la piel y el sistema de seguridad antes de los intentos.',
+ 'Revisar secuencia, clipping, reposos, zonas de riesgo y estrategia de caida/aseguramiento.',
+ 'Hacer 2-4 pegues de calidad segun la via, tiempo y recuperacion. Para cada pegue, definir un objetivo concreto.',
+ 'Descansar lo suficiente entre intentos; en esfuerzos maximos largos puede requerirse 20-40 min o mas. No imponer un cronometro si no estas recuperado.',
+ 'Tras cada pegue, registrar punto de caida y causa: fuerza, secuencia, lectura, reposo, clipping, piel, condiciones o decision.',
+ 'Terminar si los intentos pierden calidad o las condiciones cambian demasiado.'
+ ],'Cada intento aporta informacion o una posibilidad real de encadenar. Evitar pegues repetidos sin una modificacion concreta.','Progresar mejorando un tramo, un reposo o una decision; no aumentar el numero de pegues por sistema.','No hacer un segundo proyecto maximo el mismo dia si el primero ya genero fatiga extrema.'),
+('S8','Roca: volumen tecnico / onsight','Mejorar economia, lectura, pies, ritmo y repertorio tecnico sin acumular fatiga de proyecto.','2-4 h','Moderada; RPE 5-7','Roca o muro de cuerda',[
+ 'Elegir 4-7 vias por debajo del limite del dia, adaptadas a longitud y estilo.',
+ 'Alternar un foco tecnico por via: pies silenciosos, cadera, brazos extendidos, respiracion, lectura, reposos o clipping.',
+ 'En 1-2 vias, practicar onsight/flash: lectura previa, plan A/B y gestion de incertidumbre.',
+ 'Descansar 5-10 min o lo necesario para mantener ejecucion estable.',
+ 'No convertir cada via en un proyecto ni hacer pegues al fallo.'
+ ],'El objetivo tecnico se completa y las ultimas vias mantienen calidad. Si el pump sube demasiado, reducir numero o grado.','Cambiar estilo o aumentar ligeramente la dificultad manteniendo RPE.','No usar el dia tecnico para competir con el grado maximo del sector.'),
+('S9','Fuerza general de soporte','Mantener fuerza de traccion, empuje, tronco y estabilidad escapular con dosis recuperable.','30-45 min','Moderada; RPE 6-7','Mancuernas, barra, bandas o peso corporal',[
+ 'Dominadas o traccion: 3x4-6, dejando 2 repeticiones en reserva.',
+ 'Remo horizontal: 3x6-10.',
+ 'Empuje (flexiones o press): 2-3x8-12.',
+ 'Rotacion externa / serrato / control escapular: 2x12-15.',
+ 'Core: hollow hold o dead bug, 3x20-30 s o 3x8-10 por lado.',
+ 'Descanso 90-150 s en ejercicios principales; evitar fallo muscular.'
+ ],'No hay agujetas fuertes ni perdida de rendimiento en la sesion de escalada siguiente. Priorizar ejecucion.','Subir repeticiones hasta el tope del rango y despues aumentar ligeramente la carga.','No hacer una sesion de fuerza general pesada el dia anterior a un proyecto duro.'),
+('S10','Antagonistas y cuidado de hombro/codo','Aportar trabajo complementario de empuje, manguito rotador, extensores y control de escapula.','15-25 min','Baja-moderada; RPE 5-6','Bandas, mancuernas ligeras, suelo',[
+ 'Rotacion externa con banda: 2x12-15 por lado.',
+ 'Wall slides / serratus reach: 2x10-12.',
+ 'Flexiones controladas o press ligero: 2x8-12.',
+ 'Extensores de muneca / reverse wrist curl: 2x12-15.',
+ 'Pronacion-supinacion controlada: 2x10-12 por lado.',
+ 'Trabajo escapular de traccion ligera: 2x10.'
+ ],'Movimientos sin dolor y sin compensaciones. Mantener esfuerzo lejos del fallo.','Primero mejorar control y rango; luego aumentar ligeramente resistencia.','No usar este bloque para tratar una lesion diagnostica; si hay dolor persistente, evaluacion profesional.'),
+('S11','Movilidad y recuperacion activa','Mantener rango util y favorecer una recuperacion sin anadir carga intensa.','15-30 min','RPE 2-3','Esterilla, banda opcional',[
+ 'Movilidad toracica y escapular: 2-3 min.',
+ 'Movilidad de cadera y tobillo: 4-6 min.',
+ 'Rotacion de hombro controlada y deslizamientos escapulares: 2-3 series suaves.',
+ 'Extensores de muneca y movilidad de dedos sin dolor; no forzar rangos extremos.',
+ 'Respiracion tranquila 2-3 min y paseo opcional.'
+ ],'Acabar mejor que al empezar. Nada debe aumentar sintomas.','No se progresa por intensidad; se mantiene por sensacion de movimiento y tolerancia.','No forzar estiramientos ni hacer tracciones intensas sobre dedos doloridos.'),
+('S12','Taper / puesta a punto antes del proyecto','Reducir fatiga manteniendo sensacion de intensidad y coordinacion antes de un objetivo.','40-70 min','Baja cantidad; intensidad breve','Muro o roca',[
+ 'Reducir el volumen 40-60% durante 5-10 dias antes del objetivo.',
+ 'Mantener 2-4 esfuerzos cortos de intensidad alta pero no exhaustiva, con descansos completos.',
+ 'Quitar hangs de alto volumen, circuitos de resistencia y fuerza general que genere agujetas.',
+ 'Practicar calentamiento, secuencias clave, reposos y material.',
+ 'Llegar al dia de roca sin fatiga residual.'
+ ],'Sensacion de frescura, rapidez y ganas de escalar. No se intenta ganar forma en la ultima semana.','La puesta a punto reduce carga; no aumentar dificultad o volumen al final.','No hacer un test maximo ni un entrenamiento de resistencia al fallo en los dias previos.')
+]
+for i,ss in enumerate(sessions):
+    s.append(KeepTogether(session_card(*ss)))
+    if i in [2,5,8]: s.append(PageBreak())
+
+s += [PageBreak(),heading('Combinar las fichas sin duplicar estimulos'),
+ make_table(['Semana / objetivo','Lunes','Miercoles sala','Viernes'],[
+ ('Fuerza/potencia','S8 volumen tecnico RPE 5-6','S1 O S2: bloque limite o hangs','S7 proyecto o vias especificas RPE 8'),
+ ('Resistencia potencia','S8 volumen moderado','S4 o S5, una sola modalidad','S7 roca especifica si recuperado'),
+ ('Temporada de roca','S7 proyecto','S10 + S11 + tecnica facil','S7 proyecto secundario o S8 volumen'),
+ ('Base / descarga','S8 facil','S6 ARC o S9 fuerza moderada','Roca facil o descanso')
+ ],[34*mm,42*mm,61*mm,CONTENT_W-137*mm]),
+ heading('Reglas de progresion y regresion'),
+ bullets(['Si haces la sesion con RPE mas alto de lo esperado, no progresar la semana siguiente. Repetir o reducir.',
+ 'Si hay una semana perdida, no recuperar el volumen. Retomar el siguiente dia con el estimulo principal.',
+ 'Si aparecen dolor localizado, sensibilidad de polea/tendon, hinchazon o perdida de fuerza, retirar hangs, campus y bloque limite; valorar con un profesional sanitario.',
+ 'Si la calidad baja, reducir una variable: numero de series, longitud, dificultad o densidad. No cambiar cuatro cosas a la vez.',
+ 'La roca cuenta como entrenamiento especifico. Anotar su duracion y RPE igual que una sesion de gimnasio.']),
+ heading('Fuentes tecnicas seleccionadas'),
+ P('Stien et al. (2023), revision sistematica y metaanalisis sobre entrenamiento de escalada y resistencia: <link href="https://pubmed.ncbi.nlm.nih.gov/36636194/" color="#168B76">PubMed</link>.','small'),
+ P('Saeterbakken et al. (2024), revision sobre entrenamiento de fuerza, rendimiento e injury prevention: <link href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10798940/" color="#168B76">Sports Medicine - Open</link>.','small'),
+ P('Langer et al. (2023), revision sistematica sobre fuerza en escalada: <link href="https://pubmed.ncbi.nlm.nih.gov/36820707/" color="#168B76">PubMed</link>.','small'),
+ P('López-Rivera &amp; González-Badillo (2019), comparacion de protocolos de hangboard y resistencia de agarre en escaladores avanzados: <link href="https://pubmed.ncbi.nlm.nih.gov/30988852/" color="#168B76">PubMed</link>.','small'),
+ callout('NOTA', 'Las series y tiempos son puntos de partida para un deportista experimentado, no una receta universal. Los protocolos de dedos son sensibles a la historia individual, tamaño del canto, carga externa y estado de los tejidos.',bg=PALEBLUE,border=NAVY)]
+
+pdf2=os.path.join(OUT,'VH_Manual_Sesiones_Escalada.pdf')
+doc=VHDocTemplate(pdf2,'Manual de sesiones','Fichas de escalada')
+doc.build(s)
+
+# ---------------- LOGBOOK / PRINTABLE ----------------
+l=[]
+cover(l,'Plantillas para convertir el plan en una practica medible y adaptable. Usa una ficha por sesion y una revision cada cuatro semanas.',
+      'DIARIO Y PLANIFICADOR',
+      'Registro semanal, control de carga y analisis de proyectos',
+      ['Hojas imprimibles para uso en roca y sala',
+       'Duracion x RPE como referencia simple de carga',
+       'No reemplaza la observacion de sintomas ni el criterio de recuperacion'])
+l += [heading('01  /  Planificacion semanal'),
+ P('Escribe primero los dias que realmente puedes entrenar. Asigna el estimulo principal y el nivel de carga previsto. Deja dias vacios cuando convenga recuperar.'),
+ make_table(['Dia','Lugar / sesion','Objetivo concreto','Carga prevista RPE 0-10','Realizado / notas'],[
+ ('Lunes - roca','','','',''),('Miercoles - sala','','','',''),('Viernes - roca','','','',''),('Otros / opcional','','','','')
+ ],[29*mm,39*mm,47*mm,31*mm,CONTENT_W-146*mm]),
+ Spacer(1,7),heading('Chequeo antes de entrenar'),
+ make_table(['Variable','Verde','Ambar','Rojo / detener'],[
+ ('Dolor / sensibilidad','0/10','Molestia leve que no aumenta','Dolor localizado, aumenta al cargar'),
+ ('Dedos / antebrazos','Sensacion habitual','Rigidez o cansancio inhabitual','Perdida de fuerza, dolor de polea/tendon'),
+ ('Estado general','Descansado','Sueno o energia pobres','Fatiga importante / enfermedad'),
+ ('Calentamiento','Normal y progresivo','Mas lento de lo habitual','Dolor o rendimiento anormal persistente')
+ ],[33*mm,42*mm,50*mm,CONTENT_W-125*mm]),
+ callout('DECISION DEL DIA', 'VERDE: realizar lo previsto. AMBAR: reducir volumen 30-50% y quitar el estimulo maximo. ROJO: no cargar la zona dolorosa y valorar con profesional sanitario.'),
+ heading('02  /  Registro de sesion'),
+ make_table(['Campo','Registro'],[
+ ('Fecha / lugar / condiciones',''),('Tipo de sesion / bloque del plan',''),('Objetivo de hoy',''),('Duracion total (min)',''),('RPE global 0-10',''),('Carga simple: minutos x RPE',''),('Vias / problemas / circuitos',''),('Pegues / intentos / caidas',''),('Dolor antes / despues 0-10',''),('Estado de dedos al dia siguiente',''),('Que funciono / que cambiar','')
+ ],[55*mm,CONTENT_W-55*mm]),
+ PageBreak(),heading('03  /  Analisis de proyecto de via'),
+ make_table(['Dato','Registro'],[
+ ('Nombre / sector / via / grado',''),('Estilo / longitud / inclinacion / tipo de agarre',''),('Condiciones: temperatura, viento, humedad, piel',''),('Objetivo del dia',''),('Secuencia por secciones / clips',''),('Reposos eficaces / shake-outs',''),('Punto de caida pegue 1 y causa',''),('Punto de caida pegue 2 y causa',''),('Punto de caida pegue 3 y causa',''),('Cambio concreto para proximo dia',''),('Numero total de pegues en el proyecto',''),('Resultado / aprendizaje','')
+ ],[58*mm,CONTENT_W-58*mm]),
+ heading('04  /  Revision de mesociclo - cada 4 semanas'),
+ make_table(['Pregunta','Respuesta / decision'],[
+ ('Que rendimiento mejoro de forma visible?',''),('Que estilo o tipo de secuencia sigue siendo limitante?',''),('Como respondieron dedos, codos y hombros?',''),('Que sesiones aportaron mas transferencia a roca?',''),('Hubo demasiados dias duros o demasiados intentos?',''),('Que variable progresara en el siguiente bloque?',''),('Que variable se mantendra o reducira?',''),('Objetivo para las proximas 4 semanas','')
+ ],[76*mm,CONTENT_W-76*mm]),
+ heading('05  /  Resumen de carga y recuperacion'),
+ P('Carga simple de sesion = duracion en minutos x RPE global de 0 a 10. Es una herramienta de seguimiento personal: no es una medida fisiologica validada para comparar semanas de personas diferentes.'),
+ make_table(['Semana','Sesiones','Minutos totales','Carga total (min x RPE)','Dolor / fatiga / observaciones'],[
+ ('1','','','',''),('2','','','',''),('3','','','',''),('4 - descarga','','','','')
+ ],[23*mm,24*mm,32*mm,48*mm,CONTENT_W-127*mm]),
+ callout('PREGUNTA DE CIERRE', 'La semana te dejo mas preparado para la proxima sesion de calidad? Si no, reducir o reorganizar la carga vale mas que completar el plan sobre el papel.',bg=PALEBLUE,border=NAVY),
+ heading('Recordatorio de estructura semanal'),
+ P('<b>Lunes:</b> roca (proyecto o volumen tecnico). <b>Miercoles:</b> sala (solo un estimulo principal o trabajo de soporte). <b>Viernes:</b> roca (proyecto o volumen especifico). Deja al menos 48-72 h entre cargas maximas de dedos cuando sea necesario; convierte la tercera sesion en facil si ya hay dos dias duros.'),
+ P('Si entrenas menos dias, selecciona la sesion prioritaria del bloque y deja pasar el resto. Nunca comprimas lunes, miercoles y viernes en dias consecutivos para compensar.', 'body')]
+pdf3=os.path.join(OUT,'VH_Diario_Entrenamiento_Escalada.pdf')
+doc=VHDocTemplate(pdf3,'Diario de entrenamiento','Registro y control')
+doc.build(l)
+
+for f in [pdf1,pdf2,pdf3]:
+    print(os.path.basename(f), os.path.getsize(f))
