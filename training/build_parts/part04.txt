@@ -111,11 +111,3 @@ l += [heading('01  /  Planificacion semanal'),
  ],[23*mm,24*mm,32*mm,48*mm,CONTENT_W-127*mm]),
  callout('PREGUNTA DE CIERRE', 'La semana te dejo mas preparado para la proxima sesion de calidad? Si no, reducir o reorganizar la carga vale mas que completar el plan sobre el papel.',bg=PALEBLUE,border=NAVY),
  heading('Recordatorio de estructura semanal'),
- P('<b>Lunes:</b> roca (proyecto o volumen tecnico). <b>Miercoles:</b> sala (solo un estimulo principal o trabajo de soporte). <b>Viernes:</b> roca (proyecto o volumen especifico). Deja al menos 48-72 h entre cargas maximas de dedos cuando sea necesario; convierte la tercera sesion en facil si ya hay dos dias duros.'),
- P('Si entrenas menos dias, selecciona la sesion prioritaria del bloque y deja pasar el resto. Nunca comprimas lunes, miercoles y viernes en dias consecutivos para compensar.', 'body')]
-pdf3=os.path.join(OUT,'VH_Diario_Entrenamiento_Escalada.pdf')
-doc=VHDocTemplate(pdf3,'Diario de entrenamiento','Registro y control')
-doc.build(l)
-
-for f in [pdf1,pdf2,pdf3]:
-    print(os.path.basename(f), os.path.getsize(f))
