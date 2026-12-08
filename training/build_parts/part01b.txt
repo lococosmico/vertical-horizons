@@ -1,0 +1,1 @@
+ ('B. Base especifica','8 sem.','Capacidad aerobica local, volumen submaximo, tecnica, movilidad y fuerza general.','Mejorar tolerancia y consistencia sin fatiga residual.'),
