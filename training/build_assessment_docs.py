@@ -320,7 +320,7 @@ checks(c,"res_ready",["Apto para pruebas submaximas previstas","No realizar test
 y+=72
 y=section(c,"VH 1.0 · resultados brutos",y)
 rows=[("01 MIFS dedos","Carga / unidad / izquierda-derecha"),("02 Tracciones","Repeticiones validas"),("03 Push-ups","Repeticiones validas / variante"),("04 Squat unipodal","Hasta 5 repeticiones por pierna"),("05 CMJ","Mejor altura y metodo"),("06 Plancha ventral","Segundos, max. operativo 120 s"),("07 Plancha lateral","Segundos por lado, max. 90 s"),("08 Knee-to-wall","Distancia cm por lado")]
-for i,(name,desc) in enumerate(rows,1):
+for i,(name,desc) in enumerate(rows[:5],1):
     top=y+(i-1)*45
     yy=H-top-36
     c.setStrokeColor(LINE); c.roundRect(M,yy,W-2*M,39,3,fill=0,stroke=1)
@@ -365,7 +365,7 @@ field(c,"priority_notes","Prioridad principal y secundaria; justificacion",M,y+8
 field(c,"schedule","Frecuencia posible y dias disponibles",M,y+132,W-2*M,22,True)
 field(c,"retest","Cuando y que tests repetir; mantener protocolo",M,y+174,W-2*M,22,True)
 field(c,"coach_notes","Notas / decisiones pendientes",M,y+216,W-2*M,30,True)
-callout(c,"REGLA","No sumar los ocho resultados en una nota global, no utilizar percentiles inventados y no comparar protocolos diferentes. Re-test solo si aporta una decision de entrenamiento.",M and y+260,42,PALEBLUE,NAVY,6.8)
+callout(c,"REGLA","No sumar los ocho resultados en una nota global, no utilizar percentiles inventados y no comparar protocolos diferentes. Re-test solo si aporta una decision de entrenamiento.",y+260,42,PALEBLUE,NAVY,6.8)
 c.save()
 
 print("Generated client questionnaire, test manual and results sheet.")
