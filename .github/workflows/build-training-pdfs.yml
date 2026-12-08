@@ -1,0 +1,64 @@
+name: Build climbing training PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'training/**'
+      - '.github/workflows/build-training-pdfs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: climbing-training-pdf-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PDF dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-lato
+          python -m pip install --upgrade pip
+          python -m pip install reportlab==4.2.5
+
+      - name: Assemble and build PDFs
+        run: |
+          cat training/build_parts/part01.txt \
+              training/build_parts/part01b.txt \
+              training/build_parts/part02.txt \
+              training/build_parts/part03.txt \
+              training/build_parts/part04.txt \
+              training/build_parts/part05.txt \
+              > training/build_pdfs.py
+          python -m py_compile training/build_pdfs.py
+          python training/build_pdfs.py
+          test -s training/VH_Plan_Anual_Escalada_2027.pdf
+          test -s training/VH_Manual_Sesiones_Escalada.pdf
+          test -s training/VH_Diario_Entrenamiento_Escalada.pdf
+
+      - name: Commit generated PDF documents
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add training/*.pdf training/build_pdfs.py
+          if git diff --cached --quiet; then
+            echo "No generated PDF changes."
+            exit 0
+          fi
+          git commit -m "Generate climbing training PDF documents"
+          git push
