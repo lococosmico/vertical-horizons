@@ -26,7 +26,7 @@ select is(public.is_climbing_beta_member(),true,'member flag works');
 select is((select count(*) from public.climb_sessions),1::bigint,'member sees only shared sessions');
 select is((select count(*) from public.climb_session_locations),1::bigint,'member sees only explicitly shared GPS point');
 select is((select count(*) from public.climb_routes),1::bigint,'member sees route on shared outing');
-select is((select count(*) from public.climb_profiles),1::bigint,'member sees only opted-in profiles');
+select is((select count(*) from public.climb_profiles),2::bigint,'member sees own profile and other opted-in profiles');
 select throws_ok($$insert into public.climb_sessions(user_id,title,area) values ('20000000-0000-4000-8000-000000000001','spoof','Vaud')$$,'42501',null,'cannot create another user session');
 select throws_ok($$insert into public.climb_session_locations(session_id,user_id,location_type,label,latitude,longitude) values ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','parking','spoof',46,7)$$,'42501',null,'cannot add GPS point to another user outing');
 reset role;
