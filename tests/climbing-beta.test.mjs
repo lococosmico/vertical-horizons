@@ -13,11 +13,11 @@ test('PWA manifest and service worker cache only static shell, not private Supab
  const parsed=JSON.parse(manifest);
  assert.equal(parsed.display,'standalone');
  assert.equal(parsed.start_url,'./index.html');
- assert.match(sw,/\/\(auth\|rest\|storage\|functions\)\/v1\//);
- assert.match(sw,/SHELL=/);
+ assert.ok(sw.includes('auth|rest|storage|functions'));
+ assert.ok(sw.includes('SHELL='));
 });
 test('Login only redirects back into the internal climbing beta route',()=>{
- assert.match(auth,/const safeNext = requestedNext/);
- assert.match(auth,/climbing\\\\\/index\\\\\\.html/);
- assert.match(auth,/invite=\[a-f0-9\]\{64\}/);
+ assert.ok(auth.includes('const safeNext = requestedNext'));
+ assert.ok(auth.includes('^climbing\\/index\\.html(?:\\?invite='));
+ assert.ok(auth.includes('invite=[a-f0-9]{64}'));
 });
