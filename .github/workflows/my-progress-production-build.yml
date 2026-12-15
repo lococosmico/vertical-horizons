@@ -7,9 +7,13 @@ on:
       - "fix/**"
     paths:
       - "src/my-progress/**"
+      - "src/climbing/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
       - "my-progress/**"
       - "css/**"
       - "scripts/build-app.mjs"
+      - "scripts/build-climbing.mjs"
       - "package.json"
       - "package-lock.json"
       - "README.md"
@@ -47,6 +51,13 @@ jobs:
           SUPABASE_PRODUCTION_PROJECT_REF: khrzxyvkxhqagwxqxnqp
           SUPABASE_PRODUCTION_PUBLISHABLE_KEY: sb_publishable_LJdpUITzP7K7uU6iX6KdEw_QaTzCs8c
         run: npm run build:production
+      - name: Build production Climbing Beta frontend
+        env:
+          VH_ENV: production
+          SUPABASE_PRODUCTION_URL: https://khrzxyvkxhqagwxqxnqp.supabase.co
+          SUPABASE_PRODUCTION_PROJECT_REF: khrzxyvkxhqagwxqxnqp
+          SUPABASE_PRODUCTION_PUBLISHABLE_KEY: sb_publishable_LJdpUITzP7K7uU6iX6KdEw_QaTzCs8c
+        run: node scripts/build-climbing.mjs
       - name: Verify production bundle does not point to TEST
         run: |
           node --input-type=module -e "
@@ -58,12 +69,22 @@ jobs:
             if (/sb_secret_[A-Za-z0-9_-]{24,}/.test(bundle)) throw new Error('Secret API key value found in production bundle');
             console.log('Production bundle points only to the production project and contains no secret-key prefix.');
           "
+      - name: Verify Climbing Beta bundle points to production only
+        run: |
+          node --input-type=module -e \"
+            import { readFile } from 'node:fs/promises';
+            const bundle = await readFile('my-progress/climbing/assets/app.js', 'utf8');
+            if (!bundle.includes('khrzxyvkxhqagwxqxnqp.supabase.co')) throw new Error('Climbing Beta production URL missing');
+            if (bundle.includes('rstclmqbwvyezlmyhqxb')) throw new Error('TEST project reference found in Climbing Beta bundle');
+            if (/sb_secret_[A-Za-z0-9_-]{24,}/.test(bundle)) throw new Error('Secret key prefix found in public bundle');
+          \"
       - name: Upload production frontend artifact
         uses: actions/upload-artifact@v4
         with:
           name: my-progress-production
           path: |
             my-progress/assets/app.js
+            my-progress/climbing/assets/app.js
             css/site.css
           if-no-files-found: error
           retention-days: 14
@@ -71,7 +92,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add my-progress/assets/app.js css/site.css
+          git add my-progress/assets/app.js my-progress/climbing/assets/app.js css/site.css
           if git diff --cached --quiet; then
             echo "Production bundle already up to date."
             exit 0
