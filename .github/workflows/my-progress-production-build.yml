@@ -71,13 +71,13 @@ jobs:
           "
       - name: Verify Climbing Beta bundle points to production only
         run: |
-          node --input-type=module -e \"
-            import { readFile } from 'node:fs/promises';
-            const bundle = await readFile('my-progress/climbing/assets/app.js', 'utf8');
-            if (!bundle.includes('khrzxyvkxhqagwxqxnqp.supabase.co')) throw new Error('Climbing Beta production URL missing');
-            if (bundle.includes('rstclmqbwvyezlmyhqxb')) throw new Error('TEST project reference found in Climbing Beta bundle');
-            if (/sb_secret_[A-Za-z0-9_-]{24,}/.test(bundle)) throw new Error('Secret key prefix found in public bundle');
-          \"
+          node --input-type=module -e '
+            import { readFile } from "node:fs/promises";
+            const bundle = await readFile("my-progress/climbing/assets/app.js", "utf8");
+            if (!bundle.includes("khrzxyvkxhqagwxqxnqp.supabase.co")) throw new Error("Climbing Beta production URL missing");
+            if (bundle.includes("rstclmqbwvyezlmyhqxb")) throw new Error("TEST project reference found in Climbing Beta bundle");
+            if (/sb_secret_[A-Za-z0-9_-]{24,}/.test(bundle)) throw new Error("Secret key prefix found in public bundle");
+          '
       - name: Upload production frontend artifact
         uses: actions/upload-artifact@v4
         with:
