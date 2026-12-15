@@ -60,6 +60,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: my-progress-test-preview
-          path: my-progress/assets/app.test.js
+          path: |
+            my-progress/assets/app.test.js
+            my-progress/climbing/assets/app.js
           if-no-files-found: error
           retention-days: 7
