@@ -43,7 +43,7 @@ function initAuthPages() {
     const fd = new FormData(login); const { error } = await supabase.auth.signInWithPassword({ email: fd.get('email').trim(), password: fd.get('password') });
     if (error) throw error;
     const requestedNext = new URLSearchParams(location.search).get('next');
-    const safeNext = requestedNext && /^climbing\\/index\\.html(?:\\?invite=[a-f0-9]{64})?$/.test(requestedNext)
+    const safeNext = requestedNext && /^climbing\/index\.html(?:\\?invite=[a-f0-9]{64})?$/.test(requestedNext)
       ? requestedNext
       : 'app.html';
     location.replace(safeNext);
