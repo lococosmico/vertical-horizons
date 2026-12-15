@@ -41,7 +41,7 @@ create table public.climb_beta_invites (
   accepted_by uuid references auth.users(id) on delete set null,
   accepted_at timestamptz,
   created_at timestamptz not null default now(),
-  check (email_normalized ~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$')
+  check (email_normalized ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$')
 );
 create index climb_beta_invites_email_pending_idx on public.climb_beta_invites(email_normalized,expires_at) where accepted_at is null;
 alter table public.climb_beta_invites enable row level security;
@@ -54,7 +54,7 @@ begin
   if (select auth.uid()) is null or not public.is_climbing_beta_admin() then raise exception 'Beta administrator access required'; end if;
   if not public.has_current_legal_acceptance((select auth.uid())) then raise exception 'Current terms and privacy acceptance required'; end if;
   target_email := lower(trim(coalesce(p_email,'')));
-  if char_length(target_email)>254 or target_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$' then raise exception 'Enter a valid email address'; end if;
+  if char_length(target_email)>254 or target_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then raise exception 'Enter a valid email address'; end if;
   if exists(select 1 from public.climb_beta_members m join auth.users u on u.id=m.user_id where lower(u.email)=target_email) then raise exception 'This account is already in the beta'; end if;
   delete from public.climb_beta_invites where email_normalized=target_email and accepted_at is null;
   raw_token := encode(extensions.gen_random_bytes(32),'hex');
