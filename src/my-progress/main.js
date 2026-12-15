@@ -41,7 +41,12 @@ function initAuthPages() {
   const login = $('#login-form');
   if (login) login.addEventListener('submit', (e) => { e.preventDefault(); authAction(login, async () => {
     const fd = new FormData(login); const { error } = await supabase.auth.signInWithPassword({ email: fd.get('email').trim(), password: fd.get('password') });
-    if (error) throw error; location.replace('app.html');
+    if (error) throw error;
+    const requestedNext = new URLSearchParams(location.search).get('next');
+    const safeNext = requestedNext && /^climbing\\/index\\.html(?:\\?invite=[a-f0-9]{64})?$/.test(requestedNext)
+      ? requestedNext
+      : 'app.html';
+    location.replace(safeNext);
   }); });
   const register = $('#register-form');
   if (register) register.addEventListener('submit', (e) => { e.preventDefault(); authAction(register, async () => {
