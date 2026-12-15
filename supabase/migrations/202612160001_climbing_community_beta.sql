@@ -276,3 +276,24 @@ create trigger climb_meetups_updated_at before update on public.climb_meetups fo
 comment on table public.climb_session_locations is 'Exact GPS points; each is private unless share_with_beta is explicitly true and the outing is shared.';
 comment on column public.climb_profiles.dynamic_belay_training is 'Self-declared experience only; it is not an assessment or belay certification.';
 comment on table public.climb_beta_invites is 'One-time, email-bound, hashed invitation tokens for the closed climbing beta.';
+
+
+-- Lock the meetup row while counting places so concurrent joins cannot exceed capacity.
+create or replace function public.join_climbing_meetup(p_meetup_id uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare target public.climb_meetups%rowtype; attendee_count integer;
+begin
+  if (select auth.uid()) is null or not public.is_climbing_beta_member() then
+    raise exception 'Climbing beta membership required';
+  end if;
+  select * into target from public.climb_meetups where id=p_meetup_id for update;
+  if not found or target.status<>'open' then raise exception 'This meetup is not open'; end if;
+  if target.user_id=(select auth.uid()) then raise exception 'You are the organiser'; end if;
+  select count(*) into attendee_count from public.climb_meetup_attendees where meetup_id=p_meetup_id;
+  if attendee_count+1>=target.max_participants then raise exception 'This meetup is full'; end if;
+  insert into public.climb_meetup_attendees(meetup_id,user_id)
+  values(p_meetup_id,(select auth.uid())) on conflict do nothing;
+end;
+$$;
+revoke all on function public.join_climbing_meetup(uuid) from public,anon;
+grant execute on function public.join_climbing_meetup(uuid) to authenticated;
