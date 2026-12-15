@@ -43,6 +43,13 @@ jobs:
         run: npm run build:app:test
       - name: Verify TEST bundle
         run: node scripts/verify-test-build.mjs
+      - name: Build isolated TEST Climbing Beta bundle
+        env:
+          VH_ENV: test
+          SUPABASE_TEST_URL: https://rstclmqbwvyezlmyhqxb.supabase.co
+          SUPABASE_TEST_PROJECT_REF: rstclmqbwvyezlmyhqxb
+          SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_DNwxI3h45yoY_NrVIBomjw_tirR8BIP
+        run: node scripts/build-climbing.mjs
       - name: Install pinned Playwright browser runner
         run: npm install --no-save --package-lock=false playwright@1.65.2
       - name: Install Chromium for browser checks
