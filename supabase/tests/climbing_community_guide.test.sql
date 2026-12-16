@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(18);
 
 select has_table('public','climb_community_areas','member contributed areas exist');
 select has_table('public','climb_community_sectors','member contributed sectors exist');
@@ -47,6 +47,16 @@ select is((select count(*) from public.climb_community_areas where id='42000000-
 select is((select count(*) from public.climb_community_areas where id='42000000-0000-4000-8000-000000000002'),0::bigint,'private areas stay hidden from other beta members');
 select is((select count(*) from public.climb_community_routes where id='44000000-0000-4000-8000-000000000001'),1::bigint,'other beta members can read routes in a shared parent chain');
 select is((select count(*) from public.climb_community_route_logs where community_route_id='44000000-0000-4000-8000-000000000001'),1::bigint,'other beta members can follow community-shared route progress');
+
+
+select set_config('request.jwt.claim.sub','22000000-0000-4000-8000-000000000001',true);
+select lives_ok($
+ update public.climb_community_areas set visibility='private'
+ where id='42000000-0000-4000-8000-000000000001'
+$,'the owner can make a previously shared area private');
+select is((select visibility from public.climb_community_sectors where id='43000000-0000-4000-8000-000000000001'),'private','making an area private also makes its sectors private');
+select is((select visibility from public.climb_community_routes where id='44000000-0000-4000-8000-000000000001'),'private','making an area private also makes its routes private');
+select is((select visibility from public.climb_community_route_logs where community_route_id='44000000-0000-4000-8000-000000000001'),'private','making an area private also makes its ascent logs private');
 
 select * from finish();
 rollback;
