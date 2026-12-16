@@ -314,7 +314,7 @@ async function downloadOfflineMap(e){
   if(!styleResponse.ok)throw new Error('No se pudo descargar el estilo cartográfico.');
   const style=await styleResponse.json(),tileSource=style.sources?.openmaptiles;
   if(!tileSource?.url)throw new Error('El estilo de OpenFreeMap no contiene la fuente vectorial esperada.');
-  const tileJsonUrl=tileSource.url.replace(/\/$/,'')+'/latest',tileJsonResponse=await fetch(tileJsonUrl);
+  const tileJsonUrl=tileSource.url,tileJsonResponse=await fetch(tileJsonUrl);
   if(!tileJsonResponse.ok)throw new Error('No se pudo consultar el catálogo de teselas.');
   const tileJson=await tileJsonResponse.json(),template=tileJson.tiles?.[0];
   if(!template||!template.startsWith('https://tiles.openfreemap.org/planet/'))throw new Error('OpenFreeMap devolvió una plantilla de teselas no reconocida.');
