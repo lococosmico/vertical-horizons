@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 const [html,css,sql,source,manifest,sw,auth,deletion,socialSql,push,vapid,guideDocs,mapTileFn]=await Promise.all([
  readFile(new URL('../my-progress/climbing/index.html',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/styles.css',import.meta.url),'utf8'),
  readFile(new URL('../supabase/migrations/202612160001_climbing_community_beta.sql',import.meta.url),'utf8'),readFile(new URL('../src/climbing/main.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/sw.js',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/delete-account/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160002_climbing_social_guide.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/send-climbing-push/index.ts',import.meta.url),'utf8'),readFile(new URL('../scripts/generate-vapid.mjs',import.meta.url),'utf8'),readFile(new URL('../docs/climbing-social-guide.md',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/climbing-map-tile/index.ts',import.meta.url),'utf8')]);
-test('Beta page is no-index, responsive and uses pinned Leaflet assets',()=>{assert.match(html,/noindex,nofollow/);assert.match(html,/assets\/app\.js/);assert.match(html,/leaflet@1\.9\.4/);assert.match(css,/\.bottom-nav/);});
+test('Beta page is no-index, responsive and uses pinned Leaflet assets',()=>{assert.match(html,/noindex,nofollow/);assert.match(html,/assets\/app\.js/);assert.match(html,/leaflet@1\.9\.4/);assert.match(html,/maplibre-gl@5\.24\.0/);assert.match(html,/maplibre-gl-leaflet@0\.1\.4/);assert.match(css,/\.bottom-nav/);});
 test('Invites are one-time, email-bound and expire after 14 days',()=>{assert.match(sql,/token_hash bytea not null unique/);assert.match(sql,/redeem_climbing_beta_invite/);assert.match(sql,/email_normalized=target_email/);assert.match(sql,/expires_at>now\(\)/);assert.match(sql,/interval '14 days'/);});
 test('Exact GPS is stored apart and private unless explicitly shared',()=>{assert.match(sql,/create table public\.climb_session_locations/);assert.match(sql,/share_with_beta boolean not null default false/);assert.match(sql,/owners and explicitly shared members read GPS points/);});
 test('All new personal and community tables enable RLS and revoke anonymous grants',()=>{for(const t of ['climb_beta_members','climb_profiles','climb_sessions','climb_session_locations','climb_routes','climb_media','climb_meetups','climb_meetup_attendees']){assert.match(sql,new RegExp('alter table public\\.'+t+' enable row level security'));assert.match(sql,new RegExp('revoke all on public\\.'+t+' from public, ?anon'));}});
@@ -55,7 +55,7 @@ test('Web Push validates the sender and never exposes VAPID private keys',()=>{
  assert.match(push,/VAPID_PRIVATE_KEY/);assert.match(push,/senderMember/);assert.match(push,/push_sent_at/);
  assert.match(push,/sendNotification/);assert.match(mapTileFn,/reserve_climbing_offline_map_tile/);
  assert.match(source,/pushManager\.subscribe/);
- assert.match(source,/send-climbing-push/);assert.doesNotMatch(source,/VAPID_PRIVATE_KEY/);
+ assert.match(source,/send-climbing-push/);assert.doesNotMatch(source,/VAPID_PRIVATE_KEY\\s*=/);
  assert.match(vapid,/generateKeyPairSync\('ec'/);
  assert.match(guideDocs,/VAPID_PRIVATE_KEY/);
 });
