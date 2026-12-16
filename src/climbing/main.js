@@ -92,7 +92,7 @@ function renderView(){
  shell((offlineMode?'<div class="notice warn offline-banner">Sin conexión: modo de solo lectura. Se muestran tus datos guardados y los mapas descargados previamente en este dispositivo.</div>':'')+content);bindShared();if(offlineMode){root.querySelectorAll('form button[type=submit]').forEach(b=>b.disabled=true);root.querySelectorAll('#new-session,#new-meetup,[data-delete-session],[data-join-meetup],[data-leave-meetup],[data-delete-offline-pack]').forEach(b=>b.disabled=true);}if(view==='map')mountWorldMap();
 }
 async function mountWorldMap(){
- if(!window.L||!window.L.maplibreGL){notify('El mapa vectorial no se ha cargado. Comprueba la conexión.',true);return;}
+ if(!window.L||!window.L.maplibreGL){window.addEventListener('vh-maplibre-ready',()=>{if(view==='map')mountWorldMap();},{once:true});window.addEventListener('vh-maplibre-failed',()=>notify('No se pudo cargar el motor del mapa vectorial.',true),{once:true});return;}
  const node=root.querySelector('#world-map');if(!node)return;if(worldMap){worldMap.remove();worldMap=null;}
  const valid=locations.filter(l=>validCoord(l.latitude,l.longitude)),center=valid.length?[Number(valid[0].latitude),Number(valid[0].longitude)]:[46.45,7.1];
  worldMap=L.map(node,{minZoom:7,maxZoom:16}).setView(center,valid.length?10:7);
