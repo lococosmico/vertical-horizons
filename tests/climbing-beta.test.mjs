@@ -31,7 +31,7 @@ test('Account deletion cleans private media from both My Progress and Climbing B
 
 test('Private one-to-one chat and notifications are RLS protected',()=>{
  for(const table of ['climb_chat_threads','climb_chat_messages','climb_notifications','climb_push_subscriptions']){
-  assert.match(socialSql,new RegExp('alter table public\\\\.'+table+' enable row level security'));
+  assert.ok(socialSql.includes('alter table public.'+table+' enable row level security'),table+' has RLS enabled');
  }
  assert.match(socialSql,/open_climbing_chat/);
  assert.match(socialSql,/participants read chat messages/);
