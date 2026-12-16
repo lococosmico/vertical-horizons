@@ -107,7 +107,7 @@ test('coordinate validation rejects missing values instead of turning null into 
 test('community map pins use parking first and expose sectors and routes from the pin', () => {
   assert.match(moduleSource,/parking_latitude,site\.parking_longitude/);
   assert.match(moduleSource,/L\.circleMarker\(latlng/);
-  assert.match(moduleSource,/bindTooltip\(names\.join\(' \/ '\),\{permanent:true/);
+  assert.match(moduleSource,/bindTooltip\(names\.map\(esc\)\.join\(' \/ '\),\{permanent:true/);
   assert.match(moduleSource,/sitePopup = site =>/);
   assert.match(moduleSource,/data-map-popup-select='sector'/);
   assert.match(moduleSource,/data-map-popup-select='route'/);
