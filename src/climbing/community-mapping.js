@@ -246,8 +246,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     } finally { loading = false; }
   };
   const closeModal = wrap => {
-    const map = wrap?._pickerMap;
-    if (map) { map.remove(); wrap._pickerMap = null; }
+    const maps = wrap?._pickerMaps || [];
+    maps.forEach(map => { try { map.remove(); } catch {} });
+    if (wrap) { wrap._pickerMaps = []; wrap._pickerSetters = {}; }
     wrap?.remove();
   };
   const addSource = async (type,id,url,note,sourceName) => {
@@ -277,11 +278,13 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       picker.setView(p,Math.max(14,picker.getZoom()));
     };
     picker.on('click',event => setPosition(event.latlng));
-    wrap._pickerSet = setPosition;
-    wrap._pickerMap = picker;
+    wrap._pickerSetters ||= {};
+    wrap._pickerSetters[nodeId] = setPosition;
+    wrap._pickerMaps ||= [];
+    wrap._pickerMaps.push(picker);
     setTimeout(() => picker.invalidateSize(),120);
   };
-  const wireCurrentLocation = (wrap,buttonId,latInput,lngInput) => {
+  const wireCurrentLocation = (wrap,buttonId,latInput,lngInput,pickerId) => {
     wrap.querySelector('#' + buttonId)?.addEventListener('click',() => {
       const button = wrap.querySelector('#' + buttonId);
       const lat = wrap.querySelector('[name="' + latInput + '"]');
@@ -290,7 +293,8 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       button.disabled = true;
       navigator.geolocation.getCurrentPosition(position => {
         lat.value = position.coords.latitude.toFixed(6);lng.value = position.coords.longitude.toFixed(6);button.disabled = false;
-        if (wrap._pickerSet) wrap._pickerSet({lat:position.coords.latitude,lng:position.coords.longitude});
+        const setPosition = wrap._pickerSetters?.[pickerId];
+        if (setPosition) setPosition({lat:position.coords.latitude,lng:position.coords.longitude});
       },error => { button.disabled=false;tell(error.code === 1 ? 'Autorisez l’accès à la position dans les réglages du navigateur.' : 'Impossible de récupérer votre position GPS.',true); },{enableHighAccuracy:true,timeout:15000,maximumAge:15000});
     });
   };
@@ -409,9 +413,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "</div><div class='notice'>Une fiche est partagée avec les membres de la beta. Les coordonnées GPS restent dans cet espace privé, non indexé publiquement.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le site</button></div></form>";
     const wrap = openForm(item ? 'Modifier le site' : 'Ajouter un site',body,'site',item);
     openPicker(wrap,'map-site-picker','latitude','longitude');
-    wireCurrentLocation(wrap,'site-current-location','latitude','longitude');
+    wireCurrentLocation(wrap,'site-current-location','latitude','longitude','map-site-picker');
     openPicker(wrap,'map-parking-picker','parking_latitude','parking_longitude');
-    wireCurrentLocation(wrap,'parking-current-location','parking_latitude','parking_longitude');
+    wireCurrentLocation(wrap,'parking-current-location','parking_latitude','parking_longitude','map-parking-picker');
   };
   const sectorForm = (site,item = null) => {
     const r=item||{},val=key=>esc(r[key]??'');
@@ -436,7 +440,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "</div><div class='notice'>Ne renseignez un horaire de soleil que s’il est sourcé ou clairement présenté comme une estimation.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le secteur</button></div></form>";
     const wrap = openForm(item ? 'Modifier le secteur' : 'Ajouter un secteur',body,'sector',item,{site});
     openPicker(wrap,'map-sector-picker','latitude','longitude');
-    wireCurrentLocation(wrap,'sector-current-location','latitude','longitude');
+    wireCurrentLocation(wrap,'sector-current-location','latitude','longitude','map-sector-picker');
   };
   const routeForm = (sector,item = null) => {
     const r=item||{},val=key=>esc(r[key]??'');
