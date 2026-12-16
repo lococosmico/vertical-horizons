@@ -97,10 +97,10 @@ test('Members can create areas, sectors, route details and a private or shared p
 });
 test('Community climbing guide tables are protected by beta-member RLS and explicit grants',()=>{
  for(const table of ['climb_community_areas','climb_community_sectors','climb_community_routes','climb_community_route_logs']){
-  assert.match(guideMigration,new RegExp('alter table public\\\\.'+table+' enable row level security'));
+  assert.match(guideMigration,new RegExp('alter table public\\.'+table+' enable row level security'));
  }
  assert.match(guideMigration,/revoke all on public\.climb_community_areas/);
- assert.match(guideMigration,/grant select,insert,update,delete on public\\.climb_community_areas/);
+ assert.match(guideMigration,/grant select,insert,update,delete on public\.climb_community_areas/);
  assert.match(guideMigration,/to authenticated;/);
  assert.match(guideMigration,/private_climbing_guide_descendants/);
  assert.doesNotMatch(guideMigration,/\b(drop table|truncate table|delete from)\b/i);
