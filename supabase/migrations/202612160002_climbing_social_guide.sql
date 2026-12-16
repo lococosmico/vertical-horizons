@@ -285,14 +285,19 @@ grant execute on function public.finish_climbing_offline_map_pack(uuid) to authe
 
 create or replace function public.reserve_climbing_offline_map_tile(p_pack_id uuid)
 returns boolean language plpgsql security definer set search_path = '' as $$
-declare reserved_id uuid;
+declare reserved_id uuid; owner_id uuid;
 begin
- update public.climb_offline_map_packs
+ select user_id into owner_id from public.climb_offline_map_packs where id=p_pack_id for update;
+ if owner_id is null then return false; end if;
+ perform pg_advisory_xact_lock(hashtextextended(owner_id::text,0));
+ update public.climb_offline_map_packs p
  set reserved_tiles=reserved_tiles+1
- where id=p_pack_id and status='downloading'
-   and downloaded_tiles+reserved_tiles<requested_tiles
-   and downloaded_bytes<52428800 and reserved_tiles<4
- returning id into reserved_id;
+ where p.id=p_pack_id and p.status='downloading'
+   and p.downloaded_tiles+p.reserved_tiles<p.requested_tiles
+   and p.downloaded_bytes<52428800
+   and (select coalesce(sum(active.reserved_tiles),0) from public.climb_offline_map_packs active
+        where active.user_id=owner_id and active.status='downloading')<4
+ returning p.id into reserved_id;
  return reserved_id is not null;
 end;
 $$;
