@@ -7,7 +7,7 @@
 - No public chat rooms, attachments, read receipts or moderation console are included yet.
 
 ## Web Push setup (one-time administrator action)
-1. On a trusted computer with Node.js 18+, run `node scripts/generate-vapid.mjs`.
+1. On a trusted computer with Node.js 18+, run `node scripts/generate-vapid-keys.mjs mailto:admin@your-domain.ch` (replace the address with the administrator's real contact address). The script prints a key pair; do not save the private key in the repository.
 2. Copy `VAPID_PUBLIC_KEY` into Climbing Beta → Notificaciones → Clave pública VAPID.
 3. In Supabase Dashboard → Project → Edge Functions → Secrets, add:
    - `VAPID_PUBLIC_KEY`
@@ -16,7 +16,7 @@
 4. The Edge Functions `send-climbing-push` and `climbing-map-tile` are deployed with JWT validation. It checks that a chat message belongs to the sender or that a meetup join was performed by the caller, then sends only to the intended recipient's registered devices. It removes expired subscriptions.
 5. Each user must activate notifications on each device/browser and grant browser permission.
 
-The private VAPID key must never be entered in the app, committed to Git, or shared in chat. Push delivery cannot work until the three secrets above are configured. In-app notifications work without them.
+The private VAPID key must never be entered in the app, committed to Git, or shared in chat. Supabase makes newly saved Edge Function secrets available to deployed functions without a redeploy: https://supabase.com/docs/guides/functions/secrets. Push delivery cannot work until the three secrets above are configured. In-app notifications work without them.
 
 ## Offline maps
 The map uses MapLibre GL JS with the OpenFreeMap Liberty vector style. A user can explicitly save the visible area for offline use. Each package is limited to 3,000 vector tiles or 50 MB, with at most four simultaneous requests. The Supabase Edge Function `climbing-map-tile` makes upstream requests with an app-identifying User-Agent; database RPCs enforce the tile count, byte cap and four-request concurrency limit as well as pack ownership. Larger areas must be split into separate downloads started by the user.
