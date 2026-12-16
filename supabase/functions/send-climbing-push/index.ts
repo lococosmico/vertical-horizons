@@ -28,7 +28,7 @@ Deno.serve(async(req)=>{
  const {data:senderMember}=await admin.from("climb_beta_members").select("user_id").eq("user_id",user.id).maybeSingle();
  const {data:senderLegal}=await admin.rpc("has_current_legal_acceptance",{target_user:user.id});
  if(!senderMember||!senderLegal)return json({error:"Active beta membership and current legal acceptance required"},403,cors);
- let recipient:string|null=null,notice:{id:string;title:string;body:string;target_path:string}|null=null,tag="vh-climbing";
+ let recipient:string|null=null,notice:{id:string;title:string;body:string;target_path:string;push_sent_at:string|null}|null=null,tag="vh-climbing";
  if(body.message_id&&/^[0-9a-f-]{36}$/i.test(body.message_id)){
   const {data:message,error:messageError}=await admin.from("climb_chat_messages").select("id,thread_id,sender_id").eq("id",body.message_id).maybeSingle();
   if(messageError||!message||message.sender_id!==user.id)return json({error:"Message not found or not sent by this user"},403,cors);
