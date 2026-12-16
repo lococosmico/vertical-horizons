@@ -93,6 +93,8 @@ test('Members can create areas, sectors, route details and a private or shared p
  for(const field of ['bolts_count','anchor_type','route_condition','comment','latitude','longitude','visibility'])assert.ok(community.includes(field),field+' form/data field should exist');
  assert.match(community,/climb_community_route_logs/);
  assert.match(community,/function renderMap/);
+ assert.match(community,/navigator\\.geolocation\\.getCurrentPosition/);
+ assert.match(community,/data-no-translate/);
  assert.match(source,/bindCommunityGuide\(root,user\?\.id\)/);
 });
 test('Community climbing guide tables are protected by beta-member RLS and explicit grants',()=>{
@@ -112,4 +114,11 @@ test('OpenBeta guide search explicitly performs partial-name matching and preser
  assert.match(source,/climb_guide_areas/);
  assert.match(source,/Aucun résultat OpenBeta/);
  assert.match(source,/catalogue OpenBeta est momentanément indisponible/);
+});
+
+test('the refreshed climbing PWA shell caches the bilingual and training dependencies',()=>{
+ assert.match(sw,/vh-climbing-shell-v3/);
+ assert.match(sw,/\.\.\/training\.css/);
+ assert.match(sw,/\.\.\/assets\/i18n\.js/);
+ assert.match(sw,/\.\.\/assets\/i18n\.css/);
 });
