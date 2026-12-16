@@ -1,4 +1,4 @@
-const CACHE='vh-climbing-shell-v4';
+const CACHE='vh-climbing-shell-v5';
 const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../training.css','../assets/i18n.js','../assets/i18n.css','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg'];
 const LIBRARY_ASSETS=[
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
