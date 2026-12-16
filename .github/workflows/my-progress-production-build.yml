@@ -1,8 +1,10 @@
 name: My Progress production bundle
 
 on:
+  workflow_dispatch:
   push:
     branches:
+      - main
       - my-progress-review
       - "fix/**"
       - "feat/**"
