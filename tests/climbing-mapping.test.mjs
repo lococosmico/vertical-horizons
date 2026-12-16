@@ -12,7 +12,7 @@ const [moduleSource,mainSource,css,migration,coordinatesMigration,i18n] = await 
 ]);
 
 test('community mapping module parses and is registered as a dedicated navigation section', () => {
-  assert.doesNotThrow(() => new Function(moduleSource.replace(/\\bexport\\s+/g, '')));
+  assert.doesNotThrow(() => new Function(moduleSource.replace(/\bexport\s+/g, '')));
   assert.match(mainSource, /communityMappingView, bindCommunityMapping/);
   assert.match(mainSource, /mapping:\['⌖','Cartographie'\]/);
   assert.match(mainSource, /if\(view==='mapping'\)bindCommunityMapping/);
@@ -63,7 +63,7 @@ test('mapping interface is responsive and includes map-based geolocation', () =>
 
 test('mapping interface strings have French, English and Spanish entries', () => {
   const rowsStart = i18n.indexOf('const rows=') + 'const rows='.length;
-  const rowsEnd = i18n.indexOf('\\n];\\nconst translations=', rowsStart);
+  const rowsEnd = i18n.indexOf('\n];\nconst translations=', rowsStart);
   const rows = new Function('return (' + i18n.slice(rowsStart, rowsEnd + 2) + ')')();
   const sources = new Map(rows.map(row => [row[0], row]));
   for (const key of [
