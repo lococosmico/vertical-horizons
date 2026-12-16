@@ -43,6 +43,9 @@ test('Climbing GPS, guidebook and training content have curated translations in 
     'Charge totale maximale soutenue en prise pendant 5 secondes',
     'Fixer une réglette de 20 mm, une préhension demi-arquée et une prise unilatérale. Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé de 5 secondes.',
     'Gainage ventral',
+    'La revue Faggian et al. (2025) rapporte que le nombre de tractions peut distinguer certains niveaux de grimpeurs et présente une bonne fiabilité dans plusieurs groupes. Cette variante mesure surtout l’endurance de force de tirage ; elle ne constitue pas une mesure isolée de force maximale.',
+    'La revue Faggian et al. (2025) inclut le CMJ dans sa proposition de batterie FSC pour mesurer la puissance spécifique à l’escalade de vitesse. Cela ne valide pas le CMJ comme prédicteur de performance en bloc ou en difficulté. Les conditions et le dispositif doivent rester standardisés.',
+    'La littérature rapporte un pouvoir discriminant limité entre les niveaux débutant et intermédiaire, et non une mesure générale du niveau. La variante VH et sa limite de 120 secondes restent à valider. Le critère d’arrêt et la technique influencent fortement le résultat. Arrêter en cas de douleur.',
   ]) {
     const row = byFrench.get(key);
     assert.ok(row, 'missing curated localization source: ' + key);
