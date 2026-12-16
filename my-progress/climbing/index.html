@@ -14,7 +14,7 @@
 Promise.all([import('leaflet'),import('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs')]).then(([Leaflet,adapter])=>{
  window.L=Object.assign({},Leaflet,{maplibreGL:adapter.maplibreGL});
  window.dispatchEvent(new Event('vh-maplibre-ready'));
-}).catch(error=>{console.error('MapLibre initialization failed',error);window.dispatchEvent(new Event('vh-maplibre-failed'));});
+}).catch(error=>{window.__vhMapLibreError=error;console.error('MapLibre initialization failed',error);window.dispatchEvent(new Event('vh-maplibre-failed'));});
 </script>
 <script src="assets/app.js" defer></script>
 </head>
