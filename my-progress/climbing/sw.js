@@ -27,9 +27,19 @@ function cacheFresh(response,fallback=DAY){
 }
 async function ofmResponse(request){
  const url=new URL(request.url),isTile=url.pathname.includes('/planet/')&&url.pathname.endsWith('.pbf');
- const pack=await findPackResponse(request);
- if(pack&&cacheFresh(pack,DAY))return pack;
- const cache=await caches.open(TILE_CACHE),cached=await cache.match(request);
+ const isStyleOrTileJson=url.pathname.startsWith('/styles/')||url.pathname==='/planet/latest';
+ const pack=await findPackResponse(request),cache=await caches.open(TILE_CACHE),cached=await cache.match(request);
+ if(isStyleOrTileJson){
+  try{
+   const response=await fetch(request);
+   if(response.ok&&!/no-store/i.test(response.headers.get('Cache-Control')||'')){
+    const copy=response.clone(),headers=new Headers(copy.headers);headers.set('X-VH-Cached-At',String(Date.now()));
+    await cache.put(request,new Response(copy.body,{status:copy.status,statusText:copy.statusText,headers}));
+   }
+   return response;
+  }catch(error){return pack||cached||Promise.reject(error);}
+ }
+ if(pack&&cacheFresh(pack,isTile?DAY:30*DAY))return pack;
  if(cached&&cacheFresh(cached,isTile?DAY:30*DAY))return cached;
  try{
   const response=await fetch(request);
