@@ -11,3 +11,22 @@
 .bottom-nav{display:none}.toast{position:fixed;bottom:26px;right:26px;z-index:40;background:#19251b;color:#eef4e9;padding:13px 16px;border-radius:13px;box-shadow:var(--shadow);max-width:min(400px,90vw)}.toast.error{background:#8f3b32}
 @media(max-width:960px){.app-shell{grid-template-columns:210px minmax(0,1fr)}.sidebar{padding:22px 12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}.profile-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.app-shell{display:block}.sidebar{display:none}.main{padding:20px 15px 100px}.topbar{margin-bottom:18px}.hero{min-height:290px;padding:24px}.hero:before{background:linear-gradient(0deg,rgba(11,20,13,.94),rgba(11,20,13,.18)),url('../../img/moulinette-outdoor.jpg') center/cover}.stats{gap:9px}.stat{padding:14px}.stat .num{font-size:23px}.page-title{align-items:start;flex-direction:column}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);bottom:0;left:0;right:0;background:rgba(19,27,21,.97);backdrop-filter:blur(14px);padding:9px 5px max(9px,env(safe-area-inset-bottom));z-index:10;border-top:1px solid #344135}.bottom-nav button{border:0;background:none;color:#9cac9b;font-size:10px;display:grid;justify-items:center;gap:4px}.bottom-nav button.active{color:var(--lime)}.bottom-nav span{font-size:19px}.modal-backdrop{padding:0;place-items:end center}.modal{border-radius:22px 22px 0 0;max-height:94vh;width:100%;padding:20px 16px max(20px,env(safe-area-inset-bottom))}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#session-map,#world-map{height:280px}.section-head{align-items:start;flex-direction:column}.form-actions{flex-direction:column-reverse}.form-actions .btn{width:100%}}
+
+.nav-count{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:var(--lime);color:#24311e;display:grid;place-items:center;font-size:10px;font-weight:850}
+.chat-messages{height:min(54vh,520px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px;background:#edf1e8;border-radius:14px;margin-bottom:12px}
+.chat-bubble{max-width:82%;align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 13px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 10px rgba(20,30,20,.04)}
+.chat-bubble.mine{align-self:flex-end;background:#e4f3ce;border-color:#d2e8b6;border-radius:14px 14px 4px 14px}
+.chat-bubble small{display:block;color:var(--muted);font-size:10px;margin-top:7px}
+.chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px}
+.chat-compose .textarea{min-height:50px;max-height:130px}
+.notification-unread{background:#f3f8eb;border-color:#d6e7bf}
+.guide-routes{display:grid;gap:7px;margin-top:12px}
+.guide-routes .point-row{background:#fafbf8}
+#offline-map{min-height:300px}
+@media(max-width:700px){
+ .bottom-nav{grid-template-columns:repeat(8,minmax(64px,1fr));overflow-x:auto;justify-content:start}
+ .bottom-nav button{min-width:64px}
+ .chat-compose{grid-template-columns:1fr}
+ .chat-compose .btn{width:100%}
+ .chat-messages{height:48vh}
+}
