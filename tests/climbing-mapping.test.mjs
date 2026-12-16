@@ -140,7 +140,7 @@ test('community geotags are secured for beta members and seed data is source-att
   assert.match(contributionsMigration,/visibility = 'community' or created_by = \(select auth\.uid\(\)\)/);
   assert.match(contributionsMigration,/enable row level security/);
   assert.match(contributionsMigration,/grant select, insert, update, delete on public\.climb_map_contributions to authenticated/);
-  assert.match(seedMigration,/entry_basis,'source_research','community'/);
+  assert.match(seedMigration,/marker_type,'source_research','community'/);
   assert.match(seedMigration,/site_id,sector_id,route_id/);
   assert.match(seedMigration,/parking non confirmé/);
 });
