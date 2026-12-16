@@ -52,7 +52,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const rows = sourcesFor(type,id);
     if (!rows.length) return "<p class='meta'>Aucune source ajoutée pour le moment.</p>";
     return "<div class='community-map-sources'>" + rows.map(row =>
-      "<a href='" + esc(row.source_url) + "' target='_blank' rel='noopener noreferrer'>" + esc(row.source_name) + " ↗</a><span class='meta'>" + esc(row.note || '') + "</span>"
+      "<a href='" + esc(row.source_url) + "' target='_blank' rel='noopener noreferrer'><span data-no-translate>" + esc(row.source_name) + " ↗</span></a><span class='meta' data-no-translate>" + esc(row.note || '') + "</span><span class='meta'>Consulté le " + esc(sourceDateLabel(row)) + "</span>"
     ).join('') + "</div>";
   };
   const commentsMarkup = (type,id) => {
@@ -250,10 +250,10 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     if (map) { map.remove(); wrap._pickerMap = null; }
     wrap?.remove();
   };
-  const addSource = async (type,id,url,note) => {
+  const addSource = async (type,id,url,note,sourceName) => {
     if (!url) return;
     sourceType(url);
-    const payload = {created_by:userId,target_type:type,target_id:id,field_key:'__record__',source_name:'Source ajoutée par un membre',source_url:url,source_type:'community',note:note || 'Source proposée par un membre de la communauté.',checked_at:new Date().toISOString()};
+    const payload = {created_by:userId,target_type:type,target_id:id,field_key:'__record__',source_name:sourceName || 'Source ajoutée par un membre',source_url:url,source_type:'community',note:note || 'Source proposée par un membre de la communauté.',checked_at:new Date().toISOString()};
     const {error} = await supabase.from('climb_map_sources').upsert(payload,{onConflict:'target_type,target_id,field_key,source_url'});
     if (error) throw error;
   };
@@ -324,7 +324,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
             access_restrictions:String(fd.get('access_restrictions')||'').trim() || null,
             recommendations:String(fd.get('recommendations')||'').trim() || null,
             approach_minutes:parseNullableNumber(fd,'approach_minutes'),altitude_m:parseNullableNumber(fd,'altitude_m'),
-            rock_type:String(fd.get('rock_type')||'').trim() || null,topo_url:null,verification_status:'needs_review'
+            rock_type:String(fd.get('rock_type')||'').trim() || null,topo_url:String(fd.get('source_url')||'').trim() || null,verification_status:'needs_review'
           };
         } else if (kind === 'sector') {
           table = 'climb_map_sectors';type = 'sector';
@@ -366,7 +366,8 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
         if (result.error) throw result.error;
         targetId = result.data.id;
         const sourceUrl = kind === 'route' ? payload.source_url : String(fd.get('source_url')||'').trim();
-        if (sourceUrl) await addSource(type,targetId,sourceUrl,'Source fournie avec la fiche; à consulter et confirmer.');
+        const sourceName = String(fd.get('source_name')||'').trim();
+        if (sourceUrl) await addSource(type,targetId,sourceUrl,'Source fournie avec la fiche; à consulter et confirmer.',sourceName);
         closeModal(wrap);
         if (kind === 'site') selectedSiteId = targetId;
         if (kind === 'sector') selectedSiteId = context.site.id;
@@ -395,6 +396,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<h3 class='wide'>Parking et accès</h3>" +
       "<label class='field'>Latitude du parking<input class='input' name='parking_latitude' type='number' step='any' inputmode='decimal' value='" + val('parking_latitude') + "'></label>" +
       "<label class='field'>Longitude du parking<input class='input' name='parking_longitude' type='number' step='any' inputmode='decimal' value='" + val('parking_longitude') + "'></label>" +
+      "<div class='field wide'><strong>Position du parking sur la carte</strong><div class='map-tools'><button class='btn small ghost' type='button' id='parking-current-location'>◎ Utiliser ma position</button></div><div id='map-parking-picker' class='community-map-picker'></div></div>" +
       "<label class='field wide'>Informations parking<textarea class='textarea' name='parking_description'>" + val('parking_description') + "</textarea></label>" +
       "<label class='field wide'>Accès et approche<textarea class='textarea' name='access_description'>" + val('access_description') + "</textarea></label>" +
       "<label class='field wide'>Restrictions et règles<textarea class='textarea' name='access_restrictions'>" + val('access_restrictions') + "</textarea></label>" +
@@ -402,11 +404,14 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field'>Approche à pied (min)<input class='input' name='approach_minutes' type='number' min='0' max='1440' value='" + val('approach_minutes') + "'></label>" +
       "<label class='field'>Altitude (m)<input class='input' name='altitude_m' type='number' min='-500' max='9000' value='" + val('altitude_m') + "'></label>" +
       "<label class='field'>Type de rocher<input class='input' name='rock_type' value='" + val('rock_type') + "'></label>" +
-      "<label class='field wide'>Lien vers le topo ou la source<input class='input' name='source_url' type='url' placeholder='https://…'></label>" +
+      "<label class='field wide'>Nom de la source<input class='input' name='source_name' value='" + val('source_name') + "' placeholder='Ex. topo officiel, CAS, association…'></label>" +
+      "<label class='field wide'>Lien vers le topo ou la source<input class='input' name='source_url' type='url' value='" + val('topo_url') + "' placeholder='https://…'></label>" +
       "</div><div class='notice'>Une fiche est partagée avec les membres de la beta. Les coordonnées GPS restent dans cet espace privé, non indexé publiquement.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le site</button></div></form>";
     const wrap = openForm(item ? 'Modifier le site' : 'Ajouter un site',body,'site',item);
     openPicker(wrap,'map-site-picker','latitude','longitude');
     wireCurrentLocation(wrap,'site-current-location','latitude','longitude');
+    openPicker(wrap,'map-parking-picker','parking_latitude','parking_longitude');
+    wireCurrentLocation(wrap,'parking-current-location','parking_latitude','parking_longitude');
   };
   const sectorForm = (site,item = null) => {
     const r=item||{},val=key=>esc(r[key]??'');
@@ -426,6 +431,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field wide'>Approche, accès et remarques<textarea class='textarea' name='access_notes'>" + val('access_notes') + "</textarea></label>" +
       "<label class='field wide'>Restrictions<textarea class='textarea' name='access_restrictions'>" + val('access_restrictions') + "</textarea></label>" +
       "<label class='field wide'>Recommandations<textarea class='textarea' name='recommendations'>" + val('recommendations') + "</textarea></label>" +
+      "<label class='field wide'>Nom de la source<input class='input' name='source_name' placeholder='Ex. topo officiel, CAS, association…'></label>" +
       "<label class='field wide'>Lien vers la source<input class='input' name='source_url' type='url' placeholder='https://…'></label>" +
       "</div><div class='notice'>Ne renseignez un horaire de soleil que s’il est sourcé ou clairement présenté comme une estimation.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le secteur</button></div></form>";
     const wrap = openForm(item ? 'Modifier le secteur' : 'Ajouter un secteur',body,'sector',item,{site});
@@ -452,6 +458,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field'>Rééquipement par<input class='input' name='rebolted_by' value='" + val('rebolted_by') + "'></label>" +
       "<label class='field wide'>Détails du rééquipement<textarea class='textarea' name='rebolting_notes'>" + val('rebolting_notes') + "</textarea></label>" +
       "<label class='field wide'>Description et remarques<textarea class='textarea' name='route_notes'>" + val('route_notes') + "</textarea></label>" +
+      "<label class='field wide'>Nom de la source<input class='input' name='source_name' placeholder='Ex. topo officiel, CAS, association…'></label>" +
       "<label class='field wide'>Lien vers la source<input class='input' name='source_url' type='url' value='" + val('source_url') + "' placeholder='https://…'></label>" +
       "</div><div class='notice'>Laissez vides les points, le type de relais, l’équipeur ou les dates lorsqu’ils ne sont pas confirmés par une source fiable.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer la voie</button></div></form>";
     openForm(item ? 'Modifier la voie' : 'Ajouter une voie',body,'route',item,{sector,site:siteById(sector.site_id)});
