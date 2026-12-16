@@ -244,11 +244,11 @@ async function saveOfflineArea(uuid){
  const btn=root.querySelector('[data-save-offline="'+CSS.escape(uuid)+'"]');if(btn)btn.disabled=true;
  try{
   const radius=0.025,south=lat-radius,north=lat+radius,west=lng-radius,east=lng+radius;
-  const query=`[out:json][timeout:25];(way["highway"](${south},${west},${north},${east});way["natural"](${south},${west},${north},${east});way["waterway"](${south},${west},${north},${east});way["landuse"](${south},${west},${north},${east}););out geom;`;
+  const query=`[out:json][timeout:25];(way["highway"](${south},${west},${north},${east});way["natural"](${south},${west},${north},${east});way["waterway"](${south},${west},${north},${east});way["landuse"](${south},${west},${north},${east});node["natural"="peak"](${south},${west},${north},${east});node["climbing"="crag"](${south},${west},${north},${east});node["tourism"="alpine_hut"](${south},${west},${north},${east}););out geom;`;
   const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});
   if(!response.ok)throw new Error('OpenStreetMap no ha podido preparar el mapa ('+response.status+').');
   const osm=await response.json();if((osm.elements||[]).length>12000)throw new Error('La zona es demasiado extensa para guardar offline.');
-  const features=(osm.elements||[]).filter(x=>x.type==='way'&&x.geometry?.length>1).map(x=>({type:'Feature',properties:x.tags||{},geometry:{type:'LineString',coordinates:x.geometry.map(p=>[p.lon,p.lat])}}));
+  const features=(osm.elements||[]).map(x=>{if(x.type==='way'&&x.geometry?.length>1)return {type:'Feature',properties:x.tags||{},geometry:{type:'LineString',coordinates:x.geometry.map(p=>[p.lon,p.lat])}};if(x.type==='node'&&validCoord(x.lat,x.lon))return {type:'Feature',properties:x.tags||{},geometry:{type:'Point',coordinates:[x.lon,x.lat]}};return null;}).filter(Boolean);
   const pack={id:uuid,title:area.area_name,centre:{lat,lng},radiusKm:2.8,routes:area.climbs||[],geojson:{type:'FeatureCollection',features},savedAt:new Date().toISOString()};
   await offlineStore('readwrite','put',pack);
   await supabase.from('climb_offline_packs').upsert({user_id:user.id,title:pack.title,centre_latitude:lat,centre_longitude:lng,radius_km:2.8,item_count:features.length},{onConflict:'user_id,title'});
@@ -256,11 +256,11 @@ async function saveOfflineArea(uuid){
  }catch(e){notify(e.message||'No se pudo guardar la zona offline.',true);}finally{if(btn)btn.disabled=false;}
 }
 async function openOfflinePack(id){
- try{const pack=await offlineStore('readonly','get',id);if(!pack)throw new Error('El paquete offline ya no está disponible.');const modal=openModal(pack.title,`<div class="notice">Mapa offline simplificado. Los caminos, cursos de agua y usos del suelo proceden de OpenStreetMap. No incluye imágenes aéreas ni teselas raster.</div><div id="offline-map" style="height:420px;border-radius:14px;margin-top:12px;background:#e7ecdf"></div><div class="meta" style="margin-top:10px">${pack.routes.length} vías del catálogo OpenBeta · ${pack.geojson.features.length} elementos cartográficos OSM · Guardado en este dispositivo.</div>`);
+ try{const pack=await offlineStore('readonly','get',id);if(!pack)throw new Error('El paquete offline ya no está disponible.');const modal=openModal(pack.title,`<div class="notice">Mapa offline simplificado. Los caminos, cursos de agua, usos del suelo, cimas y sectores mapeados proceden de OpenStreetMap. No incluye imágenes aéreas ni teselas raster.</div><div id="offline-map" style="height:420px;border-radius:14px;margin-top:12px;background:#e7ecdf"></div><div class="meta" style="margin-top:10px">${pack.routes.length} vías del catálogo OpenBeta · ${pack.geojson.features.length} elementos cartográficos OSM · Guardado en este dispositivo.</div>`);
   if(!window.L)throw new Error('Leaflet no está disponible offline. Abre la app una vez con conexión y vuelve a intentarlo.');
   const map=L.map(modal.querySelector('#offline-map'),{zoomControl:true}).setView([pack.centre.lat,pack.centre.lng],13);
   const style=f=>{const t=f.properties||{};return {color:t.highway?'#6c7d68':t.waterway||t.natural==='water'?'#5a9fbd':t.natural==='wood'||t.landuse==='forest'?'#73916a':'#a1a99a',weight:t.highway?2:1,opacity:.85,dashArray:t.highway==='path'?'4 4':null};};
-  const layer=L.geoJSON(pack.geojson,{style}).addTo(map);L.marker([pack.centre.lat,pack.centre.lng]).addTo(map).bindPopup(esc(pack.title));
+  const layer=L.geoJSON(pack.geojson,{style,pointToLayer:(feature,latlng)=>L.circleMarker(latlng,{radius:feature.properties?.climbing==='crag'?7:5,color:feature.properties?.climbing==='crag'?'#c65d3d':'#6c7d68',fillOpacity:.8})}).addTo(map);L.circleMarker([pack.centre.lat,pack.centre.lng],{radius:9,color:'#334d2d',fillOpacity:1}).addTo(map).bindPopup(esc(pack.title));for(const route of pack.routes){if(validCoord(route.metadata?.lat,route.metadata?.lng))L.circleMarker([route.metadata.lat,route.metadata.lng],{radius:5,color:'#b65b39',fillOpacity:.9}).addTo(map).bindPopup(esc(route.name)+' · '+esc(route.grades?.french||route.grades?.font||'—'));}
   const bounds=layer.getBounds();if(bounds.isValid())map.fitBounds(bounds.pad(.08));setTimeout(()=>map.invalidateSize(),160);
  }catch(e){notify(e.message||'No se pudo abrir el mapa offline.',true);}
 }
