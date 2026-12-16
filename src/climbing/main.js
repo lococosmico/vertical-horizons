@@ -45,7 +45,7 @@ async function loadData(){
  }
  if(p.error||m.error||pushSettingsResult.error){
   const cached=readOfflineCache(),failure=p.error||m.error||pushSettingsResult.error;
-  if(!cached)throw failure;offlineMode=true;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=null;profilesById={};return;
+  if(!cached)throw failure;offlineMode=true;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];offlinePacks=cached.offlinePacks||[];pushSettings=null;profilesById={};return;
  }
  profile=p.data;
  if(!profile){const {data,error}=await supabase.from('climb_profiles').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Climber'}).select().single();if(error)throw error;profile=data;}
@@ -90,7 +90,7 @@ async function mountWorldMap(){
  if(!window.L||!window.L.maplibreGL){notify('El mapa vectorial no se ha cargado. Comprueba la conexión.',true);return;}
  const node=root.querySelector('#world-map');if(!node)return;if(worldMap){worldMap.remove();worldMap=null;}
  const valid=locations.filter(l=>validCoord(l.latitude,l.longitude)),center=valid.length?[Number(valid[0].latitude),Number(valid[0].longitude)]:[46.45,7.1];
- worldMap=L.map(node,{minZoom:6,maxZoom:18}).setView(center,valid.length?10:7);
+ worldMap=L.map(node,{minZoom:7,maxZoom:16}).setView(center,valid.length?10:7);
  L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(worldMap);
  const bounds=[];for(const l of valid){const session=sessions.find(x=>x.id===l.session_id),pt=[Number(l.latitude),Number(l.longitude)];bounds.push(pt);const rs=routes.filter(r=>r.session_id===l.session_id).map(r=>esc(r.route_name)+' ('+esc(r.grade||'—')+')').join(', ');L.marker(pt).addTo(worldMap).bindPopup(`<strong>${esc(l.label)}</strong><br>${esc(session?.area||'Zona')}<br>Vías: ${rs||'Sin vías registradas'}<br><a href="${mapsLink(l.latitude,l.longitude)}" target="_blank" rel="noopener">Navegar con Google Maps</a>`);}
  if(bounds.length>1)worldMap.fitBounds(bounds,{padding:[25,25]});setTimeout(()=>worldMap?.invalidateSize(),150);
@@ -339,6 +339,7 @@ async function downloadOfflineMap(e){
    }
   };
   await Promise.all(Array.from({length:4},()=>worker()));
+  if(failure)throw failure;
   const status=await rpc('finish_climbing_offline_map_pack',{p_pack_id:packId});finished=true;
   await loadData();renderView();
   notify(status==='complete'?'Mapa guardado para uso sin conexión.':'Mapa guardado parcialmente ('+completed+'/'+tiles.length+' teselas).');
