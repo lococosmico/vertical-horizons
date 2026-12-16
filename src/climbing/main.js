@@ -15,7 +15,7 @@ const conditionLabel={sun:'Sol',shade:'Sombra',mixed:'Sol y sombra',cloudy:'Nubl
 const outcomeLabel={sent:'Encadenada',attempted:'Intentada',project:'Proyecto',repeated:'Repetida'};
 const notify=(t,error=false)=>{document.querySelector('.toast')?.remove();const n=document.createElement('div');n.className='toast'+(error?' error':'');n.textContent=t;document.body.append(n);clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.remove(),4200);};
 const mapsLink=(lat,lng)=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lng);
-const validCoord=(lat,lng)=>Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lng))<=180;
+const validCoord=(lat,lng)=>lat!==null&&lat!==undefined&&String(lat).trim()!==''&&lng!==null&&lng!==undefined&&String(lng).trim()!==''&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lng))<=180;
 const rpc=async(name,args={})=>{const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;};
 const getRows=async(table,select='*',order='created_at')=>{const {data,error}=await supabase.from(table).select(select).order(order,{ascending:false}).limit(250);if(error)throw error;return data||[];};
 const demoOrLogin=token=>{if(token){const next='climbing/index.html?invite='+token;return '../login.html?next='+encodeURIComponent(next);}return '../login.html';};
