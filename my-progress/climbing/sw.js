@@ -6,11 +6,12 @@ self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('vh-climbing-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 async function tileResponse(request){
  const cache=await caches.open(TILE_CACHE),cached=await cache.match(request);
+ const metaRequest=new Request(request.url+'?__vh_tile_meta=1');
+ let cachedAt=Number(cached?.headers.get('X-VH-Cached-At'))||0;
+ if(cached&&!cachedAt){const meta=await cache.match(metaRequest);if(meta)cachedAt=Number(await meta.text())||0;}
  if(cached){
-  const control=cached.headers.get('Cache-Control')||'',age=cached.headers.get('X-VH-Cached-At');
-  const max=control.match(/max-age=(\d+)/i),ttl=max?Number(max[1])*1000:DAY;
-  const stamp=Number(age)||Date.now();
-  if(!/no-store/i.test(control)&&Date.now()-stamp<ttl)return cached;
+  const control=cached.headers.get('Cache-Control')||'',max=control.match(/max-age=(\d+)/i),ttl=max?Number(max[1])*1000:DAY;
+  if(!/no-store/i.test(control)&&cachedAt&&Date.now()-cachedAt<ttl)return cached;
  }
  try{
   const headers=new Headers(request.headers);
@@ -19,9 +20,9 @@ async function tileResponse(request){
   const response=await fetch(new Request(request,{headers}));
   if(response.status===304&&cached)return cached;
   if(response.ok&&!/no-store/i.test(response.headers.get('Cache-Control')||'')){
-   const copy=response.clone(),storedHeaders=new Headers(copy.headers);storedHeaders.set('X-VH-Cached-At',String(Date.now()));
-   const stored=new Response(copy.body,{status:copy.status,statusText:copy.statusText,headers:storedHeaders});
-   await cache.put(request,stored);
+   const copy=response.clone(),stamp=String(Date.now());
+   if(copy.type==='opaque'){await cache.put(request,copy);await cache.put(metaRequest,new Response(stamp));}
+   else{const storedHeaders=new Headers(copy.headers);storedHeaders.set('X-VH-Cached-At',stamp);await cache.put(request,new Response(copy.body,{status:copy.status,statusText:copy.statusText,headers:storedHeaders}));}
    const keys=await cache.keys();if(keys.length>2500){const old=keys.slice(0,keys.length-2500);await Promise.all(old.map(k=>cache.delete(k)));}
   }
   return response;
