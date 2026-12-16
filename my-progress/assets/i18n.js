@@ -759,7 +759,24 @@ const rows=[
   ["Secteur :","Sector:","Sector:"],
   ["Communauté","Community","Comunidad"],
   ["Cotation à confirmer","Grade to be confirmed","Cotación pendiente de confirmar"],
-  ["position à renseigner","location to be added","ubicación pendiente de añadir"]
+  ["position à renseigner","location to be added","ubicación pendiente de añadir"],
+
+['Cartographie commune','Community map','Cartografía común'],
+['Chaque repère ouvre le parking, les secteurs et les voies associés. Les membres beta peuvent compléter les coordonnées, les accès, l’orientation et les détails des voies.','Each map pin opens its parking point, linked sectors and routes. Beta members can add coordinates, access details, orientation and route information.','Cada pin abre el parking, los sectores y las vías asociados. Los miembros beta pueden completar coordenadas, accesos, orientación y detalles de las vías.'],
+['Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.','Starter records are compiled from the sources shown; they are not presented as personal trip reports.','Las fichas iniciales se han recopilado a partir de las fuentes indicadas; no se presentan como relatos de visitas personales.'],
+['Parkings et zones d’escalade','Parking points and climbing areas','Parkings y zonas de escalada'],
+['Les épingles indiquent le parking lorsqu’il est connu. Le clic affiche les secteurs et les voies déjà documentés.','Pins show the parking location when known. Click to see the sectors and routes already documented.','Los marcadores indican el parking cuando se conoce. Al pulsarlos aparecen los sectores y las vías documentados.'],
+['Point de parking renseigné','Parking point recorded','Punto de parking registrado'],
+['Point du site · parking non confirmé','Crag location · parking not confirmed','Punto de la escuela · parking no confirmado'],
+['Position GPS à compléter','GPS location to be added','Falta completar la posición GPS'],
+['Secteurs et voies liés à ce repère','Sectors and routes linked to this pin','Sectores y vías vinculados a este marcador'],
+['Voir le secteur','View sector','Ver sector'],
+['Ouvrir la fiche complète','Open full record','Abrir ficha completa'],
+['cotation à confirmer','grade to be confirmed','grado por confirmar'],
+['parking GPS','parking GPS','GPS del parking'],
+['zone GPS (parking non confirmé)','crag GPS (parking not confirmed)','GPS de la zona (parking no confirmado)'],
+['GPS à ajouter','GPS to add','Falta añadir GPS']
+
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
