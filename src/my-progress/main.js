@@ -442,7 +442,7 @@ async function initApp() {
     const {data:isCoach,error}=await supabase.rpc('is_coach');
     coachLookupError=!!error;
     isCoachAccount=!error&&!!isCoach;
-    if(isCoachAccount)$('#coach-nav').hidden=false;
+    if(isCoachAccount){$('#coach-nav').hidden=false;$('#storage-admin-nav').hidden=false;}
   }catch{coachLookupError=true;}
   $('#logout').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){alert(friendly(error));return;}location.replace('index.html');});
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)location.replace('login.html');else if(session.user?.id!==currentSession?.user?.id)location.reload();});
