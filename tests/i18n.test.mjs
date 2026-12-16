@@ -31,6 +31,25 @@ test('every French source string has complete English and Spanish translations',
   }
 });
 
+test('Climbing GPS, guidebook and training content have curated translations in all languages', () => {
+  const rows = new Function('return (' + source.slice(rowsStart, rowsEnd + 2) + ')')();
+  const byFrench = new Map(rows.map(row => [row[0], row]));
+  for (const key of [
+    'Points GPS de cette sortie',
+    'Utiliser ma position actuelle',
+    'Ajouter ce point',
+    'Position sélectionnée sur la carte. Ajoutez-la à la sortie lorsqu’elle est bien placée.',
+    'Guide d’escalade',
+    'Charge totale maximale soutenue en prise pendant 5 secondes',
+    'Fixer une réglette de 20 mm, une préhension demi-arquée et une prise unilatérale. Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé de 5 secondes.',
+    'Gainage ventral',
+  ]) {
+    const row = byFrench.get(key);
+    assert.ok(row, 'missing curated localization source: ' + key);
+    assert.ok(row[1].trim() && row[2].trim(), 'missing English or Spanish translation: ' + key);
+  }
+});
+
 test('the language switcher and browser preference are wired', () => {
   assert.ok(source.includes('data-lang="fr"'));
   assert.ok(source.includes('data-lang="en"'));
