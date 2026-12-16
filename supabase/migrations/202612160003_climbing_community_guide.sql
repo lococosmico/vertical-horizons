@@ -264,3 +264,52 @@ comment on table public.climb_community_areas is 'Member-contributed climbing ar
 comment on table public.climb_community_sectors is 'Member-contributed sectors nested under community areas. Optional coordinates.';
 comment on table public.climb_community_routes is 'Member route records with optional grade, length, bolt count, anchor type, condition and notes.';
 comment on table public.climb_community_route_logs is 'Personal ascent history for OpenBeta or member routes. Private by default; optional beta-community sharing.';
+
+
+-- If a parent is made private, all descendants and their ascent records are made private
+-- in the same transaction. A visibility change must never leave a child accidentally exposed
+-- through the UI or create a misleading shared logbook entry.
+create or replace function public.private_climbing_guide_descendants()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+begin
+  if old.visibility='community' and new.visibility='private' then
+    if tg_table_name='climb_community_areas' then
+      update public.climb_community_sectors set visibility='private',updated_at=now() where area_id=new.id and visibility='community';
+      update public.climb_community_routes r set visibility='private',updated_at=now()
+        from public.climb_community_sectors s
+        where r.sector_id=s.id and s.area_id=new.id and r.visibility='community';
+      update public.climb_community_route_logs l set visibility='private',updated_at=now()
+        where l.visibility='community' and l.community_route_id in (
+          select r.id from public.climb_community_routes r
+          join public.climb_community_sectors s on s.id=r.sector_id where s.area_id=new.id
+        );
+    elsif tg_table_name='climb_community_sectors' then
+      update public.climb_community_routes set visibility='private',updated_at=now()
+        where sector_id=new.id and visibility='community';
+      update public.climb_community_route_logs set visibility='private',updated_at=now()
+        where visibility='community' and community_route_id in (
+          select id from public.climb_community_routes where sector_id=new.id
+        );
+    elsif tg_table_name='climb_community_routes' then
+      update public.climb_community_route_logs set visibility='private',updated_at=now()
+        where community_route_id=new.id and visibility='community';
+    end if;
+  end if;
+  return new;
+end;
+$fn$;
+revoke all on function public.private_climbing_guide_descendants() from public,anon,authenticated;
+
+create trigger climb_community_area_private_descendants
+after update of visibility on public.climb_community_areas
+for each row execute function public.private_climbing_guide_descendants();
+create trigger climb_community_sector_private_descendants
+after update of visibility on public.climb_community_sectors
+for each row execute function public.private_climbing_guide_descendants();
+create trigger climb_community_route_private_logs
+after update of visibility on public.climb_community_routes
+for each row execute function public.private_climbing_guide_descendants();
