@@ -63,7 +63,7 @@ test('OpenFreeMap offline downloads enforce provider limits and cache vector til
  assert.match(sw,/tiles\.openfreemap\.org/);
  assert.match(sw,/vh-ofm-pack-/);
  assert.match(sw,/ofmResponse\(request\)/);
- assert.match(source,/create_climbing_offline_map_pack/);assert.match(source,/renderOfflineFromCache/);assert.match(source,/vh-climbing-offline-grant-/);
+ assert.match(source,/create_climbing_offline_map_pack/);assert.match(source,/renderOfflineFromCache/);assert.match(source,/vh-climbing-offline-grant-/);assert.match(source,/Sin conexión: modo de solo lectura/);
  assert.match(source,/length>3000/);
  assert.match(source,/length:4/);
  assert.match(source,/climbing-map-tile/);
