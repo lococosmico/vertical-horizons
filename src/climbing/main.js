@@ -124,11 +124,133 @@ function openModal(title,content){
 }
 function openSessionForm(){
  pendingPoints=[];
- const modal=openModal('Registrar una salida',`<form id="session-form"><div class="form-grid"><label class="field">Nombre de la jornada<input class="input" name="title" required maxlength="140" placeholder="Un día en la roca"></label><label class="field">Zona / escuela<input class="input" name="area" required maxlength="180" placeholder="Saint-Loup, Gastlosen…"></label><label class="field">Fecha<input class="input" name="session_date" type="date" required value="${dateInput()}"></label><label class="field">Tipo<select class="select" name="discipline"><option value="sport">Deportiva</option><option value="boulder">Bloque</option><option value="trad">Tradicional</option><option value="multipitch">Vía larga</option><option value="indoor">Sala</option><option value="other">Otra</option></select></label><label class="field">Orientación / luz<select class="select" name="conditions"><option value="unknown">Sin dato</option><option value="sun">Sol</option><option value="shade">Sombra</option><option value="mixed">Sol y sombra</option><option value="cloudy">Nublado</option></select></label><label class="field">Estado de la roca<select class="select" name="rock_condition"><option value="unknown">Sin dato</option><option value="dry">Seca</option><option value="damp">Húmeda</option><option value="wet">Mojada</option></select></label><label class="field">Temperatura aproximada (°C)<input class="input" type="number" name="temperature_c" min="-40" max="60"></label><label class="field">Visibilidad de la salida<select class="select" name="visibility"><option value="private">Solo yo (privada)</option><option value="beta">Compartir con la beta</option></select></label><label class="field wide">Notas<textarea class="textarea" name="notes" maxlength="4000" placeholder="Compañeros, condiciones, sensaciones…"></textarea></label></div><div class="form-section"><h3>Guardar puntos GPS</h3><p class="meta">Haz clic en el mapa o usa el GPS. Cada punto se guarda por separado; compartirlo es opcional.</p><div class="form-grid"><label class="field">Tipo de punto<select class="select" id="point-type"><option value="parking">Parking</option><option value="access">Acceso</option><option value="sector">Sector</option><option value="other">Otro</option></select></label><label class="field">Nombre del punto<input class="input" id="point-label" maxlength="120" placeholder="Parking principal"></label><label class="field">Latitud<input class="input" id="point-lat" type="number" step="any" placeholder="46.000000"></label><label class="field">Longitud<input class="input" id="point-lng" type="number" step="any" placeholder="7.000000"></label></div><div class="map-tools"><button class="btn small ghost" type="button" id="use-gps">◎ Usar mi ubicación</button><label class="checkline"><input type="checkbox" id="point-share"> Compartir este punto con la beta</label></div><div id="session-map"></div><div id="pending-points" class="list" style="margin-top:10px"></div><button class="btn small ghost" type="button" id="add-point" style="margin-top:10px">＋ Añadir punto</button></div><div class="form-actions"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn lime" type="submit">Guardar salida</button></div></form>`);
- if(window.L){pickMap=L.map(modal.querySelector('#session-map')).setView([46.45,7.1],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(pickMap);let marker=null;pickMap.on('click',e=>{modal.querySelector('#point-lat').value=e.latlng.lat.toFixed(6);modal.querySelector('#point-lng').value=e.latlng.lng.toFixed(6);if(marker)marker.setLatLng(e.latlng);else marker=L.marker(e.latlng).addTo(pickMap);});setTimeout(()=>pickMap.invalidateSize(),180);}
- modal.querySelector('#use-gps').addEventListener('click',()=>{if(!navigator.geolocation){notify('Este navegador no permite acceder al GPS.',true);return;}navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lng=pos.coords.longitude;modal.querySelector('#point-lat').value=lat.toFixed(6);modal.querySelector('#point-lng').value=lng.toFixed(6);pickMap?.setView([lat,lng],15);if(pickMap)L.marker([lat,lng]).addTo(pickMap);},()=>notify('No se pudo obtener la ubicación. Revisa el permiso de GPS.',true),{enableHighAccuracy:true,timeout:12000,maximumAge:30000});});
- modal.querySelector('#add-point').addEventListener('click',()=>{const type=modal.querySelector('#point-type').value,label=modal.querySelector('#point-label').value.trim()||({parking:'Parking',access:'Acceso',sector:'Sector',other:'Punto'}[type]),lat=modal.querySelector('#point-lat').value,lng=modal.querySelector('#point-lng').value;if(!validCoord(lat,lng)){notify('Indica coordenadas válidas o utiliza el GPS.',true);return;}pendingPoints.push({location_type:type,label,latitude:Number(lat),longitude:Number(lng),share_with_beta:modal.querySelector('#point-share').checked});modal.querySelector('#pending-points').innerHTML=pendingPoints.map((p,i)=>`<div class="point-row"><span>${esc(p.label)} · ${p.latitude.toFixed(4)}, ${p.longitude.toFixed(4)} ${p.share_with_beta?'· Compartido':''}</span><button type="button" class="btn small ghost" data-remove-point="${i}">Quitar</button></div>`).join('');modal.querySelectorAll('[data-remove-point]').forEach(b=>b.addEventListener('click',()=>{pendingPoints.splice(Number(b.dataset.removePoint),1);modal.querySelector('#pending-points').innerHTML=pendingPoints.map((p,i)=>`<div class="point-row"><span>${esc(p.label)} · ${p.latitude.toFixed(4)}, ${p.longitude.toFixed(4)}</span><button type="button" class="btn small ghost" data-remove-point="${i}">Quitar</button></div>`).join('');modal.querySelectorAll('[data-remove-point]').forEach(x=>x.addEventListener('click',()=>{pendingPoints.splice(Number(x.dataset.removePoint),1);x.closest('.point-row').remove();}));}));modal.querySelector('#point-label').value='';});
- modal.querySelector('#session-form').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{const payload={user_id:user.id,title:fd.get('title').trim(),area:fd.get('area').trim(),session_date:fd.get('session_date'),discipline:fd.get('discipline'),conditions:fd.get('conditions'),rock_condition:fd.get('rock_condition'),temperature_c:fd.get('temperature_c')===''?null:Number(fd.get('temperature_c')),visibility:fd.get('visibility'),notes:fd.get('notes').trim()};const {data,error}=await supabase.from('climb_sessions').insert(payload).select().single();if(error)throw error;if(pendingPoints.length){const {error:pointError}=await supabase.from('climb_session_locations').insert(pendingPoints.map(p=>({...p,session_id:data.id,user_id:user.id})));if(pointError){await supabase.from('climb_sessions').delete().eq('id',data.id);throw pointError;}}modal.remove();await loadData();view='sessions';renderView();openSessionDetail(data.id);notify('Salida guardada.');}catch(err){notify(err.message||'No se pudo guardar la salida.',true);btn.disabled=false;}});
+ const dialog=openModal('Registrar una salida',
+  '<form id="session-form">' +
+  '<div class="form-grid">' +
+  '<label class="field">Nombre de la jornada<input class="input" name="title" required maxlength="140" placeholder="Un día en la roca"></label>' +
+  '<label class="field">Zona / escuela<input class="input" name="area" required maxlength="180" placeholder="Saint-Loup, Gastlosen…"></label>' +
+  '<label class="field">Fecha<input class="input" name="session_date" type="date" required value="'+dateInput()+'"></label>' +
+  '<label class="field">Tipo<select class="select" name="discipline"><option value="sport">Deportiva</option><option value="boulder">Bloque</option><option value="trad">Tradicional</option><option value="multipitch">Vía larga</option><option value="indoor">Sala</option><option value="other">Otra</option></select></label>' +
+  '<label class="field">Orientación / luz<select class="select" name="conditions"><option value="unknown">Sin dato</option><option value="sun">Sol</option><option value="shade">Sombra</option><option value="mixed">Sol y sombra</option><option value="cloudy">Nublado</option></select></label>' +
+  '<label class="field">Estado de la roca<select class="select" name="rock_condition"><option value="unknown">Sin dato</option><option value="dry">Seca</option><option value="damp">Húmeda</option><option value="wet">Mojada</option></select></label>' +
+  '<label class="field">Temperatura aproximada (°C)<input class="input" type="number" name="temperature_c" min="-40" max="60"></label>' +
+  '<label class="field">Visibilidad de la salida<select class="select" name="visibility"><option value="private">Solo yo (privada)</option><option value="beta">Compartir con la beta</option></select></label>' +
+  '<label class="field wide">Notas<textarea class="textarea" name="notes" maxlength="4000" placeholder="Compañeros, condiciones, sensaciones…"></textarea></label>' +
+  '</div>' +
+  '<div class="form-section gps-section">' +
+  '<div class="row"><div><h3>Puntos GPS de esta salida</h3><p class="meta">Añade el parking, el acceso y el sector por separado. Puedes usar tu ubicación actual o tocar el mapa para colocar cada marcador.</p></div><span class="pill">Privados por defecto</span></div>' +
+  '<div class="form-grid">' +
+  '<label class="field">Tipo de punto<select class="select" id="point-type"><option value="parking">Parking</option><option value="access">Acceso</option><option value="sector">Sector</option><option value="other">Otro</option></select></label>' +
+  '<label class="field">Nombre del punto<input class="input" id="point-label" maxlength="120" placeholder="Ej. Parking principal"></label>' +
+  '</div>' +
+  '<div class="map-tools"><button class="btn lime" type="button" id="use-gps">◎ Usar mi ubicación actual</button><label class="checkline"><input type="checkbox" id="point-share"> Compartir este punto con la beta</label></div>' +
+  '<p class="meta gps-help" id="point-map-status" role="status">Toca el mapa para elegir una posición. La ubicación no se guarda hasta que pulses «Añadir este punto».</p>' +
+  '<div id="session-map" aria-label="Mapa para elegir una posición GPS"></div>' +
+  '<details class="gps-manual" id="point-manual"><summary>Introducir coordenadas manualmente</summary><div class="form-grid"><label class="field">Latitud<input class="input" id="point-lat" type="number" step="any" inputmode="decimal" placeholder="46.000000"></label><label class="field">Longitud<input class="input" id="point-lng" type="number" step="any" inputmode="decimal" placeholder="7.000000"></label></div></details>' +
+  '<div class="gps-pending-head"><strong id="pending-count">Aún no has añadido puntos</strong><span class="meta">Puedes añadir varios</span></div>' +
+  '<div id="pending-points" class="list"></div>' +
+  '<button class="btn small ghost" type="button" id="add-point">＋ Añadir este punto</button>' +
+  '</div>' +
+  '<div class="form-actions"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn lime" type="submit">Guardar salida</button></div>' +
+  '</form>');
+
+ const latInput=dialog.querySelector('#point-lat');
+ const lngInput=dialog.querySelector('#point-lng');
+ const labelInput=dialog.querySelector('#point-label');
+ const status=dialog.querySelector('#point-map-status');
+ const gpsButton=dialog.querySelector('#use-gps');
+ const addButton=dialog.querySelector('#add-point');
+ const list=dialog.querySelector('#pending-points');
+ const pendingMarkers=[];
+ let draftMarker=null;
+ const typeLabels={parking:'Parking',access:'Acceso',sector:'Sector',other:'Otro'};
+ const statusText=(message,error=false)=>{status.textContent=message;status.classList.toggle('error',error);};
+ const putDraftOnMap=(lat,lng,message)=>{
+  latInput.value=Number(lat).toFixed(6);lngInput.value=Number(lng).toFixed(6);
+  if(pickMap){
+   const point=[Number(lat),Number(lng)];
+   if(draftMarker)draftMarker.setLatLng(point);else draftMarker=L.marker(point).addTo(pickMap);
+   pickMap.setView(point,Math.max(14,pickMap.getZoom()));
+  }
+  statusText(message);
+ };
+ const renderPendingPoints=()=>{
+  list.innerHTML=pendingPoints.map((point,index)=>'<div class="point-row"><div><strong>'+esc(point.label)+'</strong><div class="meta">'+esc(typeLabels[point.location_type])+' · '+point.latitude.toFixed(5)+', '+point.longitude.toFixed(5)+(point.share_with_beta?' · Compartido':' · Privado')+'</div></div><div class="card-actions"><button type="button" class="btn small ghost" data-focus-point="'+index+'">Ver</button><button type="button" class="btn small ghost" data-remove-point="'+index+'">Quitar</button></div></div>').join('');
+  dialog.querySelector('#pending-count').textContent=pendingPoints.length?pendingPoints.length+' punto(s) preparado(s)':'Aún no has añadido puntos';
+  list.querySelectorAll('[data-focus-point]').forEach(button=>button.addEventListener('click',()=>{
+   const marker=pendingMarkers[Number(button.dataset.focusPoint)];
+   if(marker&&pickMap){pickMap.setView(marker.getLatLng(),16);marker.openPopup();}
+  }));
+  list.querySelectorAll('[data-remove-point]').forEach(button=>button.addEventListener('click',()=>{
+   const index=Number(button.dataset.removePoint),marker=pendingMarkers[index];
+   if(marker&&pickMap)pickMap.removeLayer(marker);
+   pendingPoints.splice(index,1);pendingMarkers.splice(index,1);renderPendingPoints();
+  }));
+  if(pickMap&&pendingMarkers.filter(Boolean).length>1){
+   const bounds=L.latLngBounds(pendingMarkers.filter(Boolean).map(marker=>marker.getLatLng()));
+   pickMap.fitBounds(bounds,{padding:[28,28],maxZoom:15});
+  }
+ };
+ if(window.L){
+  pickMap=L.map(dialog.querySelector('#session-map')).setView([46.45,7.1],8);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(pickMap);
+  pickMap.on('click',event=>putDraftOnMap(event.latlng.lat,event.latlng.lng,'Posición seleccionada en el mapa. Añádela a la salida cuando esté bien colocada.'));
+  setTimeout(()=>pickMap?.invalidateSize(),180);
+ }else{
+  statusText('El mapa no se ha podido cargar. Puedes introducir las coordenadas manualmente.',true);
+  dialog.querySelector('#point-manual').open=true;
+ }
+ latInput.addEventListener('input',()=>{
+  if(validCoord(latInput.value,lngInput.value))putDraftOnMap(latInput.value,lngInput.value,'Coordenadas listas. Comprueba el marcador y añade el punto.');
+ });
+ lngInput.addEventListener('input',()=>{
+  if(validCoord(latInput.value,lngInput.value))putDraftOnMap(latInput.value,lngInput.value,'Coordenadas listas. Comprueba el marcador y añade el punto.');
+ });
+ gpsButton.addEventListener('click',()=>{
+  if(!navigator.geolocation){statusText('Este navegador no permite acceder al GPS. Puedes elegir el punto en el mapa.',true);return;}
+  gpsButton.disabled=true;gpsButton.textContent='Obteniendo ubicación…';statusText('Buscando tu posición GPS…');
+  navigator.geolocation.getCurrentPosition(position=>{
+   const accuracy=Math.round(position.coords.accuracy||0);
+   putDraftOnMap(position.coords.latitude,position.coords.longitude,'Ubicación detectada (precisión aproximada: ± '+accuracy+' m). Revisa el marcador antes de añadirlo.');
+   gpsButton.disabled=false;gpsButton.textContent='◎ Usar mi ubicación actual';
+  },error=>{
+   const message=error.code===1?'Permite el acceso a la ubicación en los ajustes del navegador.':error.code===2?'No se ha podido determinar la posición GPS. Comprueba la señal o coloca el marcador en el mapa.':'La búsqueda GPS ha tardado demasiado. Inténtalo de nuevo o selecciona el punto en el mapa.';
+   statusText(message,true);notify(message,true);gpsButton.disabled=false;gpsButton.textContent='◎ Usar mi ubicación actual';
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:15000});
+ });
+ addButton.addEventListener('click',()=>{
+  const type=dialog.querySelector('#point-type').value;
+  const lat=latInput.value.trim(),lng=lngInput.value.trim();
+  if(!validCoord(lat,lng)){const message='Elige una posición en el mapa, usa el GPS o introduce dos coordenadas válidas.';statusText(message,true);notify(message,true);return;}
+  const label=labelInput.value.trim()||typeLabels[type]||'Punto GPS';
+  const point={location_type:type,label,latitude:Number(lat),longitude:Number(lng),share_with_beta:dialog.querySelector('#point-share').checked};
+  pendingPoints.push(point);
+  let marker=draftMarker;
+  if(!marker&&pickMap)marker=L.marker([point.latitude,point.longitude]).addTo(pickMap);
+  if(marker)marker.bindPopup('<strong>'+esc(label)+'</strong><br>'+esc(typeLabels[type])+'<br>'+point.latitude.toFixed(6)+', '+point.longitude.toFixed(6));
+  pendingMarkers.push(marker||null);draftMarker=null;
+  renderPendingPoints();
+  labelInput.value='';latInput.value='';lngInput.value='';dialog.querySelector('#point-share').checked=false;
+  statusText('Punto añadido. Puedes colocar otro marcador o guardar la salida.');
+ });
+ dialog.addEventListener('click',event=>{
+  if(event.target===dialog||event.target.closest('[data-close]')){
+   if(pickMap){pickMap.remove();pickMap=null;}
+  }
+ });
+ dialog.querySelector('#session-form').addEventListener('submit',async event=>{
+  event.preventDefault();const form=event.currentTarget,fd=new FormData(form),button=form.querySelector('[type=submit]');button.disabled=true;
+  try{
+   const payload={user_id:user.id,title:fd.get('title').trim(),area:fd.get('area').trim(),session_date:fd.get('session_date'),discipline:fd.get('discipline'),conditions:fd.get('conditions'),rock_condition:fd.get('rock_condition'),temperature_c:fd.get('temperature_c')===''?null:Number(fd.get('temperature_c')),visibility:fd.get('visibility'),notes:fd.get('notes').trim()};
+   const {data,error}=await supabase.from('climb_sessions').insert(payload).select().single();if(error)throw error;
+   if(pendingPoints.length){
+    const {error:pointError}=await supabase.from('climb_session_locations').insert(pendingPoints.map(point=>({...point,session_id:data.id,user_id:user.id})));
+    if(pointError){await supabase.from('climb_sessions').delete().eq('id',data.id);throw pointError;}
+   }
+   if(pickMap){pickMap.remove();pickMap=null;}
+   dialog.remove();await loadData();view='sessions';renderView();openSessionDetail(data.id);notify('Salida guardada con '+pendingPoints.length+' punto(s) GPS.');
+  }catch(error){notify(error.message||'No se pudo guardar la salida.',true);button.disabled=false;}
+ });
 }
 async function signedMediaForSession(id){return Promise.all(media.filter(m=>m.session_id===id).map(async f=>{const {data,error}=await supabase.storage.from('climbing-beta-media').createSignedUrl(f.storage_path,600);return {...f,url:error?'':data?.signedUrl||''};}));}
 async function openSessionDetail(id){
