@@ -21,6 +21,11 @@ function inviteGate(message='Esta comunidad está en beta privada. Necesitas una
  root.querySelector('#show-demo')?.addEventListener('click',()=>{demo=true;renderView();});
 }
 function readOfflineCache(){try{return JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null');}catch{return null;}}
+function renderOfflineFromCache(userId){
+ user={id:userId,email:null,user_metadata:{}};const cached=readOfflineCache();if(!cached)return false;
+ offlineMode=true;isAdmin=false;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];offlinePacks=cached.offlinePacks||[];pushSettings=null;profilesById={};
+ view=labels[qs.get('view')]?qs.get('view'):'map';renderView();return true;
+}
 function showError(error){console.error(error);const msg=error?.message||'No se ha podido cargar la información.';root.insertAdjacentHTML('afterbegin',`<div class="message error" role="alert">${esc(msg)}</div>`);}
 async function loadData(){
  let p,s,r,l,m,a,profiles,files,threads,messages,alerts,areas,catalog,packs,pushSettingsResult;
@@ -67,7 +72,7 @@ function meetupCard(m){
 function shell(content){
  root.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><img src="../../img/logo.jpg" alt=""><div><strong>VERTICAL HORIZONS</strong><small>CLIMBING BETA</small></div></div><div class="nav-label">Tu espacio</div>${Object.entries(labels).map(([k,[icon,name]])=>`<button class="nav-btn ${view===k?'active':''}" data-view="${k}"><span class="nav-icon">${icon}</span>${name}</button>`).join('')}<div class="side-bottom"><div class="user-mini"><span class="avatar">${esc((profile?.display_name||user?.email||'V').slice(0,1).toUpperCase())}</span><div><strong>${esc(profile?.display_name||'Escalador/a')}</strong><div class="muted-light">${isAdmin?'Administrador beta':'Beta privada'}</div></div></div><button class="logout" id="logout">Cerrar sesión</button></div></aside><main class="main"><div class="topbar"><div><div class="eyebrow">VERTICAL HORIZONS · CLIMBING</div><div class="subtle" style="font-size:12px">Tu entrenamiento no termina cuando sales de la sala.</div></div><div class="row"><span class="pill lime">● Beta privada</span><button class="icon-btn" id="refresh" title="Actualizar">↻</button></div></div>${content}<p class="footer-note">Versión beta · Las competencias del perfil son autodeclaradas y no constituyen certificaciones de seguridad. © Vertical Horizons</p></main><nav class="bottom-nav">${Object.entries(labels).map(([k,[icon,name]])=>`<button class="${view===k?'active':''}" data-view="${k}"><span>${icon}</span>${name}</button>`).join('')}</nav></div>`;
  root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;renderView();}));
- root.querySelector('#logout')?.addEventListener('click',async()=>{localStorage.removeItem('vh-climbing-cache-'+user.id);localStorage.removeItem('vh-climbing-member-'+user.id);localStorage.removeItem('vh-climbing-admin-'+user.id);await supabase.auth.signOut();location.replace('../login.html');});
+ root.querySelector('#logout')?.addEventListener('click',async()=>{localStorage.removeItem('vh-climbing-cache-'+user.id);localStorage.removeItem('vh-climbing-member-'+user.id);localStorage.removeItem('vh-climbing-admin-'+user.id);localStorage.removeItem('vh-climbing-offline-grant-'+user.id);localStorage.removeItem('vh-climbing-offline-user');await supabase.auth.signOut();location.replace('../login.html');});
  root.querySelector('#refresh')?.addEventListener('click',()=>loadData().then(renderView).catch(showError));
 }
 function adminInvitePanel(){return `<section class="panel soft" style="margin-top:24px"><div class="eyebrow">GESTIÓN DE LA BETA</div><h3>Invita a tus compañeros</h3><p class="meta">Cada invitación está ligada a un email, se puede usar una vez y caduca en 14 días.</p><form id="invite-form" class="row" style="align-items:end"><label class="field" style="flex:1">Email del invitado<input class="input" type="email" name="email" required maxlength="254" placeholder="amigo@email.com"></label><button class="btn lime" type="submit">Crear invitación</button></form><div id="invite-result"></div></section>`;}
@@ -84,7 +89,7 @@ function profileView(){return `<div class="page-title"><div><div class="eyebrow"
 function renderView(){
  if(demo){renderDemo();return;}
  const content={home:homeView,sessions:sessionsView,map:mapView,guide:guideView,meetups:meetupsView,chat:chatView,notifications:notificationsView,profile:profileView}[view]();
- shell((offlineMode?'<div class="notice warn offline-banner">Sin conexión: mostrando la última copia guardada. Solo estarán disponibles los mapas y datos que ya hayas consultado.</div>':'')+content);bindShared();if(view==='map')mountWorldMap();
+ shell((offlineMode?'<div class="notice warn offline-banner">Sin conexión: modo de solo lectura. Se muestran tus datos guardados y los mapas descargados previamente en este dispositivo.</div>':'')+content);bindShared();if(offlineMode){root.querySelectorAll('form button[type=submit]').forEach(b=>b.disabled=true);root.querySelectorAll('[data-delete-session],[data-join-meetup],[data-leave-meetup],[data-delete-offline-pack]').forEach(b=>b.disabled=true);}if(view==='map')mountWorldMap();
 }
 async function mountWorldMap(){
  if(!window.L||!window.L.maplibreGL){notify('El mapa vectorial no se ha cargado. Comprueba la conexión.',true);return;}
@@ -369,14 +374,24 @@ function renderDemo(){
 }
 async function start(){
  try{
-  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;user=session?.user||null;
-  if(!user){inviteGate();return;}
-  let member=false;try{member=await rpc('is_climbing_beta_member');}catch(error){if(localStorage.getItem('vh-climbing-member-'+user.id)==='1'){member=true;offlineMode=true;}else throw error;}
-  if(!member){const token=qs.get('invite');if(token){try{await rpc('redeem_climbing_beta_invite',{p_token:token});location.replace('index.html');return;}catch(err){inviteGate(err.message||'La invitación no se ha podido validar.');return;}}inviteGate('Tu cuenta está conectada, pero todavía no forma parte de la beta. Usa el enlace personal del administrador.');return;}
+  const result=await supabase.auth.getSession(),session=result.data?.session;
+  if(!session){
+   const offlineUser=localStorage.getItem('vh-climbing-offline-user');
+   if(offlineUser&&localStorage.getItem('vh-climbing-offline-grant-'+offlineUser)==='1'&&renderOfflineFromCache(offlineUser))return;
+   if(result.error)throw result.error;inviteGate();return;
+  }
+  user=session.user;
+  let member=false;try{member=await rpc('is_climbing_beta_member');}catch(error){if(localStorage.getItem('vh-climbing-member-'+user.id)==='1'&&readOfflineCache()){member=true;offlineMode=true;}else throw error;}
+  if(!member){
+   localStorage.removeItem('vh-climbing-offline-grant-'+user.id);localStorage.removeItem('vh-climbing-offline-user');localStorage.removeItem('vh-climbing-cache-'+user.id);
+   const token=qs.get('invite');if(token){try{await rpc('redeem_climbing_beta_invite',{p_token:token});location.replace('index.html');return;}catch(err){inviteGate(err.message||'La invitación no se ha podido validar.');return;}}
+   inviteGate('Tu cuenta está conectada, pero todavía no forma parte de la beta. Usa el enlace personal del administrador.');return;
+  }
+  localStorage.setItem('vh-climbing-offline-user',user.id);localStorage.setItem('vh-climbing-offline-grant-'+user.id,'1');
   try{isAdmin=Boolean(await rpc('is_climbing_beta_admin'));localStorage.setItem('vh-climbing-admin-'+user.id,isAdmin?'1':'0');}catch(error){isAdmin=localStorage.getItem('vh-climbing-admin-'+user.id)==='1';offlineMode=true;}
   await loadData();if(qs.get('chat')){activeThread=qs.get('chat');view='chat';}if(qs.get('view')&&labels[qs.get('view')])view=qs.get('view');renderView();ensureRealtime();
- }catch(err){console.error(err);root.innerHTML=`<main class="main"><div class="invite-card"><h1>No se pudo iniciar la beta</h1><p>${esc(err.message||'Comprueba que la migración de beta está instalada y que has iniciado sesión en My Progress.')}</p><a class="btn lime" href="../app.html">Abrir My Progress</a></div></main>`;}
+ }catch(err){console.error(err);const offlineUser=localStorage.getItem('vh-climbing-offline-user');if(offlineUser&&localStorage.getItem('vh-climbing-offline-grant-'+offlineUser)==='1'&&renderOfflineFromCache(offlineUser))return;root.innerHTML=`<main class="main"><div class="invite-card"><h1>No se pudo iniciar la beta</h1><p>${esc(err.message||'Comprueba que la migración de beta está instalada y que has iniciado sesión en My Progress.')}</p><a class="btn lime" href="../app.html">Abrir My Progress</a></div></main>`;}
 }
-supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace('../login.html');});
+supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){const id=user?.id||localStorage.getItem('vh-climbing-offline-user');if(id){localStorage.removeItem('vh-climbing-cache-'+id);localStorage.removeItem('vh-climbing-member-'+id);localStorage.removeItem('vh-climbing-admin-'+id);localStorage.removeItem('vh-climbing-offline-grant-'+id);}localStorage.removeItem('vh-climbing-offline-user');location.replace('../login.html');}});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(error=>console.warn('Climbing Beta service worker unavailable',error));
 start();
