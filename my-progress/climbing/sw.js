@@ -8,7 +8,7 @@ async function tileResponse(request){
  const cache=await caches.open(TILE_CACHE),cached=await cache.match(request);
  if(cached){
   const control=cached.headers.get('Cache-Control')||'',age=cached.headers.get('X-VH-Cached-At');
-  const max=control.match(/max-age=(\\d+)/i),ttl=max?Number(max[1])*1000:DAY;
+  const max=control.match(/max-age=(\d+)/i),ttl=max?Number(max[1])*1000:DAY;
   const stamp=Number(age)||Date.now();
   if(!/no-store/i.test(control)&&Date.now()-stamp<ttl)return cached;
  }
@@ -30,11 +30,11 @@ async function tileResponse(request){
 self.addEventListener('fetch',event=>{
  const request=event.request;if(request.method!=='GET')return;
  const url=new URL(request.url);
- if(url.hostname==='tile.openstreetmap.org'&&/^\\/\\d+\\/\\d+\\/\\d+\\.png$/.test(url.pathname)){
+ if(url.hostname==='tile.openstreetmap.org'&&/^\/\d+\/\d+\/\d+\.png$/.test(url.pathname)){
   // Cache only tiles the climber actively views. Never prefetch or bulk-download.
   event.respondWith(tileResponse(request));return;
  }
- if(url.origin!==self.location.origin||/\\/(auth|rest|storage|functions)\\/v1\\//.test(url.pathname))return;
+ if(url.origin!==self.location.origin||/\/(auth|rest|storage|functions)\/v1\//.test(url.pathname))return;
  if(request.mode==='navigate'){
   event.respondWith(fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('./index.html',copy));}return response;}).catch(()=>caches.match('./index.html')));return;
  }
