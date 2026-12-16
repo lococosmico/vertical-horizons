@@ -219,7 +219,7 @@ async function disablePush(){
 }
 function bindNotifications(){
  root.querySelectorAll('[data-read-notification]').forEach(b=>b.addEventListener('click',()=>markNotificationRead(b.dataset.readNotification)));
- root.querySelectorAll('[data-go-chat]').forEach(b=>b.addEventListener('click',()=>{activeThread=b.dataset.goChat;view='chat';renderView();}));
+ root.querySelectorAll('[data-go-chat]').forEach(b=>b.addEventListener('click',async()=>{activeThread=b.dataset.goChat;await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).eq('target_path','index.html?chat='+activeThread).is('read_at',null);await loadData();view='chat';renderView();}));
  root.querySelector('#mark-all-read')?.addEventListener('click',async()=>{const {error}=await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(error){notify(error.message,true);return;}await loadData();renderView();});
  root.querySelector('#enable-push')?.addEventListener('click',enablePush);root.querySelector('#disable-push')?.addEventListener('click',disablePush);
  root.querySelector('#vapid-public-form')?.addEventListener('submit',async e=>{e.preventDefault();const key=new FormData(e.currentTarget).get('vapid_public_key').trim();if(!/^[A-Za-z0-9_-]{80,100}$/.test(key)){notify('La clave pública VAPID no parece válida.',true);return;}const {error}=await supabase.from('climb_push_settings').update({vapid_public_key:key}).eq('id',1);if(error){notify(error.message,true);return;}await loadData();renderView();notify('Clave pública guardada. Falta guardar la clave privada en Supabase.');});
