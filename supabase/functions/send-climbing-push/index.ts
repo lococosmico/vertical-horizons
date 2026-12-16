@@ -20,22 +20,33 @@ Deno.serve(async(req)=>{
  const authClient=createClient(url,anon,{global:{headers:{Authorization:auth}}});
  const {data:{user},error:authError}=await authClient.auth.getUser(token);
  if(authError||!user)return json({error:"Invalid session"},401);
- let messageId:string;
- try{const body=await req.json();messageId=String(body.message_id||"");}catch{return json({error:"Invalid JSON"},400);}
- if(!/^[0-9a-f-]{36}$/i.test(messageId))return json({error:"Invalid message id"},400);
+ let body:{message_id?:string;meetup_id?:string};
+ try{body=await req.json();}catch{return json({error:"Invalid JSON"},400);}
  const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
- const {data:message,error:messageError}=await admin.from("climb_chat_messages").select("id,thread_id,sender_id,body,created_at").eq("id",messageId).maybeSingle();
- if(messageError||!message||message.sender_id!==user.id)return json({error:"Message not found or not sent by this user"},403);
- const {data:thread,error:threadError}=await admin.from("climb_chat_threads").select("user_a,user_b").eq("id",message.thread_id).single();
- if(threadError||!thread||![thread.user_a,thread.user_b].includes(user.id))return json({error:"Conversation access denied"},403);
- const recipient=thread.user_a===user.id?thread.user_b:thread.user_a;
- const {data:notice}=await admin.from("climb_notifications").select("id,title,body,target_path").eq("user_id",recipient).eq("entity_id",message.id).maybeSingle();
- if(!notice)return json({sent:0,reason:"No recipient notification"});
+ let recipient:string|null=null,notice:{id:string;title:string;body:string;target_path:string}|null=null,tag="vh-climbing";
+ if(body.message_id&&/^[0-9a-f-]{36}$/i.test(body.message_id)){
+  const {data:message,error:messageError}=await admin.from("climb_chat_messages").select("id,thread_id,sender_id").eq("id",body.message_id).maybeSingle();
+  if(messageError||!message||message.sender_id!==user.id)return json({error:"Message not found or not sent by this user"},403);
+  const {data:thread,error:threadError}=await admin.from("climb_chat_threads").select("user_a,user_b").eq("id",message.thread_id).single();
+  if(threadError||!thread||![thread.user_a,thread.user_b].includes(user.id))return json({error:"Conversation access denied"},403);
+  recipient=thread.user_a===user.id?thread.user_b:thread.user_a;tag="vh-chat-"+message.thread_id;
+  const {data}=await admin.from("climb_notifications").select("id,title,body,target_path").eq("user_id",recipient).eq("entity_id",message.id).maybeSingle();notice=data;
+ }else if(body.meetup_id&&/^[0-9a-f-]{36}$/i.test(body.meetup_id)){
+  const {data:attendance}=await admin.from("climb_meetup_attendees").select("meetup_id,user_id").eq("meetup_id",body.meetup_id).eq("user_id",user.id).maybeSingle();
+  if(!attendance)return json({error:"You are not a participant in this meetup"},403);
+  const {data:meetup}=await admin.from("climb_meetups").select("id,user_id").eq("id",body.meetup_id).maybeSingle();
+  if(!meetup)return json({error:"Meetup not found"},404);
+  recipient=meetup.user_id;tag="vh-meetup-"+meetup.id;
+  const {data}=await admin.from("climb_notifications").select("id,title,body,target_path").eq("user_id",recipient).eq("actor_id",user.id).eq("entity_id",meetup.id).eq("notification_type","meetup_join").maybeSingle();notice=data;
+ }else return json({error:"Provide a valid message_id or meetup_id"},400);
+ if(!recipient||!notice)return json({sent:0,reason:"No recipient notification"});
+ const {data:activeMember}=await admin.from("climb_beta_members").select("user_id").eq("user_id",recipient).maybeSingle();
+ if(!activeMember)return json({sent:0,reason:"Recipient is no longer a beta member"});
  const {data:subs,error:subsError}=await admin.from("climb_push_subscriptions").select("id,endpoint,subscription").eq("user_id",recipient);
  if(subsError)return json({error:"Could not load subscriptions"},500);
  if(!subs?.length)return json({sent:0,reason:"No push subscription"});
  try{webpush.setVapidDetails(subject,publicKey,privateKey);}catch{return json({error:"VAPID keys are invalid"},500);}
- const payload=JSON.stringify({title:notice.title,body:notice.body,url:"./"+(notice.target_path||"index.html"),tag:"vh-chat-"+message.thread_id});
+ const payload=JSON.stringify({title:notice.title,body:notice.body,url:"./"+(notice.target_path||"index.html"),tag});
  let sent=0,expired=0;
  for(const sub of subs){
   try{await webpush.sendNotification(sub.subscription,payload,{TTL:60*60});sent++;}
