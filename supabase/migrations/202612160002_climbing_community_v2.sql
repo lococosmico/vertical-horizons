@@ -203,6 +203,25 @@ create trigger climb_meetup_add_chat_member
 after insert on public.climb_meetup_attendees
 for each row execute function public.add_climb_meetup_chat_member();
 
+create or replace function public.remove_climb_meetup_chat_member()
+returns trigger language plpgsql security definer set search_path = '' as $
+declare conv_id uuid; host_id uuid;
+begin
+  select c.id,m.user_id into conv_id,host_id
+  from public.climb_conversations c join public.climb_meetups m on m.id=c.meetup_id
+  where c.meetup_id=old.meetup_id;
+  if conv_id is not null and host_id<>old.user_id then
+    delete from public.climb_conversation_members
+    where conversation_id=conv_id and user_id=old.user_id;
+  end if;
+  return old;
+end;
+$;
+revoke all on function public.remove_climb_meetup_chat_member() from public,anon,authenticated;
+create trigger climb_meetup_remove_chat_member
+after delete on public.climb_meetup_attendees
+for each row execute function public.remove_climb_meetup_chat_member();
+
 -- Backfill existing open meetups without generating historical notifications.
 insert into public.climb_conversations(kind,title,meetup_id,created_by)
 select 'meetup',m.title,m.id,m.user_id
