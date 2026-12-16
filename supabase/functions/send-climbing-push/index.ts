@@ -25,6 +25,9 @@ Deno.serve(async(req)=>{
  let body:{message_id?:string;meetup_id?:string};
  try{body=await req.json();}catch{return json({error:"Invalid JSON"},400,cors);}
  const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {data:senderMember}=await admin.from("climb_beta_members").select("user_id").eq("user_id",user.id).maybeSingle();
+ const {data:senderLegal}=await admin.rpc("has_current_legal_acceptance",{target_user:user.id});
+ if(!senderMember||!senderLegal)return json({error:"Active beta membership and current legal acceptance required"},403,cors);
  let recipient:string|null=null,notice:{id:string;title:string;body:string;target_path:string}|null=null,tag="vh-climbing";
  if(body.message_id&&/^[0-9a-f-]{36}$/i.test(body.message_id)){
   const {data:message,error:messageError}=await admin.from("climb_chat_messages").select("id,thread_id,sender_id").eq("id",body.message_id).maybeSingle();
@@ -32,7 +35,7 @@ Deno.serve(async(req)=>{
   const {data:thread,error:threadError}=await admin.from("climb_chat_threads").select("user_a,user_b").eq("id",message.thread_id).single();
   if(threadError||!thread||![thread.user_a,thread.user_b].includes(user.id))return json({error:"Conversation access denied"},403,cors);
   recipient=thread.user_a===user.id?thread.user_b:thread.user_a;tag="vh-chat-"+message.thread_id;
-  const {data}=await admin.from("climb_notifications").select("id,title,body,target_path").eq("user_id",recipient).eq("entity_id",message.id).maybeSingle();notice=data;
+  const {data}=await admin.from("climb_notifications").select("id,title,body,target_path,push_sent_at").eq("user_id",recipient).eq("entity_id",message.id).maybeSingle();notice=data;
  }else if(body.meetup_id&&/^[0-9a-f-]{36}$/i.test(body.meetup_id)){
   const {data:attendance}=await admin.from("climb_meetup_attendees").select("meetup_id,user_id").eq("meetup_id",body.meetup_id).eq("user_id",user.id).maybeSingle();
   if(!attendance)return json({error:"You are not a participant in this meetup"},403,cors);
@@ -42,6 +45,7 @@ Deno.serve(async(req)=>{
   const {data}=await admin.from("climb_notifications").select("id,title,body,target_path").eq("user_id",recipient).eq("actor_id",user.id).eq("entity_id",meetup.id).eq("notification_type","meetup_join").maybeSingle();notice=data;
  }else return json({error:"Provide a valid message_id or meetup_id"},400,cors);
  if(!recipient||!notice)return json({sent:0,reason:"No recipient notification"},200,cors);
+ if(notice.push_sent_at)return json({sent:0,reason:"Push already delivered for this notification"},200,cors);
  const {data:activeMember}=await admin.from("climb_beta_members").select("user_id").eq("user_id",recipient).maybeSingle();
  if(!activeMember)return json({sent:0,reason:"Recipient is no longer a beta member"},200,cors);
  const {data:legal,error:legalError}=await admin.rpc("has_current_legal_acceptance",{target_user:recipient});
@@ -61,5 +65,6 @@ Deno.serve(async(req)=>{
    if(status===404||status===410){await admin.from("climb_push_subscriptions").delete().eq("id",sub.id);expired++;}
   }
  }
+ if(sent>0)await admin.from("climb_notifications").update({push_sent_at:new Date().toISOString()}).eq("id",notice.id).is("push_sent_at",null);
  return json({sent,expired},200,cors);
 });
