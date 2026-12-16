@@ -33,7 +33,7 @@ test('Private one-to-one chat and notifications are RLS protected',()=>{
  for(const table of ['climb_chat_threads','climb_chat_messages','climb_notifications','climb_push_subscriptions']){
   assert.ok(socialSql.includes('alter table public.'+table+' enable row level security'),table+' has RLS enabled');
  }
- assert.match(socialSql,/open_climbing_chat/);
+ assert.match(socialSql,/open_climbing_chat/);assert.match(socialSql,/profile_visible\)/);
  assert.match(socialSql,/participants read chat messages/);
  assert.match(socialSql,/sender_id=\(select auth\.uid\(\)\)/);
  assert.match(socialSql,/on_climb_chat_message/);
