@@ -2,7 +2,7 @@ import { supabase } from '../my-progress/client.js';
 
 const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const userText = (value = '') => '<span data-no-translate>' + esc(value) + '</span>';
-const gpsFields = (row = {}) => '<div class="field wide gps-form-fields"><div class="form-grid"><label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label><label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label></div><button class="btn small ghost" type="button" data-use-current-location>◎ Utiliser ma position</button></div>');
+const gpsFields = (row = {}) => '<div class="field wide gps-form-fields"><div class="form-grid"><label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label><label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label></div><button class="btn small ghost" type="button" data-use-current-location>◎ Utiliser ma position</button></div>';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
 const conditionLabels = { good:'En bon état', needs_attention:'À contrôler', damaged:'Dégradée', closed:'Fermée', unknown:'Non renseigné' };
 const outcomeLabels = { sent:'Enchaînée', attempted:'Tentée', project:'Projet', repeated:'Répétée' };
@@ -70,7 +70,7 @@ function openAreaForm(item = null) {
     '<label class="field">Région<input class="input" name="region" maxlength="120" value="' + esc(row.region || '') + '" placeholder="Vaud, Valais…"></label>' +
     '<label class="field">Pays<input class="input" name="country" maxlength="80" value="' + esc(row.country || 'Suisse') + '"></label>' +
     '<label class="field wide">Description / accès<textarea class="textarea" name="description" maxlength="2000">' + esc(row.description || '') + '</textarea></label>' +
-    'gpsFields(row) +
+    gpsFields(row) +
     visibilitySelect(row.visibility || 'private', true) +
     '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer la zone</button></div></form>';
   modal(item ? 'Modifier la zone' : 'Créer une zone', body, async fd => {
