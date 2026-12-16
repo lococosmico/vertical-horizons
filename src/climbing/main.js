@@ -5,7 +5,7 @@ const esc=(v='')=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const fmtDate=v=>v?new Intl.DateTimeFormat('es-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(v)):'—';
 const dateInput=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Zurich'});
 const qs=new URLSearchParams(location.search);
-let user=null,isAdmin=false,demo=false,offlineMode=false,view='home',activeThread=null,sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null,chatThreads=[],chatMessages=[],notifications=[],guideAreas=[],guideRoutes=[],guideSearchResults=[],pushSettings=null,realtimeChannel=null,offlinePacks=[];
+let user=null,isAdmin=false,demo=false,offlineMode=false,view='home',activeThread=null,sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null,chatThreads=[],chatMessages=[],notifications=[],guideAreas=[],guideRoutes=[],guideSearchResults=[],pushSettings=null,realtimeChannel=null,offlinePacks=[],activeOfflinePackId=null;
 const labels={home:['⌂','Inicio'],sessions:['↗','Salidas'],map:['◎','Mapa'],guide:['▤','Guía'],meetups:['＋','Quedadas'],chat:['✉','Chat'],notifications:['◌','Avisos'],profile:['◉','Perfil']};
 const disciplineLabel={sport:'Deportiva',boulder:'Bloque',trad:'Tradicional',multipitch:'Vía larga',indoor:'Sala',other:'Otra'};
 const conditionLabel={sun:'Sol',shade:'Sombra',mixed:'Sol y sombra',cloudy:'Nublado',unknown:'Sin dato'};
@@ -23,7 +23,7 @@ function inviteGate(message='Esta comunidad está en beta privada. Necesitas una
 function readOfflineCache(){try{return JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null');}catch{return null;}}
 function renderOfflineFromCache(userId){
  user={id:userId,email:null,user_metadata:{}};const cached=readOfflineCache();if(!cached)return false;
- offlineMode=true;isAdmin=false;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];offlinePacks=cached.offlinePacks||[];pushSettings=null;profilesById={};
+ offlineMode=true;isAdmin=false;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];offlinePacks=cached.offlinePacks||[];activeOfflinePackId=offlinePacks[0]?.id||null;pushSettings=null;profilesById={};
  view=labels[qs.get('view')]?qs.get('view'):'map';renderView();return true;
 }
 function showError(error){console.error(error);const msg=error?.message||'No se ha podido cargar la información.';root.insertAdjacentHTML('afterbegin',`<div class="message error" role="alert">${esc(msg)}</div>`);}
@@ -96,7 +96,8 @@ async function mountWorldMap(){
  const node=root.querySelector('#world-map');if(!node)return;if(worldMap){worldMap.remove();worldMap=null;}
  const valid=locations.filter(l=>validCoord(l.latitude,l.longitude)),savedPack=offlinePacks.find(p=>validCoord(p.center_latitude,p.center_longitude)),center=offlineMode&&savedPack?[Number(savedPack.center_latitude),Number(savedPack.center_longitude)]:valid.length?[Number(valid[0].latitude),Number(valid[0].longitude)]:savedPack?[Number(savedPack.center_latitude),Number(savedPack.center_longitude)]:[46.45,7.1],startZoom=offlineMode&&savedPack?Number(savedPack.center_zoom):valid.length?10:savedPack?Number(savedPack.center_zoom):7,mapMinZoom=offlineMode&&savedPack?Number(savedPack.min_zoom):7,mapMaxZoom=offlineMode&&savedPack?Number(savedPack.max_zoom):16;
  worldMap=L.map(node,{minZoom:mapMinZoom,maxZoom:mapMaxZoom,maxBounds:[[-85.05112878,-180],[85.05112878,180]],maxBoundsViscosity:1}).setView(center,startZoom);
- L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(worldMap);
+ const selectedPack=offlinePacks.find(p=>p.id===activeOfflinePackId)||(offlineMode?offlinePacks[0]:null),mapStyleUrl='https://tiles.openfreemap.org/styles/liberty'+(selectedPack?'?vhpack='+encodeURIComponent(selectedPack.id):'');
+ L.maplibreGL({style:mapStyleUrl,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(worldMap);
  const bounds=[];for(const l of valid){const session=sessions.find(x=>x.id===l.session_id),pt=[Number(l.latitude),Number(l.longitude)];bounds.push(pt);const rs=routes.filter(r=>r.session_id===l.session_id).map(r=>esc(r.route_name)+' ('+esc(r.grade||'—')+')').join(', ');L.marker(pt).addTo(worldMap).bindPopup(`<strong>${esc(l.label)}</strong><br>${esc(session?.area||'Zona')}<br>Vías: ${rs||'Sin vías registradas'}<br><a href="${mapsLink(l.latitude,l.longitude)}" target="_blank" rel="noopener">Navegar con Google Maps</a>`);}
  if(bounds.length>1)worldMap.fitBounds(bounds,{padding:[25,25]});setTimeout(()=>worldMap?.invalidateSize(),150);
 }
@@ -325,7 +326,7 @@ async function downloadOfflineMap(e){
   delete offlineStyle.sources.openmaptiles.url;
   delete offlineStyle.sources.ne2_shaded;
   offlineStyle.layers=(offlineStyle.layers||[]).filter(layer=>layer.source!=='ne2_shaded');
-  await cache.put(styleUrl,new Response(JSON.stringify(offlineStyle),{headers:{'Content-Type':'application/json','Cache-Control':'public,max-age=31536000','X-VH-Cached-At':String(Date.now())}}));
+  await cache.put(styleUrl+'?vhpack='+encodeURIComponent(packId),new Response(JSON.stringify(offlineStyle),{headers:{'Content-Type':'application/json','Cache-Control':'public,max-age=31536000','X-VH-Cached-At':String(Date.now())}}));
   const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error('Tu sesión ha caducado. Vuelve a iniciar sesión.');
   let cursor=0,completed=0,totalBytes=0,failure=null;
   const worker=async()=>{
@@ -347,7 +348,7 @@ async function downloadOfflineMap(e){
   await Promise.all(Array.from({length:4},()=>worker()));
   if(failure)throw failure;
   const status=await rpc('finish_climbing_offline_map_pack',{p_pack_id:packId});finished=true;
-  await loadData();renderView();
+  await loadData();activeOfflinePackId=packId;renderView();
   notify(status==='complete'?'Mapa guardado para uso sin conexión.':'Mapa guardado parcialmente ('+completed+'/'+tiles.length+' teselas).');
  }catch(error){
   if(packId&&!finished){try{await rpc('finish_climbing_offline_map_pack',{p_pack_id:packId});}catch{}}
@@ -361,12 +362,12 @@ async function downloadOfflineMap(e){
 async function deleteOfflineMapPack(id){
  try{
   const {error}=await supabase.from('climb_offline_map_packs').delete().eq('id',id);if(error)throw error;
-  await caches.delete('vh-ofm-pack-'+id);await loadData();renderView();notify('Mapa offline eliminado de este dispositivo.');
+  await caches.delete('vh-ofm-pack-'+id);if(activeOfflinePackId===id)activeOfflinePackId=null;await loadData();renderView();notify('Mapa offline eliminado de este dispositivo.');
  }catch(error){notify(error.message||'No se pudo eliminar el mapa.',true);}
 }
 function bindOfflineMaps(){
  root.querySelector('#offline-map-form')?.addEventListener('submit',downloadOfflineMap);
- root.querySelectorAll('[data-open-offline-pack]').forEach(b=>b.addEventListener('click',()=>{const pack=offlinePacks.find(p=>p.id===b.dataset.openOfflinePack);if(pack&&worldMap)worldMap.setMinZoom(Number(pack.min_zoom));worldMap.setMaxZoom(Number(pack.max_zoom));worldMap.setView([Number(pack.center_latitude),Number(pack.center_longitude)],Number(pack.center_zoom));}));
+ root.querySelectorAll('[data-open-offline-pack]').forEach(b=>b.addEventListener('click',()=>{const pack=offlinePacks.find(p=>p.id===b.dataset.openOfflinePack);if(pack){activeOfflinePackId=pack.id;worldMap?.remove();worldMap=null;renderView();}}));
  root.querySelectorAll('[data-delete-offline-pack]').forEach(b=>b.addEventListener('click',()=>deleteOfflineMapPack(b.dataset.deleteOfflinePack)));
 }
 
