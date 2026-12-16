@@ -82,7 +82,7 @@ function openSectorForm(area, item = null) {
       description:fd.get('description').trim() || null, ...coords, visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
     if (!payload.sector_name) throw new Error('Le nom du secteur est obligatoire.');
     if (item) { const { error } = await supabase.from('climb_community_sectors').update(payload).eq('id',item.id); if (error) throw error; }
-    else { const { error } = await supabase.from('climb_community_sectors').insert({ ...payload, created_by:window.__VH_CLIMB_USER_ID }); if (error) throw error; }
+    else { const { error } = await supabase.from('climb_community_sectors').insert({ ...payload, created_by:activeUserId }); if (error) throw error; }
   });
 }
 function openRouteForm(sector, area, item = null) {
@@ -108,7 +108,7 @@ function openRouteForm(sector, area, item = null) {
       visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
     if (!payload.route_name) throw new Error('Le nom de la voie est obligatoire.');
     if (item) { const { error } = await supabase.from('climb_community_routes').update(payload).eq('id',item.id); if (error) throw error; }
-    else { const { error } = await supabase.from('climb_community_routes').insert({ ...payload, created_by:window.__VH_CLIMB_USER_ID }); if (error) throw error; }
+    else { const { error } = await supabase.from('climb_community_routes').insert({ ...payload, created_by:activeUserId }); if (error) throw error; }
   });
 }
 function openLogForm(route, item = null) {
@@ -128,7 +128,7 @@ function openLogForm(route, item = null) {
     else payload.community_route_id = route.id;
     if (!Number.isInteger(payload.attempts) || payload.attempts < 1 || payload.attempts > 999) throw new Error('Vérifiez le nombre d’essais.');
     if (item) { const { error } = await supabase.from('climb_community_route_logs').update(payload).eq('id',item.id); if (error) throw error; }
-    else { const { error } = await supabase.from('climb_community_route_logs').insert({ ...payload, user_id:window.__VH_CLIMB_USER_ID }); if (error) throw error; }
+    else { const { error } = await supabase.from('climb_community_route_logs').insert({ ...payload, user_id:activeUserId }); if (error) throw error; }
   });
 }
 function authorName(id, userId) {
@@ -156,21 +156,21 @@ function render() {
   const node = document.querySelector('#community-guide-list');
   if (!node) return;
   const areaCards = current.areas.map(area => {
-    const own = area.created_by === window.__VH_CLIMB_USER_ID;
+    const own = area.created_by === activeUserId;
     const sectors = current.sectors.filter(s => s.area_id === area.id);
     return '<article class="panel community-area"><div class="row"><div><span class="pill ' + (area.visibility === 'community' ? 'lime' : '') + '">' + (area.visibility === 'community' ? 'Communauté beta' : 'Privée') + '</span><h3>' + esc(area.area_name) + '</h3><p class="meta">' + esc([area.region,area.country].filter(Boolean).join(' · ')) + (area.description ? ' · ' + esc(area.description) : '') + '</p></div><span class="meta">' + sectors.length + ' secteur(s)</span></div><div class="card-actions">' +
       (own ? '<button class="btn small ghost" data-edit-community-area="' + area.id + '">Modifier la zone</button>' : '') +
       '<button class="btn small lime" data-add-community-sector="' + area.id + '">＋ Ajouter un secteur</button>' +
       (area.latitude != null && area.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(area.latitude+','+area.longitude) + '" target="_blank" rel="noopener">Ouvrir la carte</a>' : '') + '</div>' +
       sectors.map(sector => {
-        const sectorOwn = sector.created_by === window.__VH_CLIMB_USER_ID;
+        const sectorOwn = sector.created_by === activeUserId;
         const sectorRoutes = current.routes.filter(r => r.sector_id === sector.id);
         return '<section class="community-sector"><div class="row"><div><span class="pill">' + (sector.visibility === 'community' ? 'Communauté beta' : 'Privé') + '</span><h4>' + esc(sector.sector_name) + '</h4><p class="meta">' + esc(sector.description || '') + '</p></div><span class="meta">' + sectorRoutes.length + ' voie(s)</span></div><div class="card-actions">' +
           (sectorOwn ? '<button class="btn small ghost" data-edit-community-sector="' + sector.id + '">Modifier</button>' : '') +
           '<button class="btn small lime" data-add-community-route="' + sector.id + '">＋ Ajouter une voie</button>' +
           (sector.latitude != null && sector.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(sector.latitude+','+sector.longitude) + '" target="_blank" rel="noopener">GPS</a>' : '') + '</div>' +
           sectorRoutes.map(route => {
-            const routeOwn = route.created_by === window.__VH_CLIMB_USER_ID;
+            const routeOwn = route.created_by === activeUserId;
             const logs = current.logs.filter(log => log.community_route_id === route.id);
             return '<div class="community-route"><div class="row"><div><strong>' + esc(route.route_name) + '</strong><span class="meta"> · ' + esc(route.grade || '—') + ' · ' + esc(route.discipline || '') + '</span><p class="meta">' +
               [route.length_m ? route.length_m + ' m' : '', route.bolts_count != null ? route.bolts_count + ' points' : '', route.anchor_type || '', conditionLabels[route.route_condition] || ''].filter(Boolean).map(esc).join(' · ') +
@@ -178,12 +178,12 @@ function render() {
               (routeOwn ? '<button class="btn small ghost" data-edit-community-route="' + route.id + '">Modifier</button>' : '') +
               '<button class="btn small lime" data-add-community-log="' + route.id + '">＋ Carnet / ascension</button>' +
               (route.latitude != null && route.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(route.latitude+','+route.longitude) + '" target="_blank" rel="noopener">GPS</a>' : '') + '</div>' +
-              (logs.length ? '<div class="community-logs"><strong>Progression partagée et carnet personnel</strong>' + logs.slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on)).slice(0,8).map(log => '<div class="community-log"><span>' + esc(fmtDay(log.climbed_on)) + ' · ' + esc(authorName(log.user_id,window.__VH_CLIMB_USER_ID)) + '</span><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b><small>' + esc(styleLabels[log.style] || log.style || '') + ' · ' + esc(log.attempts || 1) + ' essais' + (log.notes ? ' · ' + esc(log.notes) : '') + '</small>' +
-                (log.user_id === window.__VH_CLIMB_USER_ID ? '<span class="card-actions"><button class="btn small ghost" data-edit-community-log="' + log.id + '">Modifier</button><button class="btn small ghost" data-delete-community-log="' + log.id + '">Supprimer</button></span>' : '') + '</div>').join('') + '</div>' : '<p class="meta">Aucune ascension enregistrée.</p>') + '</div>';
+              (logs.length ? '<div class="community-logs"><strong>Progression partagée et carnet personnel</strong>' + logs.slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on)).slice(0,8).map(log => '<div class="community-log"><span>' + esc(fmtDay(log.climbed_on)) + ' · ' + esc(authorName(log.user_id,activeUserId)) + '</span><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b><small>' + esc(styleLabels[log.style] || log.style || '') + ' · ' + esc(log.attempts || 1) + ' essais' + (log.notes ? ' · ' + esc(log.notes) : '') + '</small>' +
+                (log.user_id === activeUserId ? '<span class="card-actions"><button class="btn small ghost" data-edit-community-log="' + log.id + '">Modifier</button><button class="btn small ghost" data-delete-community-log="' + log.id + '">Supprimer</button></span>' : '') + '</div>').join('') + '</div>' : '<p class="meta">Aucune ascension enregistrée.</p>') + '</div>';
           }).join('') + (sectorRoutes.length ? '' : '<p class="empty">Pas encore de voies. Ajoutez la première fiche.</p>') + '</section>';
       }).join('') + (sectors.length ? '' : '<p class="empty">Pas encore de secteurs dans cette zone.</p>') + '</article>';
   }).join('');
-  const ownLogs = current.logs.filter(log => log.user_id === window.__VH_CLIMB_USER_ID).slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on));
+  const ownLogs = current.logs.filter(log => log.user_id === activeUserId).slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on));
   node.innerHTML = areaCards + (areaCards ? '' : '<div class="empty">Aucune zone renseignée. Créez votre première zone, ajoutez un secteur, puis enregistre vos voies.</div>');
   const carnet = document.querySelector('#community-route-carnet');
   if (carnet) carnet.innerHTML = ownLogs.slice(0,12).map(log => {
