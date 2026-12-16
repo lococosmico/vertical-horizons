@@ -1,11 +1,11 @@
 const CACHE='vh-climbing-shell-v3';
 const TILE_CACHE='vh-ofm-viewed-assets-v1';
 const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg',
-'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
-'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
-'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css',
-'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js',
-'https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js'];
+'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+'https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js',
+'https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css',
+'https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.mjs',
+'https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs'];
 const DAY=86400000;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(async cache=>{
  const local=SHELL.filter(path=>new URL(path,self.registration.scope).origin===self.location.origin);
