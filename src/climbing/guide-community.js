@@ -8,6 +8,7 @@ const styleLabels = { onsight:'À vue', flash:'Flash', redpoint:'Après travail'
 let current = { areas:[], sectors:[], routes:[], logs:[], profiles:[] };
 let activeUserId = null;
 let mountedMap = null;
+let activeUserId = null;
 let mapContainer = null;
 
 function flash(message, error = false) {
@@ -116,8 +117,8 @@ function openLogForm(route, item = null) {
     '<label class="field">Date<input class="input" type="date" name="climbed_on" required value="' + esc(row.climbed_on || today()) + '"></label>' +
     '<label class="field">Résultat<select class="select" name="outcome">' + [['attempted','Tentée'],['project','Projet'],['sent','Enchaînée'],['repeated','Répétée']].map(x => '<option value="' + x[0] + '" ' + ((row.outcome || 'attempted') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
     '<label class="field">Style<select class="select" name="style">' + [['lead','De premier'],['top_rope','En moulinette'],['onsight','À vue'],['flash','Flash'],['redpoint','Après travail'],['other','Autre']].map(x => '<option value="' + x[0] + '" ' + ((row.style || 'lead') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
-    '<label class="field">Intentos<input class="input" type="number" name="attempts" min="1" max="999" value="' + esc(row.attempts ?? 1) + '"></label>' +
-    '<label class="field wide">Notas<textarea class="textarea" name="notes" maxlength="1200">' + esc(row.notes || '') + '</textarea></label>' +
+    '<label class="field">Essais<input class="input" type="number" name="attempts" min="1" max="999" value="' + esc(row.attempts ?? 1) + '"></label>' +
+    '<label class="field wide">Notes<textarea class="textarea" name="notes" maxlength="1200">' + esc(row.notes || '') + '</textarea></label>' +
     visibilitySelect(row.visibility || 'private', allowShare) +
     '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer dans mon carnet</button></div></form>';
   modal(item ? 'Modifier ma sortie' : 'Ajouter à mon carnet', body, async fd => {
@@ -213,8 +214,9 @@ async function refreshGuide() {
   current = { areas:queries[0].data||[], sectors:queries[1].data||[], routes:queries[2].data||[], logs:queries[3].data||[], profiles:queries[4].data||[] };
   render();
 }
-function bindCommunityGuide(root) {
-  window.__VH_CLIMB_USER_ID = window.__VH_CLIMB_USER_ID || null;
+function bindCommunityGuide(root, userId) {
+  activeUserId = userId;
+  if (!activeUserId) return;
   if (root.dataset.communityGuideBound) return;
   root.dataset.communityGuideBound = '1';
   root.addEventListener('click', event => {
