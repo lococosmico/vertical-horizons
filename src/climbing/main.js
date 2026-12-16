@@ -245,7 +245,7 @@ function guideRouteCard(r){
 }
 async function searchOpenBeta(query){
  const node=root.querySelector('#guide-search-results');if(!node)return;node.innerHTML='<div class="empty">Buscando en OpenBeta…</div>';
- const gql=`query SearchAreas($term:String!){areas(filter:{area_name:{match:$term}},limit:20,offset:0){uuid area_name pathTokens metadata{lat lng} climbs{uuid name fa length boltsCount grades{yds french} type{sport trad bouldering alpine tr} safety metadata{lat lng} content{description} pathTokens}}}`;
+ const gql=`query SearchAreas($term:String!){areas(filter:{leaf_status:{isLeaf:true},area_name:{match:$term}},limit:20,offset:0){uuid area_name pathTokens metadata{lat lng} climbs{uuid name fa length boltsCount grades{yds french} type{sport trad bouldering alpine tr} safety metadata{lat lng} content{description} pathTokens}}}`;
  try{
   const response=await fetch('https://api.openbeta.io',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:gql,variables:{term:query}})});
   if(!response.ok)throw new Error('OpenBeta respondió '+response.status);
@@ -258,7 +258,7 @@ async function importGuideArea(uuid){
  const area=guideSearchResults.find(a=>a.uuid===uuid);if(!area)return;
  try{
   const {data:stored,error}=await supabase.from('climb_guide_areas').upsert({source:'OpenBeta',external_id:area.uuid,name:area.area_name,path_tokens:area.pathTokens||[],latitude:area.metadata?.lat??null,longitude:area.metadata?.lng??null,source_url:'https://openbeta.io/',source_license:'CC0',imported_at:new Date().toISOString()},{onConflict:'source,external_id'}).select().single();if(error)throw error;
-  const rows=(area.climbs||[]).map(c=>({area_id:stored.id,source:'OpenBeta',external_id:c.uuid,name:c.name,grade_french:c.grades?.french||null,grade_yds:c.grades?.yds||null,discipline:guideDiscipline(c.type),length_m:c.length??null,bolts_count:c.boltsCount??null,first_ascent:c.fa||null,safety:c.safety||null,description:Array.isArray(c.content?.description)?c.content.description.join('\n').slice(0,4000):String(c.content?.description||'').slice(0,4000),latitude:c.metadata?.lat??null,longitude:c.metadata?.lng??null,source_url:'https://openbeta.io/',source_license:'CC0',imported_at:new Date().toISOString()}));
+  const rows=(area.climbs||[]).map(c=>({area_id:stored.id,source:'OpenBeta',external_id:c.uuid,name:c.name,grade_french:c.grades?.french||null,grade_yds:c.grades?.yds||null,discipline:guideDiscipline(c.type),length_m:Number(c.length)>0?c.length:null,bolts_count:c.boltsCount??null,first_ascent:c.fa||null,safety:c.safety||null,description:Array.isArray(c.content?.description)?c.content.description.join('\n').slice(0,4000):String(c.content?.description||'').slice(0,4000),latitude:c.metadata?.lat??area.metadata?.lat??null,longitude:c.metadata?.lng??area.metadata?.lng??null,source_url:'https://openbeta.io/',source_license:'CC0',imported_at:new Date().toISOString()}));
   for(let i=0;i<rows.length;i+=100){const {error:routeError}=await supabase.from('climb_guide_routes').upsert(rows.slice(i,i+100),{onConflict:'source,external_id'});if(routeError)throw routeError;}
   await loadData();renderView();notify('Sector importado: '+rows.length+' vías.');
  }catch(error){notify(error.message||'No se pudo importar el sector.',true);}
@@ -272,7 +272,9 @@ function bindGuide(){
 async function importOpenBetaFile(e){
  const file=e.target.files?.[0];if(!file)return;
  try{
+  if(file.size>15*1024*1024)throw new Error('El archivo supera el límite de 15 MB. Usa una exportación regional más pequeña.');
   const text=await file.text(),records=file.name.toLowerCase().endsWith('.jsonl')?text.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line)):(()=>{const v=JSON.parse(text);return Array.isArray(v)?v:(v.routes||v.climbs||[]);})();
+  if(records.length>5000)throw new Error('El archivo contiene más de 5.000 vías. Divide la importación por regiones.');
   const groups=new Map();
   for(const r of records){const sector=r.metadata?.parent_sector||r.location||'OpenBeta import';if(!groups.has(sector))groups.set(sector,[]);groups.get(sector).push(r);}
   let count=0;
