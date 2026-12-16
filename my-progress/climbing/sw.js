@@ -27,8 +27,14 @@ function cacheFresh(response,fallback=DAY){
 }
 async function ofmResponse(request){
  const url=new URL(request.url),isTile=url.pathname.includes('/planet/')&&url.pathname.endsWith('.pbf');
+ const pack=await findPackResponse(request);
+ if(isTile){
+  // Vector tiles are cached only inside a user-initiated offline pack, never as silent prefetch.
+  if(pack&&cacheFresh(pack,365*DAY))return pack;
+  try{return await fetch(request);}catch(error){return pack||Promise.reject(error);}
+ }
  const isStyleOrTileJson=url.pathname.startsWith('/styles/')||url.pathname==='/planet/latest';
- const pack=await findPackResponse(request),cache=await caches.open(TILE_CACHE),cached=await cache.match(request);
+ const cache=await caches.open(TILE_CACHE),cached=await cache.match(request);
  if(isStyleOrTileJson){
   try{
    const response=await fetch(request);
@@ -39,8 +45,8 @@ async function ofmResponse(request){
    return response;
   }catch(error){return pack||cached||Promise.reject(error);}
  }
- if(pack&&cacheFresh(pack,isTile?DAY:30*DAY))return pack;
- if(cached&&cacheFresh(cached,isTile?DAY:30*DAY))return cached;
+ if(pack&&cacheFresh(pack,30*DAY))return pack;
+ if(cached&&cacheFresh(cached,30*DAY))return cached;
  try{
   const response=await fetch(request);
   if(response.ok&&!/no-store/i.test(response.headers.get('Cache-Control')||'')){
