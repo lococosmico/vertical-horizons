@@ -6,6 +6,7 @@ const conditionLabels = { good:'En bon état', needs_attention:'À contrôler', 
 const outcomeLabels = { sent:'Enchaînée', attempted:'Tentée', project:'Projet', repeated:'Répétée' };
 const styleLabels = { onsight:'À vue', flash:'Flash', redpoint:'Après travail', lead:'De premier', top_rope:'En moulinette', other:'Autre' };
 let current = { areas:[], sectors:[], routes:[], logs:[], profiles:[] };
+let activeUserId = null;
 let mountedMap = null;
 let mapContainer = null;
 
@@ -37,7 +38,7 @@ function coordPayload(fd) {
   const lat = String(fd.get('latitude') || '').trim(), lng = String(fd.get('longitude') || '').trim();
   if (!lat && !lng) return { latitude:null, longitude:null };
   if (!lat || !lng || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng)) || Math.abs(Number(lat)) > 90 || Math.abs(Number(lng)) > 180) {
-    throw new Error('Saisissez une latitude et une longitude valides, ou laissez les deux campos vacíos.');
+    throw new Error('Saisissez une latitude et une longitude valides, ou laissez les deux champs vides.');
   }
   return { latitude:Number(lat), longitude:Number(lng) };
 }
@@ -63,7 +64,7 @@ function openAreaForm(item = null) {
       description:fd.get('description').trim() || null, ...coords, visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
     if (!payload.area_name) throw new Error('Le nom de la zone est obligatoire.');
     if (item) { const { error } = await supabase.from('climb_community_areas').update(payload).eq('id',item.id); if (error) throw error; }
-    else { const { error } = await supabase.from('climb_community_areas').insert({ ...payload, created_by:window.__VH_CLIMB_USER_ID }); if (error) throw error; }
+    else { const { error } = await supabase.from('climb_community_areas').insert({ ...payload, created_by:activeUserId }); if (error) throw error; }
   });
 }
 function openSectorForm(area, item = null) {
@@ -113,12 +114,12 @@ function openLogForm(route, item = null) {
   const row = item || {}, allowShare = route.visibility === 'community' || route.kind === 'openbeta';
   const body = '<form class="guide-form"><p class="meta">Voie : <strong>' + esc(route.name) + '</strong> · Enregistrement personnel. Les données restent privées par défaut.</p><div class="form-grid">' +
     '<label class="field">Date<input class="input" type="date" name="climbed_on" required value="' + esc(row.climbed_on || today()) + '"></label>' +
-    '<label class="field">Résultat<select class="select" name="outcome">' + [['attempted','Tentée'],['project','Projet'],['sent','Enchaînée'],['repeated','Repetida']].map(x => '<option value="' + x[0] + '" ' + ((row.outcome || 'attempted') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+    '<label class="field">Résultat<select class="select" name="outcome">' + [['attempted','Tentée'],['project','Projet'],['sent','Enchaînée'],['repeated','Répétée']].map(x => '<option value="' + x[0] + '" ' + ((row.outcome || 'attempted') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
     '<label class="field">Style<select class="select" name="style">' + [['lead','De premier'],['top_rope','En moulinette'],['onsight','À vue'],['flash','Flash'],['redpoint','Après travail'],['other','Autre']].map(x => '<option value="' + x[0] + '" ' + ((row.style || 'lead') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
     '<label class="field">Intentos<input class="input" type="number" name="attempts" min="1" max="999" value="' + esc(row.attempts ?? 1) + '"></label>' +
     '<label class="field wide">Notas<textarea class="textarea" name="notes" maxlength="1200">' + esc(row.notes || '') + '</textarea></label>' +
     visibilitySelect(row.visibility || 'private', allowShare) +
-    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn lime" type="submit">Guardar en mi carnet</button></div></form>';
+    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer dans mon carnet</button></div></form>';
   modal(item ? 'Modifier ma sortie' : 'Ajouter à mon carnet', body, async fd => {
     const payload = { climbed_on:fd.get('climbed_on'), outcome:fd.get('outcome'), style:fd.get('style'), attempts:Number(fd.get('attempts') || 1),
       notes:fd.get('notes').trim() || null, visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
@@ -139,9 +140,9 @@ function renderMap() {
   if (mountedMap) { mountedMap.remove(); mountedMap = null; }
   mapContainer = node;
   const points = [];
-  for (const a of current.areas) if (Number.isFinite(Number(a.latitude)) && Number.isFinite(Number(a.longitude))) points.push({lat:a.latitude,lng:a.longitude,label:a.area_name,kind:'Zone'});
-  for (const s of current.sectors) if (Number.isFinite(Number(s.latitude)) && Number.isFinite(Number(s.longitude))) points.push({lat:s.latitude,lng:s.longitude,label:s.sector_name,kind:'Secteur'});
-  for (const r of current.routes) if (Number.isFinite(Number(r.latitude)) && Number.isFinite(Number(r.longitude))) points.push({lat:r.latitude,lng:r.longitude,label:r.route_name,kind:'Voie'});
+  for (const a of current.areas) if (a.latitude != null && a.longitude != null && Number.isFinite(Number(a.latitude)) && Number.isFinite(Number(a.longitude))) points.push({lat:a.latitude,lng:a.longitude,label:a.area_name,kind:'Zone'});
+  for (const s of current.sectors) if (s.latitude != null && s.longitude != null && Number.isFinite(Number(s.latitude)) && Number.isFinite(Number(s.longitude))) points.push({lat:s.latitude,lng:s.longitude,label:s.sector_name,kind:'Secteur'});
+  for (const r of current.routes) if (r.latitude != null && r.longitude != null && Number.isFinite(Number(r.latitude)) && Number.isFinite(Number(r.longitude))) points.push({lat:r.latitude,lng:r.longitude,label:r.route_name,kind:'Voie'});
   const centre = points.length ? [Number(points[0].lat),Number(points[0].lng)] : [46.45,7.1];
   mountedMap = window.L.map(node).setView(centre, points.length ? 10 : 7);
   window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mountedMap);
