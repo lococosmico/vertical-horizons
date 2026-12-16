@@ -275,7 +275,7 @@ function renderDemo(){
 }
 async function start(){
  try{
-  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;user=session?.user||null;
+  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;user=session?.user||null;if(labels[qs.get('view')])view=qs.get('view');
   if(!navigator.onLine){renderOfflineHome();return;}
   if(!user){inviteGate();return;}
   const member=await rpc('is_climbing_beta_member');
