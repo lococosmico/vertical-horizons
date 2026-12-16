@@ -142,7 +142,7 @@ async function createInvite(e){e.preventDefault();const fd=new FormData(e.curren
 function threadOtherId(thread){return thread.user_a===user.id?thread.user_b:thread.user_a;}
 function chatThreadCard(thread){
  const other=threadOtherId(thread),person=profilesById[other],last=chatMessages.filter(m=>m.thread_id===thread.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
- const unread=notifications.some(n=>n.notification_type==='chat_message'&&n.entity_id&&n.read_at===null&&n.actor_id===other);
+ const unread=notifications.some(n=>n.notification_type==='chat_message'&&n.target_path==='index.html?chat='+thread.id&&!n.read_at);
  return `<button class="chat-thread" data-open-chat="${thread.id}"><span class="avatar">${esc((person?.display_name||'V').slice(0,1).toUpperCase())}</span><span class="chat-thread-copy"><strong>${esc(person?.display_name||'Miembro de la beta')}</strong><small>${esc(last?.body||'Inicia la conversación')}</small></span><span class="chat-thread-meta">${unread?'<i class="unread-dot"></i>':''}<small>${fmtDate(thread.last_message_at)}</small></span></button>`;
 }
 function chatView(){
@@ -173,7 +173,7 @@ async function sendChatMessage(e){
  }catch(error){notify(error.message||'No se pudo enviar el mensaje.',true);btn.disabled=false;}
 }
 function bindChat(){
- root.querySelectorAll('[data-open-chat]').forEach(b=>b.addEventListener('click',()=>{activeThread=b.dataset.openChat;view='chat';renderView();}));
+ root.querySelectorAll('[data-open-chat]').forEach(b=>b.addEventListener('click',async()=>{activeThread=b.dataset.openChat;await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).eq('target_path','index.html?chat='+activeThread).is('read_at',null);await loadData();view='chat';renderView();}));
  root.querySelectorAll('[data-start-chat]').forEach(b=>b.addEventListener('click',()=>startChat(b.dataset.startChat)));
  root.querySelector('#back-to-chats')?.addEventListener('click',()=>{activeThread=null;renderView();});
  root.querySelector('#chat-send-form')?.addEventListener('submit',sendChatMessage);
