@@ -13,15 +13,17 @@
    - `VAPID_PUBLIC_KEY`
    - `VAPID_PRIVATE_KEY`
    - `VAPID_SUBJECT` (mailto address)
-4. The Edge Function `send-climbing-push` is deployed with JWT validation. It checks that a chat message belongs to the sender or that a meetup join was performed by the caller, then sends only to the intended recipient's registered devices. It removes expired subscriptions.
+4. The Edge Functions `send-climbing-push` and `climbing-map-tile` are deployed with JWT validation. It checks that a chat message belongs to the sender or that a meetup join was performed by the caller, then sends only to the intended recipient's registered devices. It removes expired subscriptions.
 5. Each user must activate notifications on each device/browser and grant browser permission.
 
 The private VAPID key must never be entered in the app, committed to Git, or shared in chat. Push delivery cannot work until the three secrets above are configured. In-app notifications work without them.
 
 ## Offline maps
-The service worker caches only OpenStreetMap tiles that the user actually views while online. It honours `Cache-Control` / `ETag` / `Last-Modified`, uses a seven-day fallback where headers are unavailable, and can return a previously viewed tile if the device is offline. There is deliberately no bulk tile prefetch or region-download feature: `tile.openstreetmap.org` prohibits offline prefetch and bulk downloads. The app shell, last loaded climbing sessions/routes/GPS pins and imported guide text, plus the already-viewed map area, are available offline on that device. Chat messages, notification content and push subscriptions are not copied into the offline cache. Signing out clears the user's local climbing cache. Map areas never viewed online cannot be displayed offline.
+The map uses MapLibre GL JS with the OpenFreeMap Liberty vector style. A user can explicitly save the visible area for offline use. Each package is limited to 3,000 vector tiles or 50 MB, with at most four simultaneous requests. The Supabase Edge Function `climbing-map-tile` makes upstream requests with an app-identifying User-Agent; database RPCs enforce the tile count, byte cap and four-request concurrency limit as well as pack ownership. Larger areas must be split into separate downloads started by the user.
 
-For a future explicit "download region" feature, use a self-hosted or licensed tile provider that expressly permits offline packages; do not use the public OSM tile endpoint for that.
+Map packages are stored in the browser Cache API on that device, not in cloud storage. Deleting a package removes its local cache and its small server-side accounting row. Browser storage cleanup or signing out can remove the local data. The app shell, last loaded climbing sessions/routes/GPS pins and imported guide text are also cached locally. Chat messages, notification content and push subscriptions are not copied into the offline cache.
+
+The OpenFreeMap Terms of Service expressly allow user-initiated offline downloads subject to these limits: https://openfreemap.org/tos/. Attribution is shown for OpenFreeMap, OpenMapTiles and OpenStreetMap.
 
 ## Public climbing guide
 - OpenBeta GraphQL API: `https://api.openbeta.io`.
