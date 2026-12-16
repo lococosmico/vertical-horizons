@@ -318,7 +318,6 @@ async function downloadOfflineMap(e){
   if(!tileJsonResponse.ok)throw new Error('No se pudo consultar el catálogo de teselas.');
   const tileJson=await tileJsonResponse.json(),template=tileJson.tiles?.[0];
   if(!template||!template.startsWith('https://tiles.openfreemap.org/planet/'))throw new Error('OpenFreeMap devolvió una plantilla de teselas no reconocida.');
-  const versionMatch=template.match(/\/planet\/([^/]+)\/\{z\}\/\{x\}\/\{y\}\.pbf/),version=versionMatch?.[1]||'latest';
   const mapCenter=worldMap.getCenter();packId=await rpc('create_climbing_offline_map_pack',{p_area_label:label,p_center_latitude:mapCenter.lat,p_center_longitude:mapCenter.lng,p_center_zoom:Math.min(14,Math.max(minZoom,Math.min(maxZoom,zoom))),p_min_zoom:minZoom,p_max_zoom:maxZoom,p_tile_count:tiles.length});
   cache=await caches.open('vh-ofm-pack-'+packId);
   const offlineStyle=JSON.parse(JSON.stringify(style));
@@ -333,11 +332,11 @@ async function downloadOfflineMap(e){
    while(!failure){
     const index=cursor++;if(index>=tiles.length)return;const tile=tiles[index];
     try{
-     const {data,error}=await supabase.functions.invoke('climbing-map-tile',{body:{pack_id:packId,z:tile.z,x:tile.x,y:tile.y,version},responseType:'arrayBuffer'});
+     const tileUrl=template.replace('{z}',String(tile.z)).replace('{x}',String(tile.x)).replace('{y}',String(tile.y));
+     const {data,error}=await supabase.functions.invoke('climbing-map-tile',{body:{pack_id:packId,z:tile.z,x:tile.x,y:tile.y,tile_url:tileUrl},responseType:'arrayBuffer'});
      if(error)throw error;
      const bytes=data instanceof ArrayBuffer?data:await data.arrayBuffer();
      if(totalBytes+bytes.byteLength>50*1024*1024)throw new Error('El paquete ha alcanzado el límite de 50 MB.');
-     const tileUrl=template.replace('{z}',String(tile.z)).replace('{x}',String(tile.x)).replace('{y}',String(tile.y));
      await cache.put(tileUrl,new Response(bytes,{headers:{'Content-Type':'application/x-protobuf','Cache-Control':'public,max-age=31536000','X-VH-Cached-At':String(Date.now())}}));
      totalBytes+=bytes.byteLength;completed++;
      if(progress)progress.textContent='Descargando mapa: '+completed+'/'+tiles.length+' teselas · '+(totalBytes/1048576).toFixed(1)+' MB · 4 conexiones como máximo.';
