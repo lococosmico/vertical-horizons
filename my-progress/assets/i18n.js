@@ -96,7 +96,7 @@ const rows=[
 ["Lieu à préciser","Location to be specified","Lugar por especificar"],
 ["Nom non renseigné","Name not provided","Nombre no indicado"],
 ["FICHE DE SUIVI","COACHING RECORD","FICHA DE SEGUIMIENTO"],
-["REGARD DE L’INSTRUCTEUR","COACH’S OBSERVATIONS","OBSERVACIONES DEL INSTRUCTOR"]
+["REGARD DE L’INSTRUCTEUR","COACH’S OBSERVATIONS","OBSERVACIONES DEL INSTRUCTOR"],
 ['Accueil','Home','Inicio'],
 ['Sorties','Sessions','Salidas'],
 ['Carte','Map','Mapa'],
@@ -219,7 +219,7 @@ const rows=[
 ['Vous','You','Tú'],
 ['Membre beta','Beta member','Miembro de la beta'],
 ['CARNET PERSONNEL & COMMUNAUTAIRE','PERSONAL & COMMUNITY LOGBOOK','CARNET PERSONAL Y COMUNITARIO'],
-['CATALOGUE OUVERT','OPEN CATALOGUE','CATÁLOGO ABIERTO']
+['CATALOGUE OUVERT','OPEN CATALOGUE','CATÁLOGO ABIERTO'],
 ['Accès sur invitation','Invitation only','Acceso por invitación'],
 ['La montagne se savoure encore mieux en bonne compagnie.','The mountains are better enjoyed with good company.','La montaña se disfruta mejor en buena compañía.'],
 ['Se connecter','Sign in','Iniciar sesión'],['Créer un compte','Create account','Crear cuenta'],
