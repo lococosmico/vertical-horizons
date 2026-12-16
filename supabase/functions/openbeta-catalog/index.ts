@@ -16,6 +16,13 @@ const searchQuery = `query SearchAreas($search: String!, $limit: Int!) {
     pathTokens
     totalClimbs
     metadata { lat lng leaf isBoulder }
+    children {
+      uuid
+      area_name
+      pathTokens
+      totalClimbs
+      metadata { lat lng leaf isBoulder }
+    }
   }
 }`;
 const areaQuery = `query AreaClimbs($uuid: ID!) {
@@ -60,7 +67,7 @@ Deno.serve(async (req) => {
 
     const apiRequest = async (query: string, variables: Record<string, unknown>) => {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 18000);
+      const timeout = setTimeout(() => controller.abort(), 12000);
       try {
         const response = await fetch("https://api.openbeta.io", {
           method: "POST",
@@ -75,8 +82,15 @@ Deno.serve(async (req) => {
       } finally { clearTimeout(timeout); }
     };
 
-    const result = await apiRequest(searchQuery, { search: term, limit: 10 });
-    const candidates = (result?.areas || []).filter((a: any) => a?.uuid && a?.area_name);
+    const result = await apiRequest(searchQuery, { search: term, limit: 6 });
+    const seen = new Set<string>();
+    const candidates = (result?.areas || [])
+      .flatMap((area: any) => [...(area.children || []), area])
+      .filter((area: any) => {
+        if (!area?.uuid || !area?.area_name || seen.has(area.uuid)) return false;
+        seen.add(area.uuid);
+        return true;
+      }).slice(0, 8);
     const adminKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
     const secretKey = adminKeys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!secretKey) return json({ error: "server_catalog_key_missing" }, 500);
