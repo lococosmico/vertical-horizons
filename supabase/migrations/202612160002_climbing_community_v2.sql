@@ -124,17 +124,17 @@ create table public.climb_offline_packs (
 
 -- Membership predicate is deliberately scoped to auth.uid(), not caller-supplied user ids.
 create or replace function public.is_climb_conversation_member(p_conversation_id uuid)
-returns boolean language sql stable security definer set search_path = '' as $$
+returns boolean language sql stable security definer set search_path = '' as $fn$
   select (select auth.uid()) is not null and exists(
     select 1 from public.climb_conversation_members cm
     where cm.conversation_id=p_conversation_id and cm.user_id=(select auth.uid())
   );
-$$;
+$fn$;
 revoke all on function public.is_climb_conversation_member(uuid) from public,anon;
 grant execute on function public.is_climb_conversation_member(uuid) to authenticated;
 
 create or replace function public.create_climbing_dm(p_other_user uuid)
-returns uuid language plpgsql security definer set search_path = '' as $$
+returns uuid language plpgsql security definer set search_path = '' as $fn$
 declare current_user_id uuid; existing_id uuid; new_id uuid;
 begin
   current_user_id := (select auth.uid());
@@ -158,13 +158,13 @@ begin
   values(new_id,current_user_id),(new_id,p_other_user);
   return new_id;
 end;
-$$;
+$fn$;
 revoke all on function public.create_climbing_dm(uuid) from public,anon;
 grant execute on function public.create_climbing_dm(uuid) to authenticated;
 
 -- Every meetup has a shared conversation. The host and attendees are members automatically.
 create or replace function public.create_climb_meetup_conversation()
-returns trigger language plpgsql security definer set search_path = '' as $$
+returns trigger language plpgsql security definer set search_path = '' as $fn$
 declare new_conversation uuid;
 begin
   insert into public.climb_conversations(kind,title,meetup_id,created_by)
@@ -174,14 +174,14 @@ begin
   values(new_conversation,new.user_id);
   return new;
 end;
-$$;
+$fn$;
 revoke all on function public.create_climb_meetup_conversation() from public,anon,authenticated;
 create trigger climb_meetup_create_conversation
 after insert on public.climb_meetups
 for each row execute function public.create_climb_meetup_conversation();
 
 create or replace function public.add_climb_meetup_chat_member()
-returns trigger language plpgsql security definer set search_path = '' as $$
+returns trigger language plpgsql security definer set search_path = '' as $fn$
 declare conv_id uuid; host_id uuid; meetup_title text;
 begin
   select c.id,m.user_id,m.title into conv_id,host_id,meetup_title
@@ -197,14 +197,14 @@ begin
   end if;
   return new;
 end;
-$$;
+$fn$;
 revoke all on function public.add_climb_meetup_chat_member() from public,anon,authenticated;
 create trigger climb_meetup_add_chat_member
 after insert on public.climb_meetup_attendees
 for each row execute function public.add_climb_meetup_chat_member();
 
 create or replace function public.remove_climb_meetup_chat_member()
-returns trigger language plpgsql security definer set search_path = '' as $
+returns trigger language plpgsql security definer set search_path = '' as $fn$
 declare conv_id uuid; host_id uuid;
 begin
   select c.id,m.user_id into conv_id,host_id
@@ -216,7 +216,7 @@ begin
   end if;
   return old;
 end;
-$;
+$fn$;
 revoke all on function public.remove_climb_meetup_chat_member() from public,anon,authenticated;
 create trigger climb_meetup_remove_chat_member
 after delete on public.climb_meetup_attendees
@@ -237,7 +237,7 @@ join public.climb_meetup_attendees a on a.meetup_id=c.meetup_id
 on conflict do nothing;
 
 create or replace function public.notify_climb_chat_message()
-returns trigger language plpgsql security definer set search_path = '' as $$
+returns trigger language plpgsql security definer set search_path = '' as $fn$
 declare conversation_title text;
 begin
   update public.climb_conversations set last_message_at=new.created_at where id=new.conversation_id;
@@ -253,7 +253,7 @@ begin
   where cm.conversation_id=new.conversation_id and cm.user_id<>new.sender_id;
   return new;
 end;
-$$;
+$fn$;
 revoke all on function public.notify_climb_chat_message() from public,anon,authenticated;
 create trigger climb_message_notify
 after insert on public.climb_messages
@@ -319,7 +319,7 @@ for all to authenticated using (user_id=(select auth.uid()) and public.is_climbi
 with check (user_id=(select auth.uid()) and public.is_climbing_beta_member());
 
 -- Realtime is only for authenticated members. RLS above protects the underlying rows.
-do $$
+do $fn$
 begin
   if exists(select 1 from pg_publication where pubname='supabase_realtime')
      and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='climb_messages') then
@@ -329,7 +329,7 @@ begin
      and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='climb_notifications') then
     execute 'alter publication supabase_realtime add table public.climb_notifications';
   end if;
-end $$;
+end $fn$;
 
 comment on table public.climb_guide_areas is 'Imported open climbing catalogue data from OpenBeta. Climbing data excluding photos is published under CC0.';
 comment on table public.climb_guide_routes is 'Imported route descriptions and grades from OpenBeta. Photos are deliberately not copied.';
