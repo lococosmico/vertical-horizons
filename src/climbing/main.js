@@ -1,6 +1,7 @@
 import { supabase } from '../my-progress/client.js';
 import { renderTraining, bindTraining } from '../my-progress/training.js';
 import { bindCommunityGuide } from './guide-community.js';
+import { communityMappingView, bindCommunityMapping } from './community-mapping.js';
 
 const root=document.querySelector('#vh-climb-app');
 const esc=(v='')=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,7 +9,7 @@ const fmtDate=v=>v?new Intl.DateTimeFormat(window.VH_I18N?.locale||'fr-CH',{date
 const dateInput=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Zurich'});
 const qs=new URLSearchParams(location.search);
 let user=null,isAdmin=false,demo=false,view='home',sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null,conversations=[],conversationMembers=[],notifications=[],guideResults=[],activeChatChannel=null,notificationChannel=null,offlinePacks=[],trainingSubView='training',trainingRenderId=0;
-const labels={home:['⌂','Inicio'],sessions:['↗','Salidas'],map:['◎','Mapa'],training:['◈','Entrenamiento'],meetups:['＋','Quedadas'],messages:['✉','Chat'],guide:['⌖','Guía'],notifications:['♧','Avisos'],profile:['◉','Perfil']};
+const labels={home:['⌂','Inicio'],sessions:['↗','Salidas'],map:['◎','Mapa'],training:['◈','Entrenamiento'],meetups:['＋','Quedadas'],messages:['✉','Chat'],mapping:['⌖','Cartographie'],guide:['⌖','Guía'],notifications:['♧','Avisos'],profile:['◉','Perfil']};
 const disciplineLabel={sport:'Deportiva',boulder:'Bloque',trad:'Tradicional',multipitch:'Vía larga',indoor:'Sala',other:'Otra'};
 const conditionLabel={sun:'Sol',shade:'Sombra',mixed:'Sol y sombra',cloudy:'Nublado',unknown:'Sin dato'};
 const outcomeLabel={sent:'Encadenada',attempted:'Intentada',project:'Proyecto',repeated:'Repetida'};
@@ -86,8 +87,8 @@ async function renderTrainingPage(){
 function renderView(){
  if(demo){renderDemo();return;}
  if(view==='training'){renderTrainingPage();return;}
- const content={home:homeView,sessions:sessionsView,map:mapView,meetups:meetupsView,messages:messagesView,guide:guideView,notifications:notificationsView,profile:profileView}[view]();
- shell(content);bindShared();if(view==='map')mountWorldMap();if(view==='guide'){mountOfflinePackList();bindCommunityGuide(root,user?.id);}if(view==='notifications')bindNotificationButtons();
+ const content={home:homeView,sessions:sessionsView,map:mapView,mapping:communityMappingView,meetups:meetupsView,messages:messagesView,guide:guideView,notifications:notificationsView,profile:profileView}[view]();
+ shell(content);bindShared();if(view==='map')mountWorldMap();if(view==='mapping')bindCommunityMapping(root,supabase,user?.id,notify);if(view==='guide'){mountOfflinePackList();bindCommunityGuide(root,user?.id);}if(view==='notifications')bindNotificationButtons();
 }
 async function mountWorldMap(){
  if(!window.L){notify('El mapa no se ha cargado. Comprueba la conexión.',true);return;}
