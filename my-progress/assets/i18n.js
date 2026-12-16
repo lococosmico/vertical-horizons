@@ -756,7 +756,10 @@ const rows=[
   ["Ensoleillement été","Sun exposure in summer","Sol en verano"],
   ["Ensoleillement hiver","Sun exposure in winter","Sol en invierno"],
   ["Site :","Site:","Zona:"],
-  ["Secteur :","Sector:","Sector:"]
+  ["Secteur :","Sector:","Sector:"],
+  ["Communauté","Community","Comunidad"],
+  ["Cotation à confirmer","Grade to be confirmed","Cotación pendiente de confirmar"],
+  ["position à renseigner","location to be added","ubicación pendiente de añadir"]
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
