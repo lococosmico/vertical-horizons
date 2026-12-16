@@ -35,7 +35,8 @@ self.addEventListener('fetch',event=>{
   // Cache only tiles the climber actively views. Never prefetch or bulk-download.
   event.respondWith(tileResponse(request));return;
  }
- if(url.origin!==self.location.origin||/\/(auth|rest|storage|functions)\/v1\//.test(url.pathname))return;
+ const externalShell=SHELL.some(path=>new URL(path,self.registration.scope).href===request.url);
+ if((url.origin!==self.location.origin&&!externalShell)||/\/(auth|rest|storage|functions)\/v1\//.test(url.pathname))return;
  if(request.mode==='navigate'){
   event.respondWith(fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('./index.html',copy));}return response;}).catch(()=>caches.match('./index.html')));return;
  }
