@@ -2,7 +2,7 @@ import { supabase } from '../my-progress/client.js';
 
 const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const userText = (value = '') => '<span data-no-translate>' + esc(value) + '</span>';
-const gpsFields = (row = {}) => '<div class="field wide gps-form-fields"><div class="form-grid"><label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label><label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label></div><button class="btn small ghost" type="button" data-use-current-location>◎ Utiliser ma position</button></div>';
+const gpsFields = (row = {}) => '<section class="field wide gps-form-fields"><div class="row"><strong>Emplacement GPS</strong><span class="pill">Facultatif</span></div><p class="meta">Placez le marqueur en touchant la carte ou utilisez votre position actuelle. Les coordonnées restent privées sauf si vous choisissez de partager la fiche.</p><div class="map-tools"><button class="btn small lime" type="button" data-use-current-location>◎ Utiliser ma position actuelle</button><button class="btn small ghost" type="button" data-clear-gps>Retirer le point GPS</button></div><div id="guide-gps-status" class="gps-help" role="status">Touchez la carte pour choisir précisément un emplacement.</div><div id="guide-gps-map" class="guide-gps-map" aria-label="Carte de sélection GPS"></div><details class="gps-manual"><summary>Saisir les coordonnées manuellement</summary><div class="form-grid"><label class="field">Latitude<input class="input" name="latitude" type="number" step="any" inputmode="decimal" value="' + esc(row.latitude ?? '') + '" placeholder="46.000000"></label><label class="field">Longitude<input class="input" name="longitude" type="number" step="any" inputmode="decimal" value="' + esc(row.longitude ?? '') + '" placeholder="7.000000"></label></div></details></section>';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
 const conditionLabels = { good:'En bon état', needs_attention:'À contrôler', damaged:'Dégradée', closed:'Fermée', unknown:'Non renseigné' };
 const disciplineLabels = { sport:'Sportive', trad:'Trad', boulder:'Bloc', multipitch:'Grande voie', other:'Autre' };
@@ -26,21 +26,60 @@ function modal(title, body, onSubmit) {
   wrap.className = 'modal-backdrop';
   wrap.innerHTML = '<section class="modal"><div class="modal-head"><div><div class="eyebrow">VERTICAL HORIZONS · CARNET COMMUNAUTAIRE</div><h2>' + esc(title) + '</h2></div><button class="icon-btn" type="button" data-close>✕</button></div>' + body + '</section>';
   document.body.append(wrap);
-  wrap.addEventListener('click', event => { if (event.target === wrap || event.target.closest('[data-close]')) wrap.remove(); });
   const form = wrap.querySelector('form');
-  if (form) form.querySelector('[data-use-current-location]')?.addEventListener('click', event => {
-    const button = event.currentTarget;
-    if (!navigator.geolocation) { flash('La géolocalisation n’est pas disponible sur cet appareil.', true); return; }
-    button.disabled = true;
+  let gpsMap = null, gpsMarker = null;
+  const latField = form?.elements.namedItem('latitude');
+  const lngField = form?.elements.namedItem('longitude');
+  const gpsStatus = wrap.querySelector('#guide-gps-status');
+  const positionOnMap = (lat, lng, message) => {
+    if (latField) latField.value = Number(lat).toFixed(6);
+    if (lngField) lngField.value = Number(lng).toFixed(6);
+    const point = [Number(lat), Number(lng)];
+    if (gpsMap) {
+      if (gpsMarker) gpsMarker.setLatLng(point);
+      else gpsMarker = window.L.marker(point).addTo(gpsMap);
+      gpsMap.setView(point, Math.max(14, gpsMap.getZoom()));
+    }
+    if (gpsStatus) gpsStatus.textContent = message;
+  };
+  const gpsNode = wrap.querySelector('#guide-gps-map');
+  if (gpsNode && window.L) {
+    const hasPosition = latField?.value && lngField?.value && Number.isFinite(Number(latField.value)) && Number.isFinite(Number(lngField.value));
+    const centre = hasPosition ? [Number(latField.value), Number(lngField.value)] : [46.45, 7.1];
+    gpsMap = window.L.map(gpsNode).setView(centre, hasPosition ? 15 : 7);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(gpsMap);
+    if (hasPosition) gpsMarker = window.L.marker(centre).addTo(gpsMap);
+    gpsMap.on('click', event => positionOnMap(event.latlng.lat, event.latlng.lng, 'Position sélectionnée sur la carte. Vous pouvez maintenant enregistrer la fiche.'));
+    setTimeout(() => gpsMap?.invalidateSize(), 160);
+  } else if (gpsStatus && gpsNode) {
+    gpsStatus.textContent = 'La carte n’est pas disponible. Vous pouvez saisir les coordonnées manuellement ou utiliser le GPS.';
+  }
+  form?.querySelector('[data-use-current-location]')?.addEventListener('click', event => {
+    const button = event.currentTarget, original = button.textContent;
+    if (!navigator.geolocation) { if (gpsStatus) gpsStatus.textContent = 'La géolocalisation n’est pas disponible sur cet appareil.'; flash('La géolocalisation n’est pas disponible sur cet appareil.', true); return; }
+    button.disabled = true; button.textContent = 'Localisation en cours…';
     navigator.geolocation.getCurrentPosition(position => {
-      form.elements.latitude.value = position.coords.latitude.toFixed(6);
-      form.elements.longitude.value = position.coords.longitude.toFixed(6);
-      button.disabled = false;
-      flash('Coordonnées GPS ajoutées au formulaire.');
+      const accuracy = Math.round(position.coords.accuracy || 0);
+      positionOnMap(position.coords.latitude, position.coords.longitude, 'Position GPS obtenue (précision estimée : ± ' + accuracy + ' m). Vérifiez le marqueur avant d’enregistrer.');
+      button.disabled = false; button.textContent = original;
     }, error => {
-      button.disabled = false;
-      flash(error.code === 1 ? 'Autorisez la position pour utiliser cette fonction.' : 'Impossible de récupérer votre position GPS.', true);
-    }, { enableHighAccuracy:true, timeout:12000, maximumAge:30000 });
+      const message = error.code === 1 ? 'Autorisez l’accès à la position dans les réglages du navigateur.' : error.code === 2 ? 'Position GPS indisponible. Vérifiez le signal ou choisissez un point sur la carte.' : 'La recherche GPS a expiré. Réessayez ou choisissez un point sur la carte.';
+      if (gpsStatus) gpsStatus.textContent = message;
+      flash(message, true); button.disabled = false; button.textContent = original;
+    }, { enableHighAccuracy:true, timeout:15000, maximumAge:15000 });
+  });
+  form?.querySelector('[data-clear-gps]')?.addEventListener('click', () => {
+    if (latField) latField.value = '';
+    if (lngField) lngField.value = '';
+    if (gpsMarker && gpsMap) gpsMap.removeLayer(gpsMarker);
+    gpsMarker = null;
+    if (gpsStatus) gpsStatus.textContent = 'Coordonnées GPS supprimées. La fiche sera enregistrée sans emplacement.';
+  });
+  wrap.addEventListener('click', event => {
+    if (event.target === wrap || event.target.closest('[data-close]')) {
+      gpsMap?.remove(); gpsMap = null;
+      wrap.remove();
+    }
   });
   if (form) form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -48,6 +87,7 @@ function modal(title, body, onSubmit) {
     if (button) button.disabled = true;
     try {
       await onSubmit(new FormData(form));
+      gpsMap?.remove(); gpsMap = null;
       wrap.remove();
       const refreshed = await refreshGuide();
       flash(refreshed ? 'Enregistré dans votre carnet.' : 'Fiche enregistrée, mais la liste ne s’est pas actualisée. Utilisez « Actualiser ».', !refreshed);
