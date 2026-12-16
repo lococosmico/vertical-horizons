@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const KEY='vh.my-progress.language.v1', languages=['fr','en','es'], locales={fr:'fr-CH',en:'en-GB',es:'es-ES'};
+const KEY='vh.my-progress.language.v1', CLIMB_KEY='vh.climbing.language.v1', languages=['fr','en','es'], locales={fr:'fr-CH',en:'en-GB',es:'es-ES'};
 const rows=[
 ['Aller au contenu','Skip to content','Saltar al contenido'],
 ['Fonctionnalités','Features','Funciones'],['Confidentialité','Privacy','Privacidad'],['Se connecter','Log in','Iniciar sesión'],['Créer mon espace','Create my space','Crear mi espacio'],
@@ -97,18 +97,143 @@ const rows=[
 ["Nom non renseigné","Name not provided","Nombre no indicado"],
 ["FICHE DE SUIVI","COACHING RECORD","FICHA DE SEGUIMIENTO"],
 ["REGARD DE L’INSTRUCTEUR","COACH’S OBSERVATIONS","OBSERVACIONES DEL INSTRUCTOR"]
+['Accueil','Home','Inicio'],
+['Sorties','Sessions','Salidas'],
+['Carte','Map','Mapa'],
+['Rencontres','Meetups','Quedadas'],
+['Guide','Guide','Guía'],
+['Notifications','Notifications','Avisos'],
+['Profil','Profile','Perfil'],
+['Votre espace','Your space','Tu espacio'],
+['Fermer la session','Sign out','Cerrar sesión'],
+['Actualiser','Refresh','Actualizar'],
+['Guide d’escalade','Climbing guide','Guía de escalada'],
+['Catalogue ouvert','Open catalogue','Catálogo abierto'],
+['Zone, secteur ou école','Area, sector or crag','Zona, sector o escuela'],
+['Rechercher','Search','Buscar'],
+['Rechercher une zone dans le catalogue.','Search for an area in the catalogue.','Busca una zona para consultar el catálogo.'],
+['Mes zones, mes secteurs, mes voies','My areas, sectors and routes','Mis zonas, mis sectores, mis vías'],
+['Carnet personnel & communautaire','Personal and community logbook','Diario personal y comunitario'],
+['Créez vos propres fiches, ajoutez les détails utiles et choisissez ce que vous partagez avec les membres de la beta.','Create your own entries, add useful details and choose what you share with beta members.','Crea tus propias fichas, añade detalles útiles y elige qué compartes con los miembros de la beta.'],
+['Créer une zone','Create an area','Crear una zona'],
+['Mes zones hors connexion','My offline areas','Mis zonas sin conexión'],
+['Appareil uniquement','This device only','Solo local'],
+['Mon carnet d’ascensions','My climbing logbook','Mi carnet de escalada'],
+['Retrouvez vos essais et vos réalisations, et suivez les entrées partagées par vos amis sur les voies de la communauté.','Review your attempts and sends, and follow entries shared by friends on community routes.','Consulta tus intentos y encadenamientos y sigue las entradas compartidas por tus amigos en las vías de la comunidad.'],
+['Mes zones apparaîtront ici après leur création.','Your areas will appear here once created.','Tus zonas aparecerán aquí cuando las crees.'],
+['Aucune zone renseignée. Créez votre première zone, ajoutez un secteur, puis enregistrez vos voies.','No areas yet. Create your first area, add a sector, then record your routes.','Todavía no hay zonas. Crea tu primera zona, añade un sector y registra tus vías.'],
+['Communauté beta','Beta community','Comunidad beta'],
+['Privée','Private','Privada'],
+['Privé','Private','Privado'],
+['Partagée','Shared','Compartida'],
+['Ajouter un secteur','Add a sector','Añadir un sector'],
+['Ajouter une voie','Add a route','Añadir una vía'],
+['Modifier la zone','Edit area','Modificar la zona'],
+['Modifier','Edit','Modificar'],
+['Carnet / ascension','Logbook / ascent','Carnet / ascensión'],
+['Ouvrir la carte','Open map','Abrir mapa'],
+['En bon état','Good condition','Buen estado'],
+['À contrôler','Needs checking','Necesita revisión'],
+['Dégradée','Damaged','Deteriorada'],
+['Fermée','Closed','Cerrada'],
+['Non renseigné','Not provided','Sin indicar'],
+['Aucune ascension enregistrée.','No ascents logged yet.','Todavía no hay ascensiones registradas.'],
+['Votre carnet personnel apparaîtra ici après votre première saisie.','Your personal logbook will appear here after your first entry.','Tu diario personal aparecerá aquí después de tu primer registro.'],
+['Progression partagée et carnet personnel','Shared progress and personal logbook','Progresión compartida y diario personal'],
+['Membre beta','Beta member','Miembro de la beta'],
+['Enregistrer dans mon carnet','Save to my logbook','Guardar en mi carnet'],
+['Modifier ma sortie','Edit my ascent','Modificar mi ascensión'],
+['Ajouter à mon carnet','Add to my logbook','Añadir a mi carnet'],
+['Essais','Attempts','Intentos'],
+['Notes','Notes','Notas'],
+['Créer une zone','Create an area','Crear una zona'],
+['Nom de la zone / école *','Area / crag name *','Nombre de la zona / escuela *'],
+['Région','Region','Región'],
+['Pays','Country','País'],
+['Description / accès','Description / approach','Descripción / acceso'],
+['Latitude (facultatif)','Latitude (optional)','Latitud (opcional)'],
+['Longitude (facultatif)','Longitude (optional)','Longitud (opcional)'],
+['Visibilité','Visibility','Visibilidad'],
+['Privée · seulement moi','Private · only me','Privada · solo yo'],
+['Partager avec la communauté beta','Share with the beta community','Compartir con la comunidad beta'],
+['Le partage concerne les membres connectés de la beta, pas le site public.','Sharing is limited to signed-in beta members, not the public website.','El contenido compartido solo lo ven miembros conectados de la beta, no es público en la web.'],
+['Annuler','Cancel','Cancelar'],
+['Enregistrer la zone','Save area','Guardar zona'],
+['Le nom de la zone est obligatoire.','An area name is required.','El nombre de la zona es obligatorio.'],
+['Secteur *','Sector *','Sector *'],
+['Enregistrer le secteur','Save sector','Guardar sector'],
+['Le nom du secteur est obligatoire.','A sector name is required.','El nombre del sector es obligatorio.'],
+['Nom de la voie *','Route name *','Nombre de la vía *'],
+['Cotation','Grade','Grado'],
+['Discipline','Discipline','Disciplina'],
+['Sportive','Sport','Deportiva'],
+['Bloc','Bouldering','Bloque'],
+['Grande voie','Multi-pitch','Vía larga'],
+['Longueur (m)','Length (m)','Longitud (m)'],
+['Nombre de points / ancrages','Number of bolts','Número de seguros / anclajes'],
+['Type de relais / réunion','Anchor / belay station type','Tipo de reunión'],
+['État actuel','Current condition','Estado actual'],
+['Commentaire','Comment','Comentario'],
+['Équipement, accès, remarques utiles…','Equipment, approach and useful notes…','Equipamiento, acceso, observaciones útiles…'],
+['Enregistrer la voie','Save route','Guardar vía'],
+['Le nom de la voie est obligatoire.','A route name is required.','El nombre de la vía es obligatorio.'],
+['Voie :','Route:','Vía:'],
+['Enregistrement personnel. Les données restent privées par défaut.','Personal record. Entries are private by default.','Registro personal. Los datos son privados por defecto.'],
+['Date','Date','Fecha'],
+['Résultat','Outcome','Resultado'],
+['Tentée','Attempted','Intentada'],
+['Projet','Project','Proyecto'],
+['Enchaînée','Sent','Encadenada'],
+['Répétée','Repeated','Repetida'],
+['De premier','Lead','De primero'],
+['En moulinette','Top-rope','En top-rope'],
+['À vue','On-sight','A vista'],
+['Après travail','Redpoint','Tras trabajarla'],
+['Autre','Other','Otro'],
+['Enregistrer dans mon carnet','Save in my logbook','Guardar en mi carnet'],
+['Entrée supprimée.','Entry deleted.','Entrada eliminada.'],
+['Impossible d’enregistrer cette fiche.','Could not save this entry.','No se pudo guardar esta ficha.'],
+['Impossible de charger le carnet communautaire.','Could not load the community logbook.','No se pudo cargar el carnet comunitario.'],
+['Chargement de votre carnet…','Loading your logbook…','Cargando tu carnet…'],
+['Chargement de votre entraînement…','Loading your training…','Cargando tu entrenamiento…'],
+['Carnet et progression','Logbook and progress','Diario y progresión'],
+['La zone','Area','La zona'],
+['Votre entraînement ne s’arrête pas à la salle.','Your training does not stop at the gym.','Tu entrenamiento no termina cuando sales de la sala.'],
+['Beta privée','Private beta','Beta privada'],
+['Enregistrer','Save','Guardar'],
+['Zone hors connexion','Offline area','Zona sin conexión'],
+['Voies','Routes','Vías'],
+['Secteurs','Sectors','Sectores'],
+['Rechercher des écoles, secteurs et voies dans le catalogue OpenBeta.','Search for crags, sectors and routes in the OpenBeta catalogue.','Busca escuelas, sectores y vías del catálogo comunitario OpenBeta.'],
+['Les voies du catalogue proviennent d’OpenBeta. Leur disponibilité et leur précision dépendent des contributions de la communauté. Les photos ne sont pas importées.','Catalogue routes come from OpenBeta. Availability and accuracy depend on community contributions. Photos are not imported.','Los datos de vías proceden de OpenBeta; la disponibilidad y precisión dependen de las contribuciones de la comunidad. Las fotos no se importan.'],
+['Créer une zone','Create an area','Crear una zona'],
+['Recherche dans le catalogue ouvert…','Searching the open catalogue…','Consultando el catálogo abierto…'],
+['Aucun résultat OpenBeta pour cette recherche. Vous pouvez tout de même créer votre zone et vos secteurs ci-dessous.','No OpenBeta results for this search. You can still create your area and sectors below.','No se han encontrado zonas. Prueba con otro nombre.'],
+['Le catalogue OpenBeta est momentanément indisponible. Vos zones et fiches communautaires restent accessibles ci-dessous.','The OpenBeta catalogue is temporarily unavailable. Your areas and community entries remain available below.','El catálogo OpenBeta no está disponible temporalmente. Tus zonas y fichas comunitarias siguen disponibles.'],
+['Ajouter une ascension','Add an ascent','Añadir una ascensión'],
+['Voie OpenBeta','OpenBeta route','Vía OpenBeta'],
+['Aucune ascension enregistrée.','No ascents logged yet.','Todavía no hay ascensiones registradas.'],
+['Secteur','Sector','Sector'],
+['Voie','Route','Vía'],
+['Zone','Area','Zona'],
+['Vous','You','Tú'],
+['Membre beta','Beta member','Miembro de la beta'],
+['CARNET PERSONNEL & COMMUNAUTAIRE','PERSONAL & COMMUNITY LOGBOOK','CARNET PERSONAL Y COMUNITARIO'],
+['CATALOGUE OUVERT','OPEN CATALOGUE','CATÁLOGO ABIERTO']
 ];
-const translations={en:{},es:{}};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];});
+const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
+const isClimbing=()=>!!document.querySelector('#vh-climb-app');
+function climbingFrench(value){const trim=value.trim();if(Object.prototype.hasOwnProperty.call(climbingSpanishToFrench,trim))return value.replace(trim,climbingSpanishToFrench[trim]);let out=value;for(const key of Object.keys(climbingSpanishToFrench).filter(k=>k.length>=3).sort((a,b)=>b.length-a.length)){if(out.includes(key))out=out.split(key).join(climbingSpanishToFrench[key]);}return out;}
 const originals=new WeakMap(),lastRendered=new WeakMap(),attrOriginals=new WeakMap(),attrRendered=new WeakMap();
-function preferred(){const q=new URLSearchParams(location.search).get('lang');if(languages.includes(q))return q;try{const s=localStorage.getItem(KEY);if(languages.includes(s))return s;}catch{}return 'fr';}
-function t(value){if(lang==='fr'||!value)return value;const map=translations[lang],trim=value.trim();if(Object.prototype.hasOwnProperty.call(map,trim))return value.replace(trim,map[trim]);let out=value;for(const key of Object.keys(map).filter(k=>k.length>=11).sort((a,b)=>b.length-a.length)){if(out.includes(key))out=out.split(key).join(map[key]);}for(const key of Object.keys(map).filter(k=>k.length>=5).sort((a,b)=>b.length-a.length)){if(out.startsWith(key)&&/^[,!:;·( ]/.test(out.slice(key.length,key.length+1))){out=map[key]+out.slice(key.length);break;}}return out;}
+function preferred(){const q=new URLSearchParams(location.search).get('lang');if(isClimbing()){if(q==='fr'||q==='es')return q;try{const s=localStorage.getItem(CLIMB_KEY);if(s==='fr'||s==='es')return s;}catch{}return 'fr';}if(languages.includes(q))return q;try{const s=localStorage.getItem(KEY);if(languages.includes(s))return s;}catch{}return 'fr';}
+function t(value){if(!value)return value;if(lang==='fr')return isClimbing()?climbingFrench(value):value;const map=translations[lang],trim=value.trim();if(Object.prototype.hasOwnProperty.call(map,trim))return value.replace(trim,map[trim]);let out=value;for(const key of Object.keys(map).filter(k=>k.length>=11).sort((a,b)=>b.length-a.length)){if(out.includes(key))out=out.split(key).join(map[key]);}for(const key of Object.keys(map).filter(k=>k.length>=5).sort((a,b)=>b.length-a.length)){if(out.startsWith(key)&&/^[,!:;·( ]/.test(out.slice(key.length,key.length+1))){out=map[key]+out.slice(key.length);break;}}return out;}
 function skip(node){const p=node.parentElement;return !p||!!p.closest('script,style,noscript,textarea,code,pre,[contenteditable="true"],[data-no-translate]');}
 function textNode(node){if(!node||skip(node)||!node.nodeValue||!node.nodeValue.trim())return;const now=node.nodeValue,last=lastRendered.get(node);if(!originals.has(node)||(last!==undefined&&last!==now))originals.set(node,now);const next=t(originals.get(node));if(next!==now)node.nodeValue=next;lastRendered.set(node,next);}
 function attrs(root){if(!root||root.nodeType!==1)return;for(const el of [root,...root.querySelectorAll('*')]){if(el.closest('[data-no-translate]'))continue;for(const name of ['placeholder','title','aria-label','aria-description','alt','content']){if(!el.hasAttribute(name))continue;const now=el.getAttribute(name);let base=attrOriginals.get(el)||{};let last=attrRendered.get(el)||{};if(!(name in base)||(name in last&&now!==last[name]))base[name]=now;const next=t(base[name]);if(next!==now)el.setAttribute(name,next);last[name]=next;attrOriginals.set(el,base);attrRendered.set(el,last);}}}
 function tree(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))textNode(n);attrs(root.nodeType===1?root:root.parentElement);if(root===document.body){if(!window.__vhOriginalTitle)window.__vhOriginalTitle=document.title;document.title=t(window.__vhOriginalTitle);}}
-function addSwitcher(){let nav=document.querySelector('.site-header nav');if(!nav){const header=document.createElement('header');header.className='site-header';header.innerHTML='<a class="brand" href="../index.html"><span>Vertical Horizons</span></a><nav><a href="index.html">My Progress</a></nav>';document.body.prepend(header);nav=header.querySelector('nav');}let box=nav.querySelector('.language-switch');if(!box){box=document.createElement('div');box.className='language-switch';box.setAttribute('role','group');box.setAttribute('aria-label','Langue');box.innerHTML='<button type="button" data-lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>';nav.append(box);box.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLanguage(b.dataset.lang);});}box.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('is-active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang));});}
-function setLanguage(next){if(!languages.includes(next))return;lang=next;try{localStorage.setItem(KEY,next);}catch{}document.documentElement.lang=next;document.documentElement.dataset.language=next;tree(document.body);addSwitcher();window.dispatchEvent(new CustomEvent('vh-language-change',{detail:{language:next,locale:({fr:'fr-CH',en:'en-GB',es:'es-ES'})[next]}}));}
-function init(){lang=preferred();document.documentElement.lang=lang;document.documentElement.dataset.language=lang;addSwitcher();tree(document.body);const observer=new MutationObserver(records=>records.forEach(r=>{if(r.type==='characterData')textNode(r.target);else r.addedNodes.forEach(n=>{if(n.nodeType===3)textNode(n);else if(n.nodeType===1)tree(n);});}));observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.VH_I18N={get language(){return lang;},get locale(){return ({fr:'fr-CH',en:'en-GB',es:'es-ES'})[lang]||'fr-CH';},setLanguage,translate:key=>translations[lang]?.[key]||key};}
+function addSwitcher(){let target=null,box=null;if(isClimbing()){target=document.querySelector('#climb-language-switch');if(!target)return;box=target.querySelector('.language-switch');if(!box){box=document.createElement('div');box.className='language-switch';box.setAttribute('role','group');box.setAttribute('aria-label','Langue');box.innerHTML='<button type="button" data-lang="fr" aria-label="Français">FR</button><button type="button" data-lang="es" aria-label="Español">ES</button>';target.append(box);box.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLanguage(b.dataset.lang);});}}else{let nav=document.querySelector('.site-header nav');if(!nav){const header=document.createElement('header');header.className='site-header';header.innerHTML='<a class="brand" href="../index.html"><span>Vertical Horizons</span></a><nav><a href="index.html">My Progress</a></nav>';document.body.prepend(header);nav=header.querySelector('nav');}box=nav.querySelector('.language-switch');if(!box){box=document.createElement('div');box.className='language-switch';box.setAttribute('role','group');box.setAttribute('aria-label','Langue');box.innerHTML='<button type="button" data-lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>';nav.append(box);box.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLanguage(b.dataset.lang);});}}box.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('is-active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang));});}
+function setLanguage(next){if(isClimbing()&&next==='en')next='fr';if(!languages.includes(next))return;lang=next;try{localStorage.setItem(isClimbing()?CLIMB_KEY:KEY,next);}catch{}document.documentElement.lang=next;document.documentElement.dataset.language=next;tree(document.body);addSwitcher();window.dispatchEvent(new CustomEvent('vh-language-change',{detail:{language:next,locale:({fr:'fr-CH',en:'en-GB',es:'es-ES'})[next]}}));}
+function init(){lang=preferred();document.documentElement.lang=lang;document.documentElement.dataset.language=lang;addSwitcher();tree(document.body);const observer=new MutationObserver(records=>records.forEach(r=>{if(r.type==='characterData')textNode(r.target);else r.addedNodes.forEach(n=>{if(n.nodeType===3)textNode(n);else if(n.nodeType===1)tree(n);});if(isClimbing())addSwitcher();}));observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.VH_I18N={get language(){return lang;},get locale(){return ({fr:'fr-CH',en:'en-GB',es:'es-ES'})[lang]||'fr-CH';},setLanguage,translate:key=>translations[lang]?.[key]||key};}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
