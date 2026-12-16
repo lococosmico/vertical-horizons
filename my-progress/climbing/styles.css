@@ -62,3 +62,20 @@
  .community-route{padding:11px}
  .community-log{grid-template-columns:1fr auto}
 }
+
+.guide-gps-map{height:210px;min-height:180px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#e4eadf;z-index:0}
+.gps-form-fields{gap:10px}
+.gps-form-fields>.row{align-items:center}
+.gps-help{margin:8px 0;padding:9px 11px;border-radius:10px;background:#edf2e7;color:#566650;font-size:12px;line-height:1.5}
+.gps-help.error{background:#fae9e6;color:#983e32}
+.gps-manual{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fbfcf8}
+.gps-manual summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)}
+.gps-manual .form-grid{margin-top:12px}
+.gps-section .row{align-items:flex-start;gap:12px}
+.gps-section .row h3{margin:0 0 5px}
+.gps-section .row p{margin:0}
+.gps-pending-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 8px;font-size:12px}
+.gps-section #pending-points{display:grid;gap:8px;margin:8px 0}
+.gps-section #pending-points .point-row{background:#fbfcf8}
+.gps-section #add-point{width:100%;justify-content:center;margin-top:8px}
+@media(max-width:640px){.guide-gps-map{height:190px}.gps-section .row{flex-direction:column}.gps-section .row .pill{align-self:flex-start}.gps-section .map-tools .btn{width:100%;justify-content:center}}
