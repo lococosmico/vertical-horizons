@@ -229,3 +229,102 @@ end $$;
 
 comment on table public.climb_guide_routes is 'OpenBeta climbing route data only. Text data is CC0; photos/topos are not copied.';
 comment on table public.climb_chat_messages is 'Private one-to-one messages between active climbing beta members.';
+
+
+-- OpenFreeMap offline packs: server-side limits match the provider's published terms.
+create table public.climb_offline_map_packs (
+ id uuid primary key default extensions.gen_random_uuid(),
+ user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+ area_label text not null check (char_length(area_label) between 1 and 120),
+ requested_tiles integer not null check (requested_tiles between 1 and 3000),
+ reserved_tiles integer not null default 0 check (reserved_tiles between 0 and 3000),
+ downloaded_tiles integer not null default 0 check (downloaded_tiles between 0 and 3000),
+ downloaded_bytes bigint not null default 0 check (downloaded_bytes between 0 and 52428800),
+ status text not null default 'downloading' check (status in ('downloading','complete','partial')),
+ created_at timestamptz not null default now(),
+ completed_at timestamptz
+);
+create index climb_offline_map_packs_user_idx on public.climb_offline_map_packs(user_id,created_at desc);
+alter table public.climb_offline_map_packs enable row level security;
+revoke all on public.climb_offline_map_packs from public,anon,authenticated;
+grant select,delete on public.climb_offline_map_packs to authenticated;
+create policy "members read their offline map packs" on public.climb_offline_map_packs for select to authenticated
+ using (user_id=(select auth.uid()) and public.is_climbing_beta_member());
+create policy "members delete their offline map packs" on public.climb_offline_map_packs for delete to authenticated
+ using (user_id=(select auth.uid()) and public.is_climbing_beta_member());
+
+create or replace function public.create_climbing_offline_map_pack(p_area_label text,p_tile_count integer)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare pack_id uuid;
+begin
+ if (select auth.uid()) is null or not public.is_climbing_beta_member() then raise exception 'Climbing beta membership required'; end if;
+ if p_tile_count is null or p_tile_count<1 or p_tile_count>3000 then raise exception 'Each offline map pack is limited to 3000 tiles'; end if;
+ insert into public.climb_offline_map_packs(user_id,area_label,requested_tiles)
+ values((select auth.uid()),left(coalesce(nullif(trim(p_area_label),''),'Zona actual'),120),p_tile_count)
+ returning id into pack_id;
+ return pack_id;
+end;
+$$;
+revoke all on function public.create_climbing_offline_map_pack(text,integer) from public,anon;
+grant execute on function public.create_climbing_offline_map_pack(text,integer) to authenticated;
+
+create or replace function public.finish_climbing_offline_map_pack(p_pack_id uuid)
+returns text language plpgsql security definer set search_path = '' as $$
+declare final_status text;
+begin
+ update public.climb_offline_map_packs
+ set status=case when downloaded_tiles=requested_tiles then 'complete' else 'partial' end,completed_at=now()
+ where id=p_pack_id and user_id=(select auth.uid()) and reserved_tiles=0 and status='downloading'
+ returning status into final_status;
+ if final_status is null then raise exception 'Offline map pack cannot be finalised'; end if;
+ return final_status;
+end;
+$$;
+revoke all on function public.finish_climbing_offline_map_pack(uuid) from public,anon;
+grant execute on function public.finish_climbing_offline_map_pack(uuid) to authenticated;
+
+create or replace function public.reserve_climbing_offline_map_tile(p_pack_id uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare reserved_id uuid;
+begin
+ update public.climb_offline_map_packs
+ set reserved_tiles=reserved_tiles+1
+ where id=p_pack_id and status='downloading'
+   and downloaded_tiles+reserved_tiles<requested_tiles
+   and downloaded_bytes<52428800
+ returning id into reserved_id;
+ return reserved_id is not null;
+end;
+$$;
+revoke all on function public.reserve_climbing_offline_map_tile(uuid) from public,anon,authenticated;
+grant execute on function public.reserve_climbing_offline_map_tile(uuid) to service_role;
+
+create or replace function public.record_climbing_offline_map_tile(p_pack_id uuid,p_byte_count integer)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare recorded_id uuid;
+begin
+ if p_byte_count is null or p_byte_count<0 then return false; end if;
+ update public.climb_offline_map_packs
+ set reserved_tiles=greatest(0,reserved_tiles-1),
+     downloaded_tiles=downloaded_tiles+1,
+     downloaded_bytes=downloaded_bytes+p_byte_count
+ where id=p_pack_id and status='downloading' and reserved_tiles>0
+   and downloaded_tiles<requested_tiles
+   and downloaded_bytes+p_byte_count<=52428800
+ returning id into recorded_id;
+ return recorded_id is not null;
+end;
+$$;
+revoke all on function public.record_climbing_offline_map_tile(uuid,integer) from public,anon,authenticated;
+grant execute on function public.record_climbing_offline_map_tile(uuid,integer) to service_role;
+
+create or replace function public.release_climbing_offline_map_tile(p_pack_id uuid)
+returns void language sql security definer set search_path = '' as $$
+ update public.climb_offline_map_packs
+ set reserved_tiles=greatest(0,reserved_tiles-1)
+ where id=p_pack_id and status='downloading' and reserved_tiles>0;
+$$;
+revoke all on function public.release_climbing_offline_map_tile(uuid) from public,anon,authenticated;
+grant execute on function public.release_climbing_offline_map_tile(uuid) to service_role;
+
+comment on table public.climb_offline_map_packs is 'Per-device OpenFreeMap offline packages; server-enforced maximum 3000 tiles and 50 MiB per user-initiated download.';
