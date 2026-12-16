@@ -72,6 +72,9 @@ begin
     or not public.has_current_legal_acceptance(p_other_user_id) then
    raise exception 'This person is not an active beta member';
  end if;
+ if not exists(select 1 from public.climb_profiles p where p.user_id=p_other_user_id and p.profile_visible) then
+   raise exception 'This member has not made their profile visible for new chats';
+ end if;
  a:=least((select auth.uid()),p_other_user_id);
  b:=greatest((select auth.uid()),p_other_user_id);
  insert into public.climb_chat_threads(user_a,user_b)
