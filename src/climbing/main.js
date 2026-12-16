@@ -20,6 +20,7 @@ function inviteGate(message='Esta comunidad está en beta privada. Necesitas una
  root.innerHTML=`<main class="main"><div class="invite-card"><div class="brand"><img src="../../img/logo.jpg" alt=""><div><strong>VERTICAL HORIZONS</strong><small>CLIMBING BETA</small></div></div><span class="pill lime">Acceso por invitación</span><h1 style="margin-top:22px">La montaña se disfruta mejor en buena compañía.</h1><p>${esc(message)}</p><p>La beta usa la misma cuenta de My Progress. Si aún no tienes cuenta, créala y confirma tu correo; después vuelve a abrir la invitación personal.</p><div class="card-actions"><a class="btn lime" href="${demoOrLogin(qs.get('invite'))}">Iniciar sesión</a><a class="btn ghost" href="../register.html">Crear cuenta</a></div><div class="footer-note"><a href="../index.html">Volver a My Progress</a> · El diario y la ubicación GPS son privados por defecto.</div></div></main><button class="btn ghost" id="show-demo" style="margin:0 28px 28px">Ver una demo con datos ficticios</button>`;
  root.querySelector('#show-demo')?.addEventListener('click',()=>{demo=true;renderView();});
 }
+function readOfflineCache(){try{return JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null');}catch{return null;}}
 function showError(error){console.error(error);const msg=error?.message||'No se ha podido cargar la información.';root.insertAdjacentHTML('afterbegin',`<div class="message error" role="alert">${esc(msg)}</div>`);}
 async function loadData(){
  let p,s,r,l,m,a,profiles,files,threads,messages,alerts,areas,catalog,pushSettingsResult;
@@ -38,18 +39,18 @@ async function loadData(){
   getRows('climb_guide_routes','*','imported_at'),
   supabase.from('climb_push_settings').select('*').eq('id',1).maybeSingle()
  ]); } catch(error) {
-  const cached=JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null');
+  const cached=readOfflineCache();
   if(!cached)throw error;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById=cached.profilesById||{};return;
  }
  if(p.error||m.error||pushSettingsResult.error){
-  const cached=JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null'),failure=p.error||m.error||pushSettingsResult.error;
+  const cached=readOfflineCache(),failure=p.error||m.error||pushSettingsResult.error;
   if(!cached)throw failure;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById=cached.profilesById||{};return;
  }
  profile=p.data;
  if(!profile){const {data,error}=await supabase.from('climb_profiles').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Climber'}).select().single();if(error)throw error;profile=data;}
  sessions=s;routes=r;locations=l;meetups=m.data||[];attendees=a;media=files;profilesById=Object.fromEntries(profiles.map(x=>[x.user_id,x]));chatThreads=threads;chatMessages=messages;notifications=alerts;guideAreas=areas;guideRoutes=catalog;pushSettings=pushSettingsResult.data;
  offlineMode=false;localStorage.setItem('vh-climbing-member-'+user.id,'1');localStorage.setItem('vh-climbing-admin-'+user.id,isAdmin?'1':'0');
- localStorage.setItem('vh-climbing-cache-'+user.id,JSON.stringify({profile,sessions,routes,locations,meetups:meetups,attendees,media,chatThreads,chatMessages,notifications,guideAreas,guideRoutes,pushSettings,profilesById}));
+ try{localStorage.setItem('vh-climbing-cache-'+user.id,JSON.stringify({profile,sessions,routes,locations,meetups:meetups,attendees,media,chatThreads,chatMessages,notifications,guideAreas,guideRoutes,pushSettings,profilesById}));}catch(error){console.warn('Could not refresh offline cache',error);}
 }
 function stat(n,label){return `<div class="stat"><div class="num">${esc(n)}</div><div class="label">${esc(label)}</div></div>`;}
 function sessionCard(s){
@@ -221,7 +222,7 @@ function bindNotifications(){
  root.querySelectorAll('[data-go-chat]').forEach(b=>b.addEventListener('click',()=>{activeThread=b.dataset.goChat;view='chat';renderView();}));
  root.querySelector('#mark-all-read')?.addEventListener('click',async()=>{const {error}=await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(error){notify(error.message,true);return;}await loadData();renderView();});
  root.querySelector('#enable-push')?.addEventListener('click',enablePush);root.querySelector('#disable-push')?.addEventListener('click',disablePush);
- root.querySelector('#vapid-public-form')?.addEventListener('submit',async e=>{e.preventDefault();const key=new FormData(e.currentTarget).get('vapid_public_key').trim();if(!/^[A-Za-z0-9_-]{80,100}$/.test(key)){notify('La clave pública VAPID no parece válida.',true);return;}const {error}=await supabase.from('climb_push_settings').update({vapid_public_key:key,updated_at:new Date().toISOString()}).eq('id',1);if(error){notify(error.message,true);return;}await loadData();renderView();notify('Clave pública guardada. Falta guardar la clave privada en Supabase.');});
+ root.querySelector('#vapid-public-form')?.addEventListener('submit',async e=>{e.preventDefault();const key=new FormData(e.currentTarget).get('vapid_public_key').trim();if(!/^[A-Za-z0-9_-]{80,100}$/.test(key)){notify('La clave pública VAPID no parece válida.',true);return;}const {error}=await supabase.from('climb_push_settings').update({vapid_public_key:key}).eq('id',1);if(error){notify(error.message,true);return;}await loadData();renderView();notify('Clave pública guardada. Falta guardar la clave privada en Supabase.');});
 }
 function guideView(){
  const q=root.querySelector('#guide-search')?.value||'';
