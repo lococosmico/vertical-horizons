@@ -117,7 +117,7 @@ test('OpenBeta guide search explicitly performs partial-name matching and preser
 });
 
 test('the refreshed climbing PWA shell caches the bilingual and training dependencies',()=>{
- assert.match(sw,/vh-climbing-shell-v7/);
+ assert.match(sw,/vh-climbing-shell-v8/);
  assert.match(sw,/FRESH_ASSETS/);
  assert.match(sw,/\.\.\/training\.css/);
  assert.match(sw,/\.\.\/assets\/i18n\.js/);
