@@ -325,7 +325,7 @@ const rows=[
   ["Organisme et année, si applicable","Organization and year, if applicable","Entidad y año, si procede"],
   ["Assurage dynamique, extérieur, relais, grandes voies…","Dynamic belaying, outdoors, belays, multi-pitch…","Aseguramiento dinámico, exterior, reuniones, vías largas…"],
   ["Ajoutez votre secteur habituel","Add your usual climbing area","Añade tu zona habitual"],
-  ['Climbing · Sorties & guide','Climbing · Outings & guide','Climbing · Salidas y guía'],,
+  ['Climbing · Sorties & guide','Climbing · Outings & guide','Climbing · Salidas y guía'],
   ["· Le carnet et les coordonnées GPS restent privés par défaut.","· Your logbook and GPS coordinates are private by default.","· El diario y las coordenadas GPS son privadas por defecto."],
   ["Ouvrir le carnet","Open logbook","Abrir diario"],
   ["Votre proposition","Your meetup","Tu propuesta"],
