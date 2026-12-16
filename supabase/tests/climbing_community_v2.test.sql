@@ -40,7 +40,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','21000000-0000-4000-8000-000000000001',true);
 select ok(public.create_climbing_dm('21000000-0000-4000-8000-000000000002') is not null,'beta members can start a direct conversation');
 select is((select count(*) from public.climb_conversation_members cm join public.climb_conversations c on c.id=cm.conversation_id where c.kind='direct' and cm.user_id in ('21000000-0000-4000-8000-000000000001','21000000-0000-4000-8000-000000000002')),2::bigint,'direct conversation contains only its two participants');
-select throws_ok($select public.create_climbing_dm('21000000-0000-4000-8000-000000000003')$,'P0001',null,'hidden profiles cannot be contacted by direct message');
+select throws_ok($fn$select public.create_climbing_dm('21000000-0000-4000-8000-000000000003')$fn$,'P0001',null,'hidden profiles cannot be contacted by direct message');
 insert into public.climb_messages(conversation_id,sender_id,body)
 select c.id,'21000000-0000-4000-8000-000000000001','See you at the crag!'
 from public.climb_conversations c where c.meetup_id='41000000-0000-4000-8000-000000000001';
