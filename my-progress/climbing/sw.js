@@ -17,7 +17,7 @@ self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(a
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('vh-climbing-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 async function findPackResponse(request){
  const keys=(await caches.keys()).filter(k=>k.startsWith('vh-ofm-pack-'));
- for(const key of keys){const cache=await caches.open(key),response=await cache.match(request);if(response)return response;}
+ for(const key of keys){const cache=await caches.open(key),response=await cache.match(request,{ignoreVary:true});if(response)return response;}
  return null;
 }
 function cacheFresh(response,fallback=DAY){
