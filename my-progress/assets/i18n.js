@@ -318,7 +318,13 @@ const rows=[
   ["Le stockage hors connexion n’est pas disponible dans ce navigateur.","Offline storage is not available in this browser.","El almacenamiento sin conexión no está disponible en este navegador."],
   ["Inclut les sentiers, l’eau, les usages du sol, les sommets et les secteurs cartographiés ; n’inclut ni imagerie aérienne ni tuiles raster.","Includes paths, water, land use, peaks and mapped sectors; excludes aerial imagery and raster tiles.","Incluye caminos, agua, usos del suelo, cimas y sectores mapeados; no incluye imágenes aéreas ni teselas raster."],
   ["Aperçu de démonstration avec sorties, voies, cartes et rencontres. Ces données sont fictives et ne sont pas enregistrées.","Sample view with outings, routes, maps and meetups. This data is fictional and is not saved.","Vista de muestra con salidas, vías, mapas y quedadas. Estos datos son ficticios y no se guardan."],
-  ["Version beta · Les compétences du profil sont déclarées par l’utilisateur et ne constituent pas des certifications de sécurité. © Vertical Horizons","Beta version · Profile competencies are self-declared and are not safety certifications. © Vertical Horizons","Versión beta · Las competencias del perfil son autodeclaradas y no constituyen certificaciones de seguridad. © Vertical Horizons"]
+  ["Version beta · Les compétences du profil sont déclarées par l’utilisateur et ne constituent pas des certifications de sécurité. © Vertical Horizons","Beta version · Profile competencies are self-declared and are not safety certifications. © Vertical Horizons","Versión beta · Las competencias del perfil son autodeclaradas y no constituyen certificaciones de seguridad. © Vertical Horizons"],
+  ["Un jour sur le rocher","A day on the rock","Un día en la roca"],
+  ["Partenaires, conditions, sensations…","Partners, conditions, feelings…","Compañeros, condiciones, sensaciones…"],
+  ["Horaires flexibles, approche, matériel et objectifs…","Flexible timing, approach, gear and goals…","Horario flexible, aproximación, material y objetivos…"],
+  ["Organisme et année, si applicable","Organization and year, if applicable","Entidad y año, si procede"],
+  ["Assurage dynamique, extérieur, relais, grandes voies…","Dynamic belaying, outdoors, belays, multi-pitch…","Aseguramiento dinámico, exterior, reuniones, vías largas…"],
+  ["Ajoutez votre secteur habituel","Add your usual climbing area","Añade tu zona habitual"]
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
