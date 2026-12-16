@@ -744,7 +744,19 @@ const rows=[
   ["Consulté le","Checked on","Consultado el"],
   ["Position du parking sur la carte","Parking location on the map","Ubicación del aparcamiento en el mapa"],
   ["Nom de la source","Source name","Nombre de la fuente"],
-  ["Ex. topo officiel, CAS, association…","e.g. official topo, CAS, climbing association…","Ej. topo oficial, CAS, asociación…"]
+  ["Ex. topo officiel, CAS, association…","e.g. official topo, CAS, climbing association…","Ej. topo oficial, CAS, asociación…"],
+  ["↻ Actualiser","↻ Refresh","↻ Actualizar"],
+  ["Chargement de la base communautaire…","Loading the community database…","Cargando la base de datos comunitaria…"],
+  ["CARTOGRAPHIE COMMUNAUTAIRE","COMMUNITY MAPPING","CARTOGRAFÍA COMUNITARIA"],
+  ["À vérifier","Needs checking","Pendiente de comprobar"],
+  ["Recommandations","Recommendations","Recomendaciones"],
+  ["Altitude (m)","Altitude (m)","Altitud (m)"],
+  ["Enregistrer le site","Save site","Guardar zona"],
+  ["Temps d’approche (min)","Approach time (min)","Tiempo de aproximación (min)"],
+  ["Ensoleillement été","Sun exposure in summer","Sol en verano"],
+  ["Ensoleillement hiver","Sun exposure in winter","Sol en invierno"],
+  ["Site :","Site:","Zona:"],
+  ["Secteur :","Sector:","Sector:"]
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
