@@ -1,10 +1,12 @@
-const CACHE='vh-climbing-shell-v3';
+const CACHE='vh-climbing-shell-v4';
 const TILE_CACHE='vh-ofm-viewed-assets-v1';
 const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg',
 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
 'https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js',
 'https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css',
 'https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.mjs',
+'https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl-worker.mjs',
+'https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl-csp-worker.mjs',
 'https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs'];
 const DAY=86400000;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(async cache=>{
