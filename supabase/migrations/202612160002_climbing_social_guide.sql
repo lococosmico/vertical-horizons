@@ -235,12 +235,7 @@ comment on table public.climb_chat_messages is 'Private one-to-one messages betw
 create table public.climb_offline_map_packs (
  id uuid primary key default extensions.gen_random_uuid(),
  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
- area_label text not null check (char_length(area_label) between 1 and 120),
- center_latitude double precision not null check (center_latitude between -85.05112878 and 85.05112878),
- center_longitude double precision not null check (center_longitude between -180 and 180),
- center_zoom integer not null check (center_zoom between 7 and 14),
- min_zoom integer not null check (min_zoom between 7 and 14),
- max_zoom integer not null check (max_zoom between 7 and 14 and max_zoom>=min_zoom),
+ area_label text not null default 'Mapa offline' check (char_length(area_label) between 1 and 120),
  requested_tiles integer not null check (requested_tiles between 1 and 3000),
  reserved_tiles integer not null default 0 check (reserved_tiles between 0 and 3000),
  downloaded_tiles integer not null default 0 check (downloaded_tiles between 0 and 3000),
@@ -258,21 +253,20 @@ create policy "members read their offline map packs" on public.climb_offline_map
 create policy "members delete their offline map packs" on public.climb_offline_map_packs for delete to authenticated
  using (user_id=(select auth.uid()) and public.is_climbing_beta_member());
 
-create or replace function public.create_climbing_offline_map_pack(p_area_label text,p_center_latitude double precision,p_center_longitude double precision,p_center_zoom integer,p_min_zoom integer,p_max_zoom integer,p_tile_count integer)
+create or replace function public.create_climbing_offline_map_pack(p_tile_count integer)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare pack_id uuid;
 begin
  if (select auth.uid()) is null or not public.is_climbing_beta_member() then raise exception 'Climbing beta membership required'; end if;
  if p_tile_count is null or p_tile_count<1 or p_tile_count>3000 then raise exception 'Each offline map pack is limited to 3000 tiles'; end if;
- if p_center_latitude is null or p_center_latitude not between -85.05112878 and 85.05112878 or p_center_longitude is null or p_center_longitude not between -180 and 180 or p_center_zoom is null or p_center_zoom not between 7 and 14 or p_min_zoom is null or p_min_zoom not between 7 and 14 or p_max_zoom is null or p_max_zoom not between p_min_zoom and 14 or p_center_zoom not between p_min_zoom and p_max_zoom then raise exception 'Invalid offline map center or zoom range'; end if;
- insert into public.climb_offline_map_packs(user_id,area_label,center_latitude,center_longitude,center_zoom,min_zoom,max_zoom,requested_tiles)
- values((select auth.uid()),left(coalesce(nullif(trim(p_area_label),''),'Zona actual'),120),p_center_latitude,p_center_longitude,p_center_zoom,p_min_zoom,p_max_zoom,p_tile_count)
+ insert into public.climb_offline_map_packs(user_id,requested_tiles)
+ values((select auth.uid()),p_tile_count)
  returning id into pack_id;
  return pack_id;
 end;
 $$;
-revoke all on function public.create_climbing_offline_map_pack(text,double precision,double precision,integer,integer,integer,integer) from public,anon;
-grant execute on function public.create_climbing_offline_map_pack(text,double precision,double precision,integer,integer,integer,integer) to authenticated;
+revoke all on function public.create_climbing_offline_map_pack(integer) from public,anon;
+grant execute on function public.create_climbing_offline_map_pack(integer) to authenticated;
 
 create or replace function public.finish_climbing_offline_map_pack(p_pack_id uuid)
 returns text language plpgsql security definer set search_path = '' as $$
