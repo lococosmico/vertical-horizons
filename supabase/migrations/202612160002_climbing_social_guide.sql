@@ -46,7 +46,8 @@ create table public.climb_notifications (
   target_path text not null default 'index.html',
   entity_id uuid,
   created_at timestamptz not null default now(),
-  read_at timestamptz
+  read_at timestamptz,
+  push_sent_at timestamptz
 );
 create index climb_notifications_user_unread_idx on public.climb_notifications(user_id,created_at desc) where read_at is null;
 alter table public.climb_notifications enable row level security;
