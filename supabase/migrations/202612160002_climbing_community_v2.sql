@@ -142,8 +142,12 @@ begin
     raise exception 'A valid other beta member is required';
   end if;
   if not public.is_climbing_beta_member() then raise exception 'Beta membership required'; end if;
-  if not exists(select 1 from public.climb_beta_members where user_id=p_other_user) then
-    raise exception 'The selected account is not a beta member';
+  if not exists(
+    select 1 from public.climb_beta_members bm
+    join public.climb_profiles cp on cp.user_id=bm.user_id
+    where bm.user_id=p_other_user and cp.profile_visible=true
+  ) then
+    raise exception 'The selected member is not available for direct messages';
   end if;
   select c.id into existing_id
   from public.climb_conversations c
