@@ -291,7 +291,7 @@ begin
  set reserved_tiles=reserved_tiles+1
  where id=p_pack_id and status='downloading'
    and downloaded_tiles+reserved_tiles<requested_tiles
-   and downloaded_bytes<52428800
+   and downloaded_bytes<52428800 and reserved_tiles<4
  returning id into reserved_id;
  return reserved_id is not null;
 end;
