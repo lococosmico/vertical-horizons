@@ -39,17 +39,17 @@ async function loadData(){
   supabase.from('climb_push_settings').select('*').eq('id',1).maybeSingle()
  ]); } catch(error) {
   const cached=JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null');
-  if(!cached)throw error;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById={};return;
+  if(!cached)throw error;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById=cached.profilesById||{};return;
  }
  if(p.error||m.error||pushSettingsResult.error){
   const cached=JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null'),failure=p.error||m.error||pushSettingsResult.error;
-  if(!cached)throw failure;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById={};return;
+  if(!cached)throw failure;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById=cached.profilesById||{};return;
  }
  profile=p.data;
  if(!profile){const {data,error}=await supabase.from('climb_profiles').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Climber'}).select().single();if(error)throw error;profile=data;}
  sessions=s;routes=r;locations=l;meetups=m.data||[];attendees=a;media=files;profilesById=Object.fromEntries(profiles.map(x=>[x.user_id,x]));chatThreads=threads;chatMessages=messages;notifications=alerts;guideAreas=areas;guideRoutes=catalog;pushSettings=pushSettingsResult.data;
  offlineMode=false;localStorage.setItem('vh-climbing-member-'+user.id,'1');localStorage.setItem('vh-climbing-admin-'+user.id,isAdmin?'1':'0');
- localStorage.setItem('vh-climbing-cache-'+user.id,JSON.stringify({profile,sessions,routes,locations,meetups:meetups,attendees,media,chatThreads,chatMessages,notifications,guideAreas,guideRoutes,pushSettings}));
+ localStorage.setItem('vh-climbing-cache-'+user.id,JSON.stringify({profile,sessions,routes,locations,meetups:meetups,attendees,media,chatThreads,chatMessages,notifications,guideAreas,guideRoutes,pushSettings,profilesById}));
 }
 function stat(n,label){return `<div class="stat"><div class="num">${esc(n)}</div><div class="label">${esc(label)}</div></div>`;}
 function sessionCard(s){
