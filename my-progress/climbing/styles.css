@@ -156,3 +156,21 @@
 .map-popup-sector-head{display:flex;justify-content:space-between;gap:7px;align-items:baseline}
 .map-popup-routes{list-style:none;margin:0;padding:0 0 0 8px;display:grid;gap:3px}
 .map-popup-routes li button{border:0;background:transparent;color:#486a30;text-align:left;text-decoration:underline;padding:2px 0;font-size:11px;cursor:pointer}
+
+
+/* Clear pin icons and independent community geotags. */
+.leaflet-marker-icon.community-map-pin-host{background:transparent;border:0}
+.community-map-pin{box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,.32);color:#fff;font-size:12px;font-weight:900}
+.community-map-pin.is-parking{background:#2f4828}
+.community-map-pin.is-crag{background:#a85b39}
+.community-map-pin>span{transform:rotate(45deg);line-height:1}
+.leaflet-tooltip.community-map-marker-label{max-width:200px;white-space:normal;line-height:1.25;font-size:10px}
+.map-popup-divider{border:0;border-top:1px solid #e3e8de;margin:8px 0}
+.community-map-contributions{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.community-map-contributions>.row{align-items:center;gap:8px}
+.community-map-contributions h3{font-size:15px;margin:0}
+.community-map-contribution{display:grid;gap:6px;margin-top:9px;padding:10px;border:1px solid #e2e8dc;border-radius:11px;background:#fbfcf8}
+.community-map-contribution>.row{align-items:flex-start;gap:8px}
+.community-map-contribution p{font-size:12px;line-height:1.5;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.community-map-contribution a{font-size:11px;font-weight:750;color:#54732f;text-decoration:underline;overflow-wrap:anywhere}
+.community-map-contribution .pill{font-size:9px;flex-shrink:0}
