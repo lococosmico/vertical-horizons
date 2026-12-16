@@ -5,6 +5,7 @@ const userText = (value = '') => '<span data-no-translate>' + esc(value) + '</sp
 const gpsFields = (row = {}) => '<div class="field wide gps-form-fields"><div class="form-grid"><label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label><label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label></div><button class="btn small ghost" type="button" data-use-current-location>◎ Utiliser ma position</button></div>';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
 const conditionLabels = { good:'En bon état', needs_attention:'À contrôler', damaged:'Dégradée', closed:'Fermée', unknown:'Non renseigné' };
+const disciplineLabels = { sport:'Sportive', trad:'Trad', boulder:'Bloc', multipitch:'Grande voie', other:'Autre' };
 const outcomeLabels = { sent:'Enchaînée', attempted:'Tentée', project:'Projet', repeated:'Répétée' };
 const styleLabels = { onsight:'À vue', flash:'Flash', redpoint:'Après travail', lead:'De premier', top_rope:'En moulinette', other:'Autre' };
 let current = { areas:[], sectors:[], routes:[], logs:[], profiles:[] };
@@ -184,7 +185,7 @@ function render() {
           sectorRoutes.map(route => {
             const routeOwn = route.created_by === activeUserId;
             const logs = current.logs.filter(log => log.community_route_id === route.id);
-            return '<div class="community-route"><div class="row"><div><strong>' + userText(route.route_name) + '</strong><span class="meta"> · ' + userText(route.grade || '—') + ' · ' + esc(route.discipline || '') + '</span><p class="meta">' +
+            return '<div class="community-route"><div class="row"><div><strong>' + userText(route.route_name) + '</strong><span class="meta"> · ' + userText(route.grade || '—') + ' · ' + esc(disciplineLabels[route.discipline] || route.discipline || '') + '</span><p class="meta">' +
               [route.length_m ? route.length_m + ' m' : '', route.bolts_count != null ? route.bolts_count + ' points' : '', route.anchor_type || '', conditionLabels[route.route_condition] || ''].filter(Boolean).map(esc).join(' · ') +
               '</p>' + (route.comment ? '<p class="meta">' + userText(route.comment) + '</p>' : '') + '</div><span class="pill">' + (route.visibility === 'community' ? 'Partagée' : 'Privée') + '</span></div><div class="card-actions">' +
               (routeOwn ? '<button class="btn small ghost" data-edit-community-route="' + route.id + '">Modifier</button>' : '') +
