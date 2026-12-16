@@ -8,7 +8,7 @@ const conditionLabels = { good:'En bon état', needs_attention:'À contrôler', 
 const disciplineLabels = { sport:'Sportive', trad:'Trad', boulder:'Bloc', multipitch:'Grande voie', other:'Autre' };
 const outcomeLabels = { sent:'Enchaînée', attempted:'Tentée', project:'Projet', repeated:'Répétée' };
 const styleLabels = { onsight:'À vue', flash:'Flash', redpoint:'Après travail', lead:'De premier', top_rope:'En moulinette', other:'Autre' };
-let current = { areas:[], sectors:[], routes:[], logs:[], profiles:[] };
+let current = { areas:[], sectors:[], routes:[], logs:[], profiles:[], openbetaRoutes:[] };
 let activeUserId = null;
 let mountedMap = null;
 let mapContainer = null;
@@ -201,9 +201,12 @@ function render() {
   const carnet = document.querySelector('#community-route-carnet');
   if (carnet) carnet.innerHTML = ownLogs.slice(0,12).map(log => {
     const route = log.community_route_id ? current.routes.find(r=>r.id===log.community_route_id) : null;
+    const openbetaRoute = log.openbeta_route_uuid ? current.openbetaRoutes.find(r=>r.source_uuid===log.openbeta_route_uuid) : null;
     const sector = route ? current.sectors.find(s=>s.id===route.sector_id) : null;
     const area = sector ? current.areas.find(a=>a.id===sector.area_id) : null;
-    return '<div class="point-row"><div><strong>' + userText(route?.route_name || 'Voie OpenBeta') + '</strong><div class="meta">' + userText(area?.area_name || 'Catalogue OpenBeta') + ' · ' + esc(fmtDay(log.climbed_on)) + '</div></div><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b></div>';
+    const routeName = route?.route_name || openbetaRoute?.route_name || 'Voie OpenBeta';
+    const routeGrade = route?.grade || openbetaRoute?.grade_french || '';
+    return '<div class="point-row"><div><strong>' + userText(routeName) + '</strong><div class="meta">' + (routeGrade ? esc(routeGrade) + ' · ' : '') + (area?.area_name ? userText(area.area_name) : 'Catalogue OpenBeta') + ' · ' + esc(fmtDay(log.climbed_on)) + '</div></div><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b></div>';
   }).join('') || '<div class="empty">Votre carnet personnel apparaîtra ici après votre première saisie.</div>';
   renderMap();
 }
@@ -224,7 +227,9 @@ async function refreshGuide() {
     if (node) node.innerHTML = '<div class="message error">Le carnet communautaire ne peut pas charger ses données. Vérifiez la migration du catalogue et réessayez. (' + esc(error.message) + ')</div>';
     return;
   }
-  current = { areas:queries[0].data||[], sectors:queries[1].data||[], routes:queries[2].data||[], logs:queries[3].data||[], profiles:queries[4].data||[] };
+  const openbetaIds=[...new Set((queries[3].data||[]).map(log=>log.openbeta_route_uuid).filter(Boolean))];
+  const openbetaQuery=openbetaIds.length?await supabase.from('climb_guide_routes').select('source_uuid,route_name,grade_french').in('source_uuid',openbetaIds):{data:[],error:null};
+  current = { areas:queries[0].data||[], sectors:queries[1].data||[], routes:queries[2].data||[], logs:queries[3].data||[], profiles:queries[4].data||[], openbetaRoutes:openbetaQuery.data||[] };
   render();
 }
 function bindCommunityGuide(root, userId) {
