@@ -5,8 +5,8 @@ const esc=(v='')=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const fmtDate=v=>v?new Intl.DateTimeFormat('es-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(v)):'—';
 const dateInput=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Zurich'});
 const qs=new URLSearchParams(location.search);
-let user=null,isAdmin=false,demo=false,view='home',sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null;
-const labels={home:['⌂','Inicio'],sessions:['↗','Salidas'],map:['◎','Mapa'],meetups:['＋','Quedadas'],profile:['◉','Perfil']};
+let user=null,isAdmin=false,demo=false,offlineMode=false,view='home',activeThread=null,sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null,chatThreads=[],chatMessages=[],notifications=[],guideAreas=[],guideRoutes=[],guideSearchResults=[],pushSettings=null,realtimeChannel=null;
+const labels={home:['⌂','Inicio'],sessions:['↗','Salidas'],map:['◎','Mapa'],guide:['▤','Guía'],meetups:['＋','Quedadas'],chat:['✉','Chat'],notifications:['◌','Avisos'],profile:['◉','Perfil']};
 const disciplineLabel={sport:'Deportiva',boulder:'Bloque',trad:'Tradicional',multipitch:'Vía larga',indoor:'Sala',other:'Otra'};
 const conditionLabel={sun:'Sol',shade:'Sombra',mixed:'Sol y sombra',cloudy:'Nublado',unknown:'Sin dato'};
 const outcomeLabel={sent:'Encadenada',attempted:'Intentada',project:'Proyecto',repeated:'Repetida'};
@@ -22,19 +22,31 @@ function inviteGate(message='Esta comunidad está en beta privada. Necesitas una
 }
 function showError(error){console.error(error);const msg=error?.message||'No se ha podido cargar la información.';root.insertAdjacentHTML('afterbegin',`<div class="message error" role="alert">${esc(msg)}</div>`);}
 async function loadData(){
- const [p,s,r,l,m,a,profiles,files]=await Promise.all([
+ let p,s,r,l,m,a,profiles,files,threads,messages,alerts,areas,catalog,pushSettingsResult;
+ try { [p,s,r,l,m,a,profiles,files,threads,messages,alerts,areas,catalog,pushSettingsResult]=await Promise.all([
   supabase.from('climb_profiles').select('*').eq('user_id',user.id).maybeSingle(),
   getRows('climb_sessions','*','session_date'),getRows('climb_routes'),
   getRows('climb_session_locations','*','created_at'),
   supabase.from('climb_meetups').select('*').eq('status','open').order('starts_at',{ascending:true}).limit(100),
   getRows('climb_meetup_attendees'),
   getRows('climb_profiles','user_id,display_name,home_area,experience_years,profile_visible','updated_at'),
-  getRows('climb_media')
- ]);
- if(p.error)throw p.error;if(m.error)throw m.error;
+  getRows('climb_media'),
+  getRows('climb_chat_threads','*','last_message_at'),
+  getRows('climb_chat_messages','*','created_at'),
+  getRows('climb_notifications','*','created_at'),
+  getRows('climb_guide_areas','*','imported_at'),
+  getRows('climb_guide_routes','*','imported_at'),
+  supabase.from('climb_push_settings').select('*').eq('id',1).maybeSingle()
+ ]); } catch(error) {
+  const cached=JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null');
+  if(!cached)throw error;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById={};return;
+ }
+ if(p.error)throw p.error;if(m.error)throw m.error;if(pushSettingsResult.error)throw pushSettingsResult.error;
  profile=p.data;
  if(!profile){const {data,error}=await supabase.from('climb_profiles').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Climber'}).select().single();if(error)throw error;profile=data;}
- sessions=s;routes=r;locations=l;meetups=m.data||[];attendees=a;media=files;profilesById=Object.fromEntries(profiles.map(x=>[x.user_id,x]));
+ sessions=s;routes=r;locations=l;meetups=m.data||[];attendees=a;media=files;profilesById=Object.fromEntries(profiles.map(x=>[x.user_id,x]));chatThreads=threads;chatMessages=messages;notifications=alerts;guideAreas=areas;guideRoutes=catalog;pushSettings=pushSettingsResult.data;
+ offlineMode=false;localStorage.setItem('vh-climbing-member-'+user.id,'1');localStorage.setItem('vh-climbing-admin-'+user.id,isAdmin?'1':'0');
+ localStorage.setItem('vh-climbing-cache-'+user.id,JSON.stringify({profile,sessions,routes,locations,meetups:meetups,attendees,media,chatThreads,chatMessages,notifications,guideAreas,guideRoutes,pushSettings}));
 }
 function stat(n,label){return `<div class="stat"><div class="num">${esc(n)}</div><div class="label">${esc(label)}</div></div>`;}
 function sessionCard(s){
@@ -66,8 +78,8 @@ function meetupsView(){return `<div class="page-title"><div><div class="eyebrow"
 function profileView(){return `<div class="page-title"><div><div class="eyebrow">QUIÉN ERES EN LA ROCA</div><h1>Mi perfil</h1><p>Describe tu práctica para que otros escaladores sepan qué tipo de cordada buscas.</p></div></div><div class="profile-grid"><aside class="profile-cover"><div class="avatar">${esc((profile?.display_name||'C').slice(0,1).toUpperCase())}</div><h2>${esc(profile?.display_name||'Escalador/a')}</h2><p>${esc(profile?.home_area||'Añade tu zona habitual')}</p><div class="profile-badges"><span>${profile?.experience_years??'—'} años</span><span>${profile?.climbs_outdoor?'Exterior':'Sin exterior'}</span><span>${profile?.climbs_indoor?'Sala':'Sin sala'}</span></div></aside><section class="panel"><form id="profile-form"><div class="form-grid"><label class="field">Nombre visible<input class="input" name="display_name" required maxlength="80" value="${esc(profile?.display_name||'')}"></label><label class="field">Zona habitual<input class="input" name="home_area" maxlength="160" placeholder="Chablais, Valais, Lausanne…" value="${esc(profile?.home_area||'')}"></label><label class="field">Años de experiencia<input class="input" name="experience_years" type="number" min="0" max="100" value="${profile?.experience_years??''}"></label><label class="field">Grado máximo de primero<input class="input" name="max_lead_grade" maxlength="24" placeholder="7b+" value="${esc(profile?.max_lead_grade||'')}"></label><label class="field">Grado máximo de segundo / top-rope<input class="input" name="max_top_rope_grade" maxlength="24" placeholder="8a" value="${esc(profile?.max_top_rope_grade||'')}"></label><label class="field">Formación / titulaciones declaradas<input class="input" name="qualifications" maxlength="1200" placeholder="Entidad y año, si procede" value="${esc(profile?.qualifications||'')}"></label><label class="field wide">Experiencia de aseguramiento<textarea class="textarea" name="training_details" maxlength="1200" placeholder="Aseguramiento dinámico, exterior, reuniones, vías largas…">${esc(profile?.training_details||'')}</textarea></label><label class="field wide">Sobre mí<textarea class="textarea" name="bio" maxlength="800">${esc(profile?.bio||'')}</textarea></label></div><div class="form-section"><h3>Mi práctica</h3><div class="form-grid"><label class="checkline"><input type="checkbox" name="climbs_indoor" ${profile?.climbs_indoor?'checked':''}> Escalo en sala</label><label class="checkline"><input type="checkbox" name="climbs_outdoor" ${profile?.climbs_outdoor?'checked':''}> Escalo en exterior</label><label class="checkline"><input type="checkbox" name="climbs_lead" ${profile?.climbs_lead?'checked':''}> Escalo de primero</label><label class="checkline"><input type="checkbox" name="climbs_second" ${profile?.climbs_second?'checked':''}> Escalo de segundo</label><label class="checkline"><input type="checkbox" name="belays_top_rope" ${profile?.belays_top_rope?'checked':''}> Aseguro en top-rope / segundo</label><label class="checkline"><input type="checkbox" name="belays_lead" ${profile?.belays_lead?'checked':''}> Aseguro a un primero</label><label class="checkline"><input type="checkbox" name="dynamic_belay_training" ${profile?.dynamic_belay_training?'checked':''}> He recibido formación sobre aseguramiento dinámico</label><label class="checkline"><input type="checkbox" name="profile_visible" ${profile?.profile_visible?'checked':''}> Mostrar mi perfil a otros miembros</label></div></div><div class="notice warn" style="margin-top:18px">La formación y las competencias son autodeclaradas. La aplicación no las valida ni emite acreditaciones. El perfil permanece oculto a otros miembros hasta que actives su visibilidad.</div><div class="form-actions"><button class="btn lime" type="submit">Guardar mi perfil</button></div></form></section></div>`;}
 function renderView(){
  if(demo){renderDemo();return;}
- const content={home:homeView,sessions:sessionsView,map:mapView,meetups:meetupsView,profile:profileView}[view]();
- shell(content);bindShared();if(view==='map')mountWorldMap();
+ const content={home:homeView,sessions:sessionsView,map:mapView,guide:guideView,meetups:meetupsView,chat:chatView,notifications:notificationsView,profile:profileView}[view]();
+ shell((offlineMode?'<div class="notice warn offline-banner">Sin conexión: mostrando la última copia guardada. Solo estarán disponibles los mapas y datos que ya hayas consultado.</div>':'')+content);bindShared();if(view==='map')mountWorldMap();
 }
 async function mountWorldMap(){
  if(!window.L){notify('El mapa no se ha cargado. Comprueba la conexión.',true);return;}
@@ -86,6 +98,7 @@ function bindShared(){
  bindMeetupButtons();
  root.querySelector('#profile-form')?.addEventListener('submit',saveProfile);
  root.querySelector('#invite-form')?.addEventListener('submit',createInvite);
+ bindChat();bindNotifications();bindGuide();
  ['meetup-zone','meetup-day','meetup-discipline'].forEach(id=>root.querySelector('#'+id)?.addEventListener('input',drawMeetupResults));
 }
 function bindMeetupButtons(){
@@ -130,9 +143,10 @@ async function start(){
  try{
   const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;user=session?.user||null;
   if(!user){inviteGate();return;}
-  const member=await rpc('is_climbing_beta_member');
+  let member=false;try{member=await rpc('is_climbing_beta_member');}catch(error){if(localStorage.getItem('vh-climbing-member-'+user.id)==='1'){member=true;offlineMode=true;}else throw error;}
   if(!member){const token=qs.get('invite');if(token){try{await rpc('redeem_climbing_beta_invite',{p_token:token});location.replace('index.html');return;}catch(err){inviteGate(err.message||'La invitación no se ha podido validar.');return;}}inviteGate('Tu cuenta está conectada, pero todavía no forma parte de la beta. Usa el enlace personal del administrador.');return;}
-  isAdmin=Boolean(await rpc('is_climbing_beta_admin'));await loadData();renderView();
+  try{isAdmin=Boolean(await rpc('is_climbing_beta_admin'));localStorage.setItem('vh-climbing-admin-'+user.id,isAdmin?'1':'0');}catch(error){isAdmin=localStorage.getItem('vh-climbing-admin-'+user.id)==='1';offlineMode=true;}
+  await loadData();if(qs.get('chat')){activeThread=qs.get('chat');view='chat';}if(qs.get('view')&&labels[qs.get('view')])view=qs.get('view');renderView();ensureRealtime();
  }catch(err){console.error(err);root.innerHTML=`<main class="main"><div class="invite-card"><h1>No se pudo iniciar la beta</h1><p>${esc(err.message||'Comprueba que la migración de beta está instalada y que has iniciado sesión en My Progress.')}</p><a class="btn lime" href="../app.html">Abrir My Progress</a></div></main>`;}
 }
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace('../login.html');});
