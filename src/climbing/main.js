@@ -135,6 +135,147 @@ async function joinMeetup(id){try{await rpc('join_climbing_meetup',{p_meetup_id:
 async function leaveMeetup(id){try{const {error}=await supabase.from('climb_meetup_attendees').delete().eq('meetup_id',id).eq('user_id',user.id);if(error)throw error;await loadData();renderView();notify('Has cancelado tu participación.');}catch(err){notify(err.message||'No se pudo cancelar.',true);}}
 async function saveProfile(e){e.preventDefault();const fd=new FormData(e.currentTarget),payload={user_id:user.id,display_name:fd.get('display_name').trim(),home_area:fd.get('home_area').trim()||null,experience_years:fd.get('experience_years')===''?null:Number(fd.get('experience_years')),max_lead_grade:fd.get('max_lead_grade').trim()||null,max_top_rope_grade:fd.get('max_top_rope_grade').trim()||null,qualifications:fd.get('qualifications').trim()||null,training_details:fd.get('training_details').trim()||null,bio:fd.get('bio').trim()||null,climbs_indoor:fd.has('climbs_indoor'),climbs_outdoor:fd.has('climbs_outdoor'),climbs_lead:fd.has('climbs_lead'),climbs_second:fd.has('climbs_second'),belays_top_rope:fd.has('belays_top_rope'),belays_lead:fd.has('belays_lead'),dynamic_belay_training:fd.has('dynamic_belay_training'),profile_visible:fd.has('profile_visible')};try{const {error}=await supabase.from('climb_profiles').upsert(payload);if(error)throw error;await loadData();renderView();notify('Perfil actualizado.');}catch(err){notify(err.message||'No se pudo guardar el perfil.',true);}}
 async function createInvite(e){e.preventDefault();const fd=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const token=await rpc('create_climbing_beta_invite',{p_email:fd.get('email').trim()}),url=new URL('index.html',location.href);url.searchParams.set('invite',token);const link=url.href;const out=root.querySelector('#invite-result');out.innerHTML=`<div class="token-box"><strong>Invitación creada · 14 días</strong><br>${esc(link)}<br><button class="btn small lime" id="copy-invite" type="button" style="margin-top:10px">Copiar enlace</button></div>`;out.querySelector('#copy-invite').addEventListener('click',()=>navigator.clipboard.writeText(link).then(()=>notify('Enlace copiado.')).catch(()=>notify('Copia el enlace manualmente.')));e.currentTarget.reset();notify('Invitación creada. Compártela solo con esa persona.');}catch(err){notify(err.message||'No se pudo crear la invitación.',true);}finally{btn.disabled=false;}}
+
+function threadOtherId(thread){return thread.user_a===user.id?thread.user_b:thread.user_a;}
+function chatThreadCard(thread){
+ const other=threadOtherId(thread),person=profilesById[other],last=chatMessages.filter(m=>m.thread_id===thread.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+ const unread=notifications.some(n=>n.notification_type==='chat_message'&&n.entity_id&&n.read_at===null&&n.actor_id===other);
+ return `<button class="chat-thread" data-open-chat="${thread.id}"><span class="avatar">${esc((person?.display_name||'V').slice(0,1).toUpperCase())}</span><span class="chat-thread-copy"><strong>${esc(person?.display_name||'Miembro de la beta')}</strong><small>${esc(last?.body||'Inicia la conversación')}</small></span><span class="chat-thread-meta">${unread?'<i class="unread-dot"></i>':''}<small>${fmtDate(thread.last_message_at)}</small></span></button>`;
+}
+function chatView(){
+ if(activeThread){
+  const thread=chatThreads.find(t=>t.id===activeThread);
+  if(!thread){activeThread=null;}
+  else{
+   const other=threadOtherId(thread),person=profilesById[other],msgs=chatMessages.filter(m=>m.thread_id===activeThread).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+   return `<div class="page-title"><div><div class="eyebrow">MENSAJES PRIVADOS</div><h1>${esc(person?.display_name||'Miembro de la beta')}</h1><p>Solo tú y esta persona podéis leer esta conversación.</p></div><button class="btn ghost" id="back-to-chats">← Conversaciones</button></div><section class="panel chat-panel"><div class="chat-messages" id="chat-messages">${msgs.map(m=>`<div class="chat-bubble ${m.sender_id===user.id?'mine':''}"><p>${esc(m.body)}</p><small>${new Date(m.created_at).toLocaleString('es-CH',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')||'<div class="empty">Todavía no hay mensajes. Saluda a tu compañero.</div>'}</div><form id="chat-send-form" class="chat-compose"><textarea class="textarea" name="body" maxlength="2000" rows="2" required placeholder="Escribe un mensaje…"></textarea><button class="btn lime" type="submit">Enviar ↗</button></form></section>`;
+  }
+ }
+ const visible=Object.values(profilesById).filter(p=>p.user_id!==user.id&&p.profile_visible&&!chatThreads.some(t=>threadOtherId(t)===p.user_id));
+ return `<div class="page-title"><div><div class="eyebrow">HABLA CON TU CORDADA</div><h1>Chat</h1><p>Conversaciones privadas entre miembros de la comunidad.</p></div><button class="btn small ghost" data-view="notifications">Avisos ${notifications.filter(n=>!n.read_at).length?'<span class="pill lime">'+notifications.filter(n=>!n.read_at).length+'</span>':''}</button></div><section class="grid-2"><div class="panel"><div class="panel-header"><h2>Conversaciones</h2><span class="pill">${chatThreads.length}</span></div><div class="chat-thread-list">${chatThreads.map(chatThreadCard).join('')||'<div class="empty">Aún no tienes conversaciones.</div>'}</div></div><aside class="panel"><div class="eyebrow">MIEMBROS VISIBLES</div><h2>Encuentra a alguien</h2><p class="meta">Solo aparecen perfiles que han elegido mostrarse a la comunidad.</p><div class="list">${visible.map(p=>`<div class="point-row"><div><strong>${esc(p.display_name)}</strong><div class="meta">${esc(p.home_area||'Zona no indicada')}</div></div><button class="btn small" data-start-chat="${p.user_id}">Escribir</button></div>`).join('')||'<div class="empty">No hay otros perfiles visibles por ahora.</div>'}</div></aside></section>`;
+}
+async function startChat(otherId){
+ try{activeThread=await rpc('open_climbing_chat',{p_other_user_id:otherId});await loadData();view='chat';renderView();}
+ catch(error){notify(error.message||'No se pudo abrir la conversación.',true);}
+}
+async function sendChatMessage(e){
+ e.preventDefault();if(!activeThread||offlineMode){notify('Necesitas conexión para enviar mensajes.',true);return;}
+ const form=e.currentTarget,fd=new FormData(form),body=String(fd.get('body')||'').trim(),btn=form.querySelector('button[type=submit]');
+ if(!body)return;btn.disabled=true;
+ try{
+  const {data,error}=await supabase.from('climb_chat_messages').insert({thread_id:activeThread,sender_id:user.id,body}).select().single();
+  if(error)throw error;form.reset();
+  supabase.functions.invoke('send-climbing-push',{body:{message_id:data.id}}).catch(err=>console.warn('Push delivery not configured or unavailable',err));
+  await loadData();renderView();const box=root.querySelector('#chat-messages');if(box)box.scrollTop=box.scrollHeight;
+ }catch(error){notify(error.message||'No se pudo enviar el mensaje.',true);btn.disabled=false;}
+}
+function bindChat(){
+ root.querySelectorAll('[data-open-chat]').forEach(b=>b.addEventListener('click',()=>{activeThread=b.dataset.openChat;view='chat';renderView();}));
+ root.querySelectorAll('[data-start-chat]').forEach(b=>b.addEventListener('click',()=>startChat(b.dataset.startChat)));
+ root.querySelector('#back-to-chats')?.addEventListener('click',()=>{activeThread=null;renderView();});
+ root.querySelector('#chat-send-form')?.addEventListener('submit',sendChatMessage);
+ const box=root.querySelector('#chat-messages');if(box)box.scrollTop=box.scrollHeight;
+}
+function ensureRealtime(){
+ if(realtimeChannel||!user||offlineMode)return;
+ realtimeChannel=supabase.channel('vh-climb-social-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'climb_chat_messages'},async payload=>{
+    if(payload.new.sender_id!==user.id){await loadData();if(view==='chat')renderView();notify('Nuevo mensaje recibido.');}
+  })
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'climb_notifications',filter:'user_id=eq.'+user.id},async()=>{
+    await loadData();if(view==='notifications'||view==='chat')renderView();else notify('Tienes un nuevo aviso.');
+  }).subscribe();
+}
+function notificationsView(){
+ const unread=notifications.filter(n=>!n.read_at).length;
+ const settings=pushSettings?.vapid_public_key;
+ return `<div class="page-title"><div><div class="eyebrow">NO TE PIERDAS NADA</div><h1>Notificaciones</h1><p>${unread} avisos sin leer · Los avisos internos funcionan aunque no actives push.</p></div><button class="btn ghost" id="mark-all-read" ${unread?'':'disabled'}>Marcar todo leído</button></div><section class="panel push-panel"><div><div class="eyebrow">AVISOS EN EL MÓVIL</div><h2>Notificaciones push</h2><p class="meta">${settings?'Activa los avisos del navegador para recibir mensajes aunque la aplicación esté cerrada.':'El administrador debe terminar la configuración VAPID antes de activar push.'}</p></div><div class="card-actions"><button class="btn lime" id="enable-push" ${settings?'':'disabled'}>Activar notificaciones</button><button class="btn ghost" id="disable-push">Desactivar en este dispositivo</button></div>${isAdmin?'<form id="vapid-public-form" class="form-grid" style="margin-top:14px"><label class="field wide">Clave pública VAPID<input class="input" name="vapid_public_key" maxlength="200" value="'+esc(settings||'')+'" placeholder="B..."></label><div class="notice wide">La clave privada VAPID debe guardarse como secreto VAPID_PRIVATE_KEY en Supabase Edge Function Secrets. Nunca se introduce aquí.</div><button class="btn small" type="submit">Guardar clave pública</button></form>':''}</section><section class="panel" style="margin-top:16px"><div class="panel-header"><h2>Actividad</h2><span class="pill">${notifications.length}</span></div><div class="notification-list">${notifications.map(n=>`<article class="notification-row ${n.read_at?'':'unread'}"><div class="notification-icon">${n.notification_type==='chat_message'?'✉':'↗'}</div><div class="notification-copy"><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p><small>${new Date(n.created_at).toLocaleString('es-CH',{dateStyle:'medium',timeStyle:'short'})}</small></div><div class="notification-actions">${!n.read_at?'<button class="btn small ghost" data-read-notification="'+n.id+'">Leído</button>':''}${n.notification_type==='chat_message'&&n.target_path.includes('?chat=')?'<button class="btn small" data-go-chat="'+esc(n.target_path.split('?chat=')[1])+'">Abrir chat</button>':''}</div></article>`).join('')||'<div class="empty">Todavía no hay notificaciones.</div>'}</div></section>`;
+}
+async function markNotificationRead(id){
+ const {error}=await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).eq('id',id);if(error){notify(error.message,true);return;}
+ await loadData();renderView();
+}
+function urlBase64ToBytes(base64){
+ const padding='='.repeat((4-base64.length%4)%4),raw=atob((base64+padding).replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function enablePush(){
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){notify('Este navegador no admite notificaciones push.',true);return;}
+ if(!pushSettings?.vapid_public_key){notify('El administrador aún no ha configurado VAPID.',true);return;}
+ const permission=await Notification.requestPermission();if(permission!=='granted'){notify('No se ha concedido permiso para notificaciones.',true);return;}
+ try{
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToBytes(pushSettings.vapid_public_key)});
+  const json=sub.toJSON(),{error}=await supabase.from('climb_push_subscriptions').upsert({user_id:user.id,endpoint:json.endpoint,subscription:json},{onConflict:'endpoint'});if(error)throw error;
+  notify('Notificaciones activadas en este dispositivo.');
+ }catch(error){notify(error.message||'No se pudo activar push.',true);}
+}
+async function disablePush(){
+ try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const endpoint=sub.endpoint;await sub.unsubscribe();const {error}=await supabase.from('climb_push_subscriptions').delete().eq('endpoint',endpoint);if(error)throw error;}notify('Notificaciones desactivadas en este dispositivo.');}
+ catch(error){notify(error.message||'No se pudieron desactivar.',true);}
+}
+function bindNotifications(){
+ root.querySelectorAll('[data-read-notification]').forEach(b=>b.addEventListener('click',()=>markNotificationRead(b.dataset.readNotification)));
+ root.querySelectorAll('[data-go-chat]').forEach(b=>b.addEventListener('click',()=>{activeThread=b.dataset.goChat;view='chat';renderView();}));
+ root.querySelector('#mark-all-read')?.addEventListener('click',async()=>{const {error}=await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(error){notify(error.message,true);return;}await loadData();renderView();});
+ root.querySelector('#enable-push')?.addEventListener('click',enablePush);root.querySelector('#disable-push')?.addEventListener('click',disablePush);
+ root.querySelector('#vapid-public-form')?.addEventListener('submit',async e=>{e.preventDefault();const key=new FormData(e.currentTarget).get('vapid_public_key').trim();if(!/^[A-Za-z0-9_-]{80,100}$/.test(key)){notify('La clave pública VAPID no parece válida.',true);return;}const {error}=await supabase.from('climb_push_settings').update({vapid_public_key:key,updated_at:new Date().toISOString()}).eq('id',1);if(error){notify(error.message,true);return;}await loadData();renderView();notify('Clave pública guardada. Falta guardar la clave privada en Supabase.');});
+}
+function guideView(){
+ const q=root.querySelector('#guide-search')?.value||'';
+ const local=guideRoutes.filter(r=>!q||[r.name,r.grade_french,r.grade_yds].join(' ').toLocaleLowerCase().includes(q.toLocaleLowerCase()));
+ return `<div class="page-title"><div><div class="eyebrow">CATÁLOGO ABIERTO</div><h1>Guía de escalada</h1><p>Sectores y vías importados de OpenBeta. Cotaciones y ubicaciones pueden necesitar confirmación local.</p></div><a class="btn ghost" href="https://openbeta.io" target="_blank" rel="noopener">Abrir OpenBeta ↗</a></div><section class="panel"><form id="guide-search-form" class="row"><label class="field" style="flex:1">Buscar zona o sector<input class="input" id="guide-search" name="query" maxlength="100" placeholder="Chamonix, Leysin, Saint-Loup…"></label><button class="btn lime" type="submit">Buscar OpenBeta</button></form><p class="meta" style="margin-top:10px">Los datos de texto de OpenBeta se publican bajo CC0. Las fotos y croquis no se importan.</p><div id="guide-search-results" class="list" style="margin-top:14px">${guideSearchResults.map(guideAreaResultCard).join('')}</div></section><section class="panel" style="margin-top:16px"><div class="panel-header"><div><h2>Mi catálogo guardado</h2><p class="meta">${guideRoutes.length} vías · ${guideAreas.length} sectores</p></div>${isAdmin?'<label class="btn small ghost">Importar archivo OpenBeta<input id="guide-file-import" type="file" accept=".jsonl,.json,application/json" hidden></label>':''}</div><div class="guide-route-list">${local.slice(0,100).map(guideRouteCard).join('')||'<div class="empty">Aún no has importado sectores. Busca una zona y guárdala en el catálogo.</div>'}</div></section>`;
+}
+function guideAreaResultCard(area){
+ const climbs=area.climbs||[];
+ return `<article class="guide-area-result"><div><strong>${esc(area.area_name)}</strong><small>${esc((area.pathTokens||[]).join(' · '))} · ${climbs.length} vías</small></div><button class="btn small" data-import-area="${esc(area.uuid)}">Importar sector</button></article>`;
+}
+function guideRouteCard(r){
+ const area=guideAreas.find(a=>a.id===r.area_id);
+ return `<article class="guide-route-row"><div><strong>${esc(r.name)}</strong><small>${esc(area?.name||'Sector')} · ${esc(r.grade_french||r.grade_yds||'Sin grado')} · ${esc(r.discipline)}</small></div><span class="pill">OpenBeta · CC0</span></article>`;
+}
+async function searchOpenBeta(query){
+ const node=root.querySelector('#guide-search-results');if(!node)return;node.innerHTML='<div class="empty">Buscando en OpenBeta…</div>';
+ const gql=`query SearchAreas($term:String!){areas(filter:{area_name:{match:$term}},limit:20,offset:0){uuid area_name pathTokens metadata{lat lng} climbs{uuid name fa length boltsCount grades{yds french} type{sport trad bouldering alpine tr} safety metadata{lat lng} content{description} pathTokens}}}`;
+ try{
+  const response=await fetch('https://api.openbeta.io',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:gql,variables:{term:query}})});
+  if(!response.ok)throw new Error('OpenBeta respondió '+response.status);
+  const json=await response.json();if(json.errors?.length)throw new Error(json.errors[0].message);
+  guideSearchResults=json.data?.areas||[];node.innerHTML=guideSearchResults.map(guideAreaResultCard).join('')||'<div class="empty">No se han encontrado sectores. Prueba con otra zona.</div>';bindGuideResults();
+ }catch(error){node.innerHTML='<div class="message error">'+esc(error.message||'No se pudo consultar OpenBeta.')+'</div>';notify('No se pudo consultar el catálogo externo.',true);}
+}
+function guideDiscipline(type={}){return type.sport?'sport':type.trad?'trad':type.bouldering?'boulder':type.alpine?'alpine':type.tr?'top_rope':'other';}
+async function importGuideArea(uuid){
+ const area=guideSearchResults.find(a=>a.uuid===uuid);if(!area)return;
+ try{
+  const {data:stored,error}=await supabase.from('climb_guide_areas').upsert({source:'OpenBeta',external_id:area.uuid,name:area.area_name,path_tokens:area.pathTokens||[],latitude:area.metadata?.lat??null,longitude:area.metadata?.lng??null,source_url:'https://openbeta.io/',source_license:'CC0',imported_at:new Date().toISOString()},{onConflict:'source,external_id'}).select().single();if(error)throw error;
+  const rows=(area.climbs||[]).map(c=>({area_id:stored.id,source:'OpenBeta',external_id:c.uuid,name:c.name,grade_french:c.grades?.french||null,grade_yds:c.grades?.yds||null,discipline:guideDiscipline(c.type),length_m:c.length??null,bolts_count:c.boltsCount??null,first_ascent:c.fa||null,safety:c.safety||null,description:Array.isArray(c.content?.description)?c.content.description.join('\n').slice(0,4000):String(c.content?.description||'').slice(0,4000),latitude:c.metadata?.lat??null,longitude:c.metadata?.lng??null,source_url:'https://openbeta.io/',source_license:'CC0',imported_at:new Date().toISOString()}));
+  for(let i=0;i<rows.length;i+=100){const {error:routeError}=await supabase.from('climb_guide_routes').upsert(rows.slice(i,i+100),{onConflict:'source,external_id'});if(routeError)throw routeError;}
+  await loadData();renderView();notify('Sector importado: '+rows.length+' vías.');
+ }catch(error){notify(error.message||'No se pudo importar el sector.',true);}
+}
+function bindGuideResults(){root.querySelectorAll('[data-import-area]').forEach(b=>b.addEventListener('click',()=>importGuideArea(b.dataset.importArea)));}
+function bindGuide(){
+ root.querySelector('#guide-search-form')?.addEventListener('submit',e=>{e.preventDefault();const q=new FormData(e.currentTarget).get('query').trim();if(q)searchOpenBeta(q);});
+ bindGuideResults();
+ root.querySelector('#guide-file-import')?.addEventListener('change',importOpenBetaFile);
+}
+async function importOpenBetaFile(e){
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const text=await file.text(),records=file.name.toLowerCase().endsWith('.jsonl')?text.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line)):(()=>{const v=JSON.parse(text);return Array.isArray(v)?v:(v.routes||v.climbs||[]);})();
+  const groups=new Map();
+  for(const r of records){const sector=r.metadata?.parent_sector||r.location||'OpenBeta import';if(!groups.has(sector))groups.set(sector,[]);groups.get(sector).push(r);}
+  let count=0;
+  for(const [sector,items] of groups){
+   const sample=items[0],coords=sample.metadata?.parent_lnglat||[];
+   const {data:area,error}=await supabase.from('climb_guide_areas').upsert({source:'OpenBeta',external_id:'file-'+sector.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:sector,path_tokens:['OpenBeta dataset'],latitude:coords[1]??null,longitude:coords[0]??null,source_url:'https://github.com/OpenBeta/climbing-data',source_license:'CC0'},{onConflict:'source,external_id'}).select().single();if(error)throw error;
+   const rows=items.map((r,i)=>({area_id:area.id,source:'OpenBeta',external_id:String(r.route_id||r.metadata?.mp_route_id||('file-'+sector+'-'+r.route_name+'-'+i)),name:r.route_name||r.name||'Vía sin nombre',grade_french:r.grade?.French||r.grade?.french||null,grade_yds:r.grade?.YDS||r.grade?.yds||null,discipline:guideDiscipline(r.type),first_ascent:r.fa||null,safety:r.safety||null,description:Array.isArray(r.description)?r.description.join('\n').slice(0,4000):String(r.description||'').slice(0,4000),latitude:r.metadata?.parent_lnglat?.[1]??null,longitude:r.metadata?.parent_lnglat?.[0]??null,source_url:'https://github.com/OpenBeta/climbing-data',source_license:'CC0'}));
+   for(let i=0;i<rows.length;i+=100){const {error:er}=await supabase.from('climb_guide_routes').upsert(rows.slice(i,i+100),{onConflict:'source,external_id'});if(er)throw er;}count+=rows.length;
+  }
+  await loadData();renderView();notify('Importadas '+count+' vías CC0 de OpenBeta.');
+ }catch(error){notify(error.message||'No se pudo importar el archivo. Comprueba que sea JSONL de OpenBeta.',true);}
+}
+
 function renderDemo(){
  root.innerHTML=`<main class="main"><div class="topbar"><div class="eyebrow">VERTICAL HORIZONS · PREVIEW</div><button class="btn small ghost" id="exit-demo">Salir de la demo</button></div><section class="hero"><div class="hero-content"><span class="pill lime">Vista de ejemplo</span><h1>Más roca.<br>Más historias.</h1><p>Vista de muestra con salidas, vías, mapas y quedadas. Estos datos son ficticios y no se guardan.</p><button class="btn lime" id="login-from-demo">Entrar en la beta</button></div></section><div class="stats">${stat(12,'Salidas registradas')}${stat(36,'Vías en el diario')}${stat(8,'Encadenamientos')}${stat(4,'Lugares guardados')}</div><div class="grid-2"><section><div class="section-head"><h2>Diario de ejemplo</h2></div><div class="list"><article class="session-card"><span class="pill lime">Compartida con amigos</span><strong class="session-title">Gastlosen · Día de placa</strong><span class="meta">Jaun · 14 diciembre 2026</span><div class="tag-row"><span class="tag">7a+ · Encadenada</span><span class="tag">7b · Proyecto</span><span class="tag">6c · A vista</span></div></article><article class="session-card"><span class="pill">Privada</span><strong class="session-title">Saint-Loup · Resistencia</strong><span class="meta">Vaud · 9 diciembre 2026</span></article></div></section><section class="panel"><h2>Quedadas de ejemplo</h2><div class="meetup-card"><span class="pill lime">☀ Sol</span><strong>Vías largas en el Valais</strong><p class="meta">Sábado · 08:30 · 6a–7b · Primero y asegurar</p><span class="tag">2 plazas libres</span></div></section></div></main>`;
  root.querySelector('#exit-demo').addEventListener('click',()=>{demo=false;start();});root.querySelector('#login-from-demo').addEventListener('click',()=>location.href='../login.html');
