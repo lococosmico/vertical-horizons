@@ -82,7 +82,7 @@ self.addEventListener('push',event=>{
  }));
 });
 self.addEventListener('notificationclick',event=>{
- event.notification.close();const target=new URL(event.notification.data?.url||'./index.html',self.registration.scope).href;
+ event.notification.close();let targetUrl=new URL(event.notification.data?.url||'./index.html',self.registration.scope);const scopeUrl=new URL(self.registration.scope);if(targetUrl.origin!==self.location.origin||!targetUrl.pathname.startsWith(scopeUrl.pathname))targetUrl=new URL('./index.html',self.registration.scope);const target=targetUrl.href;
  event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
   const client=list.find(c=>c.url.startsWith(self.registration.scope));
   if(client){client.navigate(target);return client.focus();}
