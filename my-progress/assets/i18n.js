@@ -776,11 +776,6 @@ const rows=[
 ['parking GPS','parking GPS','GPS del parking'],
 ['zone GPS (parking non confirmé)','crag GPS (parking not confirmed)','GPS de la zona (parking no confirmado)'],
 ['GPS à ajouter','GPS to add','Falta añadir GPS'],
-  ["Cartographie commune","Community climbing map","Mapa comunitario de escalada"],
-  ["Chaque repère ouvre le parking, les secteurs et les voies associés. Les membres beta peuvent compléter les coordonnées, les accès, l’orientation et les détails des voies.","Each marker opens its parking point, sectors and linked routes. Beta members can add coordinates, access details, aspect and route information.","Cada marcador abre el parking, los sectores y las vías asociadas. Los miembros de la beta pueden añadir coordenadas, accesos, orientación e información de las vías."],
-  ["Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.","The starter records are compiled from the cited sources; they are not presented as personal trip reports.","Las fichas iniciales se han elaborado a partir de las fuentes citadas; no se presentan como relatos de visitas personales."],
-  ["Parkings et zones d’escalade","Parking areas and climbing crags","Parkings y zonas de escalada"],
-  ["Les épingles indiquent le parking lorsqu’il est connu. Le clic affiche les secteurs et les voies déjà documentés.","Pins show the parking location where known. Click one to view the sectors and routes already documented.","Los marcadores indican el parking cuando se conoce. Al pulsarlos aparecen los sectores y las vías documentadas."],
   ["＋ Ajouter une étiquette GPS","＋ Add a GPS map label","＋ Añadir una etiqueta GPS"],
   ["Étiquettes et contributions","Map labels and contributions","Etiquetas y aportaciones"],
   ["＋ Ajouter ici","＋ Add here","＋ Añadir aquí"],
@@ -788,7 +783,6 @@ const rows=[
   ["Parking GPS","Parking GPS point","Punto GPS del parking"],
   ["Falaise / zone GPS · parking indiqué séparément","Crag / area GPS point · parking shown separately","Punto GPS de la zona · parking indicado por separado"],
   ["Falaise / zone GPS · parking non confirmé","Crag / area GPS point · parking not confirmed","Punto GPS de la zona · parking no confirmado"],
-  ["Position GPS à compléter","GPS location to be added","Falta añadir la ubicación GPS"],
   ["Donnée issue d’une source","Source-based information","Dato procedente de una fuente"],
   ["Information rapportée par un membre","Information reported by a member","Información aportada por un miembro"],
   ["Falaise / zone","Crag / area","Pared / zona"],
@@ -821,8 +815,6 @@ const rows=[
   ["Choisissez « Observation personnelle » uniquement pour une information constatée sur place. Les étiquettes initiales sont identifiées comme des données compilées depuis des sources.","Choose “Personal observation” only for information you actually observed on site. Starter labels are identified as information compiled from sources.","Elige «Observación personal» solo para información que hayas comprobado allí. Las etiquetas iniciales se identifican como datos recopilados de fuentes."],
   ["Ajouter l’étiquette à la carte","Add label to map","Añadir etiqueta al mapa"],
   ["Ouvrir la fiche associée","Open linked details","Abrir ficha asociada"],
-  ["Fiche complète","Full details","Ficha completa"],
-  ["Secteurs et voies liés à ce repère","Sectors and routes linked to this marker","Sectores y vías vinculados a este marcador"],
   ["Étiquettes et apports de la communauté","Community map labels and contributions","Etiquetas y aportaciones de la comunidad"],
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
