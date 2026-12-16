@@ -202,6 +202,20 @@ create trigger climb_meetup_add_chat_member
 after insert on public.climb_meetup_attendees
 for each row execute function public.add_climb_meetup_chat_member();
 
+-- Backfill existing open meetups without generating historical notifications.
+insert into public.climb_conversations(kind,title,meetup_id,created_by)
+select 'meetup',m.title,m.id,m.user_id
+from public.climb_meetups m
+on conflict (meetup_id) do nothing;
+insert into public.climb_conversation_members(conversation_id,user_id)
+select c.id,m.user_id from public.climb_conversations c
+join public.climb_meetups m on m.id=c.meetup_id
+on conflict do nothing;
+insert into public.climb_conversation_members(conversation_id,user_id)
+select c.id,a.user_id from public.climb_conversations c
+join public.climb_meetup_attendees a on a.meetup_id=c.meetup_id
+on conflict do nothing;
+
 create or replace function public.notify_climb_chat_message()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare conversation_title text;
