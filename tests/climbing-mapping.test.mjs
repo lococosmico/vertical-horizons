@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const [moduleSource,mainSource,css,migration,coordinatesMigration,i18n] = await Promise.all([
+  readFile(new URL('../src/climbing/community-mapping.js', import.meta.url), 'utf8'),
+  readFile(new URL('../src/climbing/main.js', import.meta.url), 'utf8'),
+  readFile(new URL('../my-progress/climbing/styles.css', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/migrations/20261216135104_climbing_community_mapping.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/migrations/20261216135401_climbing_map_sector_coordinates.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8')
+]);
+
+test('community mapping module parses and is registered as a dedicated navigation section', () => {
+  assert.doesNotThrow(() => new Function(moduleSource.replace(/\\bexport\\s+/g, '')));
+  assert.match(mainSource, /communityMappingView, bindCommunityMapping/);
+  assert.match(mainSource, /mapping:\['⌖','Cartographie'\]/);
+  assert.match(mainSource, /if\(view==='mapping'\)bindCommunityMapping/);
+});
+
+test('site, sector and route records expose the requested community facts', () => {
+  for (const field of [
+    'parking_description','access_description','access_restrictions','recommendations',
+    'orientation','sun_hours_summer','sun_hours_winter','bolts_count','anchor_type',
+    'equipped_by','opened_year','rebolted_year','rebolted_by'
+  ]) {
+    assert.ok(migration.includes(field), 'missing mapping field: ' + field);
+  }
+  assert.match(moduleSource, /Parking/);
+  assert.match(moduleSource, /Heures de soleil/);
+  assert.match(moduleSource, /Nombre de points/);
+  assert.match(moduleSource, /Rééquipement par/);
+});
+
+test('community feedback supports confirmation and dispute; comments default to private', () => {
+  assert.match(migration, /vote in \('confirm','revoke'\)/);
+  assert.match(migration, /visibility text not null default 'private' check \(visibility in \('private','community'\)\)/);
+  assert.match(migration, /visibility='community' or user_id=\(select auth\.uid\(\)\)/);
+  assert.match(moduleSource, /Contester \/ révoquer/);
+  assert.match(moduleSource, /Privé · moi seul/);
+  assert.match(moduleSource, /Partager avec la communauté beta/);
+});
+
+test('all mapping tables enable RLS and block anonymous/public access', () => {
+  for (const table of ['climb_map_sites','climb_map_sectors','climb_map_routes','climb_map_sources','climb_map_feedback','climb_map_comments']) {
+    assert.match(migration, new RegExp('alter table public\\.' + table + ' enable row level security'));
+  }
+  assert.match(migration,/from anon,public/);
+  assert.match(migration,/public\.is_climbing_beta_member\(\)/);
+  assert.match(coordinatesMigration,/latitude double precision/);
+  assert.match(coordinatesMigration,/longitude double precision/);
+});
+
+test('mapping interface is responsive and includes map-based geolocation', () => {
+  assert.match(moduleSource,/community-map-leaflet/);
+  assert.match(moduleSource,/map-site-picker/);
+  assert.match(moduleSource,/map-sector-picker/);
+  assert.match(moduleSource,/navigator\.geolocation\.getCurrentPosition/);
+  assert.match(css,/\.community-map-grid/);
+  assert.match(css,/@media\(max-width:980px\)/);
+  assert.match(css,/@media\(max-width:700px\)/);
+});
+
+test('mapping interface strings have French, English and Spanish entries', () => {
+  const rowsStart = i18n.indexOf('const rows=') + 'const rows='.length;
+  const rowsEnd = i18n.indexOf('\\n];\\nconst translations=', rowsStart);
+  const rows = new Function('return (' + i18n.slice(rowsStart, rowsEnd + 2) + ')')();
+  const sources = new Map(rows.map(row => [row[0], row]));
+  for (const key of [
+    'Cartographie des sites',
+    '＋ Ajouter un site',
+    'Heures de soleil en été',
+    'Nombre de points',
+    'Contester / révoquer',
+    'Votre observation peut rester privée ou être partagée avec les membres de la beta.'
+  ]) {
+    const row = sources.get(key);
+    assert.ok(row, 'missing translation row: ' + key);
+    assert.ok(row[1].trim() && row[2].trim(), 'missing English or Spanish translation: ' + key);
+  }
+});
