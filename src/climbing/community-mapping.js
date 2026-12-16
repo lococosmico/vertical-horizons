@@ -438,7 +438,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       ['sport','Couenne / sportive'],['multipitch','Grande voie'],['trad','Traditionnelle'],['boulder','Bloc'],['other','Autre / non précisé']
     ].map(([value,label]) => "<option value='" + value + "'" + ((r.discipline || 'sport') === value ? ' selected' : '') + ">" + label + "</option>").join('');
     const body = "<form><div class='form-grid'>" +
-      "<div class='notice wide'>Secteur : <strong data-no-translate> + esc(sector.sector_name) + "</strong></div>" +
+      "<div class='notice wide'>Secteur : <strong data-no-translate>" + esc(sector.sector_name) + "</strong></div>" +
       "<label class='field wide'>Nom de la voie *<input class='input' name='route_name' required maxlength='150' value='" + val('route_name') + "'></label>" +
       "<label class='field'>Cotation<input class='input' name='grade' value='" + val('grade') + "' placeholder='Ex. 6b+, 5c&gt;5a'></label>" +
       "<label class='field'>Discipline<select class='select' name='discipline'>" + disciplineOptions + "</select></label>" +
