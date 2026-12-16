@@ -48,7 +48,7 @@ test('OpenBeta importer authenticates beta members and imports CC0 catalogue dat
  assert.match(openbeta,/api\.openbeta\.io/);
  assert.match(openbeta,/climb_guide_areas/);
  assert.match(openbeta,/climb_guide_routes/);
- assert.match(openbeta,/children \\{/);
+ assert.match(openbeta,/children \{/);
  assert.doesNotMatch(openbeta,/mediaPagination/);
 });
 test('Web Push requires server-side VAPID secrets and verifies message sender',()=>{
