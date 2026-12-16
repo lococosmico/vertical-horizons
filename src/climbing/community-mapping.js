@@ -164,7 +164,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const sectors = sectorsFor(site.id);
     const count = sectors.reduce((n,sector) => n + routesFor(sector.id).length,0);
     const point = coordinates(site);
-    return "<article class='community-map-site-card " + (site.id === selectedSiteId ? 'is-selected' : '') + "'><button type='button' class='community-map-site-select' data-map-action='select-site' data-id='" + site.id + "'><span class='site-card-name' data-no-translate>" + esc(site.site_name) + "</span><span class='meta'>" + esc([site.municipality,site.region].filter(Boolean).join(' · ')) + "</span><span class='site-card-meta'>" + sectors.length + " secteur(s) · " + count + " voie(s) · " + (point ? 'GPS' : 'position à renseigner') + "</span></button></article>";
+    return "<article class='community-map-site-card " + (site.id === selectedSiteId ? 'is-selected' : '') + "'><button type='button' class='community-map-site-select' data-map-action='select-site' data-id='" + site.id + "'><span class='site-card-name' data-no-translate>" + esc(site.site_name) + "</span><span class='meta' data-no-translate>" + esc([site.municipality,site.region].filter(Boolean).join(' · ')) + "</span><span class='site-card-meta'>" + sectors.length + " secteur(s) · " + count + " voie(s) · " + (point ? 'GPS' : 'position à renseigner') + "</span></button></article>";
   };
   const render = () => {
     if (destroyed) return;
@@ -208,7 +208,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       bounds.push(latlng);
       const marker = window.L.marker(latlng).addTo(markerLayer);
       const popup = group.map(point =>
-        "<div class='map-popup-item'><strong>" + esc(point.name) + "</strong><br><span class='meta'>" + esc(point.type === 'site' ? 'Site' : 'Secteur · ' + point.siteName) + "</span><br><button type='button' data-map-popup-select='" + point.type + "' data-id='" + point.id + "'>Ouvrir la fiche</button></div>"
+        "<div class='map-popup-item'><strong data-no-translate>" + esc(point.name) + "</strong><br><span class='meta'>" + (point.type === 'site' ? 'Site' : 'Secteur') + (point.siteName ? " · <span data-no-translate>" + esc(point.siteName) + "</span>" : '') + "</span><br><button type='button' data-map-popup-select='" + point.type + "' data-id='" + point.id + "'>Ouvrir la fiche</button></div>"
       ).join('');
       marker.bindPopup(popup);
       marker.on('click',() => {
