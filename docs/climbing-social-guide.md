@@ -23,7 +23,7 @@ The map uses MapLibre GL JS with the OpenFreeMap Liberty vector style. A user ca
 
 Map packages, their labels, centers and zoom ranges are stored in the browser Cache API on that device, not in cloud storage. The server stores only a private accounting row (owner, tile/byte counters and status), not the map center or area name. Deleting a package removes its local cache and accounting row. Clearing this site's browser storage removes local packages; signing out clears the user's private session cache but leaves public map packages on that device until they are deleted. The app shell, last loaded climbing sessions/routes/GPS pins and imported guide text are also cached locally. After a successful online membership check, a device-local grant allows read-only startup from this cache when the session cannot be refreshed offline; signing out clears the private session cache, grant, pack labels and saved centers; public vector tiles remain locally cached but are no longer linked to the account. Chat messages, notification content and push subscriptions are not copied into the offline cache.
 
-The OpenFreeMap Terms of Service expressly allow user-initiated offline downloads subject to these limits: https://openfreemap.org/tos/. Attribution is shown for OpenFreeMap, OpenMapTiles and OpenStreetMap.
+The OpenFreeMap Terms of Service expressly allow user-initiated offline downloads subject to these limits: https://openfreemap.org/tos/. The person integrating the service for the organization must be at least 18 and authorized to bind it; end users may be any age. Attribution is shown for OpenFreeMap, OpenMapTiles and OpenStreetMap.
 
 ## Public climbing guide
 - OpenBeta GraphQL API: `https://api.openbeta.io`.
