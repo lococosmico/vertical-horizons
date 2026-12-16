@@ -35,7 +35,7 @@ async function ofmResponse(request){
   if(pack&&cacheFresh(pack,365*DAY))return pack;
   try{return await fetch(request);}catch(error){return pack||Promise.reject(error);}
  }
- const isStyleOrTileJson=url.pathname.startsWith('/styles/')||url.pathname==='/planet/latest';
+ const isStyleOrTileJson=url.pathname.startsWith('/styles/')||url.pathname==='/planet'||url.pathname==='/planet/latest';
  const cache=await caches.open(TILE_CACHE),cached=await cache.match(request);
  if(isStyleOrTileJson){
   try{
