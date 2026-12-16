@@ -54,6 +54,8 @@ test('Web Push requires server-side VAPID secrets and verifies message sender',(
  assert.match(push,/VAPID_PRIVATE_KEY/);
  assert.match(push,/message\.sender_id !== user\.id/);
  assert.match(push,/webpush\.sendNotification/);
+ assert.match(push,/meetupId/);
+ assert.match(source,/body:\\{meetupId:id\\}/);
  assert.match(source,/function enablePush/);
  assert.match(sw,/addEventListener\('push'/);
  assert.match(sw,/notificationclick/);
