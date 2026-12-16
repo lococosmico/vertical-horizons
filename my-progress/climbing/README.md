@@ -12,6 +12,11 @@ A private invitation-only beta for connecting outdoor climbing, personal trainin
 - Opt-in climber profiles with self-declared indoor/outdoor, lead/second and belaying experience.
 - Invite-only meetups with approximate area, date/time, discipline, grade range, sun/shade, session focus and belay expectations.
 - One-time, email-bound invitation tokens that expire after 14 days.
+- Private direct messages and automatic group chats for meetups, with membership-based access and real-time updates.
+- An in-app notification centre for messages and meetup joins.
+- Optional Web Push infrastructure, with per-device subscriptions and server-side VAPID delivery.
+- Search/import of public area and route data from OpenBeta. Climbing catalogue text data is CC0; photos are not copied.
+- Device-local offline area packs: OpenBeta route data plus simplified OpenStreetMap paths, land use and water features.
 
 ## Access
 
@@ -28,6 +33,17 @@ All new tables have Row Level Security enabled. Anonymous access is revoked. Exa
 ## Maps
 
 The first beta uses Leaflet with OpenStreetMap's standard tile endpoint and attribution. It is intended for a small, low-volume closed beta only. Do not prefetch tiles or assume offline map support. Before public/commercial scale, select a tile provider with suitable terms, capacity and budget.
+
+## Web Push setup
+
+Web Push is optional. The code is deployed with VAPID support, but delivery stays inactive until the owner configures it:
+
+1. Run `node scripts/generate-vapid.mjs` locally. Keep the private key out of Git.
+2. Add `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` to Supabase Edge Function Secrets for the production project.
+3. Add `VAPID_PUBLIC_KEY` to the production GitHub Actions environment (or the build's `.env.production.local`) and rebuild/redeploy the Climbing Beta bundle.
+4. Members can then enable notifications in the Avisos screen. The browser also needs notification permission.
+
+The public VAPID key is compiled into the browser bundle; the private key must remain a server-side secret. In-app notifications and chat do not depend on VAPID.
 
 ## Test suite
 
