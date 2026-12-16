@@ -79,7 +79,11 @@ test('mapping interface strings have French, English and Spanish entries', () =>
     'Votre observation peut rester privée ou être partagée avec les membres de la beta.',
     'Position du parking sur la carte',
     'Nom de la source',
-    'Consulté le'
+    'Consulté le',
+    'À vérifier',
+    'Enregistrer le site',
+    'Touchez la carte ou utilisez le GPS. Les coordonnées du parking se saisissent séparément ci-dessous.',
+    'Ensoleillement été'
   ]) {
     const row = sources.get(key);
     assert.ok(row, 'missing translation row: ' + key);
