@@ -2,13 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [moduleSource,mainSource,css,migration,coordinatesMigration,i18n] = await Promise.all([
+const [moduleSource,mainSource,css,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration] = await Promise.all([
   readFile(new URL('../src/climbing/community-mapping.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/climbing/main.js', import.meta.url), 'utf8'),
   readFile(new URL('../my-progress/climbing/styles.css', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216135104_climbing_community_mapping.sql', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216135401_climbing_map_sector_coordinates.sql', import.meta.url), 'utf8'),
-  readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8')
+  readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/migrations/20261216165725_climbing_map_contributions.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/migrations/20261216170201_seed_initial_climbing_map_contributions.sql', import.meta.url), 'utf8')
 ]);
 
 test('community mapping module parses and is registered as a dedicated navigation section', () => {
@@ -90,6 +92,23 @@ test('mapping interface strings have French, English and Spanish entries', () =>
     'Communauté',
     'Cotation à confirmer',
     'position à renseigner'
+    "Cartographie commune",
+    "＋ Ajouter une étiquette GPS",
+    "Étiquettes et contributions",
+    "＋ Ajouter ici",
+    "Aucune étiquette complémentaire pour ce site.",
+    "Parking GPS",
+    "Donnée issue d’une source",
+    "Information rapportée par un membre",
+    "Origine de l’information",
+    "Topo / source consultée",
+    "Observation personnelle sur place",
+    "Site associé (facultatif)",
+    "Secteur associé (facultatif)",
+    "Voie associée (facultatif)",
+    "Position GPS de l’étiquette",
+    "Information à partager *",
+    "Ajouter l’étiquette à la carte",
   ]) {
     const row = sources.get(key);
     assert.ok(row, 'missing translation row: ' + key);
@@ -114,3 +133,28 @@ test('community map pins use parking first and expose sectors and routes from th
   assert.match(moduleSource,/community-map-sector-" \+ sector\.id/);
   assert.match(moduleSource,/community-map-route-" \+ route\.id/);
 });
+
+test('community geotags are secured for beta members and seed data is source-attributed', () => {
+  assert.match(contributionsMigration,/create table if not exists public\.climb_map_contributions/);
+  assert.match(contributionsMigration,/entry_basis in \('source_research','personal_observation','member_report'\)/);
+  assert.match(contributionsMigration,/visibility = 'community' or created_by = \(select auth\.uid\(\)\)/);
+  assert.match(contributionsMigration,/enable row level security/);
+  assert.match(contributionsMigration,/grant select, insert, update, delete on public\.climb_map_contributions to authenticated/);
+  assert.match(seedMigration,/entry_basis,'source_research','community'/);
+  assert.match(seedMigration,/site_id,sector_id,route_id/);
+  assert.match(seedMigration,/parking non confirmé/);
+});
+
+test('map shows custom GPS pins, permanent labels, routes and community contributions', () => {
+  assert.match(moduleSource,/window\.L\.divIcon/);
+  assert.match(moduleSource,/community-map-pin-host/);
+  assert.match(moduleSource,/bindTooltip\(names\.map\(esc\)/);
+  assert.match(moduleSource,/supabase\.from\('climb_map_contributions'\)/);
+  assert.match(moduleSource,/data-map-action='add-contribution'/);
+  assert.match(moduleSource,/map-contribution-picker/);
+  assert.match(moduleSource,/data-map-popup-select='contribution'/);
+  assert.match(moduleSource,/sitePopup\(site,point\.positionKind\)/);
+  assert.match(css,/\.community-map-pin\.is-parking/);
+  assert.match(css,/\.community-map-contribution/);
+});
+
