@@ -89,7 +89,7 @@ function profileView(){return `<div class="page-title"><div><div class="eyebrow"
 function renderView(){
  if(demo){renderDemo();return;}
  const content={home:homeView,sessions:sessionsView,map:mapView,guide:guideView,meetups:meetupsView,chat:chatView,notifications:notificationsView,profile:profileView}[view]();
- shell((offlineMode?'<div class="notice warn offline-banner">Sin conexión: modo de solo lectura. Se muestran tus datos guardados y los mapas descargados previamente en este dispositivo.</div>':'')+content);bindShared();if(offlineMode){root.querySelectorAll('form button[type=submit]').forEach(b=>b.disabled=true);root.querySelectorAll('[data-delete-session],[data-join-meetup],[data-leave-meetup],[data-delete-offline-pack]').forEach(b=>b.disabled=true);}if(view==='map')mountWorldMap();
+ shell((offlineMode?'<div class="notice warn offline-banner">Sin conexión: modo de solo lectura. Se muestran tus datos guardados y los mapas descargados previamente en este dispositivo.</div>':'')+content);bindShared();if(offlineMode){root.querySelectorAll('form button[type=submit]').forEach(b=>b.disabled=true);root.querySelectorAll('#new-session,#new-meetup,[data-delete-session],[data-join-meetup],[data-leave-meetup],[data-delete-offline-pack]').forEach(b=>b.disabled=true);}if(view==='map')mountWorldMap();
 }
 async function mountWorldMap(){
  if(!window.L||!window.L.maplibreGL){notify('El mapa vectorial no se ha cargado. Comprueba la conexión.',true);return;}
