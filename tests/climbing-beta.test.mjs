@@ -100,7 +100,8 @@ test('Community climbing guide tables are protected by beta-member RLS and expli
   assert.match(guideMigration,new RegExp('alter table public\\\\.'+table+' enable row level security'));
  }
  assert.match(guideMigration,/revoke all on public\.climb_community_areas/);
- assert.match(guideMigration,/grant select,insert,update,delete .* to authenticated/);
+ assert.match(guideMigration,/grant select,insert,update,delete on public\\.climb_community_areas/);
+ assert.match(guideMigration,/to authenticated;/);
  assert.match(guideMigration,/private_climbing_guide_descendants/);
  assert.doesNotMatch(guideMigration,/\b(drop table|truncate table|delete from)\b/i);
  assert.match(guideTests,/select plan\(19\)/);
