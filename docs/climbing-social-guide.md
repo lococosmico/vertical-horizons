@@ -19,7 +19,7 @@
 The private VAPID key must never be entered in the app, committed to Git, or shared in chat. Push delivery cannot work until the three secrets above are configured. In-app notifications work without them.
 
 ## Offline maps
-The service worker caches only OpenStreetMap tiles that the user actually views while online. It honours `Cache-Control` / `ETag` / `Last-Modified`, uses a seven-day fallback where headers are unavailable, and can return a previously viewed tile if the device is offline. There is deliberately no bulk tile prefetch or region-download feature: `tile.openstreetmap.org` prohibits offline prefetch and bulk downloads. The app shell, last loaded app data and the already-viewed map area are available offline on that device. Map areas never viewed online cannot be displayed offline.
+The service worker caches only OpenStreetMap tiles that the user actually views while online. It honours `Cache-Control` / `ETag` / `Last-Modified`, uses a seven-day fallback where headers are unavailable, and can return a previously viewed tile if the device is offline. There is deliberately no bulk tile prefetch or region-download feature: `tile.openstreetmap.org` prohibits offline prefetch and bulk downloads. The app shell, last loaded climbing sessions/routes/GPS pins and imported guide text, plus the already-viewed map area, are available offline on that device. Chat messages, notification content and push subscriptions are not copied into the offline cache. Signing out clears the user's local climbing cache. Map areas never viewed online cannot be displayed offline.
 
 For a future explicit "download region" feature, use a self-hosted or licensed tile provider that expressly permits offline packages; do not use the public OSM tile endpoint for that.
 
