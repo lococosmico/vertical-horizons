@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-const [html,css,sql,v2,source,manifest,sw,auth,deletion,openbeta,push,build]=await Promise.all([
+const [html,css,sql,v2,source,manifest,sw,auth,deletion,openbeta,push,build,community,guideMigration,guideTests,training,i18n]=await Promise.all([
  readFile(new URL('../my-progress/climbing/index.html',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/styles.css',import.meta.url),'utf8'),
- readFile(new URL('../supabase/migrations/202612160001_climbing_community_beta.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160002_climbing_community_v2.sql',import.meta.url),'utf8'),readFile(new URL('../src/climbing/main.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/sw.js',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/delete-account/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/openbeta-catalog/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/send-climbing-push/index.ts',import.meta.url),'utf8'),readFile(new URL('../scripts/build-climbing.mjs',import.meta.url),'utf8')]);
+ readFile(new URL('../supabase/migrations/202612160001_climbing_community_beta.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160002_climbing_community_v2.sql',import.meta.url),'utf8'),readFile(new URL('../src/climbing/main.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/sw.js',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/delete-account/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/openbeta-catalog/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/send-climbing-push/index.ts',import.meta.url),'utf8'),readFile(new URL('../scripts/build-climbing.mjs',import.meta.url),'utf8'),readFile(new URL('../src/climbing/guide-community.js',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160003_climbing_community_guide.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/tests/climbing_community_guide.test.sql',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/training.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/assets/i18n.js',import.meta.url),'utf8')]);
 test('Beta page is no-index, responsive and uses pinned Leaflet assets',()=>{assert.match(html,/noindex,nofollow/);assert.match(html,/assets\/app\.js/);assert.match(html,/leaflet@1\.9\.4/);assert.match(css,/\.bottom-nav/);});
 test('Invites are one-time, email-bound and expire after 14 days',()=>{assert.match(sql,/token_hash bytea not null unique/);assert.match(sql,/redeem_climbing_beta_invite/);assert.match(sql,/email_normalized=target_email/);assert.match(sql,/expires_at>now\(\)/);assert.match(sql,/interval '14 days'/);});
 test('Exact GPS is stored apart and private unless explicitly shared',()=>{assert.match(sql,/create table public\.climb_session_locations/);assert.match(sql,/share_with_beta boolean not null default false/);assert.match(sql,/owners and explicitly shared members read GPS points/);});
@@ -68,4 +68,47 @@ test('Offline packs use local IndexedDB and OpenStreetMap feature data, not bulk
  assert.match(source,/api\.openstreetmap\.org|overpass-api\.de/);
  assert.match(source,/FeatureCollection/);
  assert.doesNotMatch(source,/tile\.openstreetmap\.org.*offline/i);
+});
+
+
+test('Climbing Beta reuses the existing authenticated My Progress training module',()=>{
+ assert.match(source,/import \{ renderTraining, bindTraining \} from '\.\.\/my-progress\/training\.js'/);
+ assert.match(source,/renderTraining\(trainingSubView,\{userId:user\.id,mode:'account'\}\)/);
+ assert.match(source,/bindTraining\(root/);
+ assert.match(training,/export async function renderTraining/);
+ assert.match(training,/training-tests/);
+ assert.match(training,/training-progress/);
+});
+test('Climbing Beta defaults to French and provides a dedicated French-Spanish preference',()=>{
+ assert.match(html,/<html lang="fr">/);
+ assert.match(html,/\.\.\/assets\/i18n\.js/);
+ assert.match(source,/id="climb-language-switch"/);
+ assert.match(i18n,/vh\.climbing\.language\.v1/);
+ assert.match(i18n,/data-lang="fr"/);
+ assert.match(i18n,/data-lang="es"/);
+ assert.match(i18n,/return 'fr'/);
+});
+test('Members can create areas, sectors, route details and a private or shared personal route logbook',()=>{
+ for(const selector of ['data-new-community-area','data-add-community-sector','data-add-community-route','data-add-community-log','data-guide-openbeta-log'])assert.ok(community.includes(selector),selector+' action should exist');
+ for(const field of ['bolts_count','anchor_type','route_condition','comment','latitude','longitude','visibility'])assert.ok(community.includes(field),field+' form/data field should exist');
+ assert.match(community,/climb_community_route_logs/);
+ assert.match(community,/function renderMap/);
+ assert.match(source,/bindCommunityGuide\(root,user\?\.id\)/);
+});
+test('Community climbing guide tables are protected by beta-member RLS and explicit grants',()=>{
+ for(const table of ['climb_community_areas','climb_community_sectors','climb_community_routes','climb_community_route_logs']){
+  assert.match(guideMigration,new RegExp('alter table public\\\\.'+table+' enable row level security'));
+ }
+ assert.match(guideMigration,/revoke all on public\.climb_community_areas/);
+ assert.match(guideMigration,/grant select,insert,update,delete .* to authenticated/);
+ assert.match(guideMigration,/private_climbing_guide_descendants/);
+ assert.doesNotMatch(guideMigration,/\b(drop table|truncate table|delete from)\b/i);
+ assert.match(guideTests,/select plan\(19\)/);
+ assert.match(guideTests,/anonymous users cannot read personal route logs/);
+});
+test('OpenBeta guide search explicitly performs partial-name matching and preserves manual fallback',()=>{
+ assert.match(openbeta,/match: \$search, exactMatch: false/);
+ assert.match(source,/climb_guide_areas/);
+ assert.match(source,/Aucun résultat OpenBeta/);
+ assert.match(source,/catalogue OpenBeta est momentanément indisponible/);
 });
