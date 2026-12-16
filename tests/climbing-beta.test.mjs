@@ -30,7 +30,7 @@ test('Account deletion cleans private media from both My Progress and Climbing B
 
 test('Community v2 creates private chat, notifications, push subscriptions and a public guide cache with RLS',()=>{
  for(const t of ['climb_conversations','climb_conversation_members','climb_messages','climb_notifications','climb_push_subscriptions','climb_guide_areas','climb_guide_routes','climb_guide_bookmarks','climb_offline_packs']){
-  assert.match(v2,new RegExp('alter table public\\\\.'+t+' enable row level security'));
+  assert.match(v2,new RegExp('alter table public\\.'+t+' enable row level security'));
  }
  assert.match(v2,/is_climb_conversation_member/);
  assert.match(v2,/create_climbing_dm/);
