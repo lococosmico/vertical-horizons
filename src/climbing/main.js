@@ -44,7 +44,7 @@ async function loadData(){
  }
  if(p.error||m.error||pushSettingsResult.error){
   const cached=readOfflineCache(),failure=p.error||m.error||pushSettingsResult.error;
-  if(!cached)throw failure;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById=cached.profilesById||{};return;
+  if(!cached)throw failure;offlineMode=true;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=null;profilesById={};return;
  }
  profile=p.data;
  if(!profile){const {data,error}=await supabase.from('climb_profiles').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Climber'}).select().single();if(error)throw error;profile=data;}
