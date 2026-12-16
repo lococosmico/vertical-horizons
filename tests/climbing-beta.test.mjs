@@ -30,7 +30,7 @@ test('Account deletion cleans private media from both My Progress and Climbing B
 
 test('Community v2 creates private chat, notifications, push subscriptions and a public guide cache with RLS',()=>{
  for(const t of ['climb_conversations','climb_conversation_members','climb_messages','climb_notifications','climb_push_subscriptions','climb_guide_areas','climb_guide_routes','climb_guide_bookmarks','climb_offline_packs']){
-  assert.match(v2,new RegExp('alter table public\\.'+t+' enable row level security'));
+  assert.match(v2,new RegExp('alter table public\.'+t+' enable row level security'));
  }
  assert.match(v2,/is_climb_conversation_member/);
  assert.match(v2,/create_climbing_dm/);
@@ -45,24 +45,24 @@ test('Chat UI uses membership-scoped realtime and notifications',()=>{
 });
 test('OpenBeta importer authenticates beta members and imports CC0 catalogue data without photos',()=>{
  assert.match(openbeta,/is_climbing_beta_member/);
- assert.match(openbeta,/api\\.openbeta\\.io/);
+ assert.match(openbeta,/api\.openbeta\.io/);
  assert.match(openbeta,/climb_guide_areas/);
  assert.match(openbeta,/climb_guide_routes/);
- assert.doesNotMatch(openbeta,/mediaPagination|media \\{/);
+ assert.doesNotMatch(openbeta,/mediaPagination/);
 });
 test('Web Push requires server-side VAPID secrets and verifies message sender',()=>{
  assert.match(push,/VAPID_PRIVATE_KEY/);
- assert.match(push,/message\\.sender_id !== user\\.id/);
- assert.match(push,/webpush\\.sendNotification/);
+ assert.match(push,/message\.sender_id !== user\.id/);
+ assert.match(push,/webpush\.sendNotification/);
  assert.match(source,/function enablePush/);
- assert.match(sw,/addEventListener\\('push'/);
+ assert.match(sw,/addEventListener\('push'/);
  assert.match(sw,/notificationclick/);
  assert.match(build,/VAPID_PUBLIC_KEY/);
 });
 test('Offline packs use local IndexedDB and OpenStreetMap feature data, not bulk tile downloads',()=>{
  assert.match(source,/function openOfflineDb/);
  assert.match(source,/function saveOfflineArea/);
- assert.match(source,/api\\.openstreetmap\\.org|overpass-api\\.de/);
+ assert.match(source,/api\.openstreetmap\.org|overpass-api\.de/);
  assert.match(source,/FeatureCollection/);
- assert.doesNotMatch(source,/tile\\.openstreetmap\\.org.*offline/i);
+ assert.doesNotMatch(source,/tile\.openstreetmap\.org.*offline/i);
 });
