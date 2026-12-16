@@ -15,9 +15,11 @@ async function tileResponse(request){
  }
  try{
   const headers=new Headers(request.headers);
-  if(cached?.headers.get('ETag'))headers.set('If-None-Match',cached.headers.get('ETag'));
-  if(cached?.headers.get('Last-Modified'))headers.set('If-Modified-Since',cached.headers.get('Last-Modified'));
-  const response=await fetch(new Request(request,{headers}));
+  if(request.mode!=='no-cors'){
+   if(cached?.headers.get('ETag'))headers.set('If-None-Match',cached.headers.get('ETag'));
+   if(cached?.headers.get('Last-Modified'))headers.set('If-Modified-Since',cached.headers.get('Last-Modified'));
+  }
+  const response=await fetch(request.mode==='no-cors'?request:new Request(request,{headers}));
   if(response.status===304&&cached)return cached;
   if(response.ok&&!/no-store/i.test(response.headers.get('Cache-Control')||'')){
    const copy=response.clone(),serverAge=Number(copy.headers.get('Age')||0)*1000,stamp=String(Date.now()-serverAge);
