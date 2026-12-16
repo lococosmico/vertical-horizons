@@ -96,3 +96,21 @@ test('mapping interface strings have French, English and Spanish entries', () =>
     assert.ok(row[1].trim() && row[2].trim(), 'missing English or Spanish translation: ' + key);
   }
 });
+
+
+test('coordinate validation rejects missing values instead of turning null into GPS 0,0', () => {
+  assert.match(moduleSource,/lat !== null && lat !== undefined && String\(lat\)\.trim\(\) !== ''/);
+  assert.match(moduleSource,/lng !== null && lng !== undefined && String\(lng\)\.trim\(\) !== ''/);
+  assert.match(mainSource,/lat!==null&&lat!==undefined&&String\(lat\)\.trim\(\)!==''/);
+});
+
+test('community map pins use parking first and expose sectors and routes from the pin', () => {
+  assert.match(moduleSource,/parking_latitude,site\.parking_longitude/);
+  assert.match(moduleSource,/L\.circleMarker\(latlng/);
+  assert.match(moduleSource,/bindTooltip\(names\.join\(' \/ '\),\{permanent:true/);
+  assert.match(moduleSource,/sitePopup = site =>/);
+  assert.match(moduleSource,/data-map-popup-select='sector'/);
+  assert.match(moduleSource,/data-map-popup-select='route'/);
+  assert.match(moduleSource,/community-map-sector-" \+ sector\.id/);
+  assert.match(moduleSource,/community-map-route-" \+ route\.id/);
+});
