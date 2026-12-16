@@ -117,7 +117,7 @@ test('OpenBeta guide search explicitly performs partial-name matching and preser
 });
 
 test('the refreshed climbing PWA shell caches the bilingual and training dependencies',()=>{
- assert.match(sw,/vh-climbing-shell-v4/);
+ assert.match(sw,/vh-climbing-shell-v6/);
  assert.match(sw,/FRESH_ASSETS/);
  assert.match(sw,/\.\.\/training\.css/);
  assert.match(sw,/\.\.\/assets\/i18n\.js/);
@@ -141,4 +141,15 @@ test('OpenBeta transient gateway and rate-limit failures are retried once',()=>{
  assert.match(openbeta,/attempt < 2/);
  assert.match(openbeta,/response\.status >= 500/);
  assert.match(openbeta,/response\.status === 429/);
+});
+
+test('GPS capture supports map taps, current location, multiple markers and privacy by default',()=>{
+ assert.match(source,/Puntos GPS de esta salida/);
+ assert.match(source,/data-focus-point/);
+ assert.match(source,/position\.coords\.accuracy/);
+ assert.match(source,/punto\(s\) GPS/);
+ assert.match(source,/share_with_beta:dialog\.querySelector\('#point-share'\)\.checked/);
+ assert.match(community,/guide-gps-map/);
+ assert.match(community,/data-clear-gps/);
+ assert.match(community,/gpsMap\.on\('click'/);
 });
