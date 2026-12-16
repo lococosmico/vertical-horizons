@@ -55,6 +55,10 @@ test('mapping interface is responsive and includes map-based geolocation', () =>
   assert.match(moduleSource,/community-map-leaflet/);
   assert.match(moduleSource,/map-site-picker/);
   assert.match(moduleSource,/map-sector-picker/);
+  assert.match(moduleSource,/map-parking-picker/);
+  assert.match(moduleSource,/parking-current-location/);
+  assert.match(moduleSource,/source_name/);
+  assert.match(moduleSource,/sourceDateLabel\(row\)/);
   assert.match(moduleSource,/navigator\.geolocation\.getCurrentPosition/);
   assert.match(css,/\.community-map-grid/);
   assert.match(css,/@media\(max-width:980px\)/);
@@ -72,7 +76,10 @@ test('mapping interface strings have French, English and Spanish entries', () =>
     'Heures de soleil en été',
     'Nombre de points',
     'Contester / révoquer',
-    'Votre observation peut rester privée ou être partagée avec les membres de la beta.'
+    'Votre observation peut rester privée ou être partagée avec les membres de la beta.',
+    'Position du parking sur la carte',
+    'Nom de la source',
+    'Consulté le'
   ]) {
     const row = sources.get(key);
     assert.ok(row, 'missing translation row: ' + key);
