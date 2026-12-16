@@ -12,7 +12,8 @@ const fieldLabels = {
   recommendations:'Conseils', orientation:'Orientation', sun_hours_summer:'Ensoleillement en été',
   sun_hours_winter:'Ensoleillement en hiver', bolts_count:'Nombre de points', anchor_type:'Type de relais',
   equipped_by:'Équipeur', opened_year:'Année d’ouverture', rebolted_year:'Année du rééquipement',
-  rebolted_by:'Rééquipement par', grade:'Cotation'
+  rebolted_by:'Rééquipement par', grade:'Cotation', approach_minutes:'Temps d’approche',
+  altitude_m:'Altitude', rock_type:'Type de rocher', access_notes:'Accès et approche'
 };
 
 export function communityMappingView() {
@@ -109,12 +110,12 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "</div><div class='row community-map-route-header'><h4>Voies · " + routes.length + "</h4><button class='btn small lime' type='button' data-map-action='add-route' data-sector-id='" + sector.id + "'>＋ Ajouter une voie</button></div>" +
       (routes.length ? routes.map(routeMarkup).join('') : "<p class='empty'>Aucune voie répertoriée dans ce secteur pour le moment.</p>") +
       "<div class='community-map-source-footer'>" + sourceLink('sector',sector.id) + "</div>" +
-      commentsMarkup('sector',sector.id) + "</section>";
+      commentsMarkup('sector',sector.id) + recordVote('sector',sector.id,'__record__') + "</section>";
   };
   const routeMarkup = route => {
     const isOwner = route.created_by === userId;
     const notes = route.route_notes || route.rebolting_notes;
-    return "<article class='community-map-route'><div class='row'><div><strong data-no-translate>" + esc(route.route_name) + "</strong><div class='meta'>" + esc(route.grade || 'Cotation à confirmer') + (route.discipline ? " · " + esc(route.discipline) : '') + (route.length_m ? " · " + route.length_m + " m" : '') + (route.pitches ? " · " + route.pitches + " longueurs" : '') + "</div></div><div class='row'>" + statusLabel({...route,_type:'route'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-route' data-id='" + route.id + "'>Modifier</button>" : '') + "</div></div>" +
+    return "<article class='community-map-route'><div class='row'><div><strong data-no-translate>" + esc(route.route_name) + "</strong><div class='meta'>" + esc(route.grade || 'Cotation à confirmer') + (route.discipline ? " · " + esc(disciplineLabels[route.discipline] || route.discipline) : '') + (route.length_m ? " · " + route.length_m + " m" : '') + (route.pitches ? " · " + route.pitches + " longueurs" : '') + "</div></div><div class='row'>" + statusLabel({...route,_type:'route'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-route' data-id='" + route.id + "'>Modifier</button>" : '') + "</div></div>" +
       "<div class='community-map-field-grid route-fields'>" +
       fieldMarkup('route',route.id,'grade',route.grade) +
       fieldMarkup('route',route.id,'bolts_count',route.bolts_count,'points') +
@@ -124,7 +125,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       fieldMarkup('route',route.id,'rebolted_year',route.rebolted_year) +
       fieldMarkup('route',route.id,'rebolted_by',route.rebolted_by) +
       "</div>" + (notes ? "<p class='meta' data-no-translate>" + esc(notes) + "</p>" : '') +
-      sourceLink('route',route.id) + commentsMarkup('route',route.id) + "</article>";
+      sourceLink('route',route.id) + commentsMarkup('route',route.id) + recordVote('route',route.id,'__record__') + "</article>";
   };
   const detailMarkup = site => {
     if (!site) return "<div class='empty'>Choisissez un site sur la carte ou dans la liste pour afficher sa fiche.</div>";
@@ -270,11 +271,13 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const picker = window.L.map(node).setView(centre,has ? 14 : 8);
     window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener'>OpenStreetMap</a>'}).addTo(picker);
     let marker = has ? window.L.marker(centre).addTo(picker) : null;
-    picker.on('click',event => {
-      const p = event.latlng;
-      lat.value = p.lat.toFixed(6);lng.value = p.lng.toFixed(6);
+    const setPosition = (p) => {
+      lat.value = Number(p.lat).toFixed(6);lng.value = Number(p.lng).toFixed(6);
       if (marker) marker.setLatLng(p); else marker = window.L.marker(p).addTo(picker);
-    });
+      picker.setView(p,Math.max(14,picker.getZoom()));
+    };
+    picker.on('click',event => setPosition(event.latlng));
+    wrap._pickerSet = setPosition;
     wrap._pickerMap = picker;
     setTimeout(() => picker.invalidateSize(),120);
   };
@@ -287,8 +290,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       button.disabled = true;
       navigator.geolocation.getCurrentPosition(position => {
         lat.value = position.coords.latitude.toFixed(6);lng.value = position.coords.longitude.toFixed(6);button.disabled = false;
-        const picker = wrap._pickerMap;
-        if (picker) { const p=[position.coords.latitude,position.coords.longitude];picker.setView(p,15); }
+        if (wrap._pickerSet) wrap._pickerSet({lat:position.coords.latitude,lng:position.coords.longitude});
       },error => { button.disabled=false;tell(error.code === 1 ? 'Autorisez l’accès à la position dans les réglages du navigateur.' : 'Impossible de récupérer votre position GPS.',true); },{enableHighAccuracy:true,timeout:15000,maximumAge:15000});
     });
   };
@@ -299,7 +301,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     document.body.append(wrap);
     const form = wrap.querySelector('form');
     wrap.addEventListener('click',event => { if (event.target === wrap || event.target.closest('[data-map-close]')) closeModal(wrap); });
-    form?.addEventListener('submit',async event => {
+    if (kind !== 'comment') form?.addEventListener('submit',async event => {
       event.preventDefault();
       const button = form.querySelector('[type="submit"]');
       button.disabled = true;
