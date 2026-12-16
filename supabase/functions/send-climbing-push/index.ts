@@ -42,7 +42,7 @@ Deno.serve(async(req)=>{
   const {data:meetup}=await admin.from("climb_meetups").select("id,user_id").eq("id",body.meetup_id).maybeSingle();
   if(!meetup)return json({error:"Meetup not found"},404,cors);
   recipient=meetup.user_id;tag="vh-meetup-"+meetup.id;
-  const {data}=await admin.from("climb_notifications").select("id,title,body,target_path").eq("user_id",recipient).eq("actor_id",user.id).eq("entity_id",meetup.id).eq("notification_type","meetup_join").maybeSingle();notice=data;
+  const {data}=await admin.from("climb_notifications").select("id,title,body,target_path,push_sent_at").eq("user_id",recipient).eq("actor_id",user.id).eq("entity_id",meetup.id).eq("notification_type","meetup_join").maybeSingle();notice=data;
  }else return json({error:"Provide a valid message_id or meetup_id"},400,cors);
  if(!recipient||!notice)return json({sent:0,reason:"No recipient notification"},200,cors);
  if(notice.push_sent_at)return json({sent:0,reason:"Push already delivered for this notification"},200,cors);
