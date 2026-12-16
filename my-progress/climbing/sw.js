@@ -1,5 +1,5 @@
-const CACHE='vh-climbing-shell-v2';
-const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg'];
+const CACHE='vh-climbing-shell-v3';
+const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../training.css','../assets/i18n.js','../assets/i18n.css','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg'];
 const LIBRARY_ASSETS=[
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'

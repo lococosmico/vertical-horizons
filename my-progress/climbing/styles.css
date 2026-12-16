@@ -24,9 +24,41 @@
 .guide-routes .point-row{background:#fafbf8}
 #offline-map{min-height:300px}
 @media(max-width:700px){
- .bottom-nav{grid-template-columns:repeat(8,minmax(64px,1fr));overflow-x:auto;justify-content:start}
+ .bottom-nav{grid-template-columns:repeat(9,minmax(64px,1fr));overflow-x:auto;justify-content:start}
  .bottom-nav button{min-width:64px}
  .chat-compose{grid-template-columns:1fr}
  .chat-compose .btn{width:100%}
  .chat-messages{height:48vh}
+}
+
+/* Training and community climbing guide */
+.training-module{max-width:100%;min-height:0;margin:0 0 28px;border:1px solid #e0e3dc;box-shadow:0 12px 36px rgba(25,39,29,.06)}
+.training-loading{display:flex;align-items:center;justify-content:center;gap:14px;min-height:250px}
+#climb-language-switch{display:flex;align-items:center;flex:none}
+#climb-language-switch .language-switch{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#f6f8f3}
+#climb-language-switch .language-switch button{border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:10px;font-weight:800;padding:5px 8px;cursor:pointer}
+#climb-language-switch .language-switch button.is-active{background:#24382a;color:#fff}
+.community-guide-panel{margin-bottom:24px}
+.community-guide-panel> .row{align-items:flex-start}
+.community-guide-map{height:320px;margin:18px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#edf1e8}
+.community-area{padding:18px;margin-bottom:10px}
+.community-area h3{font-size:20px;margin:8px 0 3px}
+.community-sector{margin:15px 0 0;padding:14px;border-radius:14px;background:#f3f5ef;border:1px solid var(--line)}
+.community-sector h4{margin:7px 0 2px;font-size:15px}
+.community-route{margin-top:10px;padding:13px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.community-route .row{align-items:flex-start}
+.community-route .meta{line-height:1.5}
+.community-logs{margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.community-logs>strong{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.community-log{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:9px 0;border-bottom:1px solid #edf0e9;font-size:12px}
+.community-log small{grid-column:1/-1;color:var(--muted);line-height:1.45}
+.community-log .card-actions{grid-column:1/-1;margin-top:4px}
+.community-guide-panel .form-section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:700px){
+ .community-guide-panel>.row{display:grid;grid-template-columns:1fr}
+ .community-guide-map{height:260px}
+ .community-area{padding:14px}
+ .community-sector{padding:11px}
+ .community-route{padding:11px}
+ .community-log{grid-template-columns:1fr auto}
 }
