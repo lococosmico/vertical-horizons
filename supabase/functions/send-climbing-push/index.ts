@@ -17,7 +17,7 @@ Deno.serve(async(req)=>{
  if(!url||!anon||!service)return json({error:"Supabase function environment is incomplete"},503);
  if(!publicKey||!privateKey)return json({error:"Web Push is not configured. Add VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT to Edge Function secrets."},503);
  const token=auth.slice(7);
- const authClient=createClient(url,anon,{global:{headers:{Authorization:auth}}});
+ const authClient=createClient(url,anon,{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
  const {data:{user},error:authError}=await authClient.auth.getUser(token);
  if(authError||!user)return json({error:"Invalid session"},401);
  let body:{message_id?:string;meetup_id?:string};
@@ -42,6 +42,10 @@ Deno.serve(async(req)=>{
  if(!recipient||!notice)return json({sent:0,reason:"No recipient notification"});
  const {data:activeMember}=await admin.from("climb_beta_members").select("user_id").eq("user_id",recipient).maybeSingle();
  if(!activeMember)return json({sent:0,reason:"Recipient is no longer a beta member"});
+ const {data:legal,error:legalError}=await admin.rpc("has_current_legal_acceptance",{target_user:recipient});
+ if(legalError||!legal)return json({sent:0,reason:"Recipient has no current legal acceptance"});
+ const {data:settings}=await admin.from("climb_push_settings").select("vapid_public_key").eq("id",1).maybeSingle();
+ if(settings?.vapid_public_key!==publicKey)return json({error:"The VAPID public key does not match the key configured in the app."},503);
  const {data:subs,error:subsError}=await admin.from("climb_push_subscriptions").select("id,endpoint,subscription").eq("user_id",recipient);
  if(subsError)return json({error:"Could not load subscriptions"},500);
  if(!subs?.length)return json({sent:0,reason:"No push subscription"});
