@@ -30,9 +30,11 @@ The migration is additive. It creates new `climb_*` tables and a private `climbi
 
 All new tables have Row Level Security enabled. Anonymous access is revoked. Exact GPS points default to private, as do climber profiles and outing logs. A beta-visible outing does not make its exact locations or media visible unless those items are also explicitly shared.
 
-## Maps
+## Maps and offline packs
 
-The first beta uses Leaflet with OpenStreetMap's standard tile endpoint and attribution. It is intended for a small, low-volume closed beta only. Do not prefetch tiles or assume offline map support. Before public/commercial scale, select a tile provider with suitable terms, capacity and budget.
+Online maps use Leaflet and OpenStreetMap tiles with visible attribution. Offline packs are created only when a member explicitly selects an OpenBeta area. They store the OpenBeta route data and a small OpenStreetMap vector-feature extract (roads/paths, land use, water, mapped crags and peaks) in the browser's IndexedDB. They do not download or cache OSM raster tiles, and they do not include aerial imagery or a full topographic basemap. Packs are local to the device and are not synced to other devices.
+
+OpenStreetMap data is © OpenStreetMap contributors and available under the ODbL. The public `tile.openstreetmap.org` tile service prohibits bulk downloading and offline tile use, so this implementation deliberately downloads OSM feature data from Overpass instead of prefetching raster tiles. OpenBeta climbing data (excluding photos) is CC0.
 
 ## Web Push setup
 
@@ -51,6 +53,6 @@ The public VAPID key is compiled into the browser bundle; the private key must r
 - `npx supabase test db`: local PostgreSQL/pgTAP RLS tests, including the new climbing beta cases.
 - Production bundles are built by `scripts/build-climbing.mjs`; the script only accepts the explicitly selected TEST or PRODUCTION Supabase URL and public publishable key. No service-role secret is included in the frontend.
 
-## Not yet included
+## Still deferred
 
-Messaging/chat, notifications, offline route maps, public guidebook/catalog imports, verified certification badges, and native app store packaging are intentionally deferred.
+Full raster/vector topographic basemaps offline, multi-device offline-pack sync, public-guide photo hosting, push alerts for every event type (current push events are new messages and meetup joins), moderation/reporting tools, verified certification badges, and native app store packaging are not included yet.
