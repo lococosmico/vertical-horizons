@@ -27,9 +27,10 @@ function removeOfflinePackMeta(id){localStorage.setItem('vh-climbing-offline-pac
 async function clearOfflinePackMeta(userId){localStorage.removeItem('vh-climbing-offline-pack-meta-'+userId);try{const key=new URL('./offline-pack-meta.json',location.href).href;for(const name of (await caches.keys()).filter(n=>n.startsWith('vh-ofm-pack-'))){const cache=await caches.open(name);await cache.delete(key);}}catch{}}
 async function mergeOfflinePackMeta(rows){
  const local=readOfflinePackMeta(),metaUrl=new URL('./offline-pack-meta.json',location.href).href;
+ let names=[];try{names=await caches.keys();}catch{}
  return Promise.all(rows.map(async row=>{
   let meta=local.find(item=>item.id===row.id);
-  if(!meta){try{const cache=await caches.open('vh-ofm-pack-'+row.id),response=await cache.match(metaUrl);if(response)meta=await response.json();}catch{}}
+  if(!meta&&names.includes('vh-ofm-pack-'+row.id)){try{const cache=await caches.open('vh-ofm-pack-'+row.id),response=await cache.match(metaUrl);if(response)meta=await response.json();}catch{}}
   return meta?{...row,...meta}:row;
  }));
 }
