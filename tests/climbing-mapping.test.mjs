@@ -91,7 +91,7 @@ test('mapping interface strings have French, English and Spanish entries', () =>
     'Ensoleillement été',
     'Communauté',
     'Cotation à confirmer',
-    'position à renseigner'
+    'position à renseigner',
     "Cartographie commune",
     "＋ Ajouter une étiquette GPS",
     "Étiquettes et contributions",
@@ -125,9 +125,9 @@ test('coordinate validation rejects missing values instead of turning null into 
 
 test('community map pins use parking first and expose sectors and routes from the pin', () => {
   assert.match(moduleSource,/parking_latitude,site\.parking_longitude/);
-  assert.match(moduleSource,/L\.circleMarker\(latlng/);
+  assert.match(moduleSource,/window\.L\.divIcon/);
   assert.match(moduleSource,/bindTooltip\(names\.map\(esc\)\.join\(' \/ '\),\{permanent:true/);
-  assert.match(moduleSource,/sitePopup = site =>/);
+  assert.match(moduleSource,/sitePopup = \(site,positionKind=/);
   assert.match(moduleSource,/data-map-popup-select='sector'/);
   assert.match(moduleSource,/data-map-popup-select='route'/);
   assert.match(moduleSource,/community-map-sector-" \+ sector\.id/);
