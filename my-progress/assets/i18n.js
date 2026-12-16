@@ -740,7 +740,11 @@ const rows=[
   ["Aucun site ne correspond à cette recherche.","No sites match this search.","Ninguna zona coincide con esta búsqueda."],
   ["Choisissez un site sur la carte ou dans la liste pour afficher sa fiche.","Choose a site on the map or from the list to view its details.","Selecciona una zona en el mapa o en la lista para ver su ficha."],
   ["Aucun secteur documenté","No sectors documented","No hay sectores documentados"],
-  ["À confirmer","To be confirmed","Pendiente de confirmar"]
+  ["À confirmer","To be confirmed","Pendiente de confirmar"],
+  ["Consulté le","Checked on","Consultado el"],
+  ["Position du parking sur la carte","Parking location on the map","Ubicación del aparcamiento en el mapa"],
+  ["Nom de la source","Source name","Nombre de la fuente"],
+  ["Ex. topo officiel, CAS, association…","e.g. official topo, CAS, climbing association…","Ej. topo oficial, CAS, asociación…"]
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
