@@ -12,7 +12,6 @@
 </script>
 <script type="module">
 Promise.all([import('leaflet'),import('maplibre-gl'),import('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs')]).then(([Leaflet,maplibregl,adapter])=>{
- maplibregl.setWorkerUrl('https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl-worker.mjs');
  window.L=Object.assign({},Leaflet,{maplibreGL:adapter.maplibreGL});
  window.dispatchEvent(new Event('vh-maplibre-ready'));
 }).catch(error=>{window.__vhMapLibreError=error;console.error('MapLibre initialization failed',error);window.dispatchEvent(new Event('vh-maplibre-failed'));});
