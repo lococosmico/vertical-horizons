@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-const [html,css,sql,source,manifest,sw,auth,deletion]=await Promise.all([
+const [html,css,sql,source,manifest,sw,auth,deletion,socialSql,push,vapid,guideDocs]=await Promise.all([
  readFile(new URL('../my-progress/climbing/index.html',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/styles.css',import.meta.url),'utf8'),
- readFile(new URL('../supabase/migrations/202612160001_climbing_community_beta.sql',import.meta.url),'utf8'),readFile(new URL('../src/climbing/main.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/sw.js',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/delete-account/index.ts',import.meta.url),'utf8')]);
+ readFile(new URL('../supabase/migrations/202612160001_climbing_community_beta.sql',import.meta.url),'utf8'),readFile(new URL('../src/climbing/main.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/sw.js',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/delete-account/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160002_climbing_social_guide.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/send-climbing-push/index.ts',import.meta.url),'utf8'),readFile(new URL('../scripts/generate-vapid.mjs',import.meta.url),'utf8'),readFile(new URL('../docs/climbing-social-guide.md',import.meta.url),'utf8')]);
 test('Beta page is no-index, responsive and uses pinned Leaflet assets',()=>{assert.match(html,/noindex,nofollow/);assert.match(html,/assets\/app\.js/);assert.match(html,/leaflet@1\.9\.4/);assert.match(css,/\.bottom-nav/);});
 test('Invites are one-time, email-bound and expire after 14 days',()=>{assert.match(sql,/token_hash bytea not null unique/);assert.match(sql,/redeem_climbing_beta_invite/);assert.match(sql,/email_normalized=target_email/);assert.match(sql,/expires_at>now\(\)/);assert.match(sql,/interval '14 days'/);});
 test('Exact GPS is stored apart and private unless explicitly shared',()=>{assert.match(sql,/create table public\.climb_session_locations/);assert.match(sql,/share_with_beta boolean not null default false/);assert.match(sql,/owners and explicitly shared members read GPS points/);});
@@ -26,4 +26,52 @@ test('Account deletion cleans private media from both My Progress and Climbing B
  assert.match(deletion,/const buckets=\['progress-photos','climbing-beta-media'\]/);
  assert.match(deletion,/walk\(bucket,userId\)/);
  assert.match(deletion,/admin\.storage\.from\(bucket\)\.remove/);
+});
+
+
+test('Private one-to-one chat and notifications are RLS protected',()=>{
+ for(const table of ['climb_chat_threads','climb_chat_messages','climb_notifications','climb_push_subscriptions']){
+  assert.match(socialSql,new RegExp('alter table public\\\\.'+table+' enable row level security'));
+ }
+ assert.match(socialSql,/open_climbing_chat/);
+ assert.match(socialSql,/participants read chat messages/);
+ assert.match(socialSql,/sender_id=\(select auth\.uid\(\)\)/);
+ assert.match(socialSql,/on_climb_chat_message/);
+ assert.match(socialSql,/members read own notifications/);
+ assert.match(socialSql,/grant select,update\(read_at\) on public\.climb_notifications/);
+});
+test('Chat realtime publication and private guide catalogue are installed',()=>{
+ assert.match(socialSql,/alter publication supabase_realtime add table public\.climb_chat_messages/);
+ assert.match(socialSql,/create table public\.climb_guide_areas/);
+ assert.match(socialSql,/create table public\.climb_guide_routes/);
+ assert.match(socialSql,/source_license text not null default 'CC0'/);
+ assert.match(source,/https:\/\/api\.openbeta\.io/);
+ assert.match(source,/SearchAreas/);
+ assert.match(source,/source_license:'CC0'/);
+});
+test('Web Push validates the sender and never exposes VAPID private keys',()=>{
+ assert.match(push,/auth\.getUser\(token\)/);
+ assert.match(push,/message\.sender_id!==user\.id/);
+ assert.match(push,/VAPID_PRIVATE_KEY/);
+ assert.match(push,/sendNotification/);
+ assert.match(source,/pushManager\.subscribe/);
+ assert.match(source,/send-climbing-push/);
+ assert.match(vapid,/generateKeyPairSync\('ec'/);
+ assert.match(guideDocs,/VAPID_PRIVATE_KEY/);
+});
+test('Offline map cache stores only tiles actively viewed and documents OSM limits',()=>{
+ assert.match(sw,/tile\.openstreetmap\.org/);
+ assert.match(sw,/tileResponse\(request\)/);
+ assert.match(sw,/If-None-Match/);
+ assert.match(sw,/Cache-Control/);
+ assert.match(sw,/event\.data\?\.json/);
+ assert.match(guideDocs,/Never prefetch|no bulk tile prefetch|bulk tile prefetch/i);
+ assert.match(source,/última copia guardada/);
+});
+test('OpenBeta import uses public CC0 text data and excludes copyrighted photos',()=>{
+ assert.match(guideDocs,/CC0/);
+ assert.match(guideDocs,/Photos and topo images are not copied|Photos and topo images/);
+ assert.match(source,/content\?\.description/);
+ assert.match(source,/metadata\?\.parent_lnglat/);
+ assert.doesNotMatch(source,/image_url|photo_url|media_url/);
 });
