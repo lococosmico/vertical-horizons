@@ -112,8 +112,8 @@ test('Community climbing guide tables are protected by beta-member RLS and expli
 test('OpenBeta guide search explicitly performs partial-name matching and preserves manual fallback',()=>{
  assert.match(openbeta,/match: \$search, exactMatch: false/);
  assert.match(source,/climb_guide_areas/);
- assert.match(source,/Aucun résultat OpenBeta/);
- assert.match(source,/catalogue OpenBeta est momentanément indisponible/);
+ assert.match(source,/Aucune fiche trouvée/);
+ assert.match(source,/Créer cette zone manuellement/);
 });
 
 test('the refreshed climbing PWA shell caches the bilingual and training dependencies',()=>{
@@ -135,7 +135,7 @@ test('Community guide keeps manual creation usable if profile lookup or OpenBeta
  assert.match(community,/profileQuery/);
  assert.match(community,/data-refresh-community-guide/);
  assert.match(community,/return false/);
- assert.match(community,/Fiche enregistrée, mais la liste ne s’actualisait pas/);
+ assert.match(community,/Fiche enregistrée, mais la liste ne s’est pas actualisée/);
 });
 test('OpenBeta transient gateway and rate-limit failures are retried once',()=>{
  assert.match(openbeta,/attempt < 2/);

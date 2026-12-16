@@ -324,8 +324,8 @@ const rows=[
   ["Horaires flexibles, approche, matériel et objectifs…","Flexible timing, approach, gear and goals…","Horario flexible, aproximación, material y objetivos…"],
   ["Organisme et année, si applicable","Organization and year, if applicable","Entidad y año, si procede"],
   ["Assurage dynamique, extérieur, relais, grandes voies…","Dynamic belaying, outdoors, belays, multi-pitch…","Aseguramiento dinámico, exterior, reuniones, vías largas…"],
-  ["Ajoutez votre secteur habituel","Add your usual climbing area","Añade tu zona habitual"]
-['Climbing · Sorties & guide','Climbing · Outings & guide','Climbing · Salidas y guía'],
+  ["Ajoutez votre secteur habituel","Add your usual climbing area","Añade tu zona habitual"],
+  ['Climbing · Sorties & guide','Climbing · Outings & guide','Climbing · Salidas y guía'],
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
