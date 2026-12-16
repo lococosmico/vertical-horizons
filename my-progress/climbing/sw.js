@@ -2,7 +2,7 @@ const CACHE='vh-climbing-shell-v2';
 const TILE_CACHE='vh-climbing-osm-viewed-tiles-v1';
 const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png','https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png','https://unpkg.com/leaflet@1.9.4/dist/images/layers.png','https://unpkg.com/leaflet@1.9.4/dist/images/layers-2x.png'];
 const DAY=7*24*60*60*1000;
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(async cache=>{const local=SHELL.filter(path=>new URL(path,self.registration.scope).origin===self.location.origin);const external=SHELL.filter(path=>new URL(path,self.registration.scope).origin!==self.location.origin);await cache.addAll(local);await Promise.allSettled(external.map(path=>cache.add(path)));}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('vh-climbing-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 async function tileResponse(request){
  const cache=await caches.open(TILE_CACHE),cached=await cache.match(request);
