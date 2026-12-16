@@ -1,10 +1,13 @@
 name: My Progress production bundle
 
 on:
+  workflow_dispatch:
   push:
     branches:
+      - main
       - my-progress-review
       - "fix/**"
+      - "feat/**"
     paths:
       - "src/my-progress/**"
       - "src/climbing/**"
@@ -57,6 +60,7 @@ jobs:
           SUPABASE_PRODUCTION_URL: https://khrzxyvkxhqagwxqxnqp.supabase.co
           SUPABASE_PRODUCTION_PROJECT_REF: khrzxyvkxhqagwxqxnqp
           SUPABASE_PRODUCTION_PUBLISHABLE_KEY: sb_publishable_LJdpUITzP7K7uU6iX6KdEw_QaTzCs8c
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
         run: node scripts/build-climbing.mjs
       - name: Verify production bundle does not point to TEST
         run: |

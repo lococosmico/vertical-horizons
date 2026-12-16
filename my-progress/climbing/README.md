@@ -12,6 +12,11 @@ A private invitation-only beta for connecting outdoor climbing, personal trainin
 - Opt-in climber profiles with self-declared indoor/outdoor, lead/second and belaying experience.
 - Invite-only meetups with approximate area, date/time, discipline, grade range, sun/shade, session focus and belay expectations.
 - One-time, email-bound invitation tokens that expire after 14 days.
+- Private direct messages and automatic group chats for meetups, with membership-based access and real-time updates.
+- An in-app notification centre for messages and meetup joins.
+- Optional Web Push infrastructure, with per-device subscriptions and server-side VAPID delivery.
+- Search/import of public area and route data from OpenBeta. Climbing catalogue text data is CC0; photos are not copied.
+- Device-local offline area packs: OpenBeta route data plus simplified OpenStreetMap paths, land use and water features.
 
 ## Access
 
@@ -25,9 +30,22 @@ The migration is additive. It creates new `climb_*` tables and a private `climbi
 
 All new tables have Row Level Security enabled. Anonymous access is revoked. Exact GPS points default to private, as do climber profiles and outing logs. A beta-visible outing does not make its exact locations or media visible unless those items are also explicitly shared.
 
-## Maps
+## Maps and offline packs
 
-The first beta uses Leaflet with OpenStreetMap's standard tile endpoint and attribution. It is intended for a small, low-volume closed beta only. Do not prefetch tiles or assume offline map support. Before public/commercial scale, select a tile provider with suitable terms, capacity and budget.
+Online maps use Leaflet and OpenStreetMap tiles with visible attribution. Offline packs are created only when a member explicitly selects an OpenBeta area. They store the OpenBeta route data and a small OpenStreetMap vector-feature extract (roads/paths, land use, water, mapped crags and peaks) in the browser's IndexedDB. They do not download or cache OSM raster tiles, and they do not include aerial imagery or a full topographic basemap. Packs are local to the device and are not synced to other devices.
+
+OpenStreetMap data is © OpenStreetMap contributors and available under the ODbL. The public `tile.openstreetmap.org` tile service prohibits bulk downloading and offline tile use, so this implementation deliberately downloads OSM feature data from Overpass instead of prefetching raster tiles. OpenBeta climbing data (excluding photos) is CC0.
+
+## Web Push setup
+
+Web Push is optional. The code is deployed with VAPID support, but delivery stays inactive until the owner configures it:
+
+1. Run `node scripts/generate-vapid.mjs` locally. Keep the private key out of Git.
+2. Add all three values (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`) to Supabase Edge Function Secrets for the production project.
+3. Add `VAPID_PUBLIC_KEY` as a GitHub Actions repository variable under Settings → Secrets and variables → Actions → Variables. The production build workflow reads this variable; run that workflow manually after changing it, or let the next production build compile it into the public bundle.
+4. Members can then enable notifications in the Avisos screen. The browser also needs notification permission.
+
+The public VAPID key is compiled into the browser bundle; the private key must remain a server-side secret. In-app notifications and chat do not depend on VAPID.
 
 ## Test suite
 
@@ -35,6 +53,6 @@ The first beta uses Leaflet with OpenStreetMap's standard tile endpoint and attr
 - `npx supabase test db`: local PostgreSQL/pgTAP RLS tests, including the new climbing beta cases.
 - Production bundles are built by `scripts/build-climbing.mjs`; the script only accepts the explicitly selected TEST or PRODUCTION Supabase URL and public publishable key. No service-role secret is included in the frontend.
 
-## Not yet included
+## Still deferred
 
-Messaging/chat, notifications, offline route maps, public guidebook/catalog imports, verified certification badges, and native app store packaging are intentionally deferred.
+Full raster/vector topographic basemaps offline, multi-device offline-pack sync, public-guide photo hosting, push alerts for every event type (current push events are new messages and meetup joins), moderation/reporting tools, verified certification badges, and native app store packaging are not included yet.
