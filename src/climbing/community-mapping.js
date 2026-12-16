@@ -4,7 +4,7 @@ const numeric = (value, digits = 0) => value === null || value === undefined || 
 const validCoord = (lat,lng) => Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180;
 const sourceType = url => {
   if (!url) return null;
-  if (!/^https?:\/\//i.test(url)) throw new Error('Le lien source doit commencer par https:// ou http://.');
+  if (!(url.startsWith('https://') || url.startsWith('http://'))) throw new Error('Le lien source doit commencer par https:// ou http://.');
   return 'climbing_guide';
 };
 const fieldLabels = {
@@ -269,7 +269,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const has = lat?.value && lng?.value && validCoord(lat.value,lng.value);
     const centre = has ? [Number(lat.value),Number(lng.value)] : [46.28,7.05];
     const picker = window.L.map(node).setView(centre,has ? 14 : 8);
-    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener'>OpenStreetMap</a>'}).addTo(picker);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(picker);
     let marker = has ? window.L.marker(centre).addTo(picker) : null;
     const setPosition = (p) => {
       lat.value = Number(p.lat).toFixed(6);lng.value = Number(p.lng).toFixed(6);
@@ -505,7 +505,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const node=root.querySelector('#community-map-leaflet');
     if (node) {
       leafletMap=window.L.map(node).setView([46.32,7.04],9);
-      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener'>OpenStreetMap contributors</a>'}).addTo(leafletMap);
+      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(leafletMap);
       markerLayer=window.L.layerGroup().addTo(leafletMap);
       setTimeout(()=>leafletMap?.invalidateSize(),120);
     }
