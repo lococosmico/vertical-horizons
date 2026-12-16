@@ -34,7 +34,7 @@ export const TESTS = [
       "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
       "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur."
     ],
-    "version": "VH battery 1.0",
+    "version": "Batterie VH 1.0",
     "sideMode": true,
     "trackBodyweight": true,
     "step": "0.1",
@@ -67,7 +67,7 @@ export const TESTS = [
       "Compter les répétitions propres, arrêter dès que l’amplitude ou le contrôle n’est plus respecté.",
       "Noter le poids corporel et l’assistance éventuelle."
     ],
-    "version": "VH battery 1.0",
+    "version": "Batterie VH 1.0",
     "trackBodyweight": true,
     "step": "1",
     "maxValue": 100,
@@ -100,7 +100,7 @@ export const TESTS = [
       "Revenir bras tendus; compter seulement les répétitions répondant aux critères.",
       "Arrêter dès que la position ou l’amplitude n’est plus maintenue."
     ],
-    "version": "VH battery 1.0",
+    "version": "Batterie VH 1.0",
     "step": "1",
     "maxValue": 150,
     "conditionsOptions": [
@@ -132,7 +132,7 @@ export const TESTS = [
       "Valider si la cible est touchée de façon contrôlée, pied stable et équilibre conservé.",
       "Arrêter en cas de douleur ou de perte d’équilibre; consigner gauche et droite séparément."
     ],
-    "version": "VH battery 1.0",
+    "version": "Batterie VH 1.0",
     "sideMode": true,
     "step": "1",
     "maxValue": 5,
@@ -165,7 +165,7 @@ export const TESTS = [
       "Faire jusqu’à 3 essais avec récupération; retenir le meilleur valide.",
       "Noter la méthode de mesure; arrêter en cas de douleur ou d’instabilité à la réception."
     ],
-    "version": "VH battery 1.0",
+    "version": "Batterie VH 1.0",
     "step": "0.1",
     "maxValue": 100,
     "conditionsOptions": [
@@ -197,7 +197,7 @@ export const TESTS = [
       "Arrêter lorsque le bassin ou l’alignement ne sont plus maintenus ou si douleur.",
       "Garder la même variante et appliquer une limite de 120 secondes."
     ],
-    "version": "VH battery 1.0",
+    "version": "Batterie VH 1.0",
     "step": "1",
     "maxValue": 120,
     "conditionsOptions": [
@@ -228,7 +228,7 @@ export const TESTS = [
       "Arrêter dès que l’alignement est perdu ou en cas de douleur; limite de 90 secondes.",
       "Mesurer séparément les deux côtés, dans les mêmes conditions."
     ],
-    "version": "VH battery 1.0",
+    "version": "Batterie VH 1.0",
     "sideMode": true,
     "step": "1",
     "maxValue": 90,
@@ -260,7 +260,7 @@ export const TESTS = [
       "Mesurer gros orteil–mur séparément gauche/droite.",
       "Utiliser le même repère et la même méthode à chaque répétition."
     ],
-    "version": "VH battery 1.0",
+    "version": "Batterie VH 1.0",
     "sideMode": true,
     "step": "0.1",
     "conditionsOptions": [
