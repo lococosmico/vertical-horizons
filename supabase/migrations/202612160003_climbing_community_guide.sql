@@ -107,7 +107,7 @@ on public.climb_community_sectors for select to authenticated
 using (
   public.is_climbing_beta_member() and (
     created_by=(select auth.uid()) or
-    (visibility='community' and exists (
+    (climb_community_sectors.visibility='community' and exists (
       select 1 from public.climb_community_areas a
       where a.id=area_id and a.visibility='community'
     ))
@@ -120,7 +120,7 @@ with check (
     select 1 from public.climb_community_areas a
     where a.id=area_id and (a.created_by=(select auth.uid()) or a.visibility='community')
   ) and (
-    visibility='private' or exists (
+    climb_community_sectors.visibility='private' or exists (
       select 1 from public.climb_community_areas a
       where a.id=area_id and a.visibility='community'
     )
@@ -133,7 +133,7 @@ with check (
   created_by=(select auth.uid()) and public.is_climbing_beta_member() and exists (
     select 1 from public.climb_community_areas a
     where a.id=area_id and (a.created_by=(select auth.uid()) or a.visibility='community')
-      and (visibility='private' or a.visibility='community')
+      and (climb_community_sectors.visibility='private' or a.visibility='community')
   )
 );
 create policy "authors delete own sectors"
@@ -145,7 +145,7 @@ on public.climb_community_routes for select to authenticated
 using (
   public.is_climbing_beta_member() and (
     created_by=(select auth.uid()) or (
-      visibility='community' and exists (
+      climb_community_routes.visibility='community' and exists (
         select 1 from public.climb_community_sectors s
         join public.climb_community_areas a on a.id=s.area_id
         where s.id=sector_id and s.visibility='community' and a.visibility='community'
@@ -163,7 +163,7 @@ with check (
       and (s.created_by=(select auth.uid()) or s.visibility='community')
       and (a.created_by=(select auth.uid()) or a.visibility='community')
       and (
-        visibility='private' or (s.visibility='community' and a.visibility='community')
+        climb_community_routes.visibility='private' or (s.visibility='community' and a.visibility='community')
       )
   )
 );
@@ -177,7 +177,7 @@ with check (
     where s.id=sector_id
       and (s.created_by=(select auth.uid()) or s.visibility='community')
       and (a.created_by=(select auth.uid()) or a.visibility='community')
-      and (visibility='private' or (s.visibility='community' and a.visibility='community'))
+      and (climb_community_routes.visibility='private' or (s.visibility='community' and a.visibility='community'))
   )
 );
 create policy "authors delete own routes"
@@ -189,7 +189,7 @@ on public.climb_community_route_logs for select to authenticated
 using (
   public.is_climbing_beta_member() and (
     user_id=(select auth.uid()) or (
-      visibility='community' and (
+      climb_community_route_logs.visibility='community' and (
         (openbeta_route_uuid is not null and exists (
           select 1 from public.climb_guide_routes r where r.source_uuid=openbeta_route_uuid
         )) or
@@ -216,7 +216,7 @@ with check (
       where r.id=community_route_id and (r.created_by=(select auth.uid()) or r.visibility='community')
     ))
   ) and (
-    visibility='private' or (
+    climb_community_route_logs.visibility='private' or (
       (openbeta_route_uuid is not null and exists (
         select 1 from public.climb_guide_routes r where r.source_uuid=openbeta_route_uuid
       )) or
@@ -243,7 +243,7 @@ with check (
       where r.id=community_route_id and (r.created_by=(select auth.uid()) or r.visibility='community')
     ))
   ) and (
-    visibility='private' or
+    climb_community_route_logs.visibility='private' or
     (openbeta_route_uuid is not null and exists (
       select 1 from public.climb_guide_routes r where r.source_uuid=openbeta_route_uuid
     )) or
