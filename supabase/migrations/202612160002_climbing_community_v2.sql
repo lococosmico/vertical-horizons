@@ -55,8 +55,7 @@ create table public.climb_push_subscriptions (
   auth_secret text not null check (char_length(auth_secret)<=256),
   user_agent text check (char_length(user_agent)<=500),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  unique(user_id,title)
+  updated_at timestamptz not null default now()
 );
 create index climb_push_subscriptions_user_idx on public.climb_push_subscriptions(user_id);
 
@@ -119,7 +118,8 @@ create table public.climb_offline_packs (
   radius_km numeric(5,2) not null check (radius_km between 0.5 and 5),
   item_count integer not null default 0 check (item_count>=0),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique(user_id,title)
 );
 
 -- Membership predicate is deliberately scoped to auth.uid(), not caller-supplied user ids.
