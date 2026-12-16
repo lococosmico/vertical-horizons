@@ -57,6 +57,9 @@ test('mapping interface is responsive and includes map-based geolocation', () =>
   assert.match(moduleSource,/map-sector-picker/);
   assert.match(moduleSource,/map-parking-picker/);
   assert.match(moduleSource,/parking-current-location/);
+  assert.match(moduleSource,/_pickerSetters\[nodeId\]/);
+  assert.match(moduleSource,/_pickerSetters\?\.\[pickerId\]/);
+  assert.match(moduleSource,/_pickerMaps\.push\(picker\)/);
   assert.match(moduleSource,/source_name/);
   assert.match(moduleSource,/sourceDateLabel\(row\)/);
   assert.match(moduleSource,/navigator\.geolocation\.getCurrentPosition/);
