@@ -10,7 +10,7 @@ const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
 });
 const searchQuery = `query SearchAreas($search: String!, $limit: Int!) {
-  areas(filter: { area_name: { match: $search } }, limit: $limit) {
+  areas(filter: { area_name: { match: $search, exactMatch: false } }, limit: $limit) {
     uuid
     area_name
     pathTokens
