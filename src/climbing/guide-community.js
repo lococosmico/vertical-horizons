@@ -1,6 +1,8 @@
 import { supabase } from '../my-progress/client.js';
 
 const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const userText = (value = '') => '<span data-no-translate>' + esc(value) + '</span>';
+const gpsFields = (row = {}) => '<div class="field wide gps-form-fields"><div class="form-grid"><label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label><label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label></div><button class="btn small ghost" type="button" data-use-current-location>◎ Utiliser ma position</button></div>');
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
 const conditionLabels = { good:'En bon état', needs_attention:'À contrôler', damaged:'Dégradée', closed:'Fermée', unknown:'Non renseigné' };
 const outcomeLabels = { sent:'Enchaînée', attempted:'Tentée', project:'Projet', repeated:'Répétée' };
@@ -25,6 +27,20 @@ function modal(title, body, onSubmit) {
   document.body.append(wrap);
   wrap.addEventListener('click', event => { if (event.target === wrap || event.target.closest('[data-close]')) wrap.remove(); });
   const form = wrap.querySelector('form');
+  if (form) form.querySelector('[data-use-current-location]')?.addEventListener('click', event => {
+    const button = event.currentTarget;
+    if (!navigator.geolocation) { flash('La géolocalisation n’est pas disponible sur cet appareil.', true); return; }
+    button.disabled = true;
+    navigator.geolocation.getCurrentPosition(position => {
+      form.elements.latitude.value = position.coords.latitude.toFixed(6);
+      form.elements.longitude.value = position.coords.longitude.toFixed(6);
+      button.disabled = false;
+      flash('Coordonnées GPS ajoutées au formulaire.');
+    }, error => {
+      button.disabled = false;
+      flash(error.code === 1 ? 'Autorisez la position pour utiliser cette fonction.' : 'Impossible de récupérer votre position GPS.', true);
+    }, { enableHighAccuracy:true, timeout:12000, maximumAge:30000 });
+  });
   if (form) form.addEventListener('submit', async event => {
     event.preventDefault();
     const button = form.querySelector('[type="submit"]');
@@ -54,8 +70,7 @@ function openAreaForm(item = null) {
     '<label class="field">Région<input class="input" name="region" maxlength="120" value="' + esc(row.region || '') + '" placeholder="Vaud, Valais…"></label>' +
     '<label class="field">Pays<input class="input" name="country" maxlength="80" value="' + esc(row.country || 'Suisse') + '"></label>' +
     '<label class="field wide">Description / accès<textarea class="textarea" name="description" maxlength="2000">' + esc(row.description || '') + '</textarea></label>' +
-    '<label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label>' +
-    '<label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label>' +
+    'gpsFields(row) +
     visibilitySelect(row.visibility || 'private', true) +
     '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer la zone</button></div></form>';
   modal(item ? 'Modifier la zone' : 'Créer une zone', body, async fd => {
@@ -72,8 +87,7 @@ function openSectorForm(area, item = null) {
   const body = '<form class="guide-form"><div class="form-grid">' +
     '<label class="field wide">Secteur *<input class="input" name="sector_name" required maxlength="160" value="' + esc(row.sector_name || '') + '" placeholder="Ex. Le Petit Surplomb"></label>' +
     '<label class="field wide">Description / accès<textarea class="textarea" name="description" maxlength="1600">' + esc(row.description || '') + '</textarea></label>' +
-    '<label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label>' +
-    '<label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label>' +
+    gpsFields(row) +
     visibilitySelect(row.visibility || 'private', allowed) +
     '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer le secteur</button></div></form>';
   modal(item ? 'Modifier le secteur' : 'Ajouter un secteur · ' + area.area_name, body, async fd => {
@@ -95,8 +109,7 @@ function openRouteForm(sector, area, item = null) {
     '<label class="field">Type de relais / réunion<input class="input" name="anchor_type" maxlength="120" value="' + esc(row.anchor_type || '') + '" placeholder="Chaîne, deux points, moulinette…"></label>' +
     '<label class="field">État actuel<select class="select" name="route_condition">' + [['unknown','Non renseigné'],['good','En bon état'],['needs_attention','À contrôler'],['damaged','Dégradée'],['closed','Fermée']].map(x => '<option value="' + x[0] + '" ' + ((row.route_condition || 'unknown') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
     '<label class="field wide">Commentaire<textarea class="textarea" name="comment" maxlength="2000" placeholder="Équipement, accès, remarques utiles…">' + esc(row.comment || '') + '</textarea></label>' +
-    '<label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label>' +
-    '<label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label>' +
+    gpsFields(row) +
     visibilitySelect(row.visibility || 'private', allowed) +
     '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer la voie</button></div></form>';
   modal(item ? 'Modifier la voie' : 'Ajouter une voie · ' + sector.sector_name, body, async fd => {
@@ -157,27 +170,27 @@ function render() {
   const areaCards = current.areas.map(area => {
     const own = area.created_by === activeUserId;
     const sectors = current.sectors.filter(s => s.area_id === area.id);
-    return '<article class="panel community-area"><div class="row"><div><span class="pill ' + (area.visibility === 'community' ? 'lime' : '') + '">' + (area.visibility === 'community' ? 'Communauté beta' : 'Privée') + '</span><h3>' + esc(area.area_name) + '</h3><p class="meta">' + esc([area.region,area.country].filter(Boolean).join(' · ')) + (area.description ? ' · ' + esc(area.description) : '') + '</p></div><span class="meta">' + sectors.length + ' secteur(s)</span></div><div class="card-actions">' +
+    return '<article class="panel community-area"><div class="row"><div><span class="pill ' + (area.visibility === 'community' ? 'lime' : '') + '">' + (area.visibility === 'community' ? 'Communauté beta' : 'Privée') + '</span><h3>' + userText(area.area_name) + '</h3><p class="meta">' + userText([area.region,area.country].filter(Boolean).join(' · ')) + (area.description ? ' · ' + userText(area.description) : '') + '</p></div><span class="meta">' + sectors.length + ' secteur(s)</span></div><div class="card-actions">' +
       (own ? '<button class="btn small ghost" data-edit-community-area="' + area.id + '">Modifier la zone</button>' : '') +
       '<button class="btn small lime" data-add-community-sector="' + area.id + '">＋ Ajouter un secteur</button>' +
       (area.latitude != null && area.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(area.latitude+','+area.longitude) + '" target="_blank" rel="noopener">Ouvrir la carte</a>' : '') + '</div>' +
       sectors.map(sector => {
         const sectorOwn = sector.created_by === activeUserId;
         const sectorRoutes = current.routes.filter(r => r.sector_id === sector.id);
-        return '<section class="community-sector"><div class="row"><div><span class="pill">' + (sector.visibility === 'community' ? 'Communauté beta' : 'Privé') + '</span><h4>' + esc(sector.sector_name) + '</h4><p class="meta">' + esc(sector.description || '') + '</p></div><span class="meta">' + sectorRoutes.length + ' voie(s)</span></div><div class="card-actions">' +
+        return '<section class="community-sector"><div class="row"><div><span class="pill">' + (sector.visibility === 'community' ? 'Communauté beta' : 'Privé') + '</span><h4>' + userText(sector.sector_name) + '</h4><p class="meta">' + userText(sector.description || '') + '</p></div><span class="meta">' + sectorRoutes.length + ' voie(s)</span></div><div class="card-actions">' +
           (sectorOwn ? '<button class="btn small ghost" data-edit-community-sector="' + sector.id + '">Modifier</button>' : '') +
           '<button class="btn small lime" data-add-community-route="' + sector.id + '">＋ Ajouter une voie</button>' +
           (sector.latitude != null && sector.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(sector.latitude+','+sector.longitude) + '" target="_blank" rel="noopener">GPS</a>' : '') + '</div>' +
           sectorRoutes.map(route => {
             const routeOwn = route.created_by === activeUserId;
             const logs = current.logs.filter(log => log.community_route_id === route.id);
-            return '<div class="community-route"><div class="row"><div><strong>' + esc(route.route_name) + '</strong><span class="meta"> · ' + esc(route.grade || '—') + ' · ' + esc(route.discipline || '') + '</span><p class="meta">' +
+            return '<div class="community-route"><div class="row"><div><strong>' + userText(route.route_name) + '</strong><span class="meta"> · ' + userText(route.grade || '—') + ' · ' + esc(route.discipline || '') + '</span><p class="meta">' +
               [route.length_m ? route.length_m + ' m' : '', route.bolts_count != null ? route.bolts_count + ' points' : '', route.anchor_type || '', conditionLabels[route.route_condition] || ''].filter(Boolean).map(esc).join(' · ') +
-              '</p>' + (route.comment ? '<p class="meta">' + esc(route.comment) + '</p>' : '') + '</div><span class="pill">' + (route.visibility === 'community' ? 'Partagée' : 'Privée') + '</span></div><div class="card-actions">' +
+              '</p>' + (route.comment ? '<p class="meta">' + userText(route.comment) + '</p>' : '') + '</div><span class="pill">' + (route.visibility === 'community' ? 'Partagée' : 'Privée') + '</span></div><div class="card-actions">' +
               (routeOwn ? '<button class="btn small ghost" data-edit-community-route="' + route.id + '">Modifier</button>' : '') +
               '<button class="btn small lime" data-add-community-log="' + route.id + '">＋ Carnet / ascension</button>' +
               (route.latitude != null && route.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(route.latitude+','+route.longitude) + '" target="_blank" rel="noopener">GPS</a>' : '') + '</div>' +
-              (logs.length ? '<div class="community-logs"><strong>Progression partagée et carnet personnel</strong>' + logs.slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on)).slice(0,8).map(log => '<div class="community-log"><span>' + esc(fmtDay(log.climbed_on)) + ' · ' + esc(authorName(log.user_id,activeUserId)) + '</span><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b><small>' + esc(styleLabels[log.style] || log.style || '') + ' · ' + esc(log.attempts || 1) + ' essais' + (log.notes ? ' · ' + esc(log.notes) : '') + '</small>' +
+              (logs.length ? '<div class="community-logs"><strong>Progression partagée et carnet personnel</strong>' + logs.slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on)).slice(0,8).map(log => '<div class="community-log"><span>' + esc(fmtDay(log.climbed_on)) + ' · ' + userText(authorName(log.user_id,activeUserId)) + '</span><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b><small>' + esc(styleLabels[log.style] || log.style || '') + ' · ' + esc(log.attempts || 1) + ' essais' + (log.notes ? ' · ' + userText(log.notes) : '') + '</small>' +
                 (log.user_id === activeUserId ? '<span class="card-actions"><button class="btn small ghost" data-edit-community-log="' + log.id + '">Modifier</button><button class="btn small ghost" data-delete-community-log="' + log.id + '">Supprimer</button></span>' : '') + '</div>').join('') + '</div>' : '<p class="meta">Aucune ascension enregistrée.</p>') + '</div>';
           }).join('') + (sectorRoutes.length ? '' : '<p class="empty">Pas encore de voies. Ajoutez la première fiche.</p>') + '</section>';
       }).join('') + (sectors.length ? '' : '<p class="empty">Pas encore de secteurs dans cette zone.</p>') + '</article>';
@@ -189,7 +202,7 @@ function render() {
     const route = log.community_route_id ? current.routes.find(r=>r.id===log.community_route_id) : null;
     const sector = route ? current.sectors.find(s=>s.id===route.sector_id) : null;
     const area = sector ? current.areas.find(a=>a.id===sector.area_id) : null;
-    return '<div class="point-row"><div><strong>' + esc(route?.route_name || 'Voie OpenBeta') + '</strong><div class="meta">' + esc(area?.area_name || 'Catalogue OpenBeta') + ' · ' + esc(fmtDay(log.climbed_on)) + '</div></div><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b></div>';
+    return '<div class="point-row"><div><strong>' + userText(route?.route_name || 'Voie OpenBeta') + '</strong><div class="meta">' + userText(area?.area_name || 'Catalogue OpenBeta') + ' · ' + esc(fmtDay(log.climbed_on)) + '</div></div><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b></div>';
   }).join('') || '<div class="empty">Votre carnet personnel apparaîtra ici après votre première saisie.</div>';
   renderMap();
 }
