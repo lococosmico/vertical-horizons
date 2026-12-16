@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     webpush.setVapidDetails(subject, publicKey, privateKey);
     const payload = JSON.stringify({
       title: "Nuevo mensaje de Vertical Horizons",
-      body: String(message.body).slice(0, 120),
+      body: "Tienes un nuevo mensaje. Abre Vertical Horizons para verlo.",
       url: "/my-progress/climbing/index.html?chat=" + message.conversation_id,
       tag: "climb-message-" + message.conversation_id,
     });
