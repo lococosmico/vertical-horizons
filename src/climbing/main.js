@@ -219,32 +219,59 @@ async function disablePush(){
  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const endpoint=sub.endpoint;await supabase.from('climb_push_subscriptions').delete().eq('endpoint',endpoint).eq('user_id',user.id);await sub.unsubscribe();}notify('Notificaciones desactivadas en este dispositivo.');const status=root.querySelector('#push-status');if(status)status.textContent='Este dispositivo ya no está suscrito.';}catch(e){notify(e.message||'No se pudo desactivar.',true);}
 }
 function guideView(){
- return `<div class="page-title"><div><div class="eyebrow">CATALOGUE OUVERT</div><h1>Guide d’escalade</h1><p>Recherchez des écoles, secteurs et voies dans le catalogue OpenBeta.</p></div><span class="pill lime">Données CC0 · OpenBeta</span></div>
- <section class="panel"><form id="guide-search" class="row"><label class="field" style="flex:1">Zone, secteur ou école<input class="input" name="search" maxlength="80" required placeholder="Ex. Saint-Loup, Gastlosen, Magic Wood…"></label><button class="btn lime" type="submit">Rechercher</button></form><p class="meta">Les voies du catalogue proviennent d’OpenBeta. Leur disponibilité et leur précision dépendent des contributions de la communauté. Les photos ne sont pas importées.</p></section>
- <div id="guide-results" class="list" style="margin-top:16px"><div class="empty">Recherchez une zone dans le catalogue.</div></div>
- <section class="panel community-guide-panel" style="margin-top:18px"><div class="row"><div><div class="eyebrow">CARNET PERSONNEL & COMMUNAUTAIRE</div><h2>Mes zones, mes secteurs, mes voies</h2><p class="meta">Créez vos propres fiches, ajoutez les détails utiles et choisissez ce que vous partagez avec les membres de la beta.</p></div><button class="btn lime" type="button" data-new-community-area>＋ Créer une zone</button></div><div id="community-guide-map" class="community-guide-map"></div><div id="community-guide-list" class="list"><div class="empty">Chargement de votre carnet…</div></div><div class="form-section"><h3>Mon carnet d’ascensions</h3><p class="meta">Retrouvez vos essais et vos réalisations, et suivez les entrées partagées par vos amis sur les voies de la communauté.</p><div id="community-route-carnet" class="list"></div></div></section>
+ return `<div class="page-title"><div><div class="eyebrow">CATALOGUE & CARNET PERSONNEL</div><h1>Guide d’escalade</h1><p>Consultez le catalogue OpenBeta ou créez vos propres zones, secteurs et voies.</p></div><div class="card-actions"><span class="pill lime">Données CC0 · OpenBeta</span><button class="btn lime" type="button" data-new-community-area>＋ Ajouter manuellement</button></div></div>
+ <section class="panel"><form id="guide-search" class="row"><label class="field" style="flex:1">Zone, secteur ou école<input class="input" name="search" maxlength="80" minlength="2" required placeholder="Ex. Saint-Loup, Gastlosen, Magic Wood…"></label><button class="btn lime" type="submit">Rechercher</button></form><p class="meta">Le catalogue est fourni par OpenBeta et dépend de sa disponibilité. La création manuelle reste toujours accessible ci-dessous, même en cas de panne du catalogue.</p></section>
+ <div id="guide-results" class="list" style="margin-top:16px"><div class="empty">Recherchez une zone dans le catalogue ou ajoutez-la manuellement.</div></div>
+ <section class="panel community-guide-panel" style="margin-top:18px"><div class="row"><div><div class="eyebrow">CARNET PERSONNEL & COMMUNAUTAIRE</div><h2>Mes zones, mes secteurs, mes voies</h2><p class="meta">Créez une zone, ajoutez-y des secteurs puis saisissez les voies et vos ascensions. Chaque fiche est privée par défaut ; le partage est facultatif.</p></div><div class="card-actions"><button class="btn small ghost" type="button" data-refresh-community-guide>↻ Actualiser</button><button class="btn lime" type="button" data-new-community-area>＋ Créer une zone</button></div></div><div class="notice" style="margin-top:12px">Pour commencer : <strong>Créer une zone → Ajouter un secteur → Ajouter une voie → Carnet / ascension.</strong> Les coordonnées GPS sont facultatives et restent privées sauf partage explicite.</div><div id="community-guide-map" class="community-guide-map"></div><div id="community-guide-list" class="list"><div class="empty">Chargement de votre carnet…</div></div><div class="form-section"><h3>Mon carnet d’ascensions</h3><p class="meta">Retrouvez vos essais et vos réalisations, et suivez les entrées partagées par vos amis sur les voies de la communauté.</p><div id="community-route-carnet" class="list"></div></div></section>
  <section class="panel soft" style="margin-top:16px"><div class="row"><div><h3>Mes zones hors connexion</h3><p class="meta">Paquets enregistrés sur cet appareil. Ils comprennent le guide et une cartographie vectorielle simplifiée OpenStreetMap.</p></div><span class="pill">Appareil uniquement</span></div><div id="offline-pack-list" class="list"></div></section>
  <p class="footer-note">OpenBeta publie les données d’escalade (hors photographies) sous CC0. OpenStreetMap © contributeurs, données sous ODbL. <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>`;
 }
+async function loadCachedGuide(term){
+ const {data,error}=await supabase.from('climb_guide_areas')
+  .select('source_uuid,area_name,path_tokens,total_climbs,latitude,longitude')
+  .ilike('area_name','%'+term+'%').limit(8);
+ if(error)throw error;
+ const areas=data||[];
+ if(!areas.length)return [];
+ const {data:routeRows,error:routeError}=await supabase.from('climb_guide_routes')
+  .select('source_uuid,area_uuid,route_name,grade_french,grade_font,grade_uiaa,discipline,length_m,bolts_count,safety,description,location_info,protection,latitude,longitude')
+  .in('area_uuid',areas.map(a=>a.source_uuid)).limit(600);
+ if(routeError)throw routeError;
+ return areas.map(a=>({uuid:a.source_uuid,area_name:a.area_name,pathTokens:a.path_tokens||[],
+  totalClimbs:a.total_climbs||0,metadata:{lat:a.latitude,lng:a.longitude},
+  climbs:(routeRows||[]).filter(r=>r.area_uuid===a.source_uuid).map(r=>({
+   uuid:r.source_uuid,name:r.route_name,grades:{french:r.grade_french,font:r.grade_font,uiaa:r.grade_uiaa},
+   type:r.discipline||{},length:r.length_m,boltsCount:r.bolts_count,safety:r.safety,
+   content:{description:r.description,location:r.location_info,protection:r.protection},
+   metadata:{lat:r.latitude,lng:r.longitude}
+  }))
+ }));
+}
 async function searchOpenBeta(e){
- e.preventDefault();const term=new FormData(e.currentTarget).get('search')?.trim();if(!term)return;
- const out=root.querySelector('#guide-results');out.innerHTML='<div class="empty">Consultation du catalogue ouvert…</div>';
+ e.preventDefault();
+ const form=e.currentTarget,term=String(new FormData(form).get('search')||'').trim();
+ if(term.length<2)return;
+ const out=root.querySelector('#guide-results'),button=form.querySelector('[type="submit"]');
+ if(!out)return;
+ guideResults=[];
+ if(button)button.disabled=true;
+ out.innerHTML='<div class="empty">Consultation du catalogue ouvert…</div>';
+ let upstreamError=null,cacheError=null;
  try{
   const {data,error}=await supabase.functions.invoke('openbeta-catalog',{body:{search:term}});
   if(error)throw error;
-  guideResults=data?.areas||[];
-  if(!guideResults.length){
-   const cached=await supabase.from('climb_guide_areas').select('source_uuid,area_name,path_tokens,total_climbs,latitude,longitude').ilike('area_name','%'+term+'%').limit(8);
-   if(!cached.error)guideResults=(cached.data||[]).map(a=>({uuid:a.source_uuid,area_name:a.area_name,pathTokens:a.path_tokens||[],totalClimbs:a.total_climbs||0,metadata:{lat:a.latitude,lng:a.longitude},climbs:[]}));
-  }
-  renderGuideResults(out);
-  if(!guideResults.length)out.insertAdjacentHTML('beforeend','<div class="notice">Aucun résultat OpenBeta pour cette recherche. Vous pouvez tout de même créer votre zone et vos secteurs ci-dessous.</div>');
- }catch(err){
-  const cached=await supabase.from('climb_guide_areas').select('source_uuid,area_name,path_tokens,total_climbs,latitude,longitude').ilike('area_name','%'+term+'%').limit(8);
-  guideResults=!cached.error?(cached.data||[]).map(a=>({uuid:a.source_uuid,area_name:a.area_name,pathTokens:a.path_tokens||[],totalClimbs:a.total_climbs||0,metadata:{lat:a.latitude,lng:a.longitude},climbs:[]})):[];
-  renderGuideResults(out);
-  out.insertAdjacentHTML('beforeend','<div class="message error">Le catalogue OpenBeta est momentanément indisponible. Vos zones et fiches communautaires restent accessibles ci-dessous. '+esc(err.message||'')+'</div>');
+  guideResults=Array.isArray(data?.areas)?data.areas:[];
+ }catch(error){upstreamError=error?.message||'Service OpenBeta indisponible.';}
+ try{
+  if(!guideResults.length)guideResults=await loadCachedGuide(term);
+ }catch(error){cacheError=error?.message||'Le catalogue local est indisponible.';}
+ renderGuideResults(out);
+ if(!guideResults.length){
+  const detail=upstreamError?'<p class="meta">OpenBeta : '+esc(upstreamError)+'</p>':'';
+  const local=cacheError?'<p class="meta">Catalogue local : '+esc(cacheError)+'</p>':'';
+  out.insertAdjacentHTML('beforeend','<div class="notice"><strong>Aucune fiche trouvée pour « '+esc(term)+' ».</strong><p>Tu peux créer la zone et son contenu manuellement ; cette fonction ne dépend pas du catalogue externe.</p>'+detail+local+'<button class="btn lime" type="button" data-new-community-area>＋ Créer cette zone manuellement</button></div>');
  }
+ if(button)button.disabled=false;
 }
 function renderGuideResults(out=root.querySelector('#guide-results')){
  if(!out)return;

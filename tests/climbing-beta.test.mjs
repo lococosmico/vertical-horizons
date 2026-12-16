@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-const [html,css,sql,v2,source,manifest,sw,auth,deletion,openbeta,push,build,community,guideMigration,guideTests,training,i18n]=await Promise.all([
+const [html,css,sql,v2,source,manifest,sw,auth,deletion,openbeta,push,build,community,guideMigration,guideTests,training,i18n,appHtml]=await Promise.all([
  readFile(new URL('../my-progress/climbing/index.html',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/styles.css',import.meta.url),'utf8'),
- readFile(new URL('../supabase/migrations/202612160001_climbing_community_beta.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160002_climbing_community_v2.sql',import.meta.url),'utf8'),readFile(new URL('../src/climbing/main.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/sw.js',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/delete-account/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/openbeta-catalog/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/send-climbing-push/index.ts',import.meta.url),'utf8'),readFile(new URL('../scripts/build-climbing.mjs',import.meta.url),'utf8'),readFile(new URL('../src/climbing/guide-community.js',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160003_climbing_community_guide.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/tests/climbing_community_guide.test.sql',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/training.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/assets/i18n.js',import.meta.url),'utf8')]);
+ readFile(new URL('../supabase/migrations/202612160001_climbing_community_beta.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160002_climbing_community_v2.sql',import.meta.url),'utf8'),readFile(new URL('../src/climbing/main.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../my-progress/climbing/sw.js',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/delete-account/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/openbeta-catalog/index.ts',import.meta.url),'utf8'),readFile(new URL('../supabase/functions/send-climbing-push/index.ts',import.meta.url),'utf8'),readFile(new URL('../scripts/build-climbing.mjs',import.meta.url),'utf8'),readFile(new URL('../src/climbing/guide-community.js',import.meta.url),'utf8'),readFile(new URL('../supabase/migrations/202612160003_climbing_community_guide.sql',import.meta.url),'utf8'),readFile(new URL('../supabase/tests/climbing_community_guide.test.sql',import.meta.url),'utf8'),readFile(new URL('../src/my-progress/training.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/assets/i18n.js',import.meta.url),'utf8'),readFile(new URL('../my-progress/app.html',import.meta.url),'utf8')]);
 test('Beta page is no-index, responsive and uses pinned Leaflet assets',()=>{assert.match(html,/noindex,nofollow/);assert.match(html,/assets\/app\.js/);assert.match(html,/leaflet@1\.9\.4/);assert.match(css,/\.bottom-nav/);});
 test('Invites are one-time, email-bound and expire after 14 days',()=>{assert.match(sql,/token_hash bytea not null unique/);assert.match(sql,/redeem_climbing_beta_invite/);assert.match(sql,/email_normalized=target_email/);assert.match(sql,/expires_at>now\(\)/);assert.match(sql,/interval '14 days'/);});
 test('Exact GPS is stored apart and private unless explicitly shared',()=>{assert.match(sql,/create table public\.climb_session_locations/);assert.match(sql,/share_with_beta boolean not null default false/);assert.match(sql,/owners and explicitly shared members read GPS points/);});
@@ -117,8 +117,28 @@ test('OpenBeta guide search explicitly performs partial-name matching and preser
 });
 
 test('the refreshed climbing PWA shell caches the bilingual and training dependencies',()=>{
- assert.match(sw,/vh-climbing-shell-v3/);
+ assert.match(sw,/vh-climbing-shell-v4/);
+ assert.match(sw,/FRESH_ASSETS/);
  assert.match(sw,/\.\.\/training\.css/);
  assert.match(sw,/\.\.\/assets\/i18n\.js/);
  assert.match(sw,/\.\.\/assets\/i18n\.css/);
+});
+
+test('My Progress exposes the Climbing beta and guide independently of the catalogue API',()=>{
+ assert.match(appHtml,/href="climbing\/index\.html"/);
+ assert.match(source,/data-new-community-area/);
+ assert.match(source,/Créer cette zone manuellement/);
+ assert.match(source,/async function loadCachedGuide/);
+ assert.match(source,/climb_guide_routes/);
+});
+test('Community guide keeps manual creation usable if profile lookup or OpenBeta fails',()=>{
+ assert.match(community,/profileQuery/);
+ assert.match(community,/data-refresh-community-guide/);
+ assert.match(community,/return false/);
+ assert.match(community,/Fiche enregistrée, mais la liste ne s’actualisait pas/);
+});
+test('OpenBeta transient gateway and rate-limit failures are retried once',()=>{
+ assert.match(openbeta,/attempt < 2/);
+ assert.match(openbeta,/response\.status >= 500/);
+ assert.match(openbeta,/response\.status === 429/);
 });

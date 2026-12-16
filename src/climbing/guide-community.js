@@ -46,7 +46,12 @@ function modal(title, body, onSubmit) {
     event.preventDefault();
     const button = form.querySelector('[type="submit"]');
     if (button) button.disabled = true;
-    try { await onSubmit(new FormData(form)); wrap.remove(); await refreshGuide(); flash('Enregistré dans votre carnet.'); }
+    try {
+      await onSubmit(new FormData(form));
+      wrap.remove();
+      const refreshed = await refreshGuide();
+      flash(refreshed ? 'Enregistré dans votre carnet.' : 'Fiche enregistrée, mais la liste ne s’est pas actualisée. Utilisez « Actualiser ».', !refreshed);
+    }
     catch (error) { flash(error?.message || 'Impossible d’enregistrer cette fiche.', true); if (button) button.disabled = false; }
   });
   return wrap;
@@ -214,23 +219,45 @@ function fmtDay(value) {
   return value ? new Intl.DateTimeFormat(window.VH_I18N?.locale || 'fr-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(value+'T12:00:00Z')) : '—';
 }
 async function refreshGuide() {
-  const queries = await Promise.all([
-    supabase.from('climb_community_areas').select('*').order('updated_at',{ascending:false}).limit(250),
-    supabase.from('climb_community_sectors').select('*').order('updated_at',{ascending:false}).limit(500),
-    supabase.from('climb_community_routes').select('*').order('updated_at',{ascending:false}).limit(1000),
-    supabase.from('climb_community_route_logs').select('*').order('climbed_on',{ascending:false}).limit(500),
-    supabase.from('climb_profiles').select('user_id,display_name,profile_visible').eq('profile_visible',true).limit(250)
-  ]);
-  const error = queries.find(q=>q.error)?.error;
-  if (error) {
-    const node = document.querySelector('#community-guide-list');
-    if (node) node.innerHTML = '<div class="message error">Le carnet communautaire ne peut pas charger ses données. Vérifiez la migration du catalogue et réessayez. (' + esc(error.message) + ')</div>';
-    return;
+  const node = document.querySelector('#community-guide-list');
+  try {
+    const queries = await Promise.all([
+      supabase.from('climb_community_areas').select('*').order('updated_at',{ascending:false}).limit(250),
+      supabase.from('climb_community_sectors').select('*').order('updated_at',{ascending:false}).limit(500),
+      supabase.from('climb_community_routes').select('*').order('updated_at',{ascending:false}).limit(1000),
+      supabase.from('climb_community_route_logs').select('*').order('climbed_on',{ascending:false}).limit(500)
+    ]);
+    const error = queries.find(q=>q.error)?.error;
+    if (error) throw error;
+
+    // Public profile labels are optional; a profile policy/network issue must not block
+    // owners from creating or editing their own climbing guide entries.
+    let profiles = [];
+    try {
+      const profileQuery = await supabase.from('climb_profiles')
+        .select('user_id,display_name,profile_visible').eq('profile_visible',true).limit(250);
+      if (!profileQuery.error) profiles = profileQuery.data||[];
+    } catch { profiles = []; }
+
+    const openbetaIds=[...new Set((queries[3].data||[]).map(log=>log.openbeta_route_uuid).filter(Boolean))];
+    let openbetaRoutes = [];
+    if (openbetaIds.length) {
+      try {
+        const openbetaQuery=await supabase.from('climb_guide_routes')
+          .select('source_uuid,route_name,grade_french').in('source_uuid',openbetaIds);
+        if (!openbetaQuery.error) openbetaRoutes=openbetaQuery.data||[];
+      } catch { openbetaRoutes = []; }
+    }
+    current = {
+      areas:queries[0].data||[], sectors:queries[1].data||[], routes:queries[2].data||[],
+      logs:queries[3].data||[], profiles, openbetaRoutes
+    };
+    render();
+    return true;
+  } catch (error) {
+    if (node) node.innerHTML = '<div class="message error" role="alert"><strong>Le carnet n’a pas pu charger ses données.</strong><p>' + esc(error?.message || 'Erreur inconnue') + '</p><button class="btn small" type="button" data-refresh-community-guide>Réessayer</button></div>';
+    return false;
   }
-  const openbetaIds=[...new Set((queries[3].data||[]).map(log=>log.openbeta_route_uuid).filter(Boolean))];
-  const openbetaQuery=openbetaIds.length?await supabase.from('climb_guide_routes').select('source_uuid,route_name,grade_french').in('source_uuid',openbetaIds):{data:[],error:null};
-  current = { areas:queries[0].data||[], sectors:queries[1].data||[], routes:queries[2].data||[], logs:queries[3].data||[], profiles:queries[4].data||[], openbetaRoutes:openbetaQuery.data||[] };
-  render();
 }
 function bindCommunityGuide(root, userId) {
   activeUserId = userId;
@@ -241,6 +268,11 @@ function bindCommunityGuide(root, userId) {
     const button = event.target.closest('button');
     if (!button) return;
     const action = name => button.hasAttribute(name);
+    if (action('data-refresh-community-guide')) {
+      button.disabled = true;
+      refreshGuide().then(ok => { button.disabled = false; flash(ok ? 'Carnet actualisé.' : 'Le carnet ne peut pas être actualisé.', !ok); });
+      return;
+    }
     if (action('data-new-community-area')) { openAreaForm(); return; }
     if (action('data-edit-community-area')) { const item=current.areas.find(x=>x.id===button.dataset.editCommunityArea); if(item)openAreaForm(item); return; }
     if (action('data-add-community-sector')) { const item=current.areas.find(x=>x.id===button.dataset.addCommunitySector); if(item)openSectorForm(item); return; }

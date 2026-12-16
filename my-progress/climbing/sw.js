@@ -1,9 +1,10 @@
-const CACHE='vh-climbing-shell-v3';
+const CACHE='vh-climbing-shell-v4';
 const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../training.css','../assets/i18n.js','../assets/i18n.css','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg'];
 const LIBRARY_ASSETS=[
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
 ];
+const FRESH_ASSETS=['./assets/app.js','../assets/i18n.js'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(SHELL);
@@ -17,6 +18,13 @@ self.addEventListener('fetch',event=>{
  const url=new URL(request.url);
  if(LIBRARY_ASSETS.includes(request.url)){
   event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(request))||fetch(request)));
+  return;
+ }
+ if(FRESH_ASSETS.includes(request.url)){
+  event.respondWith(fetch(request).then(response=>{
+   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}
+   return response;
+  }).catch(()=>caches.match(request)));
   return;
  }
  if(url.origin!==self.location.origin||/\/(auth|rest|storage|functions)\/v1\//.test(url.pathname))return;

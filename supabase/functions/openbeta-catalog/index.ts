@@ -66,20 +66,40 @@ Deno.serve(async (req) => {
     if (term.length < 2 || term.length > 80) return json({ error: "search_must_be_2_to_80_characters" }, 400);
 
     const apiRequest = async (query: string, variables: Record<string, unknown>) => {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 12000);
-      try {
-        const response = await fetch("https://api.openbeta.io", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ query, variables }),
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error("OpenBeta returned HTTP " + response.status);
-        const result = await response.json();
-        if (result.errors?.length) throw new Error(result.errors.map((e: { message: string }) => e.message).join("; "));
-        return result.data;
-      } finally { clearTimeout(timeout); }
+      let lastError: unknown;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 9000);
+        try {
+          const response = await fetch("https://api.openbeta.io", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ query, variables }),
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            const failure = new Error("OpenBeta returned HTTP " + response.status);
+            if (attempt === 0 && (response.status === 429 || response.status >= 500)) {
+              lastError = failure;
+              await new Promise(resolve => setTimeout(resolve, 450));
+              continue;
+            }
+            throw failure;
+          }
+          const result = await response.json();
+          if (result.errors?.length) throw new Error(result.errors.map((e: { message: string }) => e.message).join("; "));
+          return result.data;
+        } catch (error) {
+          const retryable = error instanceof Error && (error.name === "AbortError" || /network|fetch failed/i.test(error.message));
+          if (attempt === 0 && retryable) {
+            lastError = error;
+            await new Promise(resolve => setTimeout(resolve, 450));
+            continue;
+          }
+          throw error;
+        } finally { clearTimeout(timeout); }
+      }
+      throw lastError instanceof Error ? lastError : new Error("OpenBeta is unavailable");
     };
 
     const result = await apiRequest(searchQuery, { search: term, limit: 6 });
