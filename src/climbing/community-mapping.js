@@ -9,8 +9,8 @@ const sourceType = url => {
 };
 const fieldLabels = {
   parking_description:'Parking', access_description:'Accès', access_restrictions:'Restrictions',
-  recommendations:'Conseils', orientation:'Orientation', sun_hours_summer:'Ensoleillement en été',
-  sun_hours_winter:'Ensoleillement en hiver', bolts_count:'Nombre de points', anchor_type:'Type de relais',
+  recommendations:'Conseils', orientation:'Orientation', sun_hours_summer:'Heures de soleil en été',
+  sun_hours_winter:'Heures de soleil en hiver', bolts_count:'Nombre de points', anchor_type:'Type de relais',
   equipped_by:'Équipeur', opened_year:'Année d’ouverture', rebolted_year:'Année du rééquipement',
   rebolted_by:'Rééquipement par', grade:'Cotation', approach_minutes:'Temps d’approche',
   altitude_m:'Altitude', rock_type:'Type de rocher', access_notes:'Accès et approche'
@@ -434,11 +434,14 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
   };
   const routeForm = (sector,item = null) => {
     const r=item||{},val=key=>esc(r[key]??'');
+    const disciplineOptions = [
+      ['sport','Couenne / sportive'],['multipitch','Grande voie'],['trad','Traditionnelle'],['boulder','Bloc'],['other','Autre / non précisé']
+    ].map(([value,label]) => "<option value='" + value + "'" + ((r.discipline || 'sport') === value ? ' selected' : '') + ">" + label + "</option>").join('');
     const body = "<form><div class='form-grid'>" +
-      "<div class='notice wide'>Secteur : <strong data-no-translate>" + esc(sector.sector_name) + "</strong></div>" +
+      "<div class='notice wide'>Secteur : <strong data-no-translate> + esc(sector.sector_name) + "</strong></div>" +
       "<label class='field wide'>Nom de la voie *<input class='input' name='route_name' required maxlength='150' value='" + val('route_name') + "'></label>" +
       "<label class='field'>Cotation<input class='input' name='grade' value='" + val('grade') + "' placeholder='Ex. 6b+, 5c&gt;5a'></label>" +
-      "<label class='field'>Discipline<select class='select' name='discipline'><option value='sport'>Couenne / sportive</option><option value='multipitch'>Grande voie</option><option value='trad'>Traditionnelle</option><option value='boulder'>Bloc</option><option value='other'>Autre / non précisé</option></select></label>" +
+      "<label class='field'>Discipline<select class='select' name='discipline'>" + disciplineOptions + "</select></label>" +
       "<label class='field'>Longueur totale (m)<input class='input' name='length_m' type='number' min='1' max='3000' value='" + val('length_m') + "'></label>" +
       "<label class='field'>Nombre de longueurs<input class='input' name='pitches' type='number' min='1' max='100' value='" + val('pitches') + "'></label>" +
       "<label class='field'>Nombre de points<input class='input' name='bolts_count' type='number' min='0' max='500' value='" + val('bolts_count') + "'></label>" +
