@@ -146,3 +146,13 @@
  .community-map-votes .meta{width:auto;flex-basis:100%}
  .bottom-nav{grid-template-columns:repeat(10,minmax(64px,1fr))}
 }
+
+/* Community map labels and the sector/route hierarchy shown inside each parking pin. */
+.leaflet-tooltip.community-map-marker-label{border:1px solid #c9d5bd;border-radius:8px;background:#fff;color:#263b22;padding:4px 7px;font-size:10px;font-weight:800;box-shadow:0 2px 9px rgba(22,38,18,.16);white-space:normal;max-width:170px;text-align:center}
+.map-popup-item{display:grid;gap:6px;min-width:210px;max-width:290px}
+.map-popup-item>.pill{justify-self:start;font-size:10px}
+.map-popup-sector-list{display:grid;gap:8px;border-top:1px solid #e3e8de;padding-top:8px;margin-top:3px}
+.map-popup-sector{display:grid;gap:5px;border-left:3px solid #a7ca69;padding-left:8px}
+.map-popup-sector-head{display:flex;justify-content:space-between;gap:7px;align-items:baseline}
+.map-popup-routes{list-style:none;margin:0;padding:0 0 0 8px;display:grid;gap:3px}
+.map-popup-routes li button{border:0;background:transparent;color:#486a30;text-align:left;text-decoration:underline;padding:2px 0;font-size:11px;cursor:pointer}
