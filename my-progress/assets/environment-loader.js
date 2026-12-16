@@ -11,7 +11,7 @@
   }
   const loadApp = () => {
     const script = document.createElement('script');
-    script.src = useTest ? 'assets/app.test.js' : 'assets/app.js';
+    script.src = useTest ? 'assets/app.test.js' : 'assets/app.js?v=20261216-coach-role-fix';
     script.defer = true;
     document.body.append(script);
   };
