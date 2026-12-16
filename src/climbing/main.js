@@ -5,7 +5,7 @@ const esc=(v='')=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const fmtDate=v=>v?new Intl.DateTimeFormat('es-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(v)):'—';
 const dateInput=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Zurich'});
 const qs=new URLSearchParams(location.search);
-let user=null,isAdmin=false,demo=false,view='home',sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null,conversations=[],conversationMembers=[],notifications=[],guideResults=[],activeChatChannel=null,offlinePacks=[];
+let user=null,isAdmin=false,demo=false,view='home',sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null,conversations=[],conversationMembers=[],notifications=[],guideResults=[],activeChatChannel=null,notificationChannel=null,offlinePacks=[];
 const labels={home:['⌂','Inicio'],sessions:['↗','Salidas'],map:['◎','Mapa'],meetups:['＋','Quedadas'],messages:['✉','Chat'],guide:['⌖','Guía'],notifications:['♧','Avisos'],profile:['◉','Perfil']};
 const disciplineLabel={sport:'Deportiva',boulder:'Bloque',trad:'Tradicional',multipitch:'Vía larga',indoor:'Sala',other:'Otra'};
 const conditionLabel={sun:'Sol',shade:'Sombra',mixed:'Sol y sombra',cloudy:'Nublado',unknown:'Sin dato'};
@@ -136,6 +136,15 @@ async function leaveMeetup(id){try{const {error}=await supabase.from('climb_meet
 async function saveProfile(e){e.preventDefault();const fd=new FormData(e.currentTarget),payload={user_id:user.id,display_name:fd.get('display_name').trim(),home_area:fd.get('home_area').trim()||null,experience_years:fd.get('experience_years')===''?null:Number(fd.get('experience_years')),max_lead_grade:fd.get('max_lead_grade').trim()||null,max_top_rope_grade:fd.get('max_top_rope_grade').trim()||null,qualifications:fd.get('qualifications').trim()||null,training_details:fd.get('training_details').trim()||null,bio:fd.get('bio').trim()||null,climbs_indoor:fd.has('climbs_indoor'),climbs_outdoor:fd.has('climbs_outdoor'),climbs_lead:fd.has('climbs_lead'),climbs_second:fd.has('climbs_second'),belays_top_rope:fd.has('belays_top_rope'),belays_lead:fd.has('belays_lead'),dynamic_belay_training:fd.has('dynamic_belay_training'),profile_visible:fd.has('profile_visible')};try{const {error}=await supabase.from('climb_profiles').upsert(payload);if(error)throw error;await loadData();renderView();notify('Perfil actualizado.');}catch(err){notify(err.message||'No se pudo guardar el perfil.',true);}}
 async function createInvite(e){e.preventDefault();const fd=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const token=await rpc('create_climbing_beta_invite',{p_email:fd.get('email').trim()}),url=new URL('index.html',location.href);url.searchParams.set('invite',token);const link=url.href;const out=root.querySelector('#invite-result');out.innerHTML=`<div class="token-box"><strong>Invitación creada · 14 días</strong><br>${esc(link)}<br><button class="btn small lime" id="copy-invite" type="button" style="margin-top:10px">Copiar enlace</button></div>`;out.querySelector('#copy-invite').addEventListener('click',()=>navigator.clipboard.writeText(link).then(()=>notify('Enlace copiado.')).catch(()=>notify('Copia el enlace manualmente.')));e.currentTarget.reset();notify('Invitación creada. Compártela solo con esa persona.');}catch(err){notify(err.message||'No se pudo crear la invitación.',true);}finally{btn.disabled=false;}}
 
+function subscribeNotifications(){
+ if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}
+ if(!user)return;
+ notificationChannel=supabase.channel('climb-notifications-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'climb_notifications',filter:'user_id=eq.'+user.id},payload=>{
+   notifications=[payload.new,...notifications.filter(n=>n.id!==payload.new.id)].slice(0,100);
+   if(view==='notifications')renderView();else notify(payload.new.title||'Nueva actividad en Climbing.');
+  }).subscribe();
+}
 function conversationTitle(row){
  const c=row.climb_conversations||row;
  if(c.kind==='meetup')return c.title||'Chat de quedada';
@@ -271,10 +280,10 @@ async function start(){
   if(!user){inviteGate();return;}
   const member=await rpc('is_climbing_beta_member');
   if(!member){const token=qs.get('invite');if(token){try{await rpc('redeem_climbing_beta_invite',{p_token:token});location.replace('index.html');return;}catch(err){inviteGate(err.message||'La invitación no se ha podido validar.');return;}}inviteGate('Tu cuenta está conectada, pero todavía no forma parte de la beta. Usa el enlace personal del administrador.');return;}
-  isAdmin=Boolean(await rpc('is_climbing_beta_admin'));await loadData();renderView();
+  isAdmin=Boolean(await rpc('is_climbing_beta_admin'));await loadData();renderView();subscribeNotifications();if(qs.get('chat'))openChat(qs.get('chat'));
  }catch(err){console.error(err);root.innerHTML=`<main class="main"><div class="invite-card"><h1>No se pudo iniciar la beta</h1><p>${esc(err.message||'Comprueba que la migración de beta está instalada y que has iniciado sesión en My Progress.')}</p><a class="btn lime" href="../app.html">Abrir My Progress</a></div></main>`;}
 }
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace('../login.html');});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(error=>console.warn('Climbing Beta service worker unavailable',error));
-window.addEventListener('online',()=>{if(!user)start();});
+window.addEventListener('online',()=>start());
 start();
