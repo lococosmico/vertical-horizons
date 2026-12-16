@@ -13,7 +13,7 @@
    - `VAPID_PUBLIC_KEY`
    - `VAPID_PRIVATE_KEY`
    - `VAPID_SUBJECT` (mailto address)
-4. The Edge Function `send-climbing-push` is deployed. It validates the sender's JWT, checks that the message belongs to that sender, and only sends to the other chat participant's registered devices.
+4. The Edge Function `send-climbing-push` is deployed with JWT validation. It checks that a chat message belongs to the sender or that a meetup join was performed by the caller, then sends only to the intended recipient's registered devices. It removes expired subscriptions.
 5. Each user must activate notifications on each device/browser and grant browser permission.
 
 The private VAPID key must never be entered in the app, committed to Git, or shared in chat. Push delivery cannot work until the three secrets above are configured. In-app notifications work without them.
