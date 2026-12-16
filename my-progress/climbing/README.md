@@ -39,8 +39,8 @@ The first beta uses Leaflet with OpenStreetMap's standard tile endpoint and attr
 Web Push is optional. The code is deployed with VAPID support, but delivery stays inactive until the owner configures it:
 
 1. Run `node scripts/generate-vapid.mjs` locally. Keep the private key out of Git.
-2. Add `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` to Supabase Edge Function Secrets for the production project.
-3. Add `VAPID_PUBLIC_KEY` to the production GitHub Actions environment (or the build's `.env.production.local`) and rebuild/redeploy the Climbing Beta bundle.
+2. Add all three values (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`) to Supabase Edge Function Secrets for the production project.
+3. Add `VAPID_PUBLIC_KEY` as a GitHub Actions repository variable under Settings → Secrets and variables → Actions → Variables. The production build workflow reads this variable; run that workflow manually after changing it, or let the next production build compile it into the public bundle.
 4. Members can then enable notifications in the Avisos screen. The browser also needs notification permission.
 
 The public VAPID key is compiled into the browser bundle; the private key must remain a server-side secret. In-app notifications and chat do not depend on VAPID.
