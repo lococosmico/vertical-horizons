@@ -40,7 +40,7 @@ async function loadData(){
   supabase.from('climb_push_settings').select('*').eq('id',1).maybeSingle()
  ]); } catch(error) {
   const cached=readOfflineCache();
-  if(!cached)throw error;offlineMode=true;profile=cached.profile;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=cached.meetups||[];attendees=cached.attendees||[];media=cached.media||[];chatThreads=cached.chatThreads||[];chatMessages=cached.chatMessages||[];notifications=cached.notifications||[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=cached.pushSettings||null;profilesById=cached.profilesById||{};return;
+  if(!cached)throw error;offlineMode=true;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];pushSettings=null;profilesById={};return;
  }
  if(p.error||m.error||pushSettingsResult.error){
   const cached=readOfflineCache(),failure=p.error||m.error||pushSettingsResult.error;
@@ -50,7 +50,7 @@ async function loadData(){
  if(!profile){const {data,error}=await supabase.from('climb_profiles').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Climber'}).select().single();if(error)throw error;profile=data;}
  sessions=s;routes=r;locations=l;meetups=m.data||[];attendees=a;media=files;profilesById=Object.fromEntries(profiles.map(x=>[x.user_id,x]));chatThreads=threads;chatMessages=messages;notifications=alerts;guideAreas=areas;guideRoutes=catalog;pushSettings=pushSettingsResult.data;
  offlineMode=false;localStorage.setItem('vh-climbing-member-'+user.id,'1');localStorage.setItem('vh-climbing-admin-'+user.id,isAdmin?'1':'0');
- try{localStorage.setItem('vh-climbing-cache-'+user.id,JSON.stringify({profile,sessions,routes,locations,meetups:meetups,attendees,media,chatThreads,chatMessages,notifications,guideAreas,guideRoutes,pushSettings,profilesById}));}catch(error){console.warn('Could not refresh offline cache',error);}
+ try{localStorage.setItem('vh-climbing-cache-'+user.id,JSON.stringify({sessions,routes,locations,guideAreas,guideRoutes}));}catch(error){console.warn('Could not refresh offline cache',error);}
 }
 function stat(n,label){return `<div class="stat"><div class="num">${esc(n)}</div><div class="label">${esc(label)}</div></div>`;}
 function sessionCard(s){
@@ -66,7 +66,7 @@ function meetupCard(m){
 function shell(content){
  root.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><img src="../../img/logo.jpg" alt=""><div><strong>VERTICAL HORIZONS</strong><small>CLIMBING BETA</small></div></div><div class="nav-label">Tu espacio</div>${Object.entries(labels).map(([k,[icon,name]])=>`<button class="nav-btn ${view===k?'active':''}" data-view="${k}"><span class="nav-icon">${icon}</span>${name}</button>`).join('')}<div class="side-bottom"><div class="user-mini"><span class="avatar">${esc((profile?.display_name||user?.email||'V').slice(0,1).toUpperCase())}</span><div><strong>${esc(profile?.display_name||'Escalador/a')}</strong><div class="muted-light">${isAdmin?'Administrador beta':'Beta privada'}</div></div></div><button class="logout" id="logout">Cerrar sesión</button></div></aside><main class="main"><div class="topbar"><div><div class="eyebrow">VERTICAL HORIZONS · CLIMBING</div><div class="subtle" style="font-size:12px">Tu entrenamiento no termina cuando sales de la sala.</div></div><div class="row"><span class="pill lime">● Beta privada</span><button class="icon-btn" id="refresh" title="Actualizar">↻</button></div></div>${content}<p class="footer-note">Versión beta · Las competencias del perfil son autodeclaradas y no constituyen certificaciones de seguridad. © Vertical Horizons</p></main><nav class="bottom-nav">${Object.entries(labels).map(([k,[icon,name]])=>`<button class="${view===k?'active':''}" data-view="${k}"><span>${icon}</span>${name}</button>`).join('')}</nav></div>`;
  root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;renderView();}));
- root.querySelector('#logout')?.addEventListener('click',async()=>{await supabase.auth.signOut();location.replace('../login.html');});
+ root.querySelector('#logout')?.addEventListener('click',async()=>{localStorage.removeItem('vh-climbing-cache-'+user.id);localStorage.removeItem('vh-climbing-member-'+user.id);localStorage.removeItem('vh-climbing-admin-'+user.id);await supabase.auth.signOut();location.replace('../login.html');});
  root.querySelector('#refresh')?.addEventListener('click',()=>loadData().then(renderView).catch(showError));
 }
 function adminInvitePanel(){return `<section class="panel soft" style="margin-top:24px"><div class="eyebrow">GESTIÓN DE LA BETA</div><h3>Invita a tus compañeros</h3><p class="meta">Cada invitación está ligada a un email, se puede usar una vez y caduca en 14 días.</p><form id="invite-form" class="row" style="align-items:end"><label class="field" style="flex:1">Email del invitado<input class="input" type="email" name="email" required maxlength="254" placeholder="amigo@email.com"></label><button class="btn lime" type="submit">Crear invitación</button></form><div id="invite-result"></div></section>`;}
