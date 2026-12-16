@@ -50,10 +50,11 @@ select is((select count(*) from public.climb_community_route_logs where communit
 
 
 select set_config('request.jwt.claim.sub','22000000-0000-4000-8000-000000000001',true);
-select lives_ok($
+select lives_ok($$
  update public.climb_community_areas set visibility='private'
  where id='42000000-0000-4000-8000-000000000001'
-$,'the owner can make a previously shared area private');
+$,'
+$$,);
 select is((select visibility from public.climb_community_sectors where id='43000000-0000-4000-8000-000000000001'),'private','making an area private also makes its sectors private');
 select is((select visibility from public.climb_community_routes where id='44000000-0000-4000-8000-000000000001'),'private','making an area private also makes its routes private');
 select is((select visibility from public.climb_community_route_logs where community_route_id='44000000-0000-4000-8000-000000000001'),'private','making an area private also makes its ascent logs private');
