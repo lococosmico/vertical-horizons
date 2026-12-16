@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - my-progress-review
+      - "feat/**"
   pull_request:
     branches:
       - main

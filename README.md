@@ -144,3 +144,14 @@ La guía de aceptación, exportación, borrados, límites de backups y la polít
 ## Hosting y costes
 
 My Progress PRODUCTION está en el plan Supabase Free: **0 USD/mes**. Los límites publicados incluyen 500 MB de base de datos, 1 GB de almacenamiento, 5 GB de egress y 50 000 MAU; el plan permite como máximo dos proyectos activos gratuitos por organización y puede pausar proyectos con actividad insuficiente durante siete días. No incluye copias de seguridad descargables. La entrega de correo a visitantes requiere un proveedor SMTP propio, que puede tener condiciones o costes independientes. GitHub Pages sigue alojando los archivos estáticos. Consultar las [cuotas y el precio vigente de Supabase](https://supabase.com/pricing) antes de aumentar el uso.
+
+
+## Climbing Beta — social, guide and offline extensions
+
+The invitation-only Climbing Beta lives under `my-progress/climbing/` and reuses My Progress authentication. It adds a private outdoor logbook, GPS pins, route history, opt-in profiles and meetups. The new social extension adds:
+- Private one-to-one chat between active beta members, with Realtime updates and in-app notifications.
+- Optional Web Push notifications for new chat messages and meetup joins. Push requires a one-time VAPID key pair and the three Supabase Edge Function secrets described in [docs/climbing-social-guide.md](docs/climbing-social-guide.md). Until then, in-app notifications continue to work.
+- Offline access to the app shell, locally cached climbing sessions/routes/GPS pins and imported guide text, plus user-initiated OpenFreeMap area downloads (maximum 3,000 tiles or 50 MB per package, four concurrent requests, app-identifying User-Agent). Packages are stored locally on the device.
+- An importable public route guide using OpenBeta GraphQL and its CC0 text dataset. Area/route text, grades and available coordinates are stored with source attribution. Photos and topos are not copied.
+
+New migration: `supabase/migrations/202612160002_climbing_social_guide.sql`. New Edge Function: `send-climbing-push`. The guide importer is administrator-only; ordinary beta members can browse imported entries. Route grades, access, closures and conditions must always be checked against current local information.

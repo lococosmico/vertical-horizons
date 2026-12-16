@@ -5,8 +5,8 @@ const esc=(v='')=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const fmtDate=v=>v?new Intl.DateTimeFormat('es-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(v)):'—';
 const dateInput=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Zurich'});
 const qs=new URLSearchParams(location.search);
-let user=null,isAdmin=false,demo=false,view='home',sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null;
-const labels={home:['⌂','Inicio'],sessions:['↗','Salidas'],map:['◎','Mapa'],meetups:['＋','Quedadas'],profile:['◉','Perfil']};
+let user=null,isAdmin=false,demo=false,offlineMode=false,view='home',activeThread=null,sessions=[],routes=[],locations=[],media=[],meetups=[],attendees=[],profile=null,profilesById={},worldMap=null,pickMap=null,pendingPoints=[],toastTimer=null,chatThreads=[],chatMessages=[],notifications=[],guideAreas=[],guideRoutes=[],guideSearchResults=[],pushSettings=null,realtimeChannel=null,offlinePacks=[],activeOfflinePackId=null;
+const labels={home:['⌂','Inicio'],sessions:['↗','Salidas'],map:['◎','Mapa'],guide:['▤','Guía'],meetups:['＋','Quedadas'],chat:['✉','Chat'],notifications:['◌','Avisos'],profile:['◉','Perfil']};
 const disciplineLabel={sport:'Deportiva',boulder:'Bloque',trad:'Tradicional',multipitch:'Vía larga',indoor:'Sala',other:'Otra'};
 const conditionLabel={sun:'Sol',shade:'Sombra',mixed:'Sol y sombra',cloudy:'Nublado',unknown:'Sin dato'};
 const outcomeLabel={sent:'Encadenada',attempted:'Intentada',project:'Proyecto',repeated:'Repetida'};
@@ -20,21 +20,56 @@ function inviteGate(message='Esta comunidad está en beta privada. Necesitas una
  root.innerHTML=`<main class="main"><div class="invite-card"><div class="brand"><img src="../../img/logo.jpg" alt=""><div><strong>VERTICAL HORIZONS</strong><small>CLIMBING BETA</small></div></div><span class="pill lime">Acceso por invitación</span><h1 style="margin-top:22px">La montaña se disfruta mejor en buena compañía.</h1><p>${esc(message)}</p><p>La beta usa la misma cuenta de My Progress. Si aún no tienes cuenta, créala y confirma tu correo; después vuelve a abrir la invitación personal.</p><div class="card-actions"><a class="btn lime" href="${demoOrLogin(qs.get('invite'))}">Iniciar sesión</a><a class="btn ghost" href="../register.html">Crear cuenta</a></div><div class="footer-note"><a href="../index.html">Volver a My Progress</a> · El diario y la ubicación GPS son privados por defecto.</div></div></main><button class="btn ghost" id="show-demo" style="margin:0 28px 28px">Ver una demo con datos ficticios</button>`;
  root.querySelector('#show-demo')?.addEventListener('click',()=>{demo=true;renderView();});
 }
+function readOfflineCache(){try{return JSON.parse(localStorage.getItem('vh-climbing-cache-'+user.id)||'null');}catch{return null;}}
+function readOfflinePackMeta(){try{return JSON.parse(localStorage.getItem('vh-climbing-offline-pack-meta-'+user.id)||'[]');}catch{return [];}}
+function saveOfflinePackMeta(meta){const rows=readOfflinePackMeta().filter(p=>p.id!==meta.id);rows.unshift(meta);localStorage.setItem('vh-climbing-offline-pack-meta-'+user.id,JSON.stringify(rows.slice(0,20)));}
+function removeOfflinePackMeta(id){localStorage.setItem('vh-climbing-offline-pack-meta-'+user.id,JSON.stringify(readOfflinePackMeta().filter(p=>p.id!==id)));}
+async function clearOfflinePackMeta(userId){localStorage.removeItem('vh-climbing-offline-pack-meta-'+userId);try{const key=new URL('./offline-pack-meta.json',location.href).href;for(const name of (await caches.keys()).filter(n=>n.startsWith('vh-ofm-pack-'))){const cache=await caches.open(name);await cache.delete(key);}}catch{}}
+async function mergeOfflinePackMeta(rows){
+ const local=readOfflinePackMeta(),metaUrl=new URL('./offline-pack-meta.json',location.href).href;
+ let names=[];try{names=await caches.keys();}catch{}
+ return Promise.all(rows.map(async row=>{
+  let meta=local.find(item=>item.id===row.id);
+  if(!meta&&names.includes('vh-ofm-pack-'+row.id)){try{const cache=await caches.open('vh-ofm-pack-'+row.id),response=await cache.match(metaUrl);if(response)meta=await response.json();}catch{}}
+  return meta?{...row,...meta}:row;
+ }));
+}
+function renderOfflineFromCache(userId){
+ user={id:userId,email:null,user_metadata:{}};const cached=readOfflineCache();if(!cached)return false;
+ offlineMode=true;isAdmin=false;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];offlinePacks=cached.offlinePacks||[];activeOfflinePackId=offlinePacks[0]?.id||null;pushSettings=null;profilesById={};
+ view=labels[qs.get('view')]?qs.get('view'):'map';renderView();return true;
+}
 function showError(error){console.error(error);const msg=error?.message||'No se ha podido cargar la información.';root.insertAdjacentHTML('afterbegin',`<div class="message error" role="alert">${esc(msg)}</div>`);}
 async function loadData(){
- const [p,s,r,l,m,a,profiles,files]=await Promise.all([
+ let p,s,r,l,m,a,profiles,files,threads,messages,alerts,areas,catalog,packs,pushSettingsResult;
+ try { [p,s,r,l,m,a,profiles,files,threads,messages,alerts,areas,catalog,packs,pushSettingsResult]=await Promise.all([
   supabase.from('climb_profiles').select('*').eq('user_id',user.id).maybeSingle(),
   getRows('climb_sessions','*','session_date'),getRows('climb_routes'),
   getRows('climb_session_locations','*','created_at'),
   supabase.from('climb_meetups').select('*').eq('status','open').order('starts_at',{ascending:true}).limit(100),
   getRows('climb_meetup_attendees'),
   getRows('climb_profiles','user_id,display_name,home_area,experience_years,profile_visible','updated_at'),
-  getRows('climb_media')
- ]);
- if(p.error)throw p.error;if(m.error)throw m.error;
+  getRows('climb_media'),
+  getRows('climb_chat_threads','*','last_message_at'),
+  getRows('climb_chat_messages','*','created_at'),
+  getRows('climb_notifications','*','created_at'),
+  getRows('climb_guide_areas','*','imported_at'),
+  getRows('climb_guide_routes','*','imported_at'),
+  getRows('climb_offline_map_packs','*','created_at'),
+  supabase.from('climb_push_settings').select('*').eq('id',1).maybeSingle()
+ ]); } catch(error) {
+  const cached=readOfflineCache();
+  if(!cached)throw error;offlineMode=true;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];offlinePacks=cached.offlinePacks||[];pushSettings=null;profilesById={};return;
+ }
+ if(p.error||m.error||pushSettingsResult.error){
+  const cached=readOfflineCache(),failure=p.error||m.error||pushSettingsResult.error;
+  if(!cached)throw failure;offlineMode=true;profile=null;sessions=cached.sessions||[];routes=cached.routes||[];locations=cached.locations||[];meetups=[];attendees=[];media=[];chatThreads=[];chatMessages=[];notifications=[];guideAreas=cached.guideAreas||[];guideRoutes=cached.guideRoutes||[];offlinePacks=cached.offlinePacks||[];pushSettings=null;profilesById={};return;
+ }
  profile=p.data;
  if(!profile){const {data,error}=await supabase.from('climb_profiles').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Climber'}).select().single();if(error)throw error;profile=data;}
- sessions=s;routes=r;locations=l;meetups=m.data||[];attendees=a;media=files;profilesById=Object.fromEntries(profiles.map(x=>[x.user_id,x]));
+ sessions=s;routes=r;locations=l;meetups=m.data||[];attendees=a;media=files;profilesById=Object.fromEntries(profiles.map(x=>[x.user_id,x]));chatThreads=threads;chatMessages=messages;notifications=alerts;guideAreas=areas;guideRoutes=catalog;offlinePacks=await mergeOfflinePackMeta(packs);pushSettings=pushSettingsResult.data;
+ offlineMode=false;localStorage.setItem('vh-climbing-member-'+user.id,'1');localStorage.setItem('vh-climbing-admin-'+user.id,isAdmin?'1':'0');
+ try{localStorage.setItem('vh-climbing-cache-'+user.id,JSON.stringify({sessions,routes,locations,guideAreas,guideRoutes,offlinePacks}));}catch(error){console.warn('Could not refresh offline cache',error);}
 }
 function stat(n,label){return `<div class="stat"><div class="num">${esc(n)}</div><div class="label">${esc(label)}</div></div>`;}
 function sessionCard(s){
@@ -50,7 +85,7 @@ function meetupCard(m){
 function shell(content){
  root.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><img src="../../img/logo.jpg" alt=""><div><strong>VERTICAL HORIZONS</strong><small>CLIMBING BETA</small></div></div><div class="nav-label">Tu espacio</div>${Object.entries(labels).map(([k,[icon,name]])=>`<button class="nav-btn ${view===k?'active':''}" data-view="${k}"><span class="nav-icon">${icon}</span>${name}</button>`).join('')}<div class="side-bottom"><div class="user-mini"><span class="avatar">${esc((profile?.display_name||user?.email||'V').slice(0,1).toUpperCase())}</span><div><strong>${esc(profile?.display_name||'Escalador/a')}</strong><div class="muted-light">${isAdmin?'Administrador beta':'Beta privada'}</div></div></div><button class="logout" id="logout">Cerrar sesión</button></div></aside><main class="main"><div class="topbar"><div><div class="eyebrow">VERTICAL HORIZONS · CLIMBING</div><div class="subtle" style="font-size:12px">Tu entrenamiento no termina cuando sales de la sala.</div></div><div class="row"><span class="pill lime">● Beta privada</span><button class="icon-btn" id="refresh" title="Actualizar">↻</button></div></div>${content}<p class="footer-note">Versión beta · Las competencias del perfil son autodeclaradas y no constituyen certificaciones de seguridad. © Vertical Horizons</p></main><nav class="bottom-nav">${Object.entries(labels).map(([k,[icon,name]])=>`<button class="${view===k?'active':''}" data-view="${k}"><span>${icon}</span>${name}</button>`).join('')}</nav></div>`;
  root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;renderView();}));
- root.querySelector('#logout')?.addEventListener('click',async()=>{await supabase.auth.signOut();location.replace('../login.html');});
+ root.querySelector('#logout')?.addEventListener('click',async()=>{localStorage.removeItem('vh-climbing-cache-'+user.id);localStorage.removeItem('vh-climbing-member-'+user.id);localStorage.removeItem('vh-climbing-admin-'+user.id);localStorage.removeItem('vh-climbing-offline-grant-'+user.id);localStorage.removeItem('vh-climbing-offline-user');await clearOfflinePackMeta(user.id);await supabase.auth.signOut();location.replace('../login.html');});
  root.querySelector('#refresh')?.addEventListener('click',()=>loadData().then(renderView).catch(showError));
 }
 function adminInvitePanel(){return `<section class="panel soft" style="margin-top:24px"><div class="eyebrow">GESTIÓN DE LA BETA</div><h3>Invita a tus compañeros</h3><p class="meta">Cada invitación está ligada a un email, se puede usar una vez y caduca en 14 días.</p><form id="invite-form" class="row" style="align-items:end"><label class="field" style="flex:1">Email del invitado<input class="input" type="email" name="email" required maxlength="254" placeholder="amigo@email.com"></label><button class="btn lime" type="submit">Crear invitación</button></form><div id="invite-result"></div></section>`;}
@@ -59,23 +94,24 @@ function homeView(){
  return `<section class="hero"><div class="hero-content"><span class="pill lime">La roca te espera</span><h1>Más roca.<br>Más historias.</h1><p>Conecta tu entrenamiento con cada salida: registra vías, guarda lugares y encuentra compañeros para tu próxima jornada.</p><button class="btn lime" data-view="sessions">Registrar una salida ↗</button></div></section><div class="stats">${stat(sessions.length,'Salidas registradas')}${stat(routes.length,'Vías en tu diario')}${stat(routes.filter(r=>['sent','repeated'].includes(r.outcome)).length,'Encadenamientos')}${stat(sessions.filter(s=>s.visibility==='beta').length,'Salidas compartidas')}</div><div class="grid-2"><section><div class="section-head"><div><h2>Últimas salidas</h2><p>Tu historial, a pie de roca.</p></div><button class="btn small ghost" data-view="sessions">Ver todas</button></div><div class="list">${sessions.slice(0,3).map(sessionCard).join('')||'<div class="empty">Tu próxima aventura empieza aquí.</div>'}</div></section><section><div class="section-head"><div><h2>Próximas quedadas</h2><p>Encuentra gente con tus mismos planes.</p></div><button class="btn small ghost" data-view="meetups">Explorar</button></div><div class="list">${upcoming.map(meetupCard).join('')||'<div class="empty">Todavía no hay quedadas abiertas.</div>'}</div><div class="panel soft" style="margin-top:14px"><div class="eyebrow">TU ESPACIO</div><h3>El mapa de tus recuerdos</h3><p class="subtle" style="font-size:13px">Parking, accesos, sectores y vías quedan ligados a cada jornada.</p><button class="btn small" data-view="map">Abrir mi mapa</button></div></section></div>${isAdmin?adminInvitePanel():''}`;
 }
 function sessionsView(){return `<div class="page-title"><div><div class="eyebrow">DIARIO OUTDOOR</div><h1>Mis salidas</h1><p>Guarda el contexto, los lugares, las vías y los recuerdos de cada jornada.</p></div><button class="btn lime" id="new-session">＋ Nueva salida</button></div><div class="grid-2"><section class="list">${sessions.map(sessionCard).join('')||'<div class="empty">Aún no has guardado ninguna salida.</div>'}</section><aside class="panel soft"><div class="eyebrow">UN MISMO LUGAR</div><h2>Del parking a la última vía.</h2><p class="subtle">Cada salida puede guardar varios puntos GPS. El mapa general reúne los lugares que has visitado.</p><img src="../../img/aventures.jpg" alt="Escalada en exterior" style="width:100%;height:190px;object-fit:cover;border-radius:15px"></aside></div>`;}
-function mapView(){return `<div class="page-title"><div><div class="eyebrow">GEOGRAFÍA PERSONAL</div><h1>Mi mapa</h1><p>Tus parkings, accesos y sectores. Los puntos compartidos aparecen solo con permiso.</p></div></div><div class="panel"><div class="row" style="margin-bottom:12px"><div><strong>${locations.length} puntos guardados</strong><div class="meta">Cada marcador abre su salida y navegación.</div></div><span class="pill">GPS privado por defecto</span></div><div id="world-map"></div></div><div class="list" style="margin-top:15px">${locations.map(l=>{const s=sessions.find(x=>x.id===l.session_id);return `<div class="point-row"><div><strong>${esc(l.label)}</strong><div class="meta">${esc(s?.area||'Zona')} · ${esc(l.location_type)}</div></div><div class="card-actions"><a class="btn small ghost" target="_blank" rel="noopener" href="${mapsLink(l.latitude,l.longitude)}">Cómo llegar</a><button class="btn small" data-open-session="${l.session_id}">Ver salida</button></div></div>`;}).join('')||'<div class="empty">Tus próximos lugares aparecerán aquí.</div>'}</div>`;}
+function mapView(){return `<div class="page-title"><div><div class="eyebrow">GEOGRAFÍA PERSONAL</div><h1>Mi mapa</h1><p>Tus parkings, accesos y sectores. Los puntos compartidos aparecen solo con permiso.</p></div></div><div class="panel"><div class="row" style="margin-bottom:12px"><div><strong>${locations.length} puntos guardados</strong><div class="meta">Cada marcador abre su salida y navegación.</div></div><span class="pill">GPS privado por defecto</span></div><div id="world-map"></div><div class="offline-pack-builder"><div><strong>Guardar esta zona sin conexión</strong><p class="meta">Descarga el área visible y los niveles de zoom cercanos para usarla sin cobertura.</p></div><form id="offline-map-form"><input class="input" name="area_label" maxlength="120" placeholder="Nombre del mapa · por ejemplo, Leysin" value="${esc(profile?.home_area||'Zona actual')}"><button class="btn lime" id="download-offline-map" type="submit" ${offlineMode?'disabled':''}>⇩ Guardar mapa offline</button></form><p class="meta" id="offline-map-progress">Límite por paquete: 3.000 teselas / 50 MB. Descargas simultáneas: 4.</p></div></div><section class="panel" style="margin-top:15px"><div class="panel-header"><div><h2>Mapas guardados</h2><p class="meta">Se almacenan en este dispositivo, no en la nube.</p></div><span class="pill">${offlinePacks.length}</span></div><div class="offline-pack-list">${offlinePacks.map(p=>`<div class="point-row"><div><strong>${esc(p.area_label)}</strong><div class="meta">${p.downloaded_tiles}/${p.requested_tiles} teselas · ${(Number(p.downloaded_bytes||0)/1048576).toFixed(1)} MB · ${esc(p.status)}</div></div><div class="card-actions"><button class="btn small" data-open-offline-pack="${p.id}" ${validCoord(p.center_latitude,p.center_longitude)?'':'disabled'}>Ver</button><button class="btn small ghost" data-delete-offline-pack="${p.id}">Eliminar</button></div></div>`).join('')||'<div class="empty">Todavía no has guardado mapas para usar sin conexión.</div>'}</div></section><div class="list" style="margin-top:15px">${locations.map(l=>{const s=sessions.find(x=>x.id===l.session_id);return `<div class="point-row"><div><strong>${esc(l.label)}</strong><div class="meta">${esc(s?.area||'Zona')} · ${esc(l.location_type)}</div></div><div class="card-actions"><a class="btn small ghost" target="_blank" rel="noopener" href="${mapsLink(l.latitude,l.longitude)}">Cómo llegar</a><button class="btn small" data-open-session="${l.session_id}">Ver salida</button></div></div>`;}).join('')||'<div class="empty">Tus próximos lugares aparecerán aquí.</div>'}</div>`;}
 function filteredMeetups(){const zone=(root.querySelector('#meetup-zone')?.value||'').trim().toLocaleLowerCase('es'),day=root.querySelector('#meetup-day')?.value||'',kind=root.querySelector('#meetup-discipline')?.value||'';return meetups.filter(m=>(!zone||m.zone.toLocaleLowerCase('es').includes(zone))&&(!day||m.starts_at.slice(0,10)===day)&&(!kind||m.discipline===kind));}
 function drawMeetupResults(){const n=root.querySelector('#meetup-results');if(n)n.innerHTML=filteredMeetups().map(meetupCard).join('')||'<div class="empty">No hay propuestas que coincidan con los filtros.</div>';bindMeetupButtons();}
 function meetupsView(){return `<div class="page-title"><div><div class="eyebrow">ENCUENTRA TU CORDADA</div><h1>Quedadas</h1><p>Planes reales, con fecha, zona, grado y expectativas claras.</p></div><button class="btn lime" id="new-meetup">＋ Proponer salida</button></div><div class="notice warn" style="margin-bottom:17px">Las competencias de aseguramiento son autodeclaradas. Acordad y comprobad personalmente la compatibilidad y los sistemas de seguridad antes de escalar.</div><div class="grid-2"><section><div class="panel" style="margin-bottom:12px"><div class="form-grid"><label class="field">Zona<input class="input" id="meetup-zone" placeholder="Filtrar por zona"></label><label class="field">Fecha<input class="input" id="meetup-day" type="date"></label><label class="field">Tipo<select class="select" id="meetup-discipline"><option value="">Todos los tipos</option><option value="sport">Deportiva</option><option value="boulder">Bloque</option><option value="trad">Tradicional</option><option value="multipitch">Vía larga</option><option value="indoor">Sala</option></select></label></div></div><div class="list" id="meetup-results">${meetups.map(meetupCard).join('')||'<div class="empty">Todavía no hay propuestas. Publica la primera.</div>'}</div></section><aside class="panel"><div class="eyebrow">COMPATIBILIDAD</div><h2>Coincidir no es solo tener el mismo grado.</h2><p class="subtle">Ten en cuenta disciplina, horario, objetivos y experiencia real de cada persona.</p><div class="tag-row"><span class="tag">Zona y desplazamiento</span><span class="tag">Fecha y horario</span><span class="tag">Sol / sombra</span><span class="tag">Grados</span><span class="tag">Primero / segundo</span><span class="tag">Aseguramiento</span></div></aside></div>`;}
 function profileView(){return `<div class="page-title"><div><div class="eyebrow">QUIÉN ERES EN LA ROCA</div><h1>Mi perfil</h1><p>Describe tu práctica para que otros escaladores sepan qué tipo de cordada buscas.</p></div></div><div class="profile-grid"><aside class="profile-cover"><div class="avatar">${esc((profile?.display_name||'C').slice(0,1).toUpperCase())}</div><h2>${esc(profile?.display_name||'Escalador/a')}</h2><p>${esc(profile?.home_area||'Añade tu zona habitual')}</p><div class="profile-badges"><span>${profile?.experience_years??'—'} años</span><span>${profile?.climbs_outdoor?'Exterior':'Sin exterior'}</span><span>${profile?.climbs_indoor?'Sala':'Sin sala'}</span></div></aside><section class="panel"><form id="profile-form"><div class="form-grid"><label class="field">Nombre visible<input class="input" name="display_name" required maxlength="80" value="${esc(profile?.display_name||'')}"></label><label class="field">Zona habitual<input class="input" name="home_area" maxlength="160" placeholder="Chablais, Valais, Lausanne…" value="${esc(profile?.home_area||'')}"></label><label class="field">Años de experiencia<input class="input" name="experience_years" type="number" min="0" max="100" value="${profile?.experience_years??''}"></label><label class="field">Grado máximo de primero<input class="input" name="max_lead_grade" maxlength="24" placeholder="7b+" value="${esc(profile?.max_lead_grade||'')}"></label><label class="field">Grado máximo de segundo / top-rope<input class="input" name="max_top_rope_grade" maxlength="24" placeholder="8a" value="${esc(profile?.max_top_rope_grade||'')}"></label><label class="field">Formación / titulaciones declaradas<input class="input" name="qualifications" maxlength="1200" placeholder="Entidad y año, si procede" value="${esc(profile?.qualifications||'')}"></label><label class="field wide">Experiencia de aseguramiento<textarea class="textarea" name="training_details" maxlength="1200" placeholder="Aseguramiento dinámico, exterior, reuniones, vías largas…">${esc(profile?.training_details||'')}</textarea></label><label class="field wide">Sobre mí<textarea class="textarea" name="bio" maxlength="800">${esc(profile?.bio||'')}</textarea></label></div><div class="form-section"><h3>Mi práctica</h3><div class="form-grid"><label class="checkline"><input type="checkbox" name="climbs_indoor" ${profile?.climbs_indoor?'checked':''}> Escalo en sala</label><label class="checkline"><input type="checkbox" name="climbs_outdoor" ${profile?.climbs_outdoor?'checked':''}> Escalo en exterior</label><label class="checkline"><input type="checkbox" name="climbs_lead" ${profile?.climbs_lead?'checked':''}> Escalo de primero</label><label class="checkline"><input type="checkbox" name="climbs_second" ${profile?.climbs_second?'checked':''}> Escalo de segundo</label><label class="checkline"><input type="checkbox" name="belays_top_rope" ${profile?.belays_top_rope?'checked':''}> Aseguro en top-rope / segundo</label><label class="checkline"><input type="checkbox" name="belays_lead" ${profile?.belays_lead?'checked':''}> Aseguro a un primero</label><label class="checkline"><input type="checkbox" name="dynamic_belay_training" ${profile?.dynamic_belay_training?'checked':''}> He recibido formación sobre aseguramiento dinámico</label><label class="checkline"><input type="checkbox" name="profile_visible" ${profile?.profile_visible?'checked':''}> Mostrar mi perfil a otros miembros</label></div></div><div class="notice warn" style="margin-top:18px">La formación y las competencias son autodeclaradas. La aplicación no las valida ni emite acreditaciones. El perfil permanece oculto a otros miembros hasta que actives su visibilidad.</div><div class="form-actions"><button class="btn lime" type="submit">Guardar mi perfil</button></div></form></section></div>`;}
 function renderView(){
  if(demo){renderDemo();return;}
- const content={home:homeView,sessions:sessionsView,map:mapView,meetups:meetupsView,profile:profileView}[view]();
- shell(content);bindShared();if(view==='map')mountWorldMap();
+ const content={home:homeView,sessions:sessionsView,map:mapView,guide:guideView,meetups:meetupsView,chat:chatView,notifications:notificationsView,profile:profileView}[view]();
+ shell((offlineMode?'<div class="notice warn offline-banner">Sin conexión: modo de solo lectura. Se muestran tus datos guardados y los mapas descargados previamente en este dispositivo.</div>':'')+content);bindShared();if(offlineMode){root.querySelectorAll('form button[type=submit]').forEach(b=>b.disabled=true);root.querySelectorAll('#new-session,#new-meetup,[data-delete-session],[data-join-meetup],[data-leave-meetup],[data-delete-offline-pack]').forEach(b=>b.disabled=true);}if(view==='map')mountWorldMap();
 }
 async function mountWorldMap(){
- if(!window.L){notify('El mapa no se ha cargado. Comprueba la conexión.',true);return;}
+ if(!window.L||!window.L.maplibreGL){if(window.__vhMapLibreError){notify('No se pudo cargar el motor del mapa vectorial.',true);return;}window.addEventListener('vh-maplibre-ready',()=>{if(view==='map')mountWorldMap();},{once:true});window.addEventListener('vh-maplibre-failed',()=>notify('No se pudo cargar el motor del mapa vectorial.',true),{once:true});return;}
  const node=root.querySelector('#world-map');if(!node)return;if(worldMap){worldMap.remove();worldMap=null;}
- const valid=locations.filter(l=>validCoord(l.latitude,l.longitude)),center=valid.length?[Number(valid[0].latitude),Number(valid[0].longitude)]:[46.45,7.1];
- worldMap=L.map(node).setView(center,valid.length?10:7);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(worldMap);
- const bounds=[];for(const l of valid){const s=sessions.find(x=>x.id===l.session_id),pt=[Number(l.latitude),Number(l.longitude)];bounds.push(pt);const rs=routes.filter(r=>r.session_id===l.session_id).map(r=>esc(r.route_name)+' ('+esc(r.grade||'—')+')').join(', ');L.marker(pt).addTo(worldMap).bindPopup(`<strong>${esc(l.label)}</strong><br>${esc(s?.area||'Zona')}<br>Vías: ${rs||'Sin vías registradas'}<br><a href="${mapsLink(l.latitude,l.longitude)}" target="_blank" rel="noopener">Navegar con Google Maps</a>`);}
+ const valid=locations.filter(l=>validCoord(l.latitude,l.longitude)),savedPack=offlinePacks.find(p=>p.id===activeOfflinePackId&&validCoord(p.center_latitude,p.center_longitude))||offlinePacks.find(p=>validCoord(p.center_latitude,p.center_longitude)),useSavedPack=Boolean(savedPack&&(offlineMode||activeOfflinePackId)),center=useSavedPack?[Number(savedPack.center_latitude),Number(savedPack.center_longitude)]:valid.length?[Number(valid[0].latitude),Number(valid[0].longitude)]:[46.45,7.1],startZoom=useSavedPack?Number(savedPack.center_zoom):valid.length?10:7,mapMinZoom=useSavedPack?Number(savedPack.min_zoom):7,mapMaxZoom=useSavedPack?Number(savedPack.max_zoom):16;
+ worldMap=L.map(node,{minZoom:mapMinZoom,maxZoom:mapMaxZoom,maxBounds:[[-85.05112878,-180],[85.05112878,180]],maxBoundsViscosity:1}).setView(center,startZoom);
+ const selectedPack=offlinePacks.find(p=>p.id===activeOfflinePackId)||(offlineMode?offlinePacks[0]:null),mapStyleUrl='https://tiles.openfreemap.org/styles/liberty'+(selectedPack?'?vhpack='+encodeURIComponent(selectedPack.id):'');
+ L.maplibreGL({style:mapStyleUrl,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(worldMap);
+ const bounds=[];for(const l of valid){const session=sessions.find(x=>x.id===l.session_id),pt=[Number(l.latitude),Number(l.longitude)];bounds.push(pt);const rs=routes.filter(r=>r.session_id===l.session_id).map(r=>esc(r.route_name)+' ('+esc(r.grade||'—')+')').join(', ');L.marker(pt).addTo(worldMap).bindPopup(`<strong>${esc(l.label)}</strong><br>${esc(session?.area||'Zona')}<br>Vías: ${rs||'Sin vías registradas'}<br><a href="${mapsLink(l.latitude,l.longitude)}" target="_blank" rel="noopener">Navegar con Google Maps</a>`);}
  if(bounds.length>1)worldMap.fitBounds(bounds,{padding:[25,25]});setTimeout(()=>worldMap?.invalidateSize(),150);
 }
 function bindShared(){
@@ -86,6 +122,7 @@ function bindShared(){
  bindMeetupButtons();
  root.querySelector('#profile-form')?.addEventListener('submit',saveProfile);
  root.querySelector('#invite-form')?.addEventListener('submit',createInvite);
+ bindChat();bindNotifications();bindGuide();bindOfflineMaps();
  ['meetup-zone','meetup-day','meetup-discipline'].forEach(id=>root.querySelector('#'+id)?.addEventListener('input',drawMeetupResults));
 }
 function bindMeetupButtons(){
@@ -118,23 +155,261 @@ async function openMeetupForm(){
  const modal=openModal('Proponer una quedada',`<form id="meetup-form"><div class="form-grid"><label class="field">Título<input class="input" name="title" maxlength="140" required placeholder="Deportiva al sol"></label><label class="field">Zona aproximada<input class="input" name="zone" maxlength="160" required placeholder="Chablais / Valais"></label><label class="field">Inicio<input class="input" name="starts_at" type="datetime-local" required></label><label class="field">Fin<input class="input" name="ends_at" type="datetime-local" required></label><label class="field">Tipo<select class="select" name="discipline"><option value="sport">Deportiva</option><option value="boulder">Bloque</option><option value="trad">Tradicional</option><option value="multipitch">Vía larga</option><option value="indoor">Sala</option><option value="other">Otra</option></select></label><label class="field">Orientación<select class="select" name="aspect"><option value="either">Indiferente</option><option value="sun">Sol</option><option value="shade">Sombra</option></select></label><label class="field">Grado mínimo<input class="input" name="grade_min" maxlength="24" placeholder="6b"></label><label class="field">Grado máximo<input class="input" name="grade_max" maxlength="24" placeholder="7c"></label><label class="field">Objetivo<select class="select" name="focus"><option value="fun">Disfrutar</option><option value="volume">Volumen</option><option value="project">Proyecto</option><option value="technique">Técnica</option><option value="endurance">Resistencia</option><option value="strength">Fuerza</option><option value="learning">Aprender</option></select></label><label class="field">Expectativas de aseguramiento<select class="select" name="belay_expectation"><option value="agree_together">Acordar con el grupo</option><option value="top_rope">Escalar de segundo / top-rope</option><option value="lead">Escalar de primero</option><option value="lead_and_belay">Escalar y asegurar a primero</option><option value="experience_required">Experiencia exterior requerida</option></select></label><label class="field">Participantes (incluido tú)<input class="input" type="number" name="max_participants" min="2" max="10" value="3"></label><label class="field wide">Detalles<textarea class="textarea" name="notes" maxlength="1600" placeholder="Horario flexible, aproximación, material y objetivos…"></textarea></label></div><div class="notice warn" style="margin-top:15px">Publica una zona aproximada, no coordenadas de parking o domicilio. Acordad y comprobad personalmente la compatibilidad de aseguramiento.</div><div class="form-actions"><button class="btn lime" type="submit">Publicar quedada</button></div></form>`);
  modal.querySelector('#meetup-form').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),start=new Date(fd.get('starts_at')),end=new Date(fd.get('ends_at'));if(!(start<end)){notify('La hora de fin debe ser posterior al inicio.',true);return;}const btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const {error}=await supabase.from('climb_meetups').insert({user_id:user.id,title:fd.get('title').trim(),zone:fd.get('zone').trim(),starts_at:start.toISOString(),ends_at:end.toISOString(),discipline:fd.get('discipline'),aspect:fd.get('aspect'),grade_min:fd.get('grade_min').trim()||null,grade_max:fd.get('grade_max').trim()||null,focus:fd.get('focus'),belay_expectation:fd.get('belay_expectation'),max_participants:Number(fd.get('max_participants')),notes:fd.get('notes').trim()});if(error)throw error;modal.remove();await loadData();view='meetups';renderView();notify('Quedada publicada.');}catch(err){notify(err.message||'No se pudo publicar.',true);btn.disabled=false;}});
 }
-async function joinMeetup(id){try{await rpc('join_climbing_meetup',{p_meetup_id:id});await loadData();renderView();notify('Te has apuntado. Acordad los detalles y verificad las competencias antes de salir.');}catch(err){notify(err.message||'No se pudo apuntar.',true);}}
+async function joinMeetup(id){try{await rpc('join_climbing_meetup',{p_meetup_id:id});supabase.functions.invoke('send-climbing-push',{body:{meetup_id:id}}).catch(err=>console.warn('Push delivery not configured or unavailable',err));await loadData();renderView();notify('Te has apuntado. Acordad los detalles y verificad las competencias antes de salir.');}catch(err){notify(err.message||'No se pudo apuntar.',true);}}
 async function leaveMeetup(id){try{const {error}=await supabase.from('climb_meetup_attendees').delete().eq('meetup_id',id).eq('user_id',user.id);if(error)throw error;await loadData();renderView();notify('Has cancelado tu participación.');}catch(err){notify(err.message||'No se pudo cancelar.',true);}}
 async function saveProfile(e){e.preventDefault();const fd=new FormData(e.currentTarget),payload={user_id:user.id,display_name:fd.get('display_name').trim(),home_area:fd.get('home_area').trim()||null,experience_years:fd.get('experience_years')===''?null:Number(fd.get('experience_years')),max_lead_grade:fd.get('max_lead_grade').trim()||null,max_top_rope_grade:fd.get('max_top_rope_grade').trim()||null,qualifications:fd.get('qualifications').trim()||null,training_details:fd.get('training_details').trim()||null,bio:fd.get('bio').trim()||null,climbs_indoor:fd.has('climbs_indoor'),climbs_outdoor:fd.has('climbs_outdoor'),climbs_lead:fd.has('climbs_lead'),climbs_second:fd.has('climbs_second'),belays_top_rope:fd.has('belays_top_rope'),belays_lead:fd.has('belays_lead'),dynamic_belay_training:fd.has('dynamic_belay_training'),profile_visible:fd.has('profile_visible')};try{const {error}=await supabase.from('climb_profiles').upsert(payload);if(error)throw error;await loadData();renderView();notify('Perfil actualizado.');}catch(err){notify(err.message||'No se pudo guardar el perfil.',true);}}
 async function createInvite(e){e.preventDefault();const fd=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const token=await rpc('create_climbing_beta_invite',{p_email:fd.get('email').trim()}),url=new URL('index.html',location.href);url.searchParams.set('invite',token);const link=url.href;const out=root.querySelector('#invite-result');out.innerHTML=`<div class="token-box"><strong>Invitación creada · 14 días</strong><br>${esc(link)}<br><button class="btn small lime" id="copy-invite" type="button" style="margin-top:10px">Copiar enlace</button></div>`;out.querySelector('#copy-invite').addEventListener('click',()=>navigator.clipboard.writeText(link).then(()=>notify('Enlace copiado.')).catch(()=>notify('Copia el enlace manualmente.')));e.currentTarget.reset();notify('Invitación creada. Compártela solo con esa persona.');}catch(err){notify(err.message||'No se pudo crear la invitación.',true);}finally{btn.disabled=false;}}
+
+function threadOtherId(thread){return thread.user_a===user.id?thread.user_b:thread.user_a;}
+function chatThreadCard(thread){
+ const other=threadOtherId(thread),person=profilesById[other],last=chatMessages.filter(m=>m.thread_id===thread.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+ const unread=notifications.some(n=>n.notification_type==='chat_message'&&n.target_path==='index.html?chat='+thread.id&&!n.read_at);
+ return `<button class="chat-thread" data-open-chat="${thread.id}"><span class="avatar">${esc((person?.display_name||'V').slice(0,1).toUpperCase())}</span><span class="chat-thread-copy"><strong>${esc(person?.display_name||'Miembro de la beta')}</strong><small>${esc(last?.body||'Inicia la conversación')}</small></span><span class="chat-thread-meta">${unread?'<i class="unread-dot"></i>':''}<small>${fmtDate(thread.last_message_at)}</small></span></button>`;
+}
+function chatView(){
+ if(activeThread){
+  const thread=chatThreads.find(t=>t.id===activeThread);
+  if(!thread){activeThread=null;}
+  else{
+   const other=threadOtherId(thread),person=profilesById[other],msgs=chatMessages.filter(m=>m.thread_id===activeThread).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+   return `<div class="page-title"><div><div class="eyebrow">MENSAJES PRIVADOS</div><h1>${esc(person?.display_name||'Miembro de la beta')}</h1><p>Solo tú y esta persona podéis leer esta conversación.</p></div><button class="btn ghost" id="back-to-chats">← Conversaciones</button></div><section class="panel chat-panel"><div class="chat-messages" id="chat-messages">${msgs.map(m=>`<div class="chat-bubble ${m.sender_id===user.id?'mine':''}"><p>${esc(m.body)}</p><small>${new Date(m.created_at).toLocaleString('es-CH',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')||'<div class="empty">Todavía no hay mensajes. Saluda a tu compañero.</div>'}</div><form id="chat-send-form" class="chat-compose"><textarea class="textarea" name="body" maxlength="2000" rows="2" required placeholder="Escribe un mensaje…"></textarea><button class="btn lime" type="submit">Enviar ↗</button></form></section>`;
+  }
+ }
+ const visible=Object.values(profilesById).filter(p=>p.user_id!==user.id&&p.profile_visible&&!chatThreads.some(t=>threadOtherId(t)===p.user_id));
+ return `<div class="page-title"><div><div class="eyebrow">HABLA CON TU CORDADA</div><h1>Chat</h1><p>Conversaciones privadas entre miembros de la comunidad.</p></div><button class="btn small ghost" data-view="notifications">Avisos ${notifications.filter(n=>!n.read_at).length?'<span class="pill lime">'+notifications.filter(n=>!n.read_at).length+'</span>':''}</button></div><section class="grid-2"><div class="panel"><div class="panel-header"><h2>Conversaciones</h2><span class="pill">${chatThreads.length}</span></div><div class="chat-thread-list">${chatThreads.map(chatThreadCard).join('')||'<div class="empty">Aún no tienes conversaciones.</div>'}</div></div><aside class="panel"><div class="eyebrow">MIEMBROS VISIBLES</div><h2>Encuentra a alguien</h2><p class="meta">Solo aparecen perfiles que han elegido mostrarse a la comunidad.</p><div class="list">${visible.map(p=>`<div class="point-row"><div><strong>${esc(p.display_name)}</strong><div class="meta">${esc(p.home_area||'Zona no indicada')}</div></div><button class="btn small" data-start-chat="${p.user_id}">Escribir</button></div>`).join('')||'<div class="empty">No hay otros perfiles visibles por ahora.</div>'}</div></aside></section>`;
+}
+async function startChat(otherId){
+ try{activeThread=await rpc('open_climbing_chat',{p_other_user_id:otherId});await loadData();view='chat';renderView();}
+ catch(error){notify(error.message||'No se pudo abrir la conversación.',true);}
+}
+async function sendChatMessage(e){
+ e.preventDefault();if(!activeThread||offlineMode){notify('Necesitas conexión para enviar mensajes.',true);return;}
+ const form=e.currentTarget,fd=new FormData(form),body=String(fd.get('body')||'').trim(),btn=form.querySelector('button[type=submit]');
+ if(!body)return;btn.disabled=true;
+ try{
+  const {data,error}=await supabase.from('climb_chat_messages').insert({thread_id:activeThread,sender_id:user.id,body}).select().single();
+  if(error)throw error;form.reset();
+  supabase.functions.invoke('send-climbing-push',{body:{message_id:data.id}}).catch(err=>console.warn('Push delivery not configured or unavailable',err));
+  await loadData();renderView();const box=root.querySelector('#chat-messages');if(box)box.scrollTop=box.scrollHeight;
+ }catch(error){notify(error.message||'No se pudo enviar el mensaje.',true);btn.disabled=false;}
+}
+function bindChat(){
+ root.querySelectorAll('[data-open-chat]').forEach(b=>b.addEventListener('click',async()=>{activeThread=b.dataset.openChat;await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).eq('target_path','index.html?chat='+activeThread).is('read_at',null);await loadData();view='chat';renderView();}));
+ root.querySelectorAll('[data-start-chat]').forEach(b=>b.addEventListener('click',()=>startChat(b.dataset.startChat)));
+ root.querySelector('#back-to-chats')?.addEventListener('click',()=>{activeThread=null;renderView();});
+ root.querySelector('#chat-send-form')?.addEventListener('submit',sendChatMessage);
+ const box=root.querySelector('#chat-messages');if(box)box.scrollTop=box.scrollHeight;
+}
+function ensureRealtime(){
+ if(realtimeChannel||!user||offlineMode)return;
+ realtimeChannel=supabase.channel('vh-climb-social-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'climb_chat_messages'},async payload=>{
+    if(payload.new.sender_id!==user.id){await loadData();if(view==='chat')renderView();notify('Nuevo mensaje recibido.');}
+  })
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'climb_notifications',filter:'user_id=eq.'+user.id},async()=>{
+    await loadData();if(view==='notifications'||view==='chat')renderView();else notify('Tienes un nuevo aviso.');
+  }).subscribe();
+}
+function notificationsView(){
+ const unread=notifications.filter(n=>!n.read_at).length;
+ const settings=pushSettings?.vapid_public_key;
+ return `<div class="page-title"><div><div class="eyebrow">NO TE PIERDAS NADA</div><h1>Notificaciones</h1><p>${unread} avisos sin leer · Los avisos internos funcionan aunque no actives push.</p></div><button class="btn ghost" id="mark-all-read" ${unread?'':'disabled'}>Marcar todo leído</button></div><section class="panel push-panel"><div><div class="eyebrow">AVISOS EN EL MÓVIL</div><h2>Notificaciones push</h2><p class="meta">${settings?'Activa los avisos del navegador para recibir mensajes aunque la aplicación esté cerrada. La entrega requiere también que el administrador configure la clave privada y el asunto VAPID en Supabase.':'El administrador debe terminar la configuración VAPID antes de activar push.'}</p></div><div class="card-actions"><button class="btn lime" id="enable-push" ${settings?'':'disabled'}>Activar notificaciones</button><button class="btn ghost" id="disable-push">Desactivar en este dispositivo</button></div>${isAdmin?'<form id="vapid-public-form" class="form-grid" style="margin-top:14px"><label class="field wide">Clave pública VAPID<input class="input" name="vapid_public_key" maxlength="200" value="'+esc(settings||'')+'" placeholder="B..."></label><div class="notice wide">La clave privada VAPID debe guardarse como secreto VAPID_PRIVATE_KEY en Supabase Edge Function Secrets. Nunca se introduce aquí.</div><button class="btn small" type="submit">Guardar clave pública</button></form>':''}</section><section class="panel" style="margin-top:16px"><div class="panel-header"><h2>Actividad</h2><span class="pill">${notifications.length}</span></div><div class="notification-list">${notifications.map(n=>`<article class="notification-row ${n.read_at?'':'unread'}"><div class="notification-icon">${n.notification_type==='chat_message'?'✉':'↗'}</div><div class="notification-copy"><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p><small>${new Date(n.created_at).toLocaleString('es-CH',{dateStyle:'medium',timeStyle:'short'})}</small></div><div class="notification-actions">${!n.read_at?'<button class="btn small ghost" data-read-notification="'+n.id+'">Leído</button>':''}${n.notification_type==='chat_message'&&n.target_path.includes('?chat=')?'<button class="btn small" data-go-chat="'+esc(n.target_path.split('?chat=')[1])+'">Abrir chat</button>':''}</div></article>`).join('')||'<div class="empty">Todavía no hay notificaciones.</div>'}</div></section>`;
+}
+async function markNotificationRead(id){
+ const {error}=await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).eq('id',id);if(error){notify(error.message,true);return;}
+ await loadData();renderView();
+}
+function urlBase64ToBytes(base64){
+ const padding='='.repeat((4-base64.length%4)%4),raw=atob((base64+padding).replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function enablePush(){
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){notify('Este navegador no admite notificaciones push.',true);return;}
+ if(!pushSettings?.vapid_public_key){notify('El administrador aún no ha configurado VAPID.',true);return;}
+ const permission=await Notification.requestPermission();if(permission!=='granted'){notify('No se ha concedido permiso para notificaciones.',true);return;}
+ try{
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToBytes(pushSettings.vapid_public_key)});
+  const json=sub.toJSON(),{error}=await supabase.from('climb_push_subscriptions').upsert({user_id:user.id,endpoint:json.endpoint,subscription:json},{onConflict:'endpoint'});if(error)throw error;
+  notify('Notificaciones activadas en este dispositivo.');
+ }catch(error){notify(error.message||'No se pudo activar push.',true);}
+}
+async function disablePush(){
+ try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const endpoint=sub.endpoint;await sub.unsubscribe();const {error}=await supabase.from('climb_push_subscriptions').delete().eq('endpoint',endpoint);if(error)throw error;}notify('Notificaciones desactivadas en este dispositivo.');}
+ catch(error){notify(error.message||'No se pudieron desactivar.',true);}
+}
+function bindNotifications(){
+ root.querySelectorAll('[data-read-notification]').forEach(b=>b.addEventListener('click',()=>markNotificationRead(b.dataset.readNotification)));
+ root.querySelectorAll('[data-go-chat]').forEach(b=>b.addEventListener('click',async()=>{activeThread=b.dataset.goChat;await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).eq('target_path','index.html?chat='+activeThread).is('read_at',null);await loadData();view='chat';renderView();}));
+ root.querySelector('#mark-all-read')?.addEventListener('click',async()=>{const {error}=await supabase.from('climb_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(error){notify(error.message,true);return;}await loadData();renderView();});
+ root.querySelector('#enable-push')?.addEventListener('click',enablePush);root.querySelector('#disable-push')?.addEventListener('click',disablePush);
+ root.querySelector('#vapid-public-form')?.addEventListener('submit',async e=>{e.preventDefault();const key=new FormData(e.currentTarget).get('vapid_public_key').trim();if(!/^[A-Za-z0-9_-]{80,100}$/.test(key)){notify('La clave pública VAPID no parece válida.',true);return;}const {error}=await supabase.from('climb_push_settings').update({vapid_public_key:key}).eq('id',1);if(error){notify(error.message,true);return;}await loadData();renderView();notify('Clave pública guardada. Falta guardar la clave privada en Supabase.');});
+}
+function guideView(){
+ const q=root.querySelector('#guide-search')?.value||'';
+ const local=guideRoutes.filter(r=>!q||[r.name,r.grade_french,r.grade_yds].join(' ').toLocaleLowerCase().includes(q.toLocaleLowerCase()));
+ return `<div class="page-title"><div><div class="eyebrow">CATÁLOGO ABIERTO</div><h1>Guía de escalada</h1><p>Sectores y vías importados de OpenBeta. Cotaciones y ubicaciones pueden necesitar confirmación local.</p></div><a class="btn ghost" href="https://openbeta.io" target="_blank" rel="noopener">Abrir OpenBeta ↗</a></div><section class="panel"><form id="guide-search-form" class="row"><label class="field" style="flex:1">Buscar zona o sector<input class="input" id="guide-search" name="query" maxlength="100" placeholder="Chamonix, Leysin, Saint-Loup…"></label><button class="btn lime" type="submit">Buscar OpenBeta</button></form><p class="meta" style="margin-top:10px">Los datos de texto de OpenBeta se publican bajo CC0. Las fotos y croquis no se importan.</p><div id="guide-search-results" class="list" style="margin-top:14px">${guideSearchResults.map(guideAreaResultCard).join('')}</div></section><section class="panel" style="margin-top:16px"><div class="panel-header"><div><h2>Mi catálogo guardado</h2><p class="meta">${guideRoutes.length} vías · ${guideAreas.length} sectores</p></div>${isAdmin?'<label class="btn small ghost">Importar archivo OpenBeta<input id="guide-file-import" type="file" accept=".jsonl,.json,application/json" hidden></label>':''}</div><div class="guide-route-list">${local.slice(0,100).map(guideRouteCard).join('')||'<div class="empty">Aún no has importado sectores. Busca una zona y guárdala en el catálogo.</div>'}</div></section>`;
+}
+function guideAreaResultCard(area){
+ const climbs=area.climbs||[];
+ return `<article class="guide-area-result"><div><strong>${esc(area.area_name)}</strong><small>${esc((area.pathTokens||[]).join(' · '))} · ${climbs.length} vías</small></div><button class="btn small" data-import-area="${esc(area.uuid)}">Importar sector</button></article>`;
+}
+function guideRouteCard(r){
+ const area=guideAreas.find(a=>a.id===r.area_id);
+ return `<article class="guide-route-row"><div><strong>${esc(r.name)}</strong><small>${esc(area?.name||'Sector')} · ${esc(r.grade_french||r.grade_yds||'Sin grado')} · ${esc(r.discipline)}</small></div><span class="pill">OpenBeta · CC0</span></article>`;
+}
+async function searchOpenBeta(query){
+ const node=root.querySelector('#guide-search-results');if(!node)return;node.innerHTML='<div class="empty">Buscando en OpenBeta…</div>';
+ const gql=`query SearchAreas($term:String!){areas(filter:{leaf_status:{isLeaf:true},area_name:{match:$term}},limit:20,offset:0){uuid area_name pathTokens metadata{lat lng} climbs{uuid name fa length boltsCount grades{yds french} type{sport trad bouldering alpine tr} safety metadata{lat lng} content{description} pathTokens}}}`;
+ try{
+  const response=await fetch('https://api.openbeta.io',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:gql,variables:{term:query}})});
+  if(!response.ok)throw new Error('OpenBeta respondió '+response.status);
+  const json=await response.json();if(json.errors?.length)throw new Error(json.errors[0].message);
+  guideSearchResults=json.data?.areas||[];node.innerHTML=guideSearchResults.map(guideAreaResultCard).join('')||'<div class="empty">No se han encontrado sectores. Prueba con otra zona.</div>';bindGuideResults();
+ }catch(error){node.innerHTML='<div class="message error">'+esc(error.message||'No se pudo consultar OpenBeta.')+'</div>';notify('No se pudo consultar el catálogo externo.',true);}
+}
+function guideDiscipline(type={}){return type.sport?'sport':type.trad?'trad':type.bouldering?'boulder':type.alpine?'alpine':type.tr?'top_rope':'other';}
+async function importGuideArea(uuid){
+ const area=guideSearchResults.find(a=>a.uuid===uuid);if(!area)return;
+ try{
+  const {data:stored,error}=await supabase.from('climb_guide_areas').upsert({source:'OpenBeta',external_id:area.uuid,name:area.area_name,path_tokens:area.pathTokens||[],latitude:area.metadata?.lat??null,longitude:area.metadata?.lng??null,source_url:'https://openbeta.io/',source_license:'CC0',imported_at:new Date().toISOString()},{onConflict:'source,external_id'}).select().single();if(error)throw error;
+  const rows=(area.climbs||[]).map(c=>({area_id:stored.id,source:'OpenBeta',external_id:c.uuid,name:c.name,grade_french:c.grades?.french||null,grade_yds:c.grades?.yds||null,discipline:guideDiscipline(c.type),length_m:Number(c.length)>0?c.length:null,bolts_count:c.boltsCount??null,first_ascent:c.fa||null,safety:c.safety||null,description:Array.isArray(c.content?.description)?c.content.description.join('\n').slice(0,4000):String(c.content?.description||'').slice(0,4000),latitude:c.metadata?.lat??area.metadata?.lat??null,longitude:c.metadata?.lng??area.metadata?.lng??null,source_url:'https://openbeta.io/',source_license:'CC0',imported_at:new Date().toISOString()}));
+  for(let i=0;i<rows.length;i+=100){const {error:routeError}=await supabase.from('climb_guide_routes').upsert(rows.slice(i,i+100),{onConflict:'source,external_id'});if(routeError)throw routeError;}
+  await loadData();renderView();notify('Sector importado: '+rows.length+' vías.');
+ }catch(error){notify(error.message||'No se pudo importar el sector.',true);}
+}
+function bindGuideResults(){root.querySelectorAll('[data-import-area]').forEach(b=>b.addEventListener('click',()=>importGuideArea(b.dataset.importArea)));}
+function bindGuide(){
+ root.querySelector('#guide-search-form')?.addEventListener('submit',e=>{e.preventDefault();const q=new FormData(e.currentTarget).get('query').trim();if(q)searchOpenBeta(q);});
+ bindGuideResults();
+ root.querySelector('#guide-file-import')?.addEventListener('change',importOpenBetaFile);
+}
+async function importOpenBetaFile(e){
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>15*1024*1024)throw new Error('El archivo supera el límite de 15 MB. Usa una exportación regional más pequeña.');
+  const text=await file.text(),records=file.name.toLowerCase().endsWith('.jsonl')?text.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line)):(()=>{const v=JSON.parse(text);return Array.isArray(v)?v:(v.routes||v.climbs||[]);})();
+  if(records.length>5000)throw new Error('El archivo contiene más de 5.000 vías. Divide la importación por regiones.');
+  const groups=new Map();
+  for(const r of records){const sector=r.metadata?.parent_sector||r.location||'OpenBeta import';if(!groups.has(sector))groups.set(sector,[]);groups.get(sector).push(r);}
+  let count=0;
+  for(const [sector,items] of groups){
+   const sample=items[0],coords=sample.metadata?.parent_lnglat||[];
+   const {data:area,error}=await supabase.from('climb_guide_areas').upsert({source:'OpenBeta',external_id:'file-'+sector.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:sector,path_tokens:['OpenBeta dataset'],latitude:coords[1]??null,longitude:coords[0]??null,source_url:'https://github.com/OpenBeta/climbing-data',source_license:'CC0'},{onConflict:'source,external_id'}).select().single();if(error)throw error;
+   const rows=items.map((r,i)=>({area_id:area.id,source:'OpenBeta',external_id:String(r.route_id||r.metadata?.mp_route_id||('file-'+sector+'-'+r.route_name+'-'+i)),name:r.route_name||r.name||'Vía sin nombre',grade_french:r.grade?.French||r.grade?.french||null,grade_yds:r.grade?.YDS||r.grade?.yds||null,discipline:guideDiscipline(r.type),first_ascent:r.fa||null,safety:r.safety||null,description:Array.isArray(r.description)?r.description.join('\n').slice(0,4000):String(r.description||'').slice(0,4000),latitude:r.metadata?.parent_lnglat?.[1]??null,longitude:r.metadata?.parent_lnglat?.[0]??null,source_url:'https://github.com/OpenBeta/climbing-data',source_license:'CC0'}));
+   for(let i=0;i<rows.length;i+=100){const {error:er}=await supabase.from('climb_guide_routes').upsert(rows.slice(i,i+100),{onConflict:'source,external_id'});if(er)throw er;}count+=rows.length;
+  }
+  await loadData();renderView();notify('Importadas '+count+' vías CC0 de OpenBeta.');
+ }catch(error){notify(error.message||'No se pudo importar el archivo. Comprueba que sea JSONL de OpenBeta.',true);}
+}
+
+
+function lonToTileX(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
+function latToTileY(lat,z){const rad=Math.max(-85.05112878,Math.min(85.05112878,lat))*Math.PI/180;return Math.floor((1-Math.asinh(Math.tan(rad))/Math.PI)/2*Math.pow(2,z));}
+function offlineTilesForBounds(bounds,minZoom,maxZoom){
+ const tiles=[],seen=new Set(),west=bounds.getWest(),east=bounds.getEast(),south=bounds.getSouth(),north=bounds.getNorth();
+ for(let z=minZoom;z<=maxZoom;z++){
+  const n=2**z,x1=Math.max(0,Math.min(n-1,lonToTileX(west,z))),x2=Math.max(0,Math.min(n-1,lonToTileX(east,z))),y1=Math.max(0,Math.min(n-1,latToTileY(north,z))),y2=Math.max(0,Math.min(n-1,latToTileY(south,z)));
+  for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++){const key=z+'/'+x+'/'+y;if(!seen.has(key)){seen.add(key);tiles.push({z,x,y});}}
+ }
+ return tiles;
+}
+async function downloadOfflineMap(e){
+ e.preventDefault();
+ if(!worldMap||offlineMode){notify('Necesitas conexión y tener el mapa cargado para guardar una zona.',true);return;}
+ const form=e.currentTarget,btn=root.querySelector('#download-offline-map'),progress=root.querySelector('#offline-map-progress'),label=String(new FormData(form).get('area_label')||'Zona actual').trim()||'Zona actual';
+ if(!btn)return;btn.disabled=true;btn.textContent='Preparando mapa…';
+ let packId=null,cache=null,finished=false;
+ try{
+  const zoom=Math.floor(worldMap.getZoom()),minZoom=Math.max(7,zoom-2),maxZoom=Math.min(14,zoom+2),tiles=offlineTilesForBounds(worldMap.getBounds(),minZoom,maxZoom);
+  if(!tiles.length)throw new Error('No se han encontrado teselas en el área visible.');
+  if(tiles.length>3000)throw new Error('Esta zona necesita '+tiles.length+' teselas. Acerca el zoom o reduce el área visible; el límite es 3.000.');
+  if(progress)progress.textContent='Consultando estilo y preparando '+tiles.length+' teselas…';
+  const styleUrl='https://tiles.openfreemap.org/styles/liberty',styleResponse=await fetch(styleUrl);
+  if(!styleResponse.ok)throw new Error('No se pudo descargar el estilo cartográfico.');
+  const style=await styleResponse.json(),tileSource=style.sources?.openmaptiles;
+  if(!tileSource?.url)throw new Error('El estilo de OpenFreeMap no contiene la fuente vectorial esperada.');
+  const tileJsonUrl=tileSource.url,tileJsonResponse=await fetch(tileJsonUrl);
+  if(!tileJsonResponse.ok)throw new Error('No se pudo consultar el catálogo de teselas.');
+  const tileJson=await tileJsonResponse.json(),template=tileJson.tiles?.[0];
+  if(!template||!template.startsWith('https://tiles.openfreemap.org/planet/'))throw new Error('OpenFreeMap devolvió una plantilla de teselas no reconocida.');
+  const mapCenter=worldMap.getCenter();packId=await rpc('create_climbing_offline_map_pack',{p_tile_count:tiles.length});
+  const packMeta={id:packId,area_label:label,center_latitude:mapCenter.lat,center_longitude:mapCenter.lng,center_zoom:Math.min(14,Math.max(minZoom,Math.min(maxZoom,zoom))),min_zoom:minZoom,max_zoom:maxZoom};saveOfflinePackMeta(packMeta);
+  cache=await caches.open('vh-ofm-pack-'+packId);
+  await cache.put(new URL('./offline-pack-meta.json',location.href).href,new Response(JSON.stringify(packMeta),{headers:{'Content-Type':'application/json','Cache-Control':'public,max-age=31536000','X-VH-Cached-At':String(Date.now())}}));
+  const offlineStyle=JSON.parse(JSON.stringify(style));
+  offlineStyle.sources.openmaptiles={...tileSource,tiles:[template],minzoom:minZoom,maxzoom:Math.min(maxZoom,Number(tileJson.maxzoom||14))};
+  delete offlineStyle.sources.openmaptiles.url;
+  delete offlineStyle.sources.ne2_shaded;
+  offlineStyle.layers=(offlineStyle.layers||[]).filter(layer=>layer.source!=='ne2_shaded');
+  await cache.put(styleUrl+'?vhpack='+encodeURIComponent(packId),new Response(JSON.stringify(offlineStyle),{headers:{'Content-Type':'application/json','Cache-Control':'public,max-age=31536000','X-VH-Cached-At':String(Date.now())}}));
+  const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+  let cursor=0,completed=0,totalBytes=0,failure=null;
+  const worker=async()=>{
+   while(!failure){
+    const index=cursor++;if(index>=tiles.length)return;const tile=tiles[index];
+    try{
+     const tileUrl=template.replace('{z}',String(tile.z)).replace('{x}',String(tile.x)).replace('{y}',String(tile.y));
+     const {data,error}=await supabase.functions.invoke('climbing-map-tile',{body:{pack_id:packId,z:tile.z,x:tile.x,y:tile.y,tile_url:tileUrl},responseType:'arrayBuffer'});
+     if(error)throw error;
+     const bytes=data instanceof ArrayBuffer?data:await data.arrayBuffer();
+     if(totalBytes+bytes.byteLength>50*1024*1024)throw new Error('El paquete ha alcanzado el límite de 50 MB.');
+     await cache.put(tileUrl,new Response(bytes,{headers:{'Content-Type':'application/x-protobuf','Cache-Control':'public,max-age=31536000','X-VH-Cached-At':String(Date.now())}}));
+     totalBytes+=bytes.byteLength;completed++;
+     if(progress)progress.textContent='Descargando mapa: '+completed+'/'+tiles.length+' teselas · '+(totalBytes/1048576).toFixed(1)+' MB · 4 conexiones como máximo.';
+     if(btn)btn.textContent='Descargando '+completed+'/'+tiles.length+'…';
+    }catch(error){failure=error;}
+   }
+  };
+  await Promise.all(Array.from({length:4},()=>worker()));
+  if(failure)throw failure;
+  const status=await rpc('finish_climbing_offline_map_pack',{p_pack_id:packId});finished=true;
+  await loadData();activeOfflinePackId=packId;renderView();
+  notify(status==='complete'?'Mapa guardado para uso sin conexión.':'Mapa guardado parcialmente ('+completed+'/'+tiles.length+' teselas).');
+ }catch(error){
+  if(packId&&!finished){try{await rpc('finish_climbing_offline_map_pack',{p_pack_id:packId});}catch{}}
+  try{await loadData();renderView();}catch{}
+  notify(error.message||'No se pudo guardar el mapa offline.',true);
+ }finally{
+  const current=root.querySelector('#download-offline-map');if(current){current.disabled=offlineMode;current.textContent='⇩ Guardar mapa offline';}
+  const status=root.querySelector('#offline-map-progress');if(status&&!offlineMode)status.textContent='Límite por paquete: 3.000 teselas / 50 MB. Descargas simultáneas: 4.';
+ }
+}
+async function deleteOfflineMapPack(id){
+ try{
+  const {error}=await supabase.from('climb_offline_map_packs').delete().eq('id',id);if(error)throw error;
+  await caches.delete('vh-ofm-pack-'+id);removeOfflinePackMeta(id);if(activeOfflinePackId===id)activeOfflinePackId=null;await loadData();renderView();notify('Mapa offline eliminado de este dispositivo.');
+ }catch(error){notify(error.message||'No se pudo eliminar el mapa.',true);}
+}
+function bindOfflineMaps(){
+ root.querySelector('#offline-map-form')?.addEventListener('submit',downloadOfflineMap);
+ root.querySelectorAll('[data-open-offline-pack]').forEach(b=>b.addEventListener('click',()=>{const pack=offlinePacks.find(p=>p.id===b.dataset.openOfflinePack);if(pack){activeOfflinePackId=pack.id;worldMap?.remove();worldMap=null;renderView();}}));
+ root.querySelectorAll('[data-delete-offline-pack]').forEach(b=>b.addEventListener('click',()=>deleteOfflineMapPack(b.dataset.deleteOfflinePack)));
+}
+
 function renderDemo(){
  root.innerHTML=`<main class="main"><div class="topbar"><div class="eyebrow">VERTICAL HORIZONS · PREVIEW</div><button class="btn small ghost" id="exit-demo">Salir de la demo</button></div><section class="hero"><div class="hero-content"><span class="pill lime">Vista de ejemplo</span><h1>Más roca.<br>Más historias.</h1><p>Vista de muestra con salidas, vías, mapas y quedadas. Estos datos son ficticios y no se guardan.</p><button class="btn lime" id="login-from-demo">Entrar en la beta</button></div></section><div class="stats">${stat(12,'Salidas registradas')}${stat(36,'Vías en el diario')}${stat(8,'Encadenamientos')}${stat(4,'Lugares guardados')}</div><div class="grid-2"><section><div class="section-head"><h2>Diario de ejemplo</h2></div><div class="list"><article class="session-card"><span class="pill lime">Compartida con amigos</span><strong class="session-title">Gastlosen · Día de placa</strong><span class="meta">Jaun · 14 diciembre 2026</span><div class="tag-row"><span class="tag">7a+ · Encadenada</span><span class="tag">7b · Proyecto</span><span class="tag">6c · A vista</span></div></article><article class="session-card"><span class="pill">Privada</span><strong class="session-title">Saint-Loup · Resistencia</strong><span class="meta">Vaud · 9 diciembre 2026</span></article></div></section><section class="panel"><h2>Quedadas de ejemplo</h2><div class="meetup-card"><span class="pill lime">☀ Sol</span><strong>Vías largas en el Valais</strong><p class="meta">Sábado · 08:30 · 6a–7b · Primero y asegurar</p><span class="tag">2 plazas libres</span></div></section></div></main>`;
  root.querySelector('#exit-demo').addEventListener('click',()=>{demo=false;start();});root.querySelector('#login-from-demo').addEventListener('click',()=>location.href='../login.html');
 }
 async function start(){
  try{
-  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;user=session?.user||null;
-  if(!user){inviteGate();return;}
-  const member=await rpc('is_climbing_beta_member');
-  if(!member){const token=qs.get('invite');if(token){try{await rpc('redeem_climbing_beta_invite',{p_token:token});location.replace('index.html');return;}catch(err){inviteGate(err.message||'La invitación no se ha podido validar.');return;}}inviteGate('Tu cuenta está conectada, pero todavía no forma parte de la beta. Usa el enlace personal del administrador.');return;}
-  isAdmin=Boolean(await rpc('is_climbing_beta_admin'));await loadData();renderView();
- }catch(err){console.error(err);root.innerHTML=`<main class="main"><div class="invite-card"><h1>No se pudo iniciar la beta</h1><p>${esc(err.message||'Comprueba que la migración de beta está instalada y que has iniciado sesión en My Progress.')}</p><a class="btn lime" href="../app.html">Abrir My Progress</a></div></main>`;}
+  const result=await supabase.auth.getSession(),session=result.data?.session;
+  if(!session){
+   const offlineUser=localStorage.getItem('vh-climbing-offline-user');
+   if(offlineUser&&localStorage.getItem('vh-climbing-offline-grant-'+offlineUser)==='1'&&renderOfflineFromCache(offlineUser))return;
+   if(result.error)throw result.error;inviteGate();return;
+  }
+  user=session.user;
+  let member=false;try{member=await rpc('is_climbing_beta_member');}catch(error){if(localStorage.getItem('vh-climbing-member-'+user.id)==='1'&&readOfflineCache()){member=true;offlineMode=true;}else throw error;}
+  if(!member){
+   localStorage.removeItem('vh-climbing-offline-grant-'+user.id);localStorage.removeItem('vh-climbing-offline-user');localStorage.removeItem('vh-climbing-cache-'+user.id);await clearOfflinePackMeta(user.id);
+   const token=qs.get('invite');if(token){try{await rpc('redeem_climbing_beta_invite',{p_token:token});location.replace('index.html');return;}catch(err){inviteGate(err.message||'La invitación no se ha podido validar.');return;}}
+   inviteGate('Tu cuenta está conectada, pero todavía no forma parte de la beta. Usa el enlace personal del administrador.');return;
+  }
+  localStorage.setItem('vh-climbing-offline-user',user.id);localStorage.setItem('vh-climbing-offline-grant-'+user.id,'1');
+  try{isAdmin=Boolean(await rpc('is_climbing_beta_admin'));localStorage.setItem('vh-climbing-admin-'+user.id,isAdmin?'1':'0');}catch(error){isAdmin=localStorage.getItem('vh-climbing-admin-'+user.id)==='1';offlineMode=true;}
+  await loadData();if(qs.get('chat')){activeThread=qs.get('chat');view='chat';}if(qs.get('view')&&labels[qs.get('view')])view=qs.get('view');renderView();ensureRealtime();
+ }catch(err){console.error(err);const offlineUser=localStorage.getItem('vh-climbing-offline-user');if(offlineUser&&localStorage.getItem('vh-climbing-offline-grant-'+offlineUser)==='1'&&renderOfflineFromCache(offlineUser))return;root.innerHTML=`<main class="main"><div class="invite-card"><h1>No se pudo iniciar la beta</h1><p>${esc(err.message||'Comprueba que la migración de beta está instalada y que has iniciado sesión en My Progress.')}</p><a class="btn lime" href="../app.html">Abrir My Progress</a></div></main>`;}
 }
-supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace('../login.html');});
+supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){const id=user?.id||localStorage.getItem('vh-climbing-offline-user');if(id){localStorage.removeItem('vh-climbing-cache-'+id);localStorage.removeItem('vh-climbing-member-'+id);localStorage.removeItem('vh-climbing-admin-'+id);localStorage.removeItem('vh-climbing-offline-grant-'+id);void clearOfflinePackMeta(id);}localStorage.removeItem('vh-climbing-offline-user');location.replace('../login.html');}});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(error=>console.warn('Climbing Beta service worker unavailable',error));
 start();

@@ -3,6 +3,7 @@ name: My Progress production bundle
 on:
   push:
     branches:
+      - main
       - my-progress-review
       - "fix/**"
     paths:
