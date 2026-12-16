@@ -15,7 +15,7 @@ alter table public.climb_chat_threads enable row level security;
 revoke all on public.climb_chat_threads from public,anon,authenticated;
 grant select on public.climb_chat_threads to authenticated;
 create policy "chat participants read their threads" on public.climb_chat_threads
- for select to authenticated using ((select auth.uid()) in (user_a,user_b));
+ for select to authenticated using ((select auth.uid()) in (user_a,user_b) and public.is_climbing_beta_member());
 
 create table public.climb_chat_messages (
   id uuid primary key default extensions.gen_random_uuid(),
@@ -213,9 +213,13 @@ create policy "beta admins import guide routes" on public.climb_guide_routes for
 
 do $$
 begin
- if exists(select 1 from pg_publication where pubname='supabase_realtime')
- and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='climb_chat_messages') then
-  alter publication supabase_realtime add table public.climb_chat_messages;
+ if exists(select 1 from pg_publication where pubname='supabase_realtime') then
+  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='climb_chat_messages') then
+   alter publication supabase_realtime add table public.climb_chat_messages;
+  end if;
+  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='climb_notifications') then
+   alter publication supabase_realtime add table public.climb_notifications;
+  end if;
  end if;
 end $$;
 
