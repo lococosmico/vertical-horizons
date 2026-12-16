@@ -37,62 +37,25 @@ Deno.serve(async (req) => {
   if (!coach && !beta) return json({ error: "Administrator access required" }, 403);
 
   try {
-    const { data: buckets, error: bucketError } = await admin.schema("storage").from("buckets")
-      .select("id,name,public,file_size_limit,allowed_mime_types").order("id");
-    if (bucketError) throw bucketError;
-
-    const objects: any[] = [];
-    const pageSize = 1000;
-    for (let from = 0; ; from += pageSize) {
-      const { data, error } = await admin.schema("storage").from("objects")
-        .select("bucket_id,owner_id,metadata,is_delete_marker,archived_at")
-        .range(from, from + pageSize - 1);
-      if (error) throw error;
-      objects.push(...(data || []));
-      if (!data || data.length < pageSize) break;
-      if (objects.length > 100000) throw new Error("Object count exceeds monitoring safety limit");
-    }
-
-    const active = objects.filter((o) => !o.is_delete_marker);
-    const bucketTotals = new Map<string, { objects: number; bytes: number }>();
-    const userTotals = new Map<string, { objects: number; bytes: number }>();
-    let totalBytes = 0;
-    for (const item of active) {
-      const bytes = Math.max(0, Number(item.metadata?.size) || 0);
-      totalBytes += bytes;
-      const b = bucketTotals.get(item.bucket_id) || { objects: 0, bytes: 0 };
-      b.objects++; b.bytes += bytes; bucketTotals.set(item.bucket_id, b);
-      const owner = item.owner_id || item.owner || "unknown";
-      const u = userTotals.get(owner) || { objects: 0, bytes: 0 };
-      u.objects++; u.bytes += bytes; userTotals.set(owner, u);
-    }
-
-    const ownerIds = [...userTotals.keys()].filter((id) => /^[0-9a-f-]{36}$/i.test(id));
-    const names = new Map<string, string>();
-    if (ownerIds.length) {
-      const { data: profiles, error: profileError } = await admin.from("profiles").select("id,display_name,preferred_name").in("id", ownerIds);
-      if (profileError) throw profileError;
-      for (const profile of profiles || []) names.set(profile.id, profile.preferred_name || profile.display_name || "Usuario");
-    }
-
+    const { data: usage, error: usageError } = await admin.rpc("admin_storage_usage_data");
+    if (usageError) throw usageError;
     return json({
       project: "Vertical Horizons - My Progress Production",
       measuredAt: new Date().toISOString(),
       scope: "production_project_only",
-      totalBytes,
-      objectCount: active.length,
-      bucketCount: (buckets || []).length,
+      totalBytes: Number(usage?.total_bytes) || 0,
+      objectCount: Number(usage?.object_count) || 0,
+      bucketCount: Array.isArray(usage?.buckets) ? usage.buckets.length : 0,
       quotaBytes: 1024 ** 3,
-      buckets: (buckets || []).map((bucket: any) => ({
-        id: bucket.id, name: bucket.name, isPublic: bucket.public,
-        fileSizeLimit: bucket.file_size_limit,
-        allowedMimeTypes: bucket.allowed_mime_types,
-        ...(bucketTotals.get(bucket.id) || { objects: 0, bytes: 0 }),
-      })).sort((a: any, b: any) => b.bytes - a.bytes),
-      users: [...userTotals.entries()].map(([userId, usage]) => ({
-        userId, displayName: names.get(userId) || (userId === "unknown" ? "Sin propietario" : "Usuario"),
-        ...usage,
-      })).sort((a, b) => b.bytes - a.bytes),
+      buckets: (usage?.buckets || []).map((b: any) => ({
+        id: b.id, name: b.name, isPublic: b.is_public,
+        fileSizeLimit: b.file_size_limit, allowedMimeTypes: b.allowed_mime_types,
+        objects: Number(b.objects) || 0, bytes: Number(b.bytes) || 0,
+      })),
+      users: (usage?.users || []).map((u: any) => ({
+        userId: u.user_id, displayName: u.display_name,
+        objects: Number(u.objects) || 0, bytes: Number(u.bytes) || 0,
+      })),
       notice: "El consumo mostrado corresponde únicamente al proyecto Production. La cuota Free de 1 GB se aplica a nivel de organización y puede incluir otros proyectos; consulta Usage en Supabase para el total facturable exacto.",
     });
   } catch (error) {
