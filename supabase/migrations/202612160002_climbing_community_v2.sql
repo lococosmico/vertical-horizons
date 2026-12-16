@@ -55,7 +55,8 @@ create table public.climb_push_subscriptions (
   auth_secret text not null check (char_length(auth_secret)<=256),
   user_agent text check (char_length(user_agent)<=500),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique(user_id,title)
 );
 create index climb_push_subscriptions_user_idx on public.climb_push_subscriptions(user_id);
 
