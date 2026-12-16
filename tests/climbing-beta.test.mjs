@@ -71,7 +71,7 @@ test('OpenFreeMap offline downloads enforce provider limits and cache vector til
  assert.match(mapTileFn,/reserve_climbing_offline_map_tile/);
  assert.match(guideDocs,/3,000 vector tiles or 50 MB/);
  assert.match(guideDocs,/four simultaneous requests/);
- assert.doesNotMatch(sw,/tile\.openstreetmap\.org/);assert.match(sw,/cached only inside a user-initiated offline pack/);assert.match(socialSql,/downloaded_bytes\+p_byte_count<=52428800/);assert.match(socialSql,/sum\(active\.reserved_tiles\).*<4/);
+ assert.doesNotMatch(sw,/tile\.openstreetmap\.org/);assert.match(sw,/cached only inside a user-initiated offline pack/);assert.match(socialSql,/downloaded_bytes\+p_byte_count<=52428800/);assert.match(socialSql,/sum\(active\.reserved_tiles\)/);assert.match(socialSql,/active\.status='downloading'\)\s*<4/);
 });
 test('OpenBeta import uses public CC0 text data and excludes copyrighted photos',()=>{
  assert.match(guideDocs,/CC0/);
