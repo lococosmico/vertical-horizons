@@ -20,7 +20,7 @@ async function tileResponse(request){
   const response=await fetch(new Request(request,{headers}));
   if(response.status===304&&cached)return cached;
   if(response.ok&&!/no-store/i.test(response.headers.get('Cache-Control')||'')){
-   const copy=response.clone(),stamp=String(Date.now());
+   const copy=response.clone(),serverAge=Number(copy.headers.get('Age')||0)*1000,stamp=String(Date.now()-serverAge);
    if(copy.type==='opaque'){await cache.put(request,copy);await cache.put(metaRequest,new Response(stamp));}
    else{const storedHeaders=new Headers(copy.headers);storedHeaders.set('X-VH-Cached-At',stamp);await cache.put(request,new Response(copy.body,{status:copy.status,statusText:copy.statusText,headers:storedHeaders}));}
    const keys=await cache.keys();if(keys.length>2500){const old=keys.slice(0,keys.length-2500);await Promise.all(old.map(k=>cache.delete(k)));}
