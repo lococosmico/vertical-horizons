@@ -23,7 +23,7 @@ select ok(to_regclass('public.climb_offline_map_packs') is not null,'offline map
 select ok((select relrowsecurity from pg_class where oid='public.climb_offline_map_packs'::regclass),'offline map packs enforce RLS');
 select ok(not has_function_privilege('authenticated','public.reserve_climbing_offline_map_tile(uuid)','EXECUTE'),'clients cannot reserve offline tiles directly');
 select ok(has_function_privilege('service_role','public.reserve_climbing_offline_map_tile(uuid)','EXECUTE'),'only service role can reserve offline tiles');
-select ok(not has_function_privilege('anon','public.create_climbing_offline_map_pack(text,double precision,double precision,integer,integer,integer,integer)','EXECUTE'),'anonymous role cannot create offline packs');
+select ok(not has_function_privilege('anon','public.create_climbing_offline_map_pack(integer)','EXECUTE'),'anonymous role cannot create offline packs');
 select ok(has_function_privilege('authenticated','public.create_climbing_offline_map_pack(text,double precision,double precision,integer,integer)','EXECUTE'),'authenticated members can create bounded offline packs');
 select * from finish();
 rollback;
