@@ -39,16 +39,43 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const messageId = String(body?.messageId || "");
-    if (!/^[0-9a-f-]{36}$/i.test(messageId)) return json({ error: "invalid_message_id" }, 400);
+    const meetupId = String(body?.meetupId || "");
     const admin = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: message, error: messageError } = await admin.from("climb_messages")
-      .select("id,conversation_id,sender_id,body").eq("id", messageId).maybeSingle();
-    if (messageError || !message || message.sender_id !== user.id) return json({ error: "message_not_found" }, 404);
+    let ids: string[] = [];
+    let payloadTitle = "Vertical Horizons";
+    let payloadBody = "Tienes una nueva actividad en Climbing.";
+    let payloadUrl = "/my-progress/climbing/index.html";
+    let payloadTag = "vh-climbing";
 
-    const { data: recipients, error: recipientsError } = await admin.from("climb_conversation_members")
-      .select("user_id").eq("conversation_id", message.conversation_id).neq("user_id", user.id);
-    if (recipientsError) throw recipientsError;
-    const ids = (recipients || []).map((r: { user_id: string }) => r.user_id);
+    if (messageId) {
+      if (!/^[0-9a-f-]{36}$/i.test(messageId)) return json({ error: "invalid_message_id" }, 400);
+      const { data: message, error: messageError } = await admin.from("climb_messages")
+        .select("id,conversation_id,sender_id").eq("id", messageId).maybeSingle();
+      if (messageError || !message || message.sender_id !== user.id) return json({ error: "message_not_found" }, 404);
+      const { data: recipients, error: recipientsError } = await admin.from("climb_conversation_members")
+        .select("user_id").eq("conversation_id", message.conversation_id).neq("user_id", user.id);
+      if (recipientsError) throw recipientsError;
+      ids = (recipients || []).map((r: { user_id: string }) => r.user_id);
+      payloadTitle = "Nuevo mensaje de Vertical Horizons";
+      payloadBody = "Tienes un nuevo mensaje. Abre Vertical Horizons para verlo.";
+      payloadUrl += "?chat=" + message.conversation_id;
+      payloadTag = "climb-message-" + message.conversation_id;
+    } else if (meetupId) {
+      if (!/^[0-9a-f-]{36}$/i.test(meetupId)) return json({ error: "invalid_meetup_id" }, 400);
+      const { data: meetup, error: meetupError } = await admin.from("climb_meetups")
+        .select("id,user_id").eq("id", meetupId).maybeSingle();
+      if (meetupError || !meetup) return json({ error: "meetup_not_found" }, 404);
+      const { data: attendee, error: attendeeError } = await admin.from("climb_meetup_attendees")
+        .select("user_id").eq("meetup_id", meetupId).eq("user_id", user.id).maybeSingle();
+      if (attendeeError || !attendee) return json({ error: "attendee_not_found" }, 403);
+      if (meetup.user_id !== user.id) ids = [meetup.user_id];
+      payloadTitle = "Nueva persona en tu quedada";
+      payloadBody = "Alguien se ha unido a una de tus quedadas.";
+      payloadUrl += "?view=meetups";
+      payloadTag = "climb-meetup-" + meetupId;
+    } else {
+      return json({ error: "messageId_or_meetupId_required" }, 400);
+    }
     if (!ids.length) return json({ sent: 0, reason: "no_recipients" });
     const { data: subscriptions, error: subscriptionsError } = await admin.from("climb_push_subscriptions")
       .select("id,user_id,endpoint,p256dh,auth_secret").in("user_id", ids);
@@ -57,10 +84,10 @@ Deno.serve(async (req) => {
 
     webpush.setVapidDetails(subject, publicKey, privateKey);
     const payload = JSON.stringify({
-      title: "Nuevo mensaje de Vertical Horizons",
-      body: "Tienes un nuevo mensaje. Abre Vertical Horizons para verlo.",
-      url: "/my-progress/climbing/index.html?chat=" + message.conversation_id,
-      tag: "climb-message-" + message.conversation_id,
+      title: payloadTitle,
+      body: payloadBody,
+      url: payloadUrl,
+      tag: payloadTag,
     });
     let sent = 0;
     await Promise.all((subscriptions || []).map(async (sub: any) => {
