@@ -1,7 +1,7 @@
 const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt = value => value === null || value === undefined || value === '' ? 'Non renseigné' : String(value);
 const numeric = (value, digits = 0) => value === null || value === undefined || value === '' ? 'Non renseigné' : Number(value).toFixed(digits);
-const validCoord = (lat,lng) => Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180;
+const validCoord = (lat,lng) => lat !== null && lat !== undefined && String(lat).trim() !== '' && lng !== null && lng !== undefined && String(lng).trim() !== '' && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180;
 const sourceType = url => {
   if (!url) return null;
   if (!(url.startsWith('https://') || url.startsWith('http://'))) throw new Error('Le lien source doit commencer par https:// ou http://.');
@@ -17,9 +17,9 @@ const fieldLabels = {
 };
 
 export function communityMappingView() {
-  return "<div class='page-title'><div><div class='eyebrow'>CARTE COMMUNAUTAIRE · VERTICAL HORIZONS</div><h1>Cartographie des sites</h1><p>Des fiches partagées, sourcées et vérifiables par la communauté. Les commentaires personnels restent privés par défaut.</p></div><button class='btn lime' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div>" +
+  return "<div class='page-title'><div><div class='eyebrow'>CARTE COMMUNAUTAIRE · VERTICAL HORIZONS</div><h1>Cartographie commune</h1><p>Chaque repère ouvre le parking, les secteurs et les voies associés. Les membres beta peuvent compléter les coordonnées, les accès, l’orientation et les détails des voies.</p></div><button class='btn lime' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div>" +
     "<section class='panel community-map-intro'><div class='row'><div><strong>Base de données collaborative</strong><p class='meta'>Un site contient ses secteurs; chaque secteur regroupe ses voies. Les informations sans source ou sans confirmation restent signalées comme telles.</p></div><span class='pill lime'>Réservé aux membres beta</span></div><div class='form-grid community-map-filters'><label class='field wide'>Rechercher un site, un secteur ou une voie<input class='input' id='community-map-search' type='search' placeholder='Ex. Dorénaz, Miéville, une cotation…'></label></div></section>" +
-    "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Carte des sites et secteurs</h2><p class='meta'>Sélectionnez un repère pour ouvrir sa fiche.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites référencés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
+    "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Parkings et zones d’escalade</h2><p class='meta'>Les épingles indiquent le parking lorsqu’il est connu. Le clic affiche les secteurs et les voies déjà documentés.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites référencés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
     "<aside class='panel community-map-detail' id='community-map-detail'><div class='empty'>Choisissez un site sur la carte ou dans la liste pour afficher sa fiche, ses secteurs et ses voies.</div></aside></div>" +
     "<p class='notice' style='margin-top:16px'>Les cotations, équipements, accès et horaires de soleil peuvent évoluer. Vérifiez toujours les restrictions locales, l’état du matériel et les informations récentes avant de grimper.</p>";
 }
@@ -43,9 +43,10 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
   const sourcesFor = (type,id) => data.sources.filter(row => row.target_type === type && row.target_id === id);
   const commentsFor = (type,id) => data.comments.filter(row => row.target_type === type && row.target_id === id);
   const feedbackFor = (type,id,key) => data.feedback.filter(row => row.target_type === type && row.target_id === id && row.field_key === key);
+  // The map pin represents the parking point whenever one is known. A crag coordinate is only a fallback.
   const coordinates = site => {
-    if (validCoord(site.latitude,site.longitude)) return [Number(site.latitude),Number(site.longitude)];
     if (validCoord(site.parking_latitude,site.parking_longitude)) return [Number(site.parking_latitude),Number(site.parking_longitude)];
+    if (validCoord(site.latitude,site.longitude)) return [Number(site.latitude),Number(site.longitude)];
     return null;
   };
   const sourceLink = (type,id) => {
@@ -95,7 +96,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const routes = routesFor(sector.id);
     const sourceCount = sourcesFor('sector',sector.id).length;
     const isOwner = sector.created_by === userId;
-    return "<section class='community-map-sector'><div class='row'><div><div class='eyebrow'>SECTEUR</div><h3 data-no-translate>" + esc(sector.sector_name) + "</h3></div><div class='row'>" + statusLabel({...sector,_type:'sector'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-sector' data-id='" + sector.id + "'>Modifier</button>" : '') + "</div></div>" +
+    return "<section class='community-map-sector' id='community-map-sector-" + sector.id + "'><div class='row'><div><div class='eyebrow'>SECTEUR</div><h3 data-no-translate>" + esc(sector.sector_name) + "</h3></div><div class='row'>" + statusLabel({...sector,_type:'sector'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-sector' data-id='" + sector.id + "'>Modifier</button>" : '') + "</div></div>" +
       (sector.description ? "<p data-no-translate>" + esc(sector.description) + "</p>" : '') +
       "<div class='community-map-field-grid'>" +
       fieldMarkup('sector',sector.id,'orientation',sector.orientation) +
@@ -115,7 +116,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
   const routeMarkup = route => {
     const isOwner = route.created_by === userId;
     const notes = route.route_notes || route.rebolting_notes;
-    return "<article class='community-map-route'><div class='row'><div><strong data-no-translate>" + esc(route.route_name) + "</strong><div class='meta'>" + esc(route.grade || 'Cotation à confirmer') + (route.discipline ? " · " + esc(disciplineLabels[route.discipline] || route.discipline) : '') + (route.length_m ? " · " + route.length_m + " m" : '') + (route.pitches ? " · " + route.pitches + " longueurs" : '') + "</div></div><div class='row'>" + statusLabel({...route,_type:'route'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-route' data-id='" + route.id + "'>Modifier</button>" : '') + "</div></div>" +
+    return "<article class='community-map-route' id='community-map-route-" + route.id + "'><div class='row'><div><strong data-no-translate>" + esc(route.route_name) + "</strong><div class='meta'>" + esc(route.grade || 'Cotation à confirmer') + (route.discipline ? " · " + esc(disciplineLabels[route.discipline] || route.discipline) : '') + (route.length_m ? " · " + route.length_m + " m" : '') + (route.pitches ? " · " + route.pitches + " longueurs" : '') + "</div></div><div class='row'>" + statusLabel({...route,_type:'route'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-route' data-id='" + route.id + "'>Modifier</button>" : '') + "</div></div>" +
       "<div class='community-map-field-grid route-fields'>" +
       fieldMarkup('route',route.id,'grade',route.grade) +
       fieldMarkup('route',route.id,'bolts_count',route.bolts_count,'points') +
@@ -164,7 +165,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const sectors = sectorsFor(site.id);
     const count = sectors.reduce((n,sector) => n + routesFor(sector.id).length,0);
     const point = coordinates(site);
-    return "<article class='community-map-site-card " + (site.id === selectedSiteId ? 'is-selected' : '') + "'><button type='button' class='community-map-site-select' data-map-action='select-site' data-id='" + site.id + "'><span class='site-card-name' data-no-translate>" + esc(site.site_name) + "</span><span class='meta' data-no-translate>" + esc([site.municipality,site.region].filter(Boolean).join(' · ')) + "</span><span class='site-card-meta'>" + sectors.length + " secteur(s) · " + count + " voie(s) · " + (point ? 'GPS' : 'position à renseigner') + "</span></button></article>";
+    const hasParking = validCoord(site.parking_latitude,site.parking_longitude);
+    const gpsLabel = hasParking ? 'parking GPS' : point ? 'zone GPS (parking non confirmé)' : 'GPS à ajouter';
+    return "<article class='community-map-site-card " + (site.id === selectedSiteId ? 'is-selected' : '') + "'><button type='button' class='community-map-site-select' data-map-action='select-site' data-id='" + site.id + "'><span class='site-card-name' data-no-translate>" + esc(site.site_name) + "</span><span class='meta' data-no-translate>" + esc([site.municipality,site.region].filter(Boolean).join(' · ')) + "</span><span class='site-card-meta'>" + sectors.length + " secteur(s) · " + count + " voie(s) · " + gpsLabel + "</span></button></article>";
   };
   const render = () => {
     if (destroyed) return;
@@ -181,16 +184,34 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     });
     renderMarkers();
   };
+  const sitePopup = site => {
+    const hasParking = validCoord(site.parking_latitude,site.parking_longitude);
+    const positionLabel = hasParking ? 'Point de parking renseigné' : validCoord(site.latitude,site.longitude) ? 'Point du site · parking non confirmé' : 'Position GPS à compléter';
+    const sectorBlocks = sectorsFor(site.id).map(sector => {
+      const routes = routesFor(sector.id);
+      const routeItems = routes.length
+        ? "<ul class='map-popup-routes'>" + routes.map(route =>
+            "<li><button type='button' data-map-popup-select='route' data-id='" + route.id + "'>" + esc(route.route_name) + " · " + esc(route.grade || 'cotation à confirmer') + "</button></li>"
+          ).join('') + "</ul>"
+        : "<p class='meta'>Aucune voie enregistrée pour ce secteur.</p>";
+      return "<div class='map-popup-sector'><div class='map-popup-sector-head'><strong data-no-translate>" + esc(sector.sector_name) + "</strong><span class='meta'>" + routes.length + " voie(s)</span></div><button type='button' data-map-popup-select='sector' data-id='" + sector.id + "'>Voir le secteur</button>" + routeItems + "</div>";
+    }).join('');
+    return "<div class='map-popup-item'><strong data-no-translate>" + esc(site.site_name) + "</strong><span class='pill'>" + positionLabel + "</span>" +
+      (site.parking_description ? "<p class='meta' data-no-translate>" + esc(site.parking_description) + "</p>" : '') +
+      "<button type='button' data-map-popup-select='site' data-id='" + site.id + "'>Ouvrir la fiche complète</button>" +
+      "<div class='map-popup-sector-list'><strong>Secteurs et voies liés à ce repère</strong>" + (sectorBlocks || "<p class='meta'>Aucun secteur enregistré.</p>") + "</div></div>";
+  };
   const renderMarkers = () => {
     if (!leafletMap || !markerLayer) return;
     markerLayer.clearLayers();
+    const visibleSites = filteredSites();
     const points = [];
-    for (const site of filteredSites()) {
+    for (const site of visibleSites) {
       const point = coordinates(site);
       if (point) points.push({type:'site',id:site.id,name:site.site_name,lat:point[0],lng:point[1]});
     }
     for (const sector of data.sectors) {
-      if (!filteredSites().some(site => site.id === sector.site_id)) continue;
+      if (!visibleSites.some(site => site.id === sector.site_id)) continue;
       if (validCoord(sector.latitude,sector.longitude)) {
         const site = siteById(sector.site_id);
         points.push({type:'sector',id:sector.id,name:sector.sector_name,lat:Number(sector.latitude),lng:Number(sector.longitude),siteName:site?.site_name});
@@ -206,23 +227,33 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     for (const group of groups.values()) {
       const first = group[0], latlng = [first.lat,first.lng];
       bounds.push(latlng);
-      const marker = window.L.marker(latlng).addTo(markerLayer);
-      const popup = group.map(point =>
-        "<div class='map-popup-item'><strong data-no-translate>" + esc(point.name) + "</strong><br><span class='meta'>" + (point.type === 'site' ? 'Site' : 'Secteur') + (point.siteName ? " · <span data-no-translate>" + esc(point.siteName) + "</span>" : '') + "</span><br><button type='button' data-map-popup-select='" + point.type + "' data-id='" + point.id + "'>Ouvrir la fiche</button></div>"
-      ).join('');
+      // Circle markers have no external image asset dependency, so pins remain visible even if Leaflet's default icon URLs fail.
+      const marker = window.L.circleMarker(latlng,{radius:9,color:'#31472a',weight:2,fillColor:'#a7ca69',fillOpacity:1}).addTo(markerLayer);
+      const popup = group.map(point => {
+        if (point.type === 'site') {
+          const site = siteById(point.id);
+          return site ? sitePopup(site) : '';
+        }
+        const sector = sectorById(point.id);
+        if (!sector) return '';
+        const site = siteById(sector.site_id);
+        const routes = routesFor(sector.id);
+        return "<div class='map-popup-item'><strong data-no-translate>" + esc(sector.sector_name) + "</strong><span class='meta' data-no-translate>" + esc(site?.site_name || '') + "</span><button type='button' data-map-popup-select='sector' data-id='" + sector.id + "'>Voir le secteur</button>" +
+          (routes.length ? "<ul class='map-popup-routes'>" + routes.map(route => "<li><button type='button' data-map-popup-select='route' data-id='" + route.id + "'>" + esc(route.route_name) + " · " + esc(route.grade || 'cotation à confirmer') + "</button></li>").join('') + "</ul>" : '') + "</div>";
+      }).join('');
       marker.bindPopup(popup);
-      marker.on('click',() => {
-        if (group.length === 1 && group[0].type === 'site') selectSite(group[0].id);
-      });
+      const names = group.map(point => point.name).filter(Boolean);
+      marker.bindTooltip(names.join(' / '),{permanent:true,direction:'top',offset:[0,-9],opacity:.95,className:'community-map-marker-label'});
     }
-    if (bounds.length > 1) leafletMap.fitBounds(bounds,{padding:[28,28],maxZoom:13});
+    if (bounds.length > 1) leafletMap.fitBounds(bounds,{padding:[34,34],maxZoom:12});
     else if (bounds.length === 1) leafletMap.setView(bounds[0],12);
+    else leafletMap.setView([46.32,7.04],9);
     setTimeout(() => leafletMap?.invalidateSize(),100);
   };
-  const selectSite = id => {
+  const selectSite = (id,scroll = true) => {
     selectedSiteId = id;
     render();
-    root.querySelector('#community-map-detail')?.scrollIntoView({behavior:'smooth',block:'start'});
+    if (scroll) root.querySelector('#community-map-detail')?.scrollIntoView({behavior:'smooth',block:'start'});
   };
   const refresh = async (keepSelection = true) => {
     if (loading) return;
@@ -497,7 +528,13 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     if (popupButton) {
       const type=popupButton.dataset.mapPopupSelect,id=popupButton.dataset.id;
       if (type === 'site') selectSite(id);
-      else {const sector=sectorById(id);if(sector)selectSite(sector.site_id);}
+      else if (type === 'sector') {
+        const sector=sectorById(id);
+        if (sector) { selectSite(sector.site_id,false); setTimeout(()=>root.querySelector('#community-map-sector-'+id)?.scrollIntoView({behavior:'smooth',block:'start'}),80); }
+      } else if (type === 'route') {
+        const route=routeById(id),sector=route&&sectorById(route.sector_id);
+        if (route&&sector) { selectSite(sector.site_id,false); setTimeout(()=>root.querySelector('#community-map-route-'+id)?.scrollIntoView({behavior:'smooth',block:'start'}),80); }
+      }
       return;
     }
     const button = event.target.closest('[data-map-action]');
