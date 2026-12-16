@@ -775,8 +775,7 @@ const rows=[
 ['cotation à confirmer','grade to be confirmed','grado por confirmar'],
 ['parking GPS','parking GPS','GPS del parking'],
 ['zone GPS (parking non confirmé)','crag GPS (parking not confirmed)','GPS de la zona (parking no confirmado)'],
-['GPS à ajouter','GPS to add','Falta añadir GPS']
-
+['GPS à ajouter','GPS to add','Falta añadir GPS'],
   ["Cartographie commune","Community climbing map","Mapa comunitario de escalada"],
   ["Chaque repère ouvre le parking, les secteurs et les voies associés. Les membres beta peuvent compléter les coordonnées, les accès, l’orientation et les détails des voies.","Each marker opens its parking point, sectors and linked routes. Beta members can add coordinates, access details, aspect and route information.","Cada marcador abre el parking, los sectores y las vías asociadas. Los miembros de la beta pueden añadir coordenadas, accesos, orientación e información de las vías."],
   ["Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.","The starter records are compiled from the cited sources; they are not presented as personal trip reports.","Las fichas iniciales se han elaborado a partir de las fuentes citadas; no se presentan como relatos de visitas personales."],
