@@ -1,0 +1,236 @@
+import { supabase } from '../my-progress/client.js';
+
+const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
+const conditionLabels = { good:'En bon état', needs_attention:'À contrôler', damaged:'Dégradée', closed:'Fermée', unknown:'Non renseigné' };
+const outcomeLabels = { sent:'Enchaînée', attempted:'Tentée', project:'Projet', repeated:'Répétée' };
+const styleLabels = { onsight:'À vue', flash:'Flash', redpoint:'Après travail', lead:'De premier', top_rope:'En moulinette', other:'Autre' };
+let current = { areas:[], sectors:[], routes:[], logs:[], profiles:[] };
+let mountedMap = null;
+let mapContainer = null;
+
+function flash(message, error = false) {
+  document.querySelector('.toast')?.remove();
+  const node = document.createElement('div');
+  node.className = 'toast' + (error ? ' error' : '');
+  node.textContent = message;
+  document.body.append(node);
+  setTimeout(() => node.remove(), 4200);
+}
+function modal(title, body, onSubmit) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-backdrop';
+  wrap.innerHTML = '<section class="modal"><div class="modal-head"><div><div class="eyebrow">VERTICAL HORIZONS · CARNET COMMUNAUTAIRE</div><h2>' + esc(title) + '</h2></div><button class="icon-btn" type="button" data-close>✕</button></div>' + body + '</section>';
+  document.body.append(wrap);
+  wrap.addEventListener('click', event => { if (event.target === wrap || event.target.closest('[data-close]')) wrap.remove(); });
+  const form = wrap.querySelector('form');
+  if (form) form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('[type="submit"]');
+    if (button) button.disabled = true;
+    try { await onSubmit(new FormData(form)); wrap.remove(); await refreshGuide(); flash('Enregistré dans votre carnet.'); }
+    catch (error) { flash(error?.message || 'Impossible d’enregistrer cette fiche.', true); if (button) button.disabled = false; }
+  });
+  return wrap;
+}
+function coordPayload(fd) {
+  const lat = String(fd.get('latitude') || '').trim(), lng = String(fd.get('longitude') || '').trim();
+  if (!lat && !lng) return { latitude:null, longitude:null };
+  if (!lat || !lng || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng)) || Math.abs(Number(lat)) > 90 || Math.abs(Number(lng)) > 180) {
+    throw new Error('Saisissez une latitude et une longitude valides, ou laissez les deux campos vacíos.');
+  }
+  return { latitude:Number(lat), longitude:Number(lng) };
+}
+function visibilitySelect(value = 'private', allowed = true) {
+  return '<label class="field">Visibilité<select class="select" name="visibility"><option value="private" ' + (value === 'private' ? 'selected' : '') + '>Privée · seulement moi</option>' +
+    (allowed ? '<option value="community" ' + (value === 'community' ? 'selected' : '') + '>Partager avec la communauté beta</option>' : '') +
+    '</select><small class="meta">Le partage concerne les membres connectés de la beta, pas le site public.</small></label>';
+}
+function openAreaForm(item = null) {
+  const row = item || {};
+  const body = '<form class="guide-form"><div class="form-grid">' +
+    '<label class="field wide">Nom de la zone / école *<input class="input" name="area_name" required maxlength="160" value="' + esc(row.area_name || '') + '" placeholder="Ex. Saint-Loup"></label>' +
+    '<label class="field">Région<input class="input" name="region" maxlength="120" value="' + esc(row.region || '') + '" placeholder="Vaud, Valais…"></label>' +
+    '<label class="field">Pays<input class="input" name="country" maxlength="80" value="' + esc(row.country || 'Suisse') + '"></label>' +
+    '<label class="field wide">Description / accès<textarea class="textarea" name="description" maxlength="2000">' + esc(row.description || '') + '</textarea></label>' +
+    '<label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label>' +
+    '<label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label>' +
+    visibilitySelect(row.visibility || 'private', true) +
+    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer la zone</button></div></form>';
+  modal(item ? 'Modifier la zone' : 'Créer une zone', body, async fd => {
+    const coords = coordPayload(fd);
+    const payload = { area_name:fd.get('area_name').trim(), region:fd.get('region').trim() || null, country:fd.get('country').trim() || null,
+      description:fd.get('description').trim() || null, ...coords, visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
+    if (!payload.area_name) throw new Error('Le nom de la zone est obligatoire.');
+    if (item) { const { error } = await supabase.from('climb_community_areas').update(payload).eq('id',item.id); if (error) throw error; }
+    else { const { error } = await supabase.from('climb_community_areas').insert({ ...payload, created_by:window.__VH_CLIMB_USER_ID }); if (error) throw error; }
+  });
+}
+function openSectorForm(area, item = null) {
+  const row = item || {}, allowed = area.visibility === 'community';
+  const body = '<form class="guide-form"><div class="form-grid">' +
+    '<label class="field wide">Secteur *<input class="input" name="sector_name" required maxlength="160" value="' + esc(row.sector_name || '') + '" placeholder="Ex. Le Petit Surplomb"></label>' +
+    '<label class="field wide">Description / accès<textarea class="textarea" name="description" maxlength="1600">' + esc(row.description || '') + '</textarea></label>' +
+    '<label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label>' +
+    '<label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label>' +
+    visibilitySelect(row.visibility || 'private', allowed) +
+    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer le secteur</button></div></form>';
+  modal(item ? 'Modifier le secteur' : 'Ajouter un secteur · ' + area.area_name, body, async fd => {
+    const coords = coordPayload(fd), payload = { area_id:area.id, sector_name:fd.get('sector_name').trim(),
+      description:fd.get('description').trim() || null, ...coords, visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
+    if (!payload.sector_name) throw new Error('Le nom du secteur est obligatoire.');
+    if (item) { const { error } = await supabase.from('climb_community_sectors').update(payload).eq('id',item.id); if (error) throw error; }
+    else { const { error } = await supabase.from('climb_community_sectors').insert({ ...payload, created_by:window.__VH_CLIMB_USER_ID }); if (error) throw error; }
+  });
+}
+function openRouteForm(sector, area, item = null) {
+  const row = item || {}, allowed = area.visibility === 'community' && sector.visibility === 'community';
+  const body = '<form class="guide-form"><div class="form-grid">' +
+    '<label class="field wide">Nom de la voie *<input class="input" name="route_name" required maxlength="160" value="' + esc(row.route_name || '') + '" placeholder="Ex. La Traversée"></label>' +
+    '<label class="field">Cotation<input class="input" name="grade" maxlength="24" value="' + esc(row.grade || '') + '" placeholder="7a+"></label>' +
+    '<label class="field">Discipline<select class="select" name="discipline">' + [['sport','Sportive'],['trad','Trad'],['boulder','Bloc'],['multipitch','Grande voie'],['other','Autre']].map(x => '<option value="' + x[0] + '" ' + ((row.discipline || 'sport') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+    '<label class="field">Longueur (m)<input class="input" name="length_m" type="number" min="1" max="5000" value="' + esc(row.length_m ?? '') + '"></label>' +
+    '<label class="field">Nombre de points / ancrages<input class="input" name="bolts_count" type="number" min="0" max="100" value="' + esc(row.bolts_count ?? '') + '" placeholder="Facultatif"></label>' +
+    '<label class="field">Type de relais / réunion<input class="input" name="anchor_type" maxlength="120" value="' + esc(row.anchor_type || '') + '" placeholder="Chaîne, deux points, moulinette…"></label>' +
+    '<label class="field">État actuel<select class="select" name="route_condition">' + [['unknown','Non renseigné'],['good','En bon état'],['needs_attention','À contrôler'],['damaged','Dégradée'],['closed','Fermée']].map(x => '<option value="' + x[0] + '" ' + ((row.route_condition || 'unknown') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+    '<label class="field wide">Commentaire<textarea class="textarea" name="comment" maxlength="2000" placeholder="Équipement, accès, remarques utiles…">' + esc(row.comment || '') + '</textarea></label>' +
+    '<label class="field">Latitude (facultatif)<input class="input" name="latitude" type="number" step="any" value="' + esc(row.latitude ?? '') + '"></label>' +
+    '<label class="field">Longitude (facultatif)<input class="input" name="longitude" type="number" step="any" value="' + esc(row.longitude ?? '') + '"></label>' +
+    visibilitySelect(row.visibility || 'private', allowed) +
+    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer la voie</button></div></form>';
+  modal(item ? 'Modifier la voie' : 'Ajouter une voie · ' + sector.sector_name, body, async fd => {
+    const coords = coordPayload(fd), number = key => fd.get(key) === '' ? null : Number(fd.get(key));
+    const payload = { sector_id:sector.id, route_name:fd.get('route_name').trim(), grade:fd.get('grade').trim() || null, discipline:fd.get('discipline'),
+      length_m:number('length_m'), bolts_count:number('bolts_count'), anchor_type:fd.get('anchor_type').trim() || null,
+      route_condition:fd.get('route_condition'), comment:fd.get('comment').trim() || null, ...coords,
+      visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
+    if (!payload.route_name) throw new Error('Le nom de la voie est obligatoire.');
+    if (item) { const { error } = await supabase.from('climb_community_routes').update(payload).eq('id',item.id); if (error) throw error; }
+    else { const { error } = await supabase.from('climb_community_routes').insert({ ...payload, created_by:window.__VH_CLIMB_USER_ID }); if (error) throw error; }
+  });
+}
+function openLogForm(route, item = null) {
+  const row = item || {}, allowShare = route.visibility === 'community' || route.kind === 'openbeta';
+  const body = '<form class="guide-form"><p class="meta">Voie : <strong>' + esc(route.name) + '</strong> · Enregistrement personnel. Les données restent privées par défaut.</p><div class="form-grid">' +
+    '<label class="field">Date<input class="input" type="date" name="climbed_on" required value="' + esc(row.climbed_on || today()) + '"></label>' +
+    '<label class="field">Résultat<select class="select" name="outcome">' + [['attempted','Tentée'],['project','Projet'],['sent','Enchaînée'],['repeated','Repetida']].map(x => '<option value="' + x[0] + '" ' + ((row.outcome || 'attempted') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+    '<label class="field">Style<select class="select" name="style">' + [['lead','De premier'],['top_rope','En moulinette'],['onsight','À vue'],['flash','Flash'],['redpoint','Après travail'],['other','Autre']].map(x => '<option value="' + x[0] + '" ' + ((row.style || 'lead') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+    '<label class="field">Intentos<input class="input" type="number" name="attempts" min="1" max="999" value="' + esc(row.attempts ?? 1) + '"></label>' +
+    '<label class="field wide">Notas<textarea class="textarea" name="notes" maxlength="1200">' + esc(row.notes || '') + '</textarea></label>' +
+    visibilitySelect(row.visibility || 'private', allowShare) +
+    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn lime" type="submit">Guardar en mi carnet</button></div></form>';
+  modal(item ? 'Modifier ma sortie' : 'Ajouter à mon carnet', body, async fd => {
+    const payload = { climbed_on:fd.get('climbed_on'), outcome:fd.get('outcome'), style:fd.get('style'), attempts:Number(fd.get('attempts') || 1),
+      notes:fd.get('notes').trim() || null, visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
+    if (route.kind === 'openbeta') payload.openbeta_route_uuid = route.uuid;
+    else payload.community_route_id = route.id;
+    if (!Number.isInteger(payload.attempts) || payload.attempts < 1 || payload.attempts > 999) throw new Error('Vérifiez le nombre d’essais.');
+    if (item) { const { error } = await supabase.from('climb_community_route_logs').update(payload).eq('id',item.id); if (error) throw error; }
+    else { const { error } = await supabase.from('climb_community_route_logs').insert({ ...payload, user_id:window.__VH_CLIMB_USER_ID }); if (error) throw error; }
+  });
+}
+function authorName(id, userId) {
+  if (id === userId) return 'Vous';
+  return current.profiles.find(p => p.user_id === id)?.display_name || 'Membre beta';
+}
+function renderMap() {
+  const node = document.querySelector('#community-guide-map');
+  if (!node || !window.L) return;
+  if (mountedMap) { mountedMap.remove(); mountedMap = null; }
+  mapContainer = node;
+  const points = [];
+  for (const a of current.areas) if (Number.isFinite(Number(a.latitude)) && Number.isFinite(Number(a.longitude))) points.push({lat:a.latitude,lng:a.longitude,label:a.area_name,kind:'Zone'});
+  for (const s of current.sectors) if (Number.isFinite(Number(s.latitude)) && Number.isFinite(Number(s.longitude))) points.push({lat:s.latitude,lng:s.longitude,label:s.sector_name,kind:'Secteur'});
+  for (const r of current.routes) if (Number.isFinite(Number(r.latitude)) && Number.isFinite(Number(r.longitude))) points.push({lat:r.latitude,lng:r.longitude,label:r.route_name,kind:'Voie'});
+  const centre = points.length ? [Number(points[0].lat),Number(points[0].lng)] : [46.45,7.1];
+  mountedMap = window.L.map(node).setView(centre, points.length ? 10 : 7);
+  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mountedMap);
+  const bounds = [];
+  for (const p of points) { const ll=[Number(p.lat),Number(p.lng)]; bounds.push(ll); window.L.marker(ll).addTo(mountedMap).bindPopup('<strong>'+esc(p.kind)+'</strong><br>'+esc(p.label)); }
+  if (bounds.length > 1) mountedMap.fitBounds(bounds,{padding:[24,24]});
+  setTimeout(() => mountedMap?.invalidateSize(), 120);
+}
+function render() {
+  const node = document.querySelector('#community-guide-list');
+  if (!node) return;
+  const areaCards = current.areas.map(area => {
+    const own = area.created_by === window.__VH_CLIMB_USER_ID;
+    const sectors = current.sectors.filter(s => s.area_id === area.id);
+    return '<article class="panel community-area"><div class="row"><div><span class="pill ' + (area.visibility === 'community' ? 'lime' : '') + '">' + (area.visibility === 'community' ? 'Communauté beta' : 'Privée') + '</span><h3>' + esc(area.area_name) + '</h3><p class="meta">' + esc([area.region,area.country].filter(Boolean).join(' · ')) + (area.description ? ' · ' + esc(area.description) : '') + '</p></div><span class="meta">' + sectors.length + ' secteur(s)</span></div><div class="card-actions">' +
+      (own ? '<button class="btn small ghost" data-edit-community-area="' + area.id + '">Modifier la zone</button>' : '') +
+      '<button class="btn small lime" data-add-community-sector="' + area.id + '">＋ Ajouter un secteur</button>' +
+      (area.latitude != null && area.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(area.latitude+','+area.longitude) + '" target="_blank" rel="noopener">Ouvrir la carte</a>' : '') + '</div>' +
+      sectors.map(sector => {
+        const sectorOwn = sector.created_by === window.__VH_CLIMB_USER_ID;
+        const sectorRoutes = current.routes.filter(r => r.sector_id === sector.id);
+        return '<section class="community-sector"><div class="row"><div><span class="pill">' + (sector.visibility === 'community' ? 'Communauté beta' : 'Privé') + '</span><h4>' + esc(sector.sector_name) + '</h4><p class="meta">' + esc(sector.description || '') + '</p></div><span class="meta">' + sectorRoutes.length + ' voie(s)</span></div><div class="card-actions">' +
+          (sectorOwn ? '<button class="btn small ghost" data-edit-community-sector="' + sector.id + '">Modifier</button>' : '') +
+          '<button class="btn small lime" data-add-community-route="' + sector.id + '">＋ Ajouter une voie</button>' +
+          (sector.latitude != null && sector.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(sector.latitude+','+sector.longitude) + '" target="_blank" rel="noopener">GPS</a>' : '') + '</div>' +
+          sectorRoutes.map(route => {
+            const routeOwn = route.created_by === window.__VH_CLIMB_USER_ID;
+            const logs = current.logs.filter(log => log.community_route_id === route.id);
+            return '<div class="community-route"><div class="row"><div><strong>' + esc(route.route_name) + '</strong><span class="meta"> · ' + esc(route.grade || '—') + ' · ' + esc(route.discipline || '') + '</span><p class="meta">' +
+              [route.length_m ? route.length_m + ' m' : '', route.bolts_count != null ? route.bolts_count + ' points' : '', route.anchor_type || '', conditionLabels[route.route_condition] || ''].filter(Boolean).map(esc).join(' · ') +
+              '</p>' + (route.comment ? '<p class="meta">' + esc(route.comment) + '</p>' : '') + '</div><span class="pill">' + (route.visibility === 'community' ? 'Partagée' : 'Privée') + '</span></div><div class="card-actions">' +
+              (routeOwn ? '<button class="btn small ghost" data-edit-community-route="' + route.id + '">Modifier</button>' : '') +
+              '<button class="btn small lime" data-add-community-log="' + route.id + '">＋ Carnet / ascension</button>' +
+              (route.latitude != null && route.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(route.latitude+','+route.longitude) + '" target="_blank" rel="noopener">GPS</a>' : '') + '</div>' +
+              (logs.length ? '<div class="community-logs"><strong>Progression partagée et carnet personnel</strong>' + logs.slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on)).slice(0,8).map(log => '<div class="community-log"><span>' + esc(fmtDay(log.climbed_on)) + ' · ' + esc(authorName(log.user_id,window.__VH_CLIMB_USER_ID)) + '</span><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b><small>' + esc(styleLabels[log.style] || log.style || '') + ' · ' + esc(log.attempts || 1) + ' essais' + (log.notes ? ' · ' + esc(log.notes) : '') + '</small>' +
+                (log.user_id === window.__VH_CLIMB_USER_ID ? '<span class="card-actions"><button class="btn small ghost" data-edit-community-log="' + log.id + '">Modifier</button><button class="btn small ghost" data-delete-community-log="' + log.id + '">Supprimer</button></span>' : '') + '</div>').join('') + '</div>' : '<p class="meta">Aucune ascension enregistrée.</p>') + '</div>';
+          }).join('') + (sectorRoutes.length ? '' : '<p class="empty">Pas encore de voies. Ajoutez la première fiche.</p>') + '</section>';
+      }).join('') + (sectors.length ? '' : '<p class="empty">Pas encore de secteurs dans cette zone.</p>') + '</article>';
+  }).join('');
+  const ownLogs = current.logs.filter(log => log.user_id === window.__VH_CLIMB_USER_ID).slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on));
+  node.innerHTML = areaCards + (areaCards ? '' : '<div class="empty">Aucune zone renseignée. Créez votre première zone, ajoutez un secteur, puis enregistre vos voies.</div>');
+  const carnet = document.querySelector('#community-route-carnet');
+  if (carnet) carnet.innerHTML = ownLogs.slice(0,12).map(log => {
+    const route = log.community_route_id ? current.routes.find(r=>r.id===log.community_route_id) : null;
+    const sector = route ? current.sectors.find(s=>s.id===route.sector_id) : null;
+    const area = sector ? current.areas.find(a=>a.id===sector.area_id) : null;
+    return '<div class="point-row"><div><strong>' + esc(route?.route_name || 'Voie OpenBeta') + '</strong><div class="meta">' + esc(area?.area_name || 'Catalogue OpenBeta') + ' · ' + esc(fmtDay(log.climbed_on)) + '</div></div><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b></div>';
+  }).join('') || '<div class="empty">Votre carnet personnel apparaîtra ici après votre première saisie.</div>';
+  renderMap();
+}
+function fmtDay(value) {
+  return value ? new Intl.DateTimeFormat(window.VH_I18N?.locale || 'fr-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(value+'T12:00:00Z')) : '—';
+}
+async function refreshGuide() {
+  const queries = await Promise.all([
+    supabase.from('climb_community_areas').select('*').order('updated_at',{ascending:false}).limit(250),
+    supabase.from('climb_community_sectors').select('*').order('updated_at',{ascending:false}).limit(500),
+    supabase.from('climb_community_routes').select('*').order('updated_at',{ascending:false}).limit(1000),
+    supabase.from('climb_community_route_logs').select('*').order('climbed_on',{ascending:false}).limit(500),
+    supabase.from('climb_profiles').select('user_id,display_name,profile_visible').eq('profile_visible',true).limit(250)
+  ]);
+  const error = queries.find(q=>q.error)?.error;
+  if (error) {
+    const node = document.querySelector('#community-guide-list');
+    if (node) node.innerHTML = '<div class="message error">Le carnet communautaire ne peut pas charger ses données. Vérifiez la migration du catalogue et réessayez. (' + esc(error.message) + ')</div>';
+    return;
+  }
+  current = { areas:queries[0].data||[], sectors:queries[1].data||[], routes:queries[2].data||[], logs:queries[3].data||[], profiles:queries[4].data||[] };
+  render();
+}
+function bindCommunityGuide(root) {
+  window.__VH_CLIMB_USER_ID = window.__VH_CLIMB_USER_ID || null;
+  if (root.dataset.communityGuideBound) return;
+  root.dataset.communityGuideBound = '1';
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const action = name => button.hasAttribute(name);
+    if (action('data-new-community-area')) { openAreaForm(); return; }
+    if (action('data-edit-community-area')) { const item=current.areas.find(x=>x.id===button.dataset.editCommunityArea); if(item)openAreaForm(item); return; }
+    if (action('data-add-community-sector')) { const item=current.areas.find(x=>x.id===button.dataset.addCommunitySector); if(item)openSectorForm(item); return; }
+    if (action('data-edit-community-sector')) { const item=current.sectors.find(x=>x.id===button.dataset.editCommunitySector),area=current.areas.find(x=>x.id===item?.area_id); if(item&&area)openSectorForm(area,item); return; }
+    if (action('data-add-community-route')) { const item=current.sectors.find(x=>x.id===button.dataset.addCommunityRoute),area=current.areas.find(x=>x.id===item?.area_id); if(item&&area)openRouteForm(item,area); return; }
+    if (action('data-edit-community-route')) { const item=current.routes.find(x=>x.id===button.dataset.editCommunityRoute),sector=current.sectors.find(x=>x.id===item?.sector_id),area=current.areas.find(x=>x.id===sector?.area_id); if(item&&sector&&area)openRouteForm(sector,area,item); return; }
+    if (action('data-add-community-log')) { const item=current.routes.find(x=>x.id===button.dataset.addCommunityLog); if(item)openLogForm({kind:'community',id:item.id,name:item.route_name,visibility:item.visibility}); return; }
+    if (action('data-guide-openbeta-log')) { openLogForm({kind:'openbeta',uuid:button.dataset.uuid,name:button.dataset.name,visibility:'community'}); return; }
+    if (action('data-edit-community-log')) { const item=current.logs.find(x=>x.id===button.dataset.editCommunityLog); if(!item)return; const route=item.community_route_id?current.routes.find(x=>x.id===item.community_route_id):null; openLogForm(item.openbeta_route_uuid?{kind:'openbeta',uuid:item.openbeta_route_uuid,name:'Voie OpenBeta',visibility:'community'}:{kind:'community',id:item.community_route_id,name:route?.route_name||'Voie',visibility:route?.visibility||'private'},item); return; }
+    if (action('data-delete-community-log')) { supabase.from('climb_community_route_logs').delete().eq('id',button.dataset.deleteCommunityLog).then(({error})=>{if(error)flash(error.message,true);else refreshGuide().then(()=>flash('Entrée supprimée.'));}); return; }
+  });
+  refreshGuide();
+}
+export { bindCommunityGuide, refreshGuide };
