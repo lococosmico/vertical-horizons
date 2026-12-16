@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(18);
 select ok(to_regclass('public.climb_chat_threads') is not null,'chat threads table exists');
 select ok(to_regclass('public.climb_chat_messages') is not null,'chat messages table exists');
 select ok(to_regclass('public.climb_notifications') is not null,'notifications table exists');
@@ -15,5 +15,9 @@ select ok(not has_table_privilege('anon','public.climb_chat_messages','SELECT'),
 select ok(not has_table_privilege('anon','public.climb_guide_routes','SELECT'),'anonymous role cannot read beta guide');
 select ok(not has_function_privilege('anon','public.open_climbing_chat(uuid)','EXECUTE'),'anonymous role cannot open private chats');
 select ok(has_function_privilege('authenticated','public.open_climbing_chat(uuid)','EXECUTE'),'authenticated role can use the protected chat RPC');
+select ok(to_regclass('public.climb_offline_map_packs') is not null,'offline map pack table exists');
+select ok((select relrowsecurity from pg_class where oid='public.climb_offline_map_packs'::regclass),'offline map packs enforce RLS');
+select ok(not has_function_privilege('authenticated','public.reserve_climbing_offline_map_tile(uuid)','EXECUTE'),'clients cannot reserve offline tiles directly');
+select ok(has_function_privilege('service_role','public.reserve_climbing_offline_map_tile(uuid)','EXECUTE'),'only service role can reserve offline tiles');
 select * from finish();
 rollback;
