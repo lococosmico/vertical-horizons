@@ -17,7 +17,7 @@ const fieldLabels = {
 };
 
 export function communityMappingView() {
-  return "<div class='page-title'><div><div class='eyebrow'>CARTE COMMUNAUTAIRE · VERTICAL HORIZONS</div><h1>Cartographie commune</h1><p>Chaque repère ouvre le parking, les secteurs et les voies associés. Les membres beta peuvent compléter les coordonnées, les accès, l’orientation et les détails des voies.</p></div><button class='btn lime' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div>" +
+  return "<div class='page-title'><div><div class='eyebrow'>CARTE COMMUNAUTAIRE · VERTICAL HORIZONS</div><h1>Cartographie commune</h1><p>Chaque repère ouvre le parking, les secteurs et les voies associés. Les membres beta peuvent compléter les coordonnées, les accès, l’orientation et les détails des voies.</p><p class='meta'>Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.</p></div><button class='btn lime' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div>" +
     "<section class='panel community-map-intro'><div class='row'><div><strong>Base de données collaborative</strong><p class='meta'>Un site contient ses secteurs; chaque secteur regroupe ses voies. Les informations sans source ou sans confirmation restent signalées comme telles.</p></div><span class='pill lime'>Réservé aux membres beta</span></div><div class='form-grid community-map-filters'><label class='field wide'>Rechercher un site, un secteur ou une voie<input class='input' id='community-map-search' type='search' placeholder='Ex. Dorénaz, Miéville, une cotation…'></label></div></section>" +
     "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Parkings et zones d’escalade</h2><p class='meta'>Les épingles indiquent le parking lorsqu’il est connu. Le clic affiche les secteurs et les voies déjà documentés.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites référencés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
     "<aside class='panel community-map-detail' id='community-map-detail'><div class='empty'>Choisissez un site sur la carte ou dans la liste pour afficher sa fiche, ses secteurs et ses voies.</div></aside></div>" +
@@ -243,7 +243,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       }).join('');
       marker.bindPopup(popup);
       const names = group.map(point => point.name).filter(Boolean);
-      marker.bindTooltip(names.join(' / '),{permanent:true,direction:'top',offset:[0,-9],opacity:.95,className:'community-map-marker-label'});
+      marker.bindTooltip(names.map(esc).join(' / '),{permanent:true,direction:'top',offset:[0,-9],opacity:.95,className:'community-map-marker-label'});
     }
     if (bounds.length > 1) leafletMap.fitBounds(bounds,{padding:[34,34],maxZoom:12});
     else if (bounds.length === 1) leafletMap.setView(bounds[0],12);
