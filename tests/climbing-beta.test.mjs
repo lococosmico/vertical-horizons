@@ -52,10 +52,10 @@ test('Chat realtime publication and private guide catalogue are installed',()=>{
 test('Web Push validates the sender and never exposes VAPID private keys',()=>{
  assert.match(push,/auth\.getUser\(token\)/);
  assert.match(push,/message\.sender_id!==user\.id/);
- assert.match(push,/VAPID_PRIVATE_KEY/);
+ assert.match(push,/VAPID_PRIVATE_KEY/);assert.match(push,/senderMember/);assert.match(push,/push_sent_at/);
  assert.match(push,/sendNotification/);
  assert.match(source,/pushManager\.subscribe/);
- assert.match(source,/send-climbing-push/);
+ assert.match(source,/send-climbing-push/);assert.doesNotMatch(source,/VAPID_PRIVATE_KEY/);
  assert.match(vapid,/generateKeyPairSync\('ec'/);
  assert.match(guideDocs,/VAPID_PRIVATE_KEY/);
 });
