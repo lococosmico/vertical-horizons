@@ -281,6 +281,87 @@ async function importOpenBetaFile(e){
  }catch(error){notify(error.message||'No se pudo importar el archivo. Comprueba que sea JSONL de OpenBeta.',true);}
 }
 
+
+function lonToTileX(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
+function latToTileY(lat,z){const rad=Math.max(-85.05112878,Math.min(85.05112878,lat))*Math.PI/180;return Math.floor((1-Math.asinh(Math.tan(rad))/Math.PI)/2*Math.pow(2,z));}
+function offlineTilesForBounds(bounds,minZoom,maxZoom){
+ const tiles=[],seen=new Set(),west=bounds.getWest(),east=bounds.getEast(),south=bounds.getSouth(),north=bounds.getNorth();
+ for(let z=minZoom;z<=maxZoom;z++){
+  const n=2**z,x1=Math.max(0,Math.min(n-1,lonToTileX(west,z))),x2=Math.max(0,Math.min(n-1,lonToTileX(east,z))),y1=Math.max(0,Math.min(n-1,latToTileY(north,z))),y2=Math.max(0,Math.min(n-1,latToTileY(south,z)));
+  for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++){const key=z+'/'+x+'/'+y;if(!seen.has(key)){seen.add(key);tiles.push({z,x,y});}}
+ }
+ return tiles;
+}
+async function downloadOfflineMap(e){
+ e.preventDefault();
+ if(!worldMap||offlineMode){notify('Necesitas conexión y tener el mapa cargado para guardar una zona.',true);return;}
+ const form=e.currentTarget,btn=root.querySelector('#download-offline-map'),progress=root.querySelector('#offline-map-progress'),label=String(new FormData(form).get('area_label')||'Zona actual').trim()||'Zona actual';
+ if(!btn)return;btn.disabled=true;btn.textContent='Preparando mapa…';
+ let packId=null,cache=null,finished=false;
+ try{
+  const zoom=Math.floor(worldMap.getZoom()),minZoom=Math.max(7,zoom-2),maxZoom=Math.min(14,zoom+2),tiles=offlineTilesForBounds(worldMap.getBounds(),minZoom,maxZoom);
+  if(!tiles.length)throw new Error('No se han encontrado teselas en el área visible.');
+  if(tiles.length>3000)throw new Error('Esta zona necesita '+tiles.length+' teselas. Acerca el zoom o reduce el área visible; el límite es 3.000.');
+  if(progress)progress.textContent='Consultando estilo y preparando '+tiles.length+' teselas…';
+  const styleUrl='https://tiles.openfreemap.org/styles/liberty',styleResponse=await fetch(styleUrl);
+  if(!styleResponse.ok)throw new Error('No se pudo descargar el estilo cartográfico.');
+  const style=await styleResponse.json(),tileSource=style.sources?.openmaptiles;
+  if(!tileSource?.url)throw new Error('El estilo de OpenFreeMap no contiene la fuente vectorial esperada.');
+  const tileJsonUrl=tileSource.url.replace(/\/$/,'')+'/latest',tileJsonResponse=await fetch(tileJsonUrl);
+  if(!tileJsonResponse.ok)throw new Error('No se pudo consultar el catálogo de teselas.');
+  const tileJson=await tileJsonResponse.json(),template=tileJson.tiles?.[0];
+  if(!template||!template.startsWith('https://tiles.openfreemap.org/planet/'))throw new Error('OpenFreeMap devolvió una plantilla de teselas no reconocida.');
+  const versionMatch=template.match(/\/planet\/([^/]+)\/\{z\}\/\{x\}\/\{y\}\.pbf/),version=versionMatch?.[1]||'latest';
+  packId=await rpc('create_climbing_offline_map_pack',{p_area_label:label,p_tile_count:tiles.length});
+  cache=await caches.open('vh-ofm-pack-'+packId);
+  const offlineStyle=JSON.parse(JSON.stringify(style));
+  offlineStyle.sources.openmaptiles={...tileSource,tiles:[template],maxzoom:Math.min(14,Number(tileJson.maxzoom||14))};
+  delete offlineStyle.sources.openmaptiles.url;
+  delete offlineStyle.sources.ne2_shaded;
+  offlineStyle.layers=(offlineStyle.layers||[]).filter(layer=>layer.source!=='ne2_shaded');
+  await cache.put(styleUrl,new Response(JSON.stringify(offlineStyle),{headers:{'Content-Type':'application/json','Cache-Control':'public,max-age=31536000','X-VH-Cached-At':String(Date.now())}}));
+  const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+  let cursor=0,completed=0,totalBytes=0,failure=null;
+  const worker=async()=>{
+   while(!failure){
+    const index=cursor++;if(index>=tiles.length)return;const tile=tiles[index];
+    try{
+     const {data,error}=await supabase.functions.invoke('climbing-map-tile',{body:{pack_id:packId,z:tile.z,x:tile.x,y:tile.y,version},responseType:'arrayBuffer'});
+     if(error)throw error;
+     const bytes=data instanceof ArrayBuffer?data:await data.arrayBuffer();
+     if(totalBytes+bytes.byteLength>50*1024*1024)throw new Error('El paquete ha alcanzado el límite de 50 MB.');
+     const tileUrl=template.replace('{z}',String(tile.z)).replace('{x}',String(tile.x)).replace('{y}',String(tile.y));
+     await cache.put(tileUrl,new Response(bytes,{headers:{'Content-Type':'application/x-protobuf','Cache-Control':'public,max-age=31536000','X-VH-Cached-At':String(Date.now())}}));
+     totalBytes+=bytes.byteLength;completed++;
+     if(progress)progress.textContent='Descargando mapa: '+completed+'/'+tiles.length+' teselas · '+(totalBytes/1048576).toFixed(1)+' MB · 4 conexiones como máximo.';
+     if(btn)btn.textContent='Descargando '+completed+'/'+tiles.length+'…';
+    }catch(error){failure=error;}
+   }
+  };
+  await Promise.all(Array.from({length:4},()=>worker()));
+  const status=await rpc('finish_climbing_offline_map_pack',{p_pack_id:packId});finished=true;
+  await loadData();renderView();
+  notify(status==='complete'?'Mapa guardado para uso sin conexión.':'Mapa guardado parcialmente ('+completed+'/'+tiles.length+' teselas).');
+ }catch(error){
+  if(packId&&!finished){try{await rpc('finish_climbing_offline_map_pack',{p_pack_id:packId});}catch{}}
+  try{await loadData();renderView();}catch{}
+  notify(error.message||'No se pudo guardar el mapa offline.',true);
+ }finally{
+  const current=root.querySelector('#download-offline-map');if(current){current.disabled=offlineMode;current.textContent='⇩ Guardar mapa offline';}
+  const status=root.querySelector('#offline-map-progress');if(status&&!offlineMode)status.textContent='Límite por paquete: 3.000 teselas / 50 MB. Descargas simultáneas: 4.';
+ }
+}
+async function deleteOfflineMapPack(id){
+ try{
+  const {error}=await supabase.from('climb_offline_map_packs').delete().eq('id',id);if(error)throw error;
+  await caches.delete('vh-ofm-pack-'+id);await loadData();renderView();notify('Mapa offline eliminado de este dispositivo.');
+ }catch(error){notify(error.message||'No se pudo eliminar el mapa.',true);}
+}
+function bindOfflineMaps(){
+ root.querySelector('#offline-map-form')?.addEventListener('submit',downloadOfflineMap);
+ root.querySelectorAll('[data-delete-offline-pack]').forEach(b=>b.addEventListener('click',()=>deleteOfflineMapPack(b.dataset.deleteOfflinePack)));
+}
+
 function renderDemo(){
  root.innerHTML=`<main class="main"><div class="topbar"><div class="eyebrow">VERTICAL HORIZONS · PREVIEW</div><button class="btn small ghost" id="exit-demo">Salir de la demo</button></div><section class="hero"><div class="hero-content"><span class="pill lime">Vista de ejemplo</span><h1>Más roca.<br>Más historias.</h1><p>Vista de muestra con salidas, vías, mapas y quedadas. Estos datos son ficticios y no se guardan.</p><button class="btn lime" id="login-from-demo">Entrar en la beta</button></div></section><div class="stats">${stat(12,'Salidas registradas')}${stat(36,'Vías en el diario')}${stat(8,'Encadenamientos')}${stat(4,'Lugares guardados')}</div><div class="grid-2"><section><div class="section-head"><h2>Diario de ejemplo</h2></div><div class="list"><article class="session-card"><span class="pill lime">Compartida con amigos</span><strong class="session-title">Gastlosen · Día de placa</strong><span class="meta">Jaun · 14 diciembre 2026</span><div class="tag-row"><span class="tag">7a+ · Encadenada</span><span class="tag">7b · Proyecto</span><span class="tag">6c · A vista</span></div></article><article class="session-card"><span class="pill">Privada</span><strong class="session-title">Saint-Loup · Resistencia</strong><span class="meta">Vaud · 9 diciembre 2026</span></article></div></section><section class="panel"><h2>Quedadas de ejemplo</h2><div class="meetup-card"><span class="pill lime">☀ Sol</span><strong>Vías largas en el Valais</strong><p class="meta">Sábado · 08:30 · 6a–7b · Primero y asegurar</p><span class="tag">2 plazas libres</span></div></section></div></main>`;
  root.querySelector('#exit-demo').addEventListener('click',()=>{demo=false;start();});root.querySelector('#login-from-demo').addEventListener('click',()=>location.href='../login.html');
