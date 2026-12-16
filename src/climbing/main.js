@@ -94,8 +94,8 @@ function renderView(){
 async function mountWorldMap(){
  if(!window.L||!window.L.maplibreGL){if(window.__vhMapLibreError){notify('No se pudo cargar el motor del mapa vectorial.',true);return;}window.addEventListener('vh-maplibre-ready',()=>{if(view==='map')mountWorldMap();},{once:true});window.addEventListener('vh-maplibre-failed',()=>notify('No se pudo cargar el motor del mapa vectorial.',true),{once:true});return;}
  const node=root.querySelector('#world-map');if(!node)return;if(worldMap){worldMap.remove();worldMap=null;}
- const valid=locations.filter(l=>validCoord(l.latitude,l.longitude)),savedPack=offlinePacks.find(p=>validCoord(p.center_latitude,p.center_longitude)),center=offlineMode&&savedPack?[Number(savedPack.center_latitude),Number(savedPack.center_longitude)]:valid.length?[Number(valid[0].latitude),Number(valid[0].longitude)]:savedPack?[Number(savedPack.center_latitude),Number(savedPack.center_longitude)]:[46.45,7.1],startZoom=offlineMode&&savedPack?Number(savedPack.center_zoom):valid.length?10:savedPack?Number(savedPack.center_zoom):7;
- worldMap=L.map(node,{minZoom:7,maxZoom:16,maxBounds:[[-85.05112878,-180],[85.05112878,180]],maxBoundsViscosity:1}).setView(center,startZoom);
+ const valid=locations.filter(l=>validCoord(l.latitude,l.longitude)),savedPack=offlinePacks.find(p=>validCoord(p.center_latitude,p.center_longitude)),center=offlineMode&&savedPack?[Number(savedPack.center_latitude),Number(savedPack.center_longitude)]:valid.length?[Number(valid[0].latitude),Number(valid[0].longitude)]:savedPack?[Number(savedPack.center_latitude),Number(savedPack.center_longitude)]:[46.45,7.1],startZoom=offlineMode&&savedPack?Number(savedPack.center_zoom):valid.length?10:savedPack?Number(savedPack.center_zoom):7,mapMinZoom=offlineMode&&savedPack?Number(savedPack.min_zoom):7,mapMaxZoom=offlineMode&&savedPack?Number(savedPack.max_zoom):16;
+ worldMap=L.map(node,{minZoom:mapMinZoom,maxZoom:mapMaxZoom,maxBounds:[[-85.05112878,-180],[85.05112878,180]],maxBoundsViscosity:1}).setView(center,startZoom);
  L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(worldMap);
  const bounds=[];for(const l of valid){const session=sessions.find(x=>x.id===l.session_id),pt=[Number(l.latitude),Number(l.longitude)];bounds.push(pt);const rs=routes.filter(r=>r.session_id===l.session_id).map(r=>esc(r.route_name)+' ('+esc(r.grade||'—')+')').join(', ');L.marker(pt).addTo(worldMap).bindPopup(`<strong>${esc(l.label)}</strong><br>${esc(session?.area||'Zona')}<br>Vías: ${rs||'Sin vías registradas'}<br><a href="${mapsLink(l.latitude,l.longitude)}" target="_blank" rel="noopener">Navegar con Google Maps</a>`);}
  if(bounds.length>1)worldMap.fitBounds(bounds,{padding:[25,25]});setTimeout(()=>worldMap?.invalidateSize(),150);
@@ -319,10 +319,10 @@ async function downloadOfflineMap(e){
   const tileJson=await tileJsonResponse.json(),template=tileJson.tiles?.[0];
   if(!template||!template.startsWith('https://tiles.openfreemap.org/planet/'))throw new Error('OpenFreeMap devolvió una plantilla de teselas no reconocida.');
   const versionMatch=template.match(/\/planet\/([^/]+)\/\{z\}\/\{x\}\/\{y\}\.pbf/),version=versionMatch?.[1]||'latest';
-  const mapCenter=worldMap.getCenter();packId=await rpc('create_climbing_offline_map_pack',{p_area_label:label,p_center_latitude:mapCenter.lat,p_center_longitude:mapCenter.lng,p_center_zoom:Math.min(14,Math.max(7,zoom)),p_tile_count:tiles.length});
+  const mapCenter=worldMap.getCenter();packId=await rpc('create_climbing_offline_map_pack',{p_area_label:label,p_center_latitude:mapCenter.lat,p_center_longitude:mapCenter.lng,p_center_zoom:Math.min(14,Math.max(minZoom,Math.min(maxZoom,zoom))),p_min_zoom:minZoom,p_max_zoom:maxZoom,p_tile_count:tiles.length});
   cache=await caches.open('vh-ofm-pack-'+packId);
   const offlineStyle=JSON.parse(JSON.stringify(style));
-  offlineStyle.sources.openmaptiles={...tileSource,tiles:[template],maxzoom:Math.min(14,Number(tileJson.maxzoom||14))};
+  offlineStyle.sources.openmaptiles={...tileSource,tiles:[template],minzoom:minZoom,maxzoom:Math.min(maxZoom,Number(tileJson.maxzoom||14))};
   delete offlineStyle.sources.openmaptiles.url;
   delete offlineStyle.sources.ne2_shaded;
   offlineStyle.layers=(offlineStyle.layers||[]).filter(layer=>layer.source!=='ne2_shaded');
@@ -367,7 +367,7 @@ async function deleteOfflineMapPack(id){
 }
 function bindOfflineMaps(){
  root.querySelector('#offline-map-form')?.addEventListener('submit',downloadOfflineMap);
- root.querySelectorAll('[data-open-offline-pack]').forEach(b=>b.addEventListener('click',()=>{const pack=offlinePacks.find(p=>p.id===b.dataset.openOfflinePack);if(pack&&worldMap)worldMap.setView([Number(pack.center_latitude),Number(pack.center_longitude)],Number(pack.center_zoom));}));
+ root.querySelectorAll('[data-open-offline-pack]').forEach(b=>b.addEventListener('click',()=>{const pack=offlinePacks.find(p=>p.id===b.dataset.openOfflinePack);if(pack&&worldMap)worldMap.setMinZoom(Number(pack.min_zoom));worldMap.setMaxZoom(Number(pack.max_zoom));worldMap.setView([Number(pack.center_latitude),Number(pack.center_longitude)],Number(pack.center_zoom));}));
  root.querySelectorAll('[data-delete-offline-pack]').forEach(b=>b.addEventListener('click',()=>deleteOfflineMapPack(b.dataset.deleteOfflinePack)));
 }
 
