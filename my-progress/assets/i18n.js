@@ -909,6 +909,7 @@ const rows=[
   ["Couverture du profil","Profile coverage","Cobertura del perfil"],
   ["Regard du professeur","Instructor’s notes","Observaciones del instructor"],
   ["Nouveau repère","New indicator","Nueva referencia"],
+  ["VERTICAL HORIZONS · MON PROGRÈS","VERTICAL HORIZONS · MY PROGRESS","VERTICAL HORIZONS · MI PROGRESO"],
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
