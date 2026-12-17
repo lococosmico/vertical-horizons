@@ -117,7 +117,7 @@ test('OpenBeta guide search explicitly performs partial-name matching and preser
 });
 
 test('the refreshed climbing PWA shell caches the bilingual and training dependencies',()=>{
- assert.match(sw,/vh-climbing-shell-v8/);
+ assert.match(sw,/vh-climbing-shell-v9/);
  assert.match(sw,/FRESH_ASSETS/);
  assert.match(sw,/\.\.\/training\.css/);
  assert.match(sw,/\.\.\/assets\/i18n\.js/);
@@ -152,4 +152,21 @@ test('GPS capture supports map taps, current location, multiple markers and priv
  assert.match(community,/guide-gps-map/);
  assert.match(community,/data-clear-gps/);
  assert.match(community,/gpsMap\.on\('click'/);
+});
+
+test('Climbing Beta has a five-tab mobile navigation with an accessible secondary menu',()=>{
+ assert.match(source,/const primaryViews=\['home','sessions','training','guide','meetups'\]/);
+ assert.match(source,/mobile-more-menu/);
+ assert.match(source,/data-more-toggle/);
+ assert.match(source,/aria-expanded/);
+ assert.match(css,/\.mobile-more-menu/);
+ assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+});
+test('Climbing dashboard combines recent weekly activity, route notes, training and community entry points',()=>{
+ for(const marker of ['recentSessions','recentRoutes','recentSends','activeProjects','recentNotes','data-view="training"','data-view="guide"','data-view="mapping"'])assert.ok(source.includes(marker),marker+' should be available from the dashboard');
+ assert.match(css,/\.home-week-stats/);
+ assert.match(css,/\.home-notes/);
+});
+test('Mobile navigation changes invalidate the cached shell',()=>{
+ assert.match(sw,/vh-climbing-shell-v9/);
 });

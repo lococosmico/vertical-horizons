@@ -174,3 +174,55 @@
 .community-map-contribution p{font-size:12px;line-height:1.5;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .community-map-contribution a{font-size:11px;font-weight:750;color:#54732f;text-decoration:underline;overflow-wrap:anywhere}
 .community-map-contribution .pill{font-size:9px;flex-shrink:0}
+
+/* Dashboard and simplified mobile navigation */
+.home-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.btn.hero-secondary{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.32)}
+.home-week{margin:0 0 24px;padding:20px 22px}
+.home-week-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.home-week-heading h2{margin:5px 0}
+.home-week-heading p{font-size:12px;margin-bottom:0}
+.home-week-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}
+.home-week-stats .stat{background:#f5f7f1;border:1px solid #edf0e9}
+.home-content-grid{align-items:start}
+.home-notes{margin-top:18px;padding:18px}
+.home-notes .section-head{margin-bottom:10px}
+.home-note{padding:12px 0;border-top:1px solid var(--line)}
+.home-note p{font-size:13px;line-height:1.55;margin:7px 0;color:#4d5b4e;white-space:pre-wrap;overflow-wrap:anywhere}
+.home-note .row{align-items:center}
+.home-community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.home-feature-card{width:100%;min-width:0;display:grid;gap:7px;text-align:left;padding:15px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 14px rgba(25,39,27,.035)}
+.home-feature-card:hover{border-color:#b4c99b;background:#fbfdf8}
+.home-feature-card strong{font-size:13px}
+.home-feature-card>span:not(.home-feature-icon):not(.home-feature-link){font-size:11px;line-height:1.5;color:var(--muted)}
+.home-feature-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#edf3e5;font-size:17px;color:#476335}
+.home-training-card{margin-top:9px;background:#18251b;color:#fff;border-color:#18251b}
+.home-training-card .home-feature-icon{background:#c5f36b;color:#24311e}
+.home-training-card>span:not(.home-feature-icon):not(.home-feature-link){color:#c5d1c3}
+.home-feature-link{font-size:11px;font-weight:800;color:var(--lime)}
+.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bottom-nav .mobile-more-toggle{border:0;background:none;color:#9cac9b;font-size:10px;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;padding:0}
+.bottom-nav .mobile-more-toggle>span{font-size:20px;line-height:1}
+.bottom-nav .mobile-more-toggle.active{color:var(--lime)}
+.mobile-more-menu{display:none}
+.mobile-more-menu[hidden]{display:none!important}
+@media(max-width:700px){
+ .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}
+ .bottom-nav button{min-width:0;font-size:10px;white-space:nowrap}
+ .home-week{padding:16px}
+ .home-week-heading{align-items:flex-start}
+ .home-week-heading .btn{white-space:nowrap}
+ .home-week-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-content-grid{gap:18px}
+ .home-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobile-more-menu{position:fixed;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:11;padding:12px;background:rgba(19,27,21,.98);border:1px solid #344135;border-radius:18px;box-shadow:0 14px 45px rgba(0,0,0,.25);backdrop-filter:blur(14px)}
+ .mobile-more-menu button{min-width:0;min-height:58px;border:1px solid #344135;border-radius:12px;background:#202d23;color:#e4ede1;display:grid;justify-items:center;align-content:center;gap:4px;font-size:11px}
+ .mobile-more-menu button span{font-size:19px}
+ .mobile-more-menu button.active{background:#34472f;color:var(--lime);border-color:#6b854c}
+ .home-hero-actions .btn{flex:1}
+}
+@media(max-width:420px){
+ .home-community-grid{grid-template-columns:1fr}
+ .home-week-heading{display:grid}
+ .home-week-heading .btn{justify-self:start}
+}
