@@ -92,3 +92,12 @@ test('All climbing test-configuration labels are translated, not just the traini
 test('The translation dictionary has no empty language values',()=>{
   assert.ok(dictionary(i18n).every(row=>row[0]?.trim()&&row[1]?.trim()&&row[2]?.trim()));
 });
+
+test('Remaining training overlines use translated canonical labels in French, English and Spanish',()=>{
+ const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
+ for(const key of ['Batterie physique · Vertical Horizons','Évolution physique','Historique','Votre profil','Partage des observations','Couverture du profil','Regard du professeur','Nouveau repère','01 · Physique','02 · Mental','03 · Technique et sécurité','Derniers repères']){
+  const row=map.get(key);
+  assert.ok(row,'missing translation: '+key);
+  assert.ok(row[1]?.trim()&&row[2]?.trim(),'incomplete translation: '+key);
+ }
+});

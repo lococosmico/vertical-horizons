@@ -901,6 +901,14 @@ const rows=[
   ["Chaussures · genou dans l’axe · talon au sol","Shoes on · knee aligned · heel on the floor","Con calzado · rodilla alineada · talón apoyado en el suelo"],
   ["Mur et règle graduée","Wall and measuring ruler","Pared y regla graduada"],
   ["Repère au sol / mètre ruban","Floor marker / tape measure","Referencia en el suelo / cinta métrica"],
+  ["Batterie physique · Vertical Horizons","Physical test battery · Vertical Horizons","Batería de pruebas físicas · Vertical Horizons"],
+  ["Évolution physique","Physical progress","Evolución física"],
+  ["Historique","History","Historial"],
+  ["Votre profil","Your profile","Tu perfil"],
+  ["Partage des observations","Observation sharing","Compartir observaciones"],
+  ["Couverture du profil","Profile coverage","Cobertura del perfil"],
+  ["Regard du professeur","Instructor’s notes","Observaciones del instructor"],
+  ["Nouveau repère","New indicator","Nueva referencia"],
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';
