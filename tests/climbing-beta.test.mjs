@@ -83,7 +83,7 @@ test('Climbing Beta defaults to French and provides a dedicated French-Spanish p
  assert.match(html,/<html lang="fr">/);
  assert.match(html,/\.\.\/assets\/i18n\.js/);
  assert.match(source,/id="climb-language-switch"/);
- assert.match(i18n,/vh\.climbing\.language\.v1/);
+ assert.match(i18n,/vh\.climbing\.language\.v2/);
  assert.match(i18n,/data-lang="fr"/);
  assert.match(i18n,/data-lang="es"/);
  assert.match(i18n,/return 'fr'/);
