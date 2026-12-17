@@ -20,7 +20,7 @@
   style.href = 'assets/i18n.css';
   document.head.append(style);
   const languageScript = document.createElement('script');
-  languageScript.src = 'assets/i18n.js';
+  languageScript.src = 'assets/i18n.js?v=20261217-language-audit';
   languageScript.onload = loadApp;
   languageScript.onerror = loadApp;
   document.body.append(languageScript);
