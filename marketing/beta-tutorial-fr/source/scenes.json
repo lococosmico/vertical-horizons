@@ -1,100 +1,101 @@
 {
   "title": "VERTICAL HORIZONS · CLIMBING BETA",
   "language": "fr-FR",
-  "resolution": [1920, 1080],
+  "resolution": [
+    1920,
+    1080
+  ],
   "fps": 25,
-  "voice": { "engine": "espeak", "voice": "fr-fr+f3", "speed": 148, "pitch": 59 },
-  "pause_after_seconds": 0.7,
+  "voice": {
+    "engine": "edge-tts",
+    "voice": "fr-FR-HenriNeural",
+    "rate": "+2%",
+    "pitch": "+0Hz",
+    "volume": "+0%"
+  },
+  "pause_after_seconds": 0.35,
+  "final_hold_seconds": 2.5,
+  "max_duration_seconds": 119,
   "scenes": [
     {
-      "id": "intro", "kind": "cover", "kicker": "VERTICAL HORIZONS  /  CLIMBING BETA",
+      "id": "intro",
+      "kind": "cover",
+      "kicker": "VERTICAL HORIZONS  /  CLIMBING BETA",
       "heading": "La montagne,\nmieux connectée.",
-      "copy": "Vos sorties, vos projets et votre communauté. Au même endroit.",
-      "voice": "Bienvenue dans Vertical Horizons Climbing Beta. Un espace pensé pour relier vos sorties, vos voies, vos entraînements et les grimpeurs avec qui vous partagez la montagne."
+      "copy": "Vos sorties, vos projets et vos partenaires de grimpe, au même endroit.",
+      "voice": "Bienvenue dans Vertical Horizons Climbing Beta : un espace pour préparer vos sorties, suivre vos essais et retrouver des partenaires."
     },
     {
-      "id": "access", "kind": "invitation", "kicker": "01  /  COMMENCER",
-      "heading": "Un accès simple,\nsur invitation.",
-      "copy": "La bêta est privée. Votre invitation personnelle vous ouvre l’accès à la communauté.",
-      "voice": "L’accès se fait sur invitation. Connectez-vous avec votre compte My Progress. Si vous devez créer un compte, confirmez votre adresse e-mail, puis rouvrez le lien personnel reçu. L’invitation est liée à votre adresse, utilisable une seule fois et valable quatorze jours."
+      "id": "access",
+      "kind": "invitation",
+      "kicker": "01  /  COMMENCER",
+      "heading": "Un accès privé,\nsur invitation.",
+      "copy": "Votre compte My Progress vous ouvre les portes de la communauté.",
+      "voice": "La bêta est privée et accessible sur invitation. Connectez-vous avec votre compte My Progress. L’invitation est personnelle et liée à votre adresse e-mail."
     },
     {
-      "id": "home", "kind": "dashboard", "kicker": "02  /  VOTRE ESPACE",
-      "heading": "Tout commence\nsur votre tableau de bord.",
-      "copy": "Retrouvez les dernières sorties, vos projets, votre activité récente et les accès rapides.",
-      "voice": "Depuis l’accueil, retrouvez vos sorties récentes, les voies enregistrées, vos projets et les prochaines propositions. Les raccourcis vous conduisent au journal, à la carte, au guide, à l’entraînement et à la communauté."
+      "id": "outing",
+      "kind": "outing",
+      "kicker": "02  /  JOURNAL DE SORTIE",
+      "heading": "Chaque sortie\nraconte une histoire.",
+      "copy": "Date, zone, discipline, conditions, voies, cotations et essais.",
+      "voice": "Créez une sortie avec sa date, sa zone, sa discipline et les conditions. Ajoutez vos voies ou blocs, les cotations, les essais, les résultats et vos notes."
     },
     {
-      "id": "outing", "kind": "outing", "kicker": "03  /  JOURNAL DE SORTIE",
-      "heading": "Racontez\nchaque sortie.",
-      "copy": "Une date, une zone, une discipline et les conditions du jour : gardez le contexte.",
-      "voice": "Pour créer une sortie, indiquez un titre, une zone, une date et une discipline. Ajoutez les conditions, l’état du rocher, la température si vous la connaissez, puis quelques notes. Vous choisissez dès ce stade si la sortie reste privée ou visible dans la bêta."
+      "id": "gps",
+      "kind": "map",
+      "kicker": "03  /  CARTE & REPÈRES GPS",
+      "heading": "Du parking\njusqu’au secteur.",
+      "copy": "Des points distincts pour le parking, l’accès et le secteur. Navigation vers Google Maps.",
+      "voice": "Sur la carte, retrouvez vos sorties et ajoutez séparément parking, accès et secteur. Ouvrez l’itinéraire dans Google Maps. Les points précis sont privés par défaut."
     },
     {
-      "id": "gps", "kind": "map", "kicker": "04  /  REPÈRES GPS",
-      "heading": "Du parking\nau secteur.",
-      "copy": "Séparez le parking, l’accès et le secteur. Chaque point GPS possède son propre réglage de partage.",
-      "voice": "Ajoutez séparément le parking, l’accès et le secteur. Placez chaque point sur la carte ou utilisez votre position actuelle. Chaque coordonnée reste privée par défaut : vous pouvez choisir individuellement les points que vous souhaitez partager."
+      "id": "guide",
+      "kind": "guide",
+      "kicker": "04  /  GUIDE COMMUNAUTAIRE",
+      "heading": "Cherchez. Complétez.\nOu créez.",
+      "copy": "Catalogue OpenBeta et création manuelle des fiches manquantes.",
+      "voice": "Cherchez une zone ou une voie dans OpenBeta. Si elle manque, créez votre fiche manuellement et renseignez ce que vous connaissez."
     },
     {
-      "id": "routes", "kind": "journal", "kicker": "05  /  VOIES & BLOCS",
-      "heading": "Gardez la trace\nde vos essais.",
-      "copy": "Nom, cotation, style, essais, résultat et commentaires. Ajoutez vos photos ou vos topos privés.",
-      "voice": "Dans le journal d’une sortie, consignez chaque voie ou bloc : nom, cotation, style, nombre d’essais, résultat et commentaires. Vous pouvez joindre des photos ou un topo. Les médias restent privés, sauf si vous choisissez explicitement de les partager."
+      "id": "meetup",
+      "kind": "meetup",
+      "kicker": "05  /  CORDÉES & COMMUNAUTÉ",
+      "heading": "La prochaine sortie\nse prépare ensemble.",
+      "copy": "Quedadas, attentes d’assurage, messages privés et groupes de sortie.",
+      "voice": "Proposez une cordée avec une zone approximative, une date, un niveau et vos attentes d’assurage. Organisez-vous dans le chat privé ou le groupe de sortie. Les alertes push sont optionnelles."
     },
     {
-      "id": "guide", "kind": "guide", "kicker": "06  /  GUIDE COMMUNAUTAIRE",
-      "heading": "Un guide qui\nse construit ensemble.",
-      "copy": "Cherchez dans OpenBeta ou créez vos zones, secteurs et voies avec les informations que vous connaissez.",
-      "voice": "Le guide permet de rechercher des zones et des voies du catalogue OpenBeta, ou de créer vos propres fiches. Vous pouvez compléter les accès, l’orientation, les cotations, les relais et l’équipement. Indiquez uniquement les informations que vous pouvez réellement renseigner."
+      "id": "training",
+      "kind": "training",
+      "kicker": "06  /  ENTRAÎNEMENT",
+      "heading": "Suivez votre\nprogression.",
+      "copy": "Repères physiques, mentaux, techniques et carnet My Progress.",
+      "voice": "Suivez vos repères physiques, mentaux, techniques et de sécurité. My Progress rassemble aussi vos séances, projets et objectifs. Gardez le même protocole pour comparer vos résultats."
     },
     {
-      "id": "profile", "kind": "profile", "kicker": "07  /  PROFIL GRIMPEUR",
-      "heading": "Un profil clair\npour votre cordée.",
-      "copy": "Pratique, expérience et attentes : aidez les autres membres à comprendre votre profil.",
-      "voice": "Complétez votre profil : pratique en salle ou en extérieur, expérience, degrés et habitudes de grimpe. Précisez si vous grimpez de premier ou de second et les situations d’assurage que vous connaissez. Votre profil reste masqué tant que vous n’activez pas sa visibilité."
-    },
-    {
-      "id": "meetup", "kind": "meetup", "kicker": "08  /  SORTIES ENTRE GRIMPEURS",
-      "heading": "Proposez.\nRejoignez. Organisez.",
-      "copy": "Zone, date, niveau, soleil ou ombre, objectif de séance et attentes d’assurage.",
-      "voice": "Proposez une sortie ou rejoignez une cordée. Précisez la zone approximative, la date et l’heure, la discipline, la fourchette de degrés, le soleil ou l’ombre, l’objectif de la séance et les attentes d’assurage. Avant de partir, échangez et vérifiez personnellement que le groupe est compatible."
-    },
-    {
-      "id": "chat", "kind": "chat", "kicker": "09  /  RESTER EN CONTACT",
-      "heading": "La conversation\ncontinue dans l’app.",
-      "copy": "Messages privés, discussions de groupe et centre de notifications intégré.",
-      "voice": "Les messages privés et les conversations de groupe liées aux sorties permettent de régler les détails au même endroit. Le centre de notifications signale les nouveaux messages et les inscriptions aux sorties. Les notifications push sur le téléphone sont une option distincte, qui dépend de leur configuration."
-    },
-    {
-      "id": "training", "kind": "training", "kicker": "10  /  ENTRAÎNEMENT",
-      "heading": "Votre progression,\ndans toutes ses dimensions.",
-      "copy": "Huit repères physiques, des autoévaluations mentales et une matrice technique & sécurité.",
-      "voice": "L’espace Entraînement rassemble huit repères physiques, des autoévaluations mentales et une matrice technique et sécurité. Enregistrez vos résultats au fil du temps. Pour comparer une évolution, gardez le même protocole, les mêmes conditions et le même matériel."
-    },
-    {
-      "id": "progress", "kind": "progress", "kicker": "11  /  MY PROGRESS",
-      "heading": "Reliez vos séances\nà vos objectifs.",
-      "copy": "Le carnet d’escalade, les activités, les projets, les objectifs et le calendrier complètent le suivi.",
-      "voice": "My Progress complète Climbing Beta : vous y retrouvez votre carnet d’escalade, vos activités, vos objectifs, vos projets et votre calendrier personnel. Vous pouvez aussi consulter votre évolution et gérer vos données depuis votre espace de compte."
-    },
-    {
-      "id": "privacy", "kind": "privacy", "kicker": "12  /  CONFIDENTIALITÉ",
+      "id": "privacy",
+      "kind": "privacy",
+      "kicker": "07  /  CONFIDENTIALITÉ",
       "heading": "Vos données.\nVos choix.",
-      "copy": "Les sorties, profils, coordonnées exactes et photos sont privés par défaut. Le partage se règle élément par élément.",
-      "voice": "La confidentialité est au cœur de la bêta. Les sorties, les profils, les points GPS précis et les médias sont privés par défaut. Vous choisissez ce que vous partagez. Le suivi coaching de My Progress est facultatif : il nécessite une relation active, puis votre autorisation explicite, que vous pouvez révoquer."
+      "copy": "Le partage est volontaire, réglable pour chaque élément.",
+      "voice": "Vos sorties, profils, photos et points GPS sont privés par défaut. Vous choisissez ce que vous partagez. Le coaching reste facultatif."
     },
     {
-      "id": "offline", "kind": "offline", "kicker": "13  /  PRÉPARER LE TERRAIN",
-      "heading": "Préparez la sortie,\nmême hors réseau.",
-      "copy": "Enregistrez à l’avance un pack de zone sur votre appareil. Il contient un guide et une carte vectorielle simplifiée.",
-      "voice": "Avant de partir, vous pouvez enregistrer un pack de zone pour le consulter hors connexion. Il comprend les données du guide et une cartographie vectorielle simplifiée. Ce n’est pas une carte topographique complète, et le pack reste enregistré sur cet appareil uniquement."
+      "id": "offline",
+      "kind": "offline",
+      "kicker": "08  /  PRÉPARER LE TERRAIN",
+      "heading": "Votre guide,\nmême hors réseau.",
+      "copy": "Des données de guide et une cartographie vectorielle simplifiée, stockées sur l’appareil.",
+      "voice": "Les packs hors connexion conservent les données du guide et une carte simplifiée sur votre appareil, sans fond topographique complet."
     },
     {
-      "id": "outro", "kind": "outro", "kicker": "VERTICAL HORIZONS  /  CLIMBING BETA",
+      "id": "outro",
+      "kind": "outro",
+      "kicker": "VERTICAL HORIZONS  /  CLIMBING BETA",
       "heading": "À vous de jouer.",
-      "copy": "Testez, explorez, partagez vos retours. La bêta évolue avec ses membres.",
-      "voice": "Vous êtes prêt à découvrir Vertical Horizons Climbing Beta. Explorez les outils, partagez uniquement ce que vous souhaitez et faites-nous part de vos retours. Bonne grimpe, et à bientôt sur le rocher."
+      "copy": "Testez, explorez et partagez vos retours avec la communauté.",
+      "voice": "Explorez, testez, partagez vos retours. Bonne grimpe !"
     }
   ]
 }
