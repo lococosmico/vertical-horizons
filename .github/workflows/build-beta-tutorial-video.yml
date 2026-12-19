@@ -28,10 +28,10 @@ jobs:
       - name: Install rendering tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak fonts-dejavu-core
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
 
       - name: Install Python dependencies
-        run: python -m pip install --disable-pip-version-check pillow numpy
+        run: python -m pip install --disable-pip-version-check pillow numpy edge-tts
 
       - name: Render the video and supporting files
         run: python marketing/beta-tutorial-fr/source/build_video.py
