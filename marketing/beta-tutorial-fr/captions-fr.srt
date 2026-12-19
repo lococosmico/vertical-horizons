@@ -1,59 +1,39 @@
 1
-00:00:00,000 --> 00:00:09,726
-Bienvenue dans Vertical Horizons Climbing Beta. Un espace pensé pour relier vos sorties, vos voies, vos entraînements et les grimpeurs avec qui vous partagez la montagne.
+00:00:00,000 --> 00:00:07,560
+Bienvenue dans Vertical Horizons Climbing Beta : un espace pour préparer vos sorties, suivre vos essais et retrouver des partenaires.
 
 2
-00:00:10,426 --> 00:00:27,288
-L’accès se fait sur invitation. Connectez-vous avec votre compte My Progress. Si vous devez créer un compte, confirmez votre adresse e-mail, puis rouvrez le lien personnel reçu. L’invitation est liée à votre adresse, utilisable une seule fois et valable quatorze jours.
+00:00:07,910 --> 00:00:17,750
+La bêta est privée et accessible sur invitation. Connectez-vous avec votre compte My Progress. L’invitation est personnelle et liée à votre adresse e-mail.
 
 3
-00:00:27,988 --> 00:00:40,709
-Depuis l’accueil, retrouvez vos sorties récentes, les voies enregistrées, vos projets et les prochaines propositions. Les raccourcis vous conduisent au journal, à la carte, au guide, à l’entraînement et à la communauté.
+00:00:18,100 --> 00:00:28,204
+Créez une sortie avec sa date, sa zone, sa discipline et les conditions. Ajoutez vos voies ou blocs, les cotations, les essais, les résultats et vos notes.
 
 4
-00:00:41,409 --> 00:00:57,338
-Pour créer une sortie, indiquez un titre, une zone, une date et une discipline. Ajoutez les conditions, l’état du rocher, la température si vous la connaissez, puis quelques notes. Vous choisissez dès ce stade si la sortie reste privée ou visible dans la bêta.
+00:00:28,554 --> 00:00:39,954
+Sur la carte, retrouvez vos sorties et ajoutez séparément parking, accès et secteur. Ouvrez l’itinéraire dans Google Maps. Les points précis sont privés par défaut.
 
 5
-00:00:58,038 --> 00:01:12,767
-Ajoutez séparément le parking, l’accès et le secteur. Placez chaque point sur la carte ou utilisez votre position actuelle. Chaque coordonnée reste privée par défaut : vous pouvez choisir individuellement les points que vous souhaitez partager.
+00:00:40,304 --> 00:00:48,056
+Cherchez une zone ou une voie dans OpenBeta. Si elle manque, créez votre fiche manuellement et renseignez ce que vous connaissez.
 
 6
-00:01:13,467 --> 00:01:29,214
-Dans le journal d’une sortie, consignez chaque voie ou bloc : nom, cotation, style, nombre d’essais, résultat et commentaires. Vous pouvez joindre des photos ou un topo. Les médias restent privés, sauf si vous choisissez explicitement de les partager.
+00:00:48,406 --> 00:01:00,094
+Proposez une cordée avec une zone approximative, une date, un niveau et vos attentes d’assurage. Organisez-vous dans le chat privé ou le groupe de sortie. Les alertes push sont optionnelles.
 
 7
-00:01:29,914 --> 00:01:45,763
-Le guide permet de rechercher des zones et des voies du catalogue OpenBeta, ou de créer vos propres fiches. Vous pouvez compléter les accès, l’orientation, les cotations, les relais et l’équipement. Indiquez uniquement les informations que vous pouvez réellement renseigner.
+00:01:00,444 --> 00:01:12,900
+Suivez vos repères physiques, mentaux, techniques et de sécurité. My Progress rassemble aussi vos séances, projets et objectifs. Gardez le même protocole pour comparer vos résultats.
 
 8
-00:01:46,463 --> 00:02:03,064
-Complétez votre profil : pratique en salle ou en extérieur, expérience, degrés et habitudes de grimpe. Précisez si vous grimpez de premier ou de second et les situations d’assurage que vous connaissez. Votre profil reste masqué tant que vous n’activez pas sa visibilité.
+00:01:13,250 --> 00:01:23,522
+Vos sorties, profils, photos et points GPS sont privés par défaut. Vous choisissez ce que vous partagez. Le coaching reste facultatif.
 
 9
-00:02:03,764 --> 00:02:21,885
-Proposez une sortie ou rejoignez une cordée. Précisez la zone approximative, la date et l’heure, la discipline, la fourchette de degrés, le soleil ou l’ombre, l’objectif de la séance et les attentes d’assurage. Avant de partir, échangez et vérifiez personnellement que le groupe est compatible.
+00:01:23,872 --> 00:01:30,712
+Les packs hors connexion conservent les données du guide et une carte simplifiée sur votre appareil, sans fond topographique complet.
 
 10
-00:02:22,585 --> 00:02:39,694
-Les messages privés et les conversations de groupe liées aux sorties permettent de régler les détails au même endroit. Le centre de notifications signale les nouveaux messages et les inscriptions aux sorties. Les notifications push sur le téléphone sont une option distincte, qui dépend de leur configuration.
-
-11
-00:02:40,394 --> 00:02:55,914
-L’espace Entraînement rassemble huit repères physiques, des autoévaluations mentales et une matrice technique et sécurité. Enregistrez vos résultats au fil du temps. Pour comparer une évolution, gardez le même protocole, les mêmes conditions et le même matériel.
-
-12
-00:02:56,614 --> 00:03:11,722
-My Progress complète Climbing Beta : vous y retrouvez votre carnet d’escalade, vos activités, vos objectifs, vos projets et votre calendrier personnel. Vous pouvez aussi consulter votre évolution et gérer vos données depuis votre espace de compte.
-
-13
-00:03:12,422 --> 00:03:32,119
-La confidentialité est au cœur de la bêta. Les sorties, les profils, les points GPS précis et les médias sont privés par défaut. Vous choisissez ce que vous partagez. Le suivi coaching de My Progress est facultatif : il nécessite une relation active, puis votre autorisation explicite, que vous pouvez révoquer.
-
-14
-00:03:32,819 --> 00:03:48,481
-Avant de partir, vous pouvez enregistrer un pack de zone pour le consulter hors connexion. Il comprend les données du guide et une cartographie vectorielle simplifiée. Ce n’est pas une carte topographique complète, et le pack reste enregistré sur cet appareil uniquement.
-
-15
-00:03:49,181 --> 00:04:00,875
-Vous êtes prêt à découvrir Vertical Horizons Climbing Beta. Explorez les outils, partagez uniquement ce que vous souhaitez et faites-nous part de vos retours. Bonne grimpe, et à bientôt sur le rocher.
+00:01:31,062 --> 00:01:36,438
+Explorez, testez, partagez vos retours. Bonne grimpe !
