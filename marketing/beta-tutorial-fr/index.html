@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131b15">
+  <title>Vertical Horizons · Tutoriel Climbing Beta</title>
+  <style>
+    :root{color-scheme:dark;--forest:#131b15;--paper:#f3f4ed;--lime:#c5f36b;--muted:#aeb9ac}
+    *{box-sizing:border-box}body{margin:0;background:var(--forest);color:var(--paper);font:16px/1.6 Inter,system-ui,sans-serif}
+    main{width:min(1100px,calc(100% - 36px));margin:48px auto}header{display:flex;gap:14px;align-items:center;margin-bottom:28px}
+    .mark{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--forest);display:grid;place-items:center;font-weight:900}
+    .eyebrow{color:var(--lime);font-size:11px;letter-spacing:.18em;font-weight:800}h1{font-size:clamp(28px,5vw,52px);line-height:1.05;margin:8px 0 10px}
+    p{color:var(--muted)}.player{margin:28px 0;border:1px solid #344135;border-radius:20px;padding:12px;background:#1b271e}
+    video{display:block;width:100%;height:auto;border-radius:12px;background:#080c09}a{color:var(--lime)}
+    .note{border-left:3px solid var(--lime);padding:2px 16px;margin:22px 0;color:var(--muted)}
+    @media(max-width:600px){main{margin:24px auto}.player{padding:6px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="mark">VH</div><div><strong>VERTICAL HORIZONS</strong><div class="eyebrow">CLIMBING BETA · TUTORIEL FRANÇAIS</div></div></header>
+  <h1>La montagne,<br>mieux connectée.</h1>
+  <p>Découvrez les fonctions principales de Climbing Beta et de My Progress : sorties, carnet, carte, guide, cordées, entraînement et confidentialité.</p>
+  <section class="player" aria-label="Lecteur vidéo">
+    <video controls playsinline preload="metadata" poster="video/poster.jpg">
+      <source src="video/vertical-horizons-climbing-beta-fr.mp4" type="video/mp4">
+      <track kind="subtitles" srclang="fr" label="Français" src="captions-fr.srt" default>
+      Votre navigateur ne prend pas en charge la lecture vidéo.
+    </video>
+  </section>
+  <div class="note">Tutoriel de démonstration. Les écrans présentés sont des maquettes illustratives avec des données fictives ; les fonctions et leurs limites sont décrites dans la documentation de la bêta.</div>
+  <p><a href="script-fr.md">Consulter le texte de narration</a> · <a href="captions-fr.srt">Télécharger les sous-titres</a> · <a href="README.md">Guide de modification</a></p>
+</main>
+</body>
+</html>
