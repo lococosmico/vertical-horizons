@@ -526,8 +526,8 @@ async def synth_voice_async():
     rate=audio_parts[0][1].framerate
     nch=audio_parts[0][1].nchannels
     sw=audio_parts[0][1].sampwidth
-    silence=b"\\x00"*(int(CFG.get("pause_after_seconds",0.35)*rate)*nch*sw)
-    final_hold=b"\\x00"*(int(CFG.get("final_hold_seconds",2.5)*rate)*nch*sw)
+    silence=b"\x00"*(int(CFG.get("pause_after_seconds",0.35)*rate)*nch*sw)
+    final_hold=b"\x00"*(int(CFG.get("final_hold_seconds",2.5)*rate)*nch*sw)
     combined=b"".join(part for frames,_ in audio_parts for part in (frames,silence))+final_hold
     wav=ROOT/"build"/"narration.wav"
     with wave.open(str(wav),"wb") as wf:
