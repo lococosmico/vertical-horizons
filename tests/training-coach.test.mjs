@@ -36,6 +36,7 @@ test('builds a private, structured bouldering session and does not invent missin
   assert.equal(payload.details.training_coach.metrics.rpe,null);
   assert.match(payload.description,/7A/);
   assert.match(payload.description,/7B\+/);
+  assert.throws(()=>coach.buildTrainingSessionPayload('user-1',{date:'2026-02-30'}),/Choisissez une date valide/);
 });
 
 test('renders a dedicated history card for structured sessions',async()=>{
