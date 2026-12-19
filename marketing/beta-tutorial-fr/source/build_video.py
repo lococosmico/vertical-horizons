@@ -3,13 +3,14 @@
 
 Edit scenes.json for the copy, narration and sequence. The generated UI cards are
 illustrative reconstructions based on the current repository source, not live captures.
-Requires Python 3, Pillow, NumPy, ffmpeg and espeak.
+Requires Python 3, Pillow, NumPy, FFmpeg and edge-tts (network access for neural speech).
 """
 from __future__ import annotations
-import json, math, subprocess, wave
+import asyncio, json, math, subprocess, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
+import edge_tts
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path(__file__).resolve().parent
@@ -501,12 +502,23 @@ def write_srt(scene_durations):
         t+=duration
     (ROOT/"captions-fr.srt").write_text("\n".join(blocks),encoding="utf-8")
 
-def synth_voice():
+async def synth_voice_async():
     voice=CFG.get("voice",{})
+    if voice.get("engine") != "edge-tts":
+        raise RuntimeError("Unsupported voice engine. Configure edge-tts in scenes.json.")
     audio_parts=[]; durations=[]
     for i,scene in enumerate(CFG["scenes"]):
+        mp3_path=ROOT/"build"/f"voice-{i:02d}.mp3"
         wav_path=ROOT/"build"/f"voice-{i:02d}.wav"
-        run(["espeak","-v",voice.get("voice","fr-fr+f3"),"-s",str(voice.get("speed",148)),"-p",str(voice.get("pitch",59)),"-a","170","-w",wav_path,scene["voice"]])
+        communicate=edge_tts.Communicate(
+            scene["voice"],
+            voice.get("voice","fr-FR-HenriNeural"),
+            rate=voice.get("rate","+2%"),
+            pitch=voice.get("pitch","+0Hz"),
+            volume=voice.get("volume","+0%")
+        )
+        await communicate.save(str(mp3_path))
+        run(["ffmpeg","-y","-loglevel","error","-i",mp3_path,"-ar","24000","-ac","1","-c:a","pcm_s16le",wav_path])
         with wave.open(str(wav_path),"rb") as wf:
             frames=wf.readframes(wf.getnframes()); params=wf.getparams()
         durations.append(params.nframes/params.framerate)
@@ -514,13 +526,16 @@ def synth_voice():
     rate=audio_parts[0][1].framerate
     nch=audio_parts[0][1].nchannels
     sw=audio_parts[0][1].sampwidth
-    silence=b"\x00"*(int(CFG.get("pause_after_seconds",.7)*rate)*nch*sw)
-    final_hold=b"\x00"*(5*rate*nch*sw)
+    silence=b"\\x00"*(int(CFG.get("pause_after_seconds",0.35)*rate)*nch*sw)
+    final_hold=b"\\x00"*(int(CFG.get("final_hold_seconds",2.5)*rate)*nch*sw)
     combined=b"".join(part for frames,_ in audio_parts for part in (frames,silence))+final_hold
     wav=ROOT/"build"/"narration.wav"
     with wave.open(str(wav),"wb") as wf:
         wf.setnchannels(nch);wf.setsampwidth(sw);wf.setframerate(rate);wf.writeframes(combined)
     return durations, wav
+
+def synth_voice():
+    return asyncio.run(synth_voice_async())
 
 def make_music(duration, out_path):
     sr=44100; n=int(duration*sr); t=np.arange(n,dtype=np.float64)/sr
@@ -578,12 +593,16 @@ def main():
     entries.append(f"file '{frames[-1].as_posix()}'\n")
     slideshow.write_text("".join(entries),encoding="utf-8")
     silent=ROOT/"build"/"video-silent.mp4"
-    total_video=sum(scene_durations)+5.0
+    final_hold=float(CFG.get("final_hold_seconds",2.5))
+    total_video=sum(scene_durations)+final_hold
     fade_end=max(0.0,total_video-0.9)
     vf=f"fps={FPS},fade=t=in:st=0:d=0.6,fade=t=out:st={fade_end:.3f}:d=0.85:color=#131b15,format=yuv420p"
     run(["ffmpeg","-y","-loglevel","error","-f","concat","-safe","0","-i",slideshow,
          "-vf",vf,"-r",str(FPS),"-c:v","libx264","-preset","ultrafast","-crf","25","-threads","3","-an","-movflags","+faststart",silent])
-    voice_dur=sum(SPEECH_DURATIONS)+pause*len(SPEECH_DURATIONS)+5.0
+    voice_dur=sum(SPEECH_DURATIONS)+pause*len(SPEECH_DURATIONS)+final_hold
+    maximum=float(CFG.get("max_duration_seconds",119))
+    if voice_dur > maximum:
+        raise RuntimeError(f"Video duration {voice_dur:.1f}s exceeds the configured {maximum:.0f}s limit.")
     music=ROOT/"build"/"music.wav"; make_music(voice_dur,music)
     final=VIDEO/"vertical-horizons-climbing-beta-fr.mp4"
     run(["ffmpeg","-y","-loglevel","error","-i",silent,"-i",narration,"-i",music,
