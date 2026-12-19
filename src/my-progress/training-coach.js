@@ -71,7 +71,7 @@ export function buildTrainingSessionPayload(userId,values){
 }
 
 async function loadSessions(userId){
-  const {data,error}=await supabase.from('activities').select('id,title,activity_type,activity_date,location,duration_minutes,perceived_effort,description,personal_notes,details').eq('user_id',userId).order('activity_date',{ascending:false}).limit(100);
+  const {data,error}=await supabase.from('activities').select('id,title,activity_type,activity_date,location,duration_minutes,perceived_effort,description,personal_notes,details').eq('user_id',userId).contains('details',{training_coach:{version:1}}).order('activity_date',{ascending:false}).limit(100);
   if(error)throw error;
   return (data||[]).filter(row=>row.details?.training_coach?.version===1);
 }
