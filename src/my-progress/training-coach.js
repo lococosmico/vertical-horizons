@@ -12,7 +12,11 @@ function optionalNumber(value,min,max){
   return number;
 }
 function optionalGrade(value){const grade=String(value||'').trim();if(grade.length>20)throw new TypeError('Le degré indiqué est trop long.');return grade||null;}
-function validDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return false;const d=new Date(value+'T00:00:00Z');return d.toISOString().slice(0,10)===value;}
+function validDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return false;
+  const [year,month,day]=value.split('-').map(Number),date=new Date(Date.UTC(year,month-1,day));
+  return date.getUTCFullYear()===year&&date.getUTCMonth()+1===month&&date.getUTCDate()===day;
+}
 
 export function buildTrainingSessionPayload(userId,values){
   if(!userId)throw new TypeError('Une session My Progress connectée est nécessaire.');
@@ -107,7 +111,7 @@ export async function renderTrainingCoach(userId){
             <label>Nombre de blocs faciles<input type="number" name="easy_problems_count" min="0" max="200" step="1" placeholder="Ex. 4"></label>
             <label>Degré du bloc flash<input name="flash_grade" maxlength="20" placeholder="Ex. 7A"></label>
             <label>Degré du projet travaillé<input name="project_grade" maxlength="20" placeholder="Ex. 7B+"></label>
-            <label>Ensayos sobre el proyecto<input type="number" name="project_attempts" min="0" max="999" step="1" placeholder="No indicado"></label>
+            <label>Intentos sobre el proyecto<input type="number" name="project_attempts" min="0" max="999" step="1" placeholder="No indicado"></label>
             <label>Résultat<select name="project_result"><option value="not_completed">Pas enchaîné</option><option value="completed">Enchaîné</option></select></label>
             <label class="tc-wide">Mouvement restant / observation<input name="project_last_move" maxlength="500" placeholder="Facultatif"></label>
           </fieldset>
