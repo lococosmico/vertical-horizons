@@ -4,6 +4,7 @@ import { renderTraining, bindTraining, SAFETY_GROUPS, TESTS } from './training.j
 import { loadCoachTraining, loadTrainingCatalog, insertCoachObservation, insertSafetyCompetencyObservation, insertTrainingResult, trainingErrorMessage } from './training-data.js';
 import { zurichDateInput, zurichDateTimeInput, zurichDateParts, zurichCalendarMonth, toZurichIso, zurichEndLocal } from './date-time.js';
 import { exportPhotoFiles } from './export-photos.js';
+import { renderTrainingCoach, bindTrainingCoach } from './training-coach.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -177,7 +178,7 @@ async function showHome() {
   const summary=summaryResult.data?.[0]||{},all=activityResult.data||[],upcoming=upcomingResult.data||[];
   const activeGoals=goals.filter(g=>['not_started','in_progress'].includes(g.status)),activeProjects=projects.filter(p=>p.status==='active');
   return shell(`Bonjour${profile.data.display_name?`, ${profile.data.display_name}`:''}`,'Votre pratique, séance après séance.',
-    `<div class="home-quick-actions"><button class="button button-primary" data-go="activity-new"><span aria-hidden="true">＋</span> Ajouter une activité</button><button class="button button-outline" data-go="logbook-new">Noter une voie</button><button class="button button-outline" data-go="goal-new">Créer un objectif</button><button class="button button-outline" data-view="training">Suivre ma progression</button></div>
+    `<div class="home-quick-actions"><button class="button button-primary" data-go="activity-new"><span aria-hidden="true">＋</span> Ajouter une activité</button><button class="button button-outline" data-go="logbook-new">Noter une voie</button><button class="button button-outline" data-go="goal-new">Créer un objectif</button><button class="button button-outline" data-view="training">Suivre ma progression</button><button class="button button-outline" data-view="training-coach">Training Coach</button></div>`
     <div class="summary-grid"><div class="summary"><span>Séances ce mois</span><strong>${Number(summary.activities_this_month||0)}</strong></div><div class="summary"><span>Activités enregistrées</span><strong>${Number(summary.activity_count||0)}</strong></div><div class="summary"><span>Temps de pratique</span><strong>${Math.round(Number(summary.completed_minutes||0)/60*10)/10} h</strong></div><div class="summary"><span>Séances d’escalade</span><strong>${Number(summary.climbing_sessions||0)}</strong></div><div class="summary"><span>Essais consignés</span><strong>${Number(summary.ascent_records||0)}</strong></div></div>
     ${activityWeekChart(all)}
     <section class="panel"><div class="home-panel-heading"><h2>Activités récentes</h2><button class="small-button" data-view="activities">Tout l’historique →</button></div>${all.slice(0,5).length?`<div class="data-list">${all.slice(0,5).map(a=>`<article class="data-row"><div><h3>${esc(a.title)}</h3><p>${dateText(a.activity_date)} · ${humanType(a.activity_type)} · ${statusLabel(a.status)}${a.duration_minutes?` · ${durationText(a.duration_minutes)}`:''}</p></div></article>`).join('')}</div>`:empty('Vos séances enregistrées apparaîtront ici.')}</section>
@@ -342,10 +343,11 @@ async function showCoach() {
   return shell('Suivi coaching','Demandes, élèves ayant autorisé le partage et notes privées.',`<label>Rechercher un élève <input id="coach-search" type="search" placeholder="Nom ou identifiant"></label><div class="data-list">${entries.map(({r,profile})=>`<article class="data-row" data-coach-student data-search="${esc(`${profile?.display_name||profile?.preferred_name||'identité non partagée '+r.student_id}`.toLowerCase())}"><div><h3>${esc(profile?.display_name||profile?.preferred_name||'Identité non partagée')}</h3><p>${statusLabel(r.status)} · ${r.share_data?'Partage autorisé':'Partage désactivé'} · demande ${dateText(r.requested_at)}</p></div><div class="row-actions">${r.status==='requested'?`<button class="small-button" data-approve="${r.student_id}" data-value="true">Accepter</button><button class="small-button danger" data-approve="${r.student_id}" data-value="false">Refuser</button>`:''}${r.status==='active'?`<a class="small-button" href="?student=${r.student_id}">Consulter</a>`:''}</div></article>`).join('')||empty('Aucune demande de suivi.')}</div>${detail}`);
 }
 async function render(view=currentView) {
-  currentView=view;$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===(view.startsWith('training-')?'training':view)));
+  currentView=view;const activeView=view==='training-coach'?'training-coach':(view.startsWith('training-')?'training':view);$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===activeView));
   photoObjectUrls.forEach(url=>URL.revokeObjectURL(url));photoObjectUrls=[];
   try {
-    if(view.startsWith('training')) { app.innerHTML=await renderTraining(view,{userId:currentSession?.user?.id,mode:currentTrainingMode});bindTraining(app,navigate,{userId:currentSession?.user?.id,mode:currentTrainingMode,onModeChange:(mode)=>{currentTrainingMode=mode;render(currentView);}}); }
+    if(view==='training-coach') { app.innerHTML=await renderTrainingCoach(currentSession?.user?.id);bindTrainingCoach(app,{userId:currentSession?.user?.id,onSaved:()=>render('training-coach')}); }
+    else if(view.startsWith('training')) { app.innerHTML=await renderTraining(view,{userId:currentSession?.user?.id,mode:currentTrainingMode});bindTraining(app,navigate,{userId:currentSession?.user?.id,mode:currentTrainingMode,onModeChange:(mode)=>{currentTrainingMode=mode;render(currentView);}}); }
     else { const output=({home:showHome,activities:showActivities,logbook:showLogbook,goals:showGoals,projects:showProjects,calendar:showCalendar,profile:showProfile,coach:showCoach}[view]||showHome);app.innerHTML=await output();bindView(); }
   } catch(error) { app.innerHTML=`<h1>Impossible de charger cette page</h1><p class="form-message error">${esc(friendly(error))}</p><button class="small-button" data-view="home">Retour à l’accueil</button>`;bindView(); }
 }
