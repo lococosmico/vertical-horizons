@@ -1,0 +1,436 @@
+[
+  {
+    "crag": "Aigle (extrem)",
+    "region": "Chablais · CH",
+    "ascents": 1,
+    "sectors": [
+      "Falaise du haut"
+    ],
+    "first_date": "2023-04-01",
+    "last_date": "2023-04-01"
+  },
+  {
+    "crag": "Araotz/Oñate",
+    "region": "Bilbao · ES",
+    "ascents": 1,
+    "sectors": [
+      "Korea"
+    ],
+    "first_date": "2024-07-29",
+    "last_date": "2024-07-29"
+  },
+  {
+    "crag": "Archidona",
+    "region": "Malaga · ES",
+    "ascents": 2,
+    "sectors": [
+      "Cueva de las grajas",
+      "Cueva Grande"
+    ],
+    "first_date": "2025-10-30",
+    "last_date": "2026-10-28"
+  },
+  {
+    "crag": "Bastionata di Boragni",
+    "region": "Finale · IT",
+    "ascents": 1,
+    "sectors": [
+      "Sasso Crazy Brothers"
+    ],
+    "first_date": "2024-05-16",
+    "last_date": "2024-05-16"
+  },
+  {
+    "crag": "Bouchier",
+    "region": "Briançon · FR",
+    "ascents": 1,
+    "sectors": [
+      "Unknown Sector"
+    ],
+    "first_date": "2025-07-17",
+    "last_date": "2025-07-17"
+  },
+  {
+    "crag": "Buracas do Casmilo",
+    "region": "PT",
+    "ascents": 1,
+    "sectors": [
+      "El Dorado"
+    ],
+    "first_date": "2024-07-21",
+    "last_date": "2024-07-21"
+  },
+  {
+    "crag": "Chasteuil",
+    "region": "Verdon · FR",
+    "ascents": 1,
+    "sectors": [
+      "Archimede"
+    ],
+    "first_date": "2024-04-04",
+    "last_date": "2024-04-04"
+  },
+  {
+    "crag": "Chavalon (extrem)",
+    "region": "Chablais · CH",
+    "ascents": 3,
+    "sectors": [
+      "Face ouest / sud"
+    ],
+    "first_date": "2024-02-25",
+    "last_date": "2025-03-09"
+  },
+  {
+    "crag": "Dufour",
+    "region": "Chablais · CH",
+    "ascents": 1,
+    "sectors": [
+      "Ymer blitz"
+    ],
+    "first_date": "2024-04-05",
+    "last_date": "2024-04-05"
+  },
+  {
+    "crag": "Erboristeria",
+    "region": "Oltrefinale / Albenga · IT",
+    "ascents": 2,
+    "sectors": [
+      "Erboristeria Bassa"
+    ],
+    "first_date": "2024-05-10",
+    "last_date": "2024-05-11"
+  },
+  {
+    "crag": "Fenda",
+    "region": "Setubal · PT",
+    "ascents": 2,
+    "sectors": [
+      "El Carallon"
+    ],
+    "first_date": "2024-07-18",
+    "last_date": "2024-07-19"
+  },
+  {
+    "crag": "La baleine",
+    "region": "Saint Léger · FR",
+    "ascents": 1,
+    "sectors": [
+      "La baleine"
+    ],
+    "first_date": "2024-04-08",
+    "last_date": "2024-04-08"
+  },
+  {
+    "crag": "La balmaz",
+    "region": "Bas-Valais · CH",
+    "ascents": 1,
+    "sectors": [
+      "du bas"
+    ],
+    "first_date": "2023-05-01",
+    "last_date": "2023-05-01"
+  },
+  {
+    "crag": "La crique",
+    "region": "Grenoble · FR",
+    "ascents": 1,
+    "sectors": [
+      "Couleur myrtille"
+    ],
+    "first_date": "2025-04-27",
+    "last_date": "2025-04-27"
+  },
+  {
+    "crag": "La Goulandière",
+    "region": "Grenoble · FR",
+    "ascents": 2,
+    "sectors": [
+      "Sud"
+    ],
+    "first_date": "2025-04-27",
+    "last_date": "2025-04-27"
+  },
+  {
+    "crag": "La Roche aux Crocs",
+    "region": "CH",
+    "ascents": 1,
+    "sectors": [
+      "Unknown Sector"
+    ],
+    "first_date": "2025-05-16",
+    "last_date": "2025-05-16"
+  },
+  {
+    "crag": "La Saume",
+    "region": "Briançon · FR",
+    "ascents": 1,
+    "sectors": [
+      "S2 (2100m)"
+    ],
+    "first_date": "2025-07-18",
+    "last_date": "2025-07-18"
+  },
+  {
+    "crag": "Le mordor",
+    "region": "Valais Central · CH",
+    "ascents": 3,
+    "sectors": [
+      "Le mordor"
+    ],
+    "first_date": "2023-07-01",
+    "last_date": "2026-07-21"
+  },
+  {
+    "crag": "Los Vados",
+    "region": "Granada · ES",
+    "ascents": 1,
+    "sectors": [
+      "Mordor"
+    ],
+    "first_date": "2026-10-23",
+    "last_date": "2026-10-23"
+  },
+  {
+    "crag": "Mieville",
+    "region": "Bas-Valais · CH",
+    "ascents": 1,
+    "sectors": [
+      "Les copains d'abord"
+    ],
+    "first_date": "2024-05-25",
+    "last_date": "2024-05-25"
+  },
+  {
+    "crag": "Otíñar",
+    "region": "ES",
+    "ascents": 6,
+    "sectors": [
+      "Cueva",
+      "Otiñar"
+    ],
+    "first_date": "2023-04-02",
+    "last_date": "2026-10-14"
+  },
+  {
+    "crag": "Petit Clocher du Portalet",
+    "region": "Bas-Valais · CH",
+    "ascents": 1,
+    "sectors": [
+      "Nord"
+    ],
+    "first_date": "2023-07-22",
+    "last_date": "2023-07-22"
+  },
+  {
+    "crag": "Poios (Vale de Poios)",
+    "region": "PT",
+    "ascents": 1,
+    "sectors": [
+      "Microondas"
+    ],
+    "first_date": "2024-07-22",
+    "last_date": "2024-07-22"
+  },
+  {
+    "crag": "Rawyl (extrem)",
+    "region": "Valais Central · CH",
+    "ascents": 3,
+    "sectors": [
+      "F – M12"
+    ],
+    "first_date": "2026-08-22",
+    "last_date": "2026-08-22"
+  },
+  {
+    "crag": "Reguchillo",
+    "region": "ES",
+    "ascents": 22,
+    "sectors": [
+      "2ª Curvilla",
+      "Bolo - Lola Flores",
+      "Celador",
+      "Cortijo",
+      "Curvilla - Bloques",
+      "Heavy Metal - Oli",
+      "Tuko - Winifriky"
+    ],
+    "first_date": "2020-04-01",
+    "last_date": "2026-01-13"
+  },
+  {
+    "crag": "Rocca di Perti - Il Grotto",
+    "region": "Finale · IT",
+    "ascents": 3,
+    "sectors": [
+      "Il Grotto"
+    ],
+    "first_date": "2024-05-12",
+    "last_date": "2024-05-14"
+  },
+  {
+    "crag": "Roche (extrem)",
+    "region": "Chablais · CH",
+    "ascents": 4,
+    "sectors": [
+      "Pierre de folie"
+    ],
+    "first_date": "2025-06-15",
+    "last_date": "2026-06-14"
+  },
+  {
+    "crag": "Roua (extrem)",
+    "region": "Valais Central · CH",
+    "ascents": 1,
+    "sectors": [
+      "Central"
+    ],
+    "first_date": "2025-08-20",
+    "last_date": "2025-08-20"
+  },
+  {
+    "crag": "Sanières (extrem)",
+    "region": "Valais Central · CH",
+    "ascents": 2,
+    "sectors": [
+      "Hauptsektor"
+    ],
+    "first_date": "2025-06-29",
+    "last_date": "2025-07-12"
+  },
+  {
+    "crag": "Sex du Corbeau (extrem)",
+    "region": "Chablais · CH",
+    "ascents": 8,
+    "sectors": [
+      "Corbeau"
+    ],
+    "first_date": "2023-05-14",
+    "last_date": "2026-07-18"
+  },
+  {
+    "crag": "Sex du Parc aux Feyes",
+    "region": "Chablais · CH",
+    "ascents": 4,
+    "sectors": [
+      "Secteur nord",
+      "Unknown Sector"
+    ],
+    "first_date": "2023-05-07",
+    "last_date": "2023-08-01"
+  },
+  {
+    "crag": "Sion",
+    "region": "Valais Central · CH",
+    "ascents": 1,
+    "sectors": [
+      "Valère"
+    ],
+    "first_date": "2026-11-18",
+    "last_date": "2026-11-18"
+  },
+  {
+    "crag": "St-Triphon (extrem)",
+    "region": "Chablais · CH",
+    "ascents": 2,
+    "sectors": [
+      "A - Mur jaune",
+      "A – Dévers"
+    ],
+    "first_date": "2022-04-01",
+    "last_date": "2024-03-03"
+  },
+  {
+    "crag": "Tajo del Abanico",
+    "region": "ES",
+    "ascents": 1,
+    "sectors": [
+      "Unknown Sector"
+    ],
+    "first_date": "2025-10-13",
+    "last_date": "2025-10-13"
+  },
+  {
+    "crag": "Tamée",
+    "region": "Grenoble · FR",
+    "ascents": 1,
+    "sectors": [
+      "L'auberge espagnole"
+    ],
+    "first_date": "2025-04-25",
+    "last_date": "2025-04-25"
+  },
+  {
+    "crag": "Teverga Desfiladero",
+    "region": "Cordillera Cantabrica · ES",
+    "ascents": 1,
+    "sectors": [
+      "Pared Negra"
+    ],
+    "first_date": "2024-07-28",
+    "last_date": "2024-07-28"
+  },
+  {
+    "crag": "Teverga Entrago",
+    "region": "Cordillera Cantabrica · ES",
+    "ascents": 1,
+    "sectors": [
+      "Piedra Cárcel"
+    ],
+    "first_date": "2024-07-27",
+    "last_date": "2024-07-27"
+  },
+  {
+    "crag": "Van d’en Haut (extrem)",
+    "region": "Bas-Valais · CH",
+    "ascents": 15,
+    "sectors": [
+      "A - Camping",
+      "C - Dévers"
+    ],
+    "first_date": "2023-08-30",
+    "last_date": "2026-08-27"
+  },
+  {
+    "crag": "Vernayaz",
+    "region": "Bas-Valais · CH",
+    "ascents": 1,
+    "sectors": [
+      "Déballage moderne"
+    ],
+    "first_date": "2024-06-02",
+    "last_date": "2024-06-02"
+  },
+  {
+    "crag": "Veyges",
+    "region": "Chablais · CH",
+    "ascents": 4,
+    "sectors": [
+      "Jardin perdu"
+    ],
+    "first_date": "2025-06-13",
+    "last_date": "2026-08-22"
+  },
+  {
+    "crag": "Vionnaz (extrem)",
+    "region": "Chablais · CH",
+    "ascents": 23,
+    "sectors": [
+      "A – L'éperon",
+      "B – Pokémons",
+      "C – Spiderman",
+      "D – L'atelier"
+    ],
+    "first_date": "2022-06-04",
+    "last_date": "2026-05-08"
+  },
+  {
+    "crag": "Wandfluh - Gastlosen (plaisir)",
+    "region": "Fribourg · CH",
+    "ascents": 1,
+    "sectors": [
+      "Le Bar"
+    ],
+    "first_date": "2025-06-10",
+    "last_date": "2025-06-10"
+  }
+]

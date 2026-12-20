@@ -28,14 +28,14 @@ const prefix = environment === 'test' ? 'SUPABASE_TEST' : 'SUPABASE_PRODUCTION';
 const url = process.env[`${prefix}_URL`]?.trim();
 const projectRef = process.env[`${prefix}_PROJECT_REF`]?.trim();
 const key = process.env[`${prefix}_PUBLISHABLE_KEY`]?.trim();
-const testRef = 'rstclmqbwvyezlmyhqxb';
+const testRef = 'vh-test-preview';
 const missing = [`${prefix}_URL`, `${prefix}_PROJECT_REF`, `${prefix}_PUBLISHABLE_KEY`].filter((name) => !process.env[name]?.trim());
 if (missing.length) throw new Error(`Missing ${missing.join(', ')} for ${environment.toUpperCase()} build. No app bundle was produced.`);
 const parseProjectUrl = (value) => {
   try {
     const parsed = new URL(value);
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port || parsed.pathname !== '/' || parsed.search || parsed.hash) return null;
-    const match = parsed.hostname.match(/^([a-z0-9-]+)\.supabase\.co$/i);
+    const match = parsed.hostname.match(/^([a-z0-9-]+)\.(?:supabase\.co|invalid)$/i);
     return match?.[1] || null;
   } catch { return null; }
 };
@@ -49,8 +49,8 @@ const isSecret = key?.startsWith('sb_secret_') || jwtRole === 'service_role';
 if (!url || !projectRef || !isPublicKey || !urlRef || urlRef !== projectRef || !/^[a-z0-9-]{10,}$/i.test(projectRef) || isSecret) {
   throw new Error(`${prefix}_URL, ${prefix}_PROJECT_REF and ${prefix}_PUBLISHABLE_KEY must identify the same Supabase project and use a public publishable/anon key.`);
 }
-if (environment === 'test' && (projectRef !== testRef || url !== `https://${testRef}.supabase.co`)) {
-  throw new Error('TEST builds are pinned to https://rstclmqbwvyezlmyhqxb.supabase.co (project rstclmqbwvyezlmyhqxb).');
+if (environment === 'test' && (projectRef !== testRef || url !== `https://${testRef}.invalid`)) {
+  throw new Error('TEST builds are pinned to the non-routable local mock https://vh-test-preview.invalid.');
 }
 
 const productionRef = 'khrzxyvkxhqagwxqxnqp';

@@ -17,8 +17,8 @@ const fieldLabels = {
 };
 
 export function communityMappingView() {
-  return "<div class='page-title'><div><div class='eyebrow'>CARTE COMMUNAUTAIRE · VERTICAL HORIZONS</div><h1>Carte communautaire</h1><p>Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.</p><p class='meta'>Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.</p></div><div class='card-actions'><button class='btn lime' type='button' data-map-action='add-contribution'>＋ Ajouter un repère GPS</button><button class='btn ghost' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div></div>" +
-    "<section class='panel community-map-intro'><div class='row'><div><strong>Base de données collaborative</strong><p class='meta'>Un site comprend plusieurs secteurs ; chaque secteur regroupe les voies qui s’y trouvent. Les informations non sourcées ou non confirmées restent signalées comme telles.</p></div><span class='pill lime'>Réservé aux membres de la bêta</span></div><div class='form-grid community-map-filters'><label class='field wide'>Rechercher un site, un secteur ou une voie<input class='input' id='community-map-search' type='search' placeholder='Ex. Dorénaz, Miéville, une cotation…'></label></div></section>" +
+  return "<div class='page-title'><div><div class='eyebrow'>CARTOGRAPHIE GÉNÉRALE · BASE COMMUNE · VERTICAL HORIZONS</div><h1>Cartographie générale</h1><p>Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.</p><p class='meta'>Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.</p></div><div class='card-actions'><button class='btn lime' type='button' data-map-action='add-contribution'>＋ Ajouter un repère GPS</button><button class='btn ghost' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div></div>" +
+    "<section class='panel community-map-intro'><div class='row'><div><strong>Base de données commune</strong><p class='meta'>Un site comprend plusieurs secteurs ; chaque secteur regroupe les voies qui s’y trouvent. Les informations non sourcées ou non confirmées restent signalées comme telles.</p></div><span class='pill lime'>Réservé aux membres de la bêta</span></div><div class='form-grid community-map-filters'><label class='field wide'>Rechercher un site, un secteur ou une voie<input class='input' id='community-map-search' type='search' placeholder='Ex. Dorénaz, Miéville, une cotation…'></label></div></section>" +
     "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Parkings et sites d’escalade</h2><p class='meta'>Lorsqu’il est connu, le parking est indiqué par un repère distinct. Sélectionnez un site pour afficher ses secteurs et les voies documentées.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites répertoriés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
     "<aside class='panel community-map-detail' id='community-map-detail'><div class='empty'>Choisissez un site sur la carte ou dans la liste pour afficher sa fiche, ses secteurs et ses voies.</div></aside></div>" +
     "<p class='notice' style='margin-top:16px'>Les cotations, l’équipement, les conditions d’accès et les périodes d’ensoleillement peuvent évoluer. Vérifiez les restrictions locales, l’état des équipements et les informations récentes avant de grimper.</p>";
@@ -26,7 +26,7 @@ export function communityMappingView() {
 
 export function bindCommunityMapping(root, supabase, userId, notify = () => {}) {
   if (!root || !userId) return;
-  let data = {sites:[],sectors:[],routes:[],sources:[],feedback:[],comments:[],contributions:[]};
+  let data = {sites:[],sectors:[],routes:[],sources:[],feedback:[],comments:[],contributions:[],ascents:[]};
   let selectedSiteId = null;
   let leafletMap = null;
   let markerLayer = null;
@@ -119,6 +119,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
   const routeMarkup = route => {
     const isOwner = route.created_by === userId;
     const notes = route.route_notes || route.rebolting_notes;
+    const sharedAscents = data.ascents.filter(ascent => ascent.map_route_id === route.id);
+    const ascentRows = sharedAscents.map(ascent => "<article class='community-map-ascent'><strong>" + esc(ascent.climbed_on) + " · " + esc(ascent.grade || '—') + " · " + esc(({project:'Projet',attempted:'Tentative',completed:'Enchaînée',repeated:'Répétée'})[ascent.status] || ascent.status) + "</strong>" + (ascent.style ? " <span class='meta'>" + esc(({onsight:'À vue',flash:'Flash',redpoint:'Après travail'})[ascent.style] || ascent.style) + "</span>" : '') + (ascent.attempt_count ? " <span class='meta'>· " + ascent.attempt_count + " essai(s)</span>" : '') + (ascent.public_comment ? "<p>" + esc(ascent.public_comment) + "</p>" : '') + "</article>").join('');
+    const ascentSection = "<section class='community-map-ascent-list'><div class='row'><strong>" + sharedAscents.length + " ascension(s) partagée(s)</strong><a class='btn tiny ghost' href='../app.html?view=logbook&map_route_id=" + encodeURIComponent(route.id) + "'>Ajouter une ascension</a></div>" + (ascentRows || "<p class='meta'>Pas encore d’ascension partagée pour cette voie.</p>") + "</section>";
     return "<article class='community-map-route' id='community-map-route-" + route.id + "'><div class='row'><div><strong data-no-translate>" + esc(route.route_name) + "</strong><div class='meta'>" + esc(route.grade || 'Cotation à confirmer') + (route.discipline ? " · " + esc(disciplineLabels[route.discipline] || route.discipline) : '') + (route.length_m ? " · " + route.length_m + " m" : '') + (route.pitches ? " · " + route.pitches + " longueurs" : '') + "</div></div><div class='row'>" + statusLabel({...route,_type:'route'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-route' data-id='" + route.id + "'>Modifier</button>" : '') + "</div></div>" +
       "<div class='community-map-field-grid route-fields'>" +
       fieldMarkup('route',route.id,'grade',route.grade) +
@@ -128,7 +131,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       fieldMarkup('route',route.id,'opened_year',route.opened_year) +
       fieldMarkup('route',route.id,'rebolted_year',route.rebolted_year) +
       fieldMarkup('route',route.id,'rebolted_by',route.rebolted_by) +
-      "</div>" + (notes ? "<p class='meta' data-no-translate>" + esc(notes) + "</p>" : '') +
+      "</div>" + (notes ? "<p class='meta' data-no-translate>" + esc(notes) + "</p>" : '') + ascentSection +
       sourceLink('route',route.id) + commentsMarkup('route',route.id) + recordVote('route',route.id,'__record__') + "</article>";
   };
   const detailMarkup = site => {
@@ -298,11 +301,12 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
         supabase.from('climb_map_sources').select('*').order('checked_at',{ascending:false}).limit(3000),
         supabase.from('climb_map_feedback').select('*').limit(5000),
         supabase.from('climb_map_comments').select('*').order('created_at',{ascending:false}).limit(3000),
-        supabase.from('climb_map_contributions').select('*').order('created_at',{ascending:false}).limit(3000)
+        supabase.from('climb_map_contributions').select('*').order('created_at',{ascending:false}).limit(3000),
+        supabase.from('ascents').select('map_route_id,climbed_on,grade,status,style,attempt_count,public_comment').eq('visibility','community').not('map_route_id','is',null).order('climbed_on',{ascending:false}).limit(5000)
       ]);
       const error = results.find(result => result.error)?.error;
       if (error) throw error;
-      data = {sites:results[0].data||[],sectors:results[1].data||[],routes:results[2].data||[],sources:results[3].data||[],feedback:results[4].data||[],comments:results[5].data||[],contributions:results[6].data||[]};
+      data = {sites:results[0].data||[],sectors:results[1].data||[],routes:results[2].data||[],sources:results[3].data||[],feedback:results[4].data||[],comments:results[5].data||[],contributions:results[6].data||[],ascents:results[7].data||[]};
       if (!keepSelection || !data.sites.some(site => site.id === selectedSiteId)) selectedSiteId = data.sites[0]?.id || null;
       render();
     } catch (error) {
@@ -566,7 +570,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     openForm(item ? 'Modifier la voie' : 'Ajouter une voie',body,'route',item,{sector,site:siteById(sector.site_id)});
   };
   const commentForm = (type,id) => {
-    const body = "<form><p>Votre observation peut rester privée ou être partagée avec les membres de la bêta.</p><label class='field wide'>Commentaire<textarea class='textarea' name='content' required maxlength='1200' rows='4' placeholder='Conditions récentes, précision sur le parking, remarque sur l’équipement…'></textarea></label><label class='field wide'>Visibilité<select class='select' name='visibility'><option value='private'>Privé · moi seul</option><option value='community'>Partager avec la communauté bêta</option></select></label><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le commentaire</button></div></form>";
+    const body = "<form><p>Votre commentaire est partagé avec la communauté par défaut. Vous pouvez choisir de le garder privé.</p><label class='field wide'>Commentaire<textarea class='textarea' name='content' required maxlength='1200' rows='4' placeholder='Conditions récentes, précision sur le parking, remarque sur l’équipement…'></textarea></label><label class='field wide'>Visibilité<select class='select' name='visibility'><option value='community' selected>Partager avec la communauté bêta</option><option value='private'>Privé · moi seul</option></select></label><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le commentaire</button></div></form>";
     const wrap = openForm('Ajouter un commentaire',body,'comment',null,{type,id});
     wrap.querySelector('form').addEventListener('submit',async event => {
       event.preventDefault();

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 
-const testUrl = 'https://rstclmqbwvyezlmyhqxb.supabase.co';
+const testUrl = 'https://vh-test-preview.invalid';
 const productionRef = 'khrzxyvkxhqagwxqxnqp';
-const testRef = 'rstclmqbwvyezlmyhqxb';
+const testRef = 'vh-test-preview';
 const bundles = [
   {
     name: 'My Progress',

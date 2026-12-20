@@ -2,22 +2,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [moduleSource,mainSource,css,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration] = await Promise.all([
+const [moduleSource,mainSource,progressSource,css,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration,logbookMigration] = await Promise.all([
   readFile(new URL('../src/climbing/community-mapping.js', import.meta.url), 'utf8'),
-  readFile(new URL('../src/climbing/main.js', import.meta.url), 'utf8'),
+  readFile(new URL('../src/climbing/main.js', import.meta.url), 'utf8'), readFile(new URL('../src/my-progress/main.js', import.meta.url), 'utf8'),
   readFile(new URL('../my-progress/climbing/styles.css', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216135104_climbing_community_mapping.sql', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216135401_climbing_map_sector_coordinates.sql', import.meta.url), 'utf8'),
   readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216165725_climbing_map_contributions.sql', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/migrations/20261216170201_seed_initial_climbing_map_contributions.sql', import.meta.url), 'utf8')
+  readFile(new URL('../supabase/migrations/20261216170201_seed_initial_climbing_map_contributions.sql', import.meta.url), 'utf8'), readFile(new URL('../supabase/migrations/20261221000100_unified_climbing_logbook.sql', import.meta.url), 'utf8')
 ]);
 
 test('community mapping module parses and is registered as a dedicated navigation section', () => {
   assert.doesNotThrow(() => new Function(moduleSource.replace(/\bexport\s+/g, '')));
   assert.match(mainSource, /communityMappingView, bindCommunityMapping/);
-  assert.match(mainSource, /mapping:\['⌖','Cartographie'\]/);
+  assert.match(mainSource, /mapping:\['⌖','Cartografía'\]/);
   assert.match(mainSource, /if\(view==='mapping'\)bindCommunityMapping/);
+});
+
+test('Beta exposes one shared cartography workspace and a return link to My Progress', () => {
+  assert.doesNotMatch(mainSource, /map:\['◎','Mi mapa'\]/);
+  assert.match(mainSource, /mapping:\['⌖','Cartografía'\]/);
+  assert.match(mainSource, /if\(view==='map'\)view='mapping'/);
+  assert.match(mainSource, /sidebar-my-progress/);
+  assert.match(moduleSource, /<h1>Cartographie générale<\/h1>/);
+  assert.match(moduleSource, /Base de données commune/);
 });
 
 test('site, sector and route records expose the requested community facts', () => {
@@ -34,15 +43,16 @@ test('site, sector and route records expose the requested community facts', () =
   assert.match(moduleSource, /rebolted_by:/);
 });
 
-test('community feedback supports confirmation and dispute; comments default to private', () => {
+test('community feedback supports confirmation and dispute; comments default to public with private opt-out', () => {
   assert.match(migration, /vote in \('confirm','revoke'\)/);
   assert.match(migration, /visibility text not null default 'private' check \(visibility in \('private','community'\)\)/);
   assert.match(migration, /visibility='community' or user_id=\(select auth\.uid\(\)\)/);
   assert.match(moduleSource, /Contester \/ révoquer/);
   assert.match(moduleSource, /Privé · moi seul/);
-  assert.match(moduleSource, /Partager avec la communauté bêta/);
+  assert.match(moduleSource, /Partager avec la communauté bêta/); assert.match(logbookMigration, /alter column visibility set default 'community'/); assert.ok(moduleSource.includes("option value='community' selected"));
 });
 
+test('unified logbook bridges public ascents to map routes and protects existing data',()=>{ assert.ok(logbookMigration.includes('add column if not exists map_route_id')); assert.ok(logbookMigration.includes("set visibility = 'private'")); assert.ok(logbookMigration.includes('public_comment text')); assert.ok(logbookMigration.includes("visibility = 'community'")); assert.ok(moduleSource.includes('data.ascents.filter(ascent => ascent.map_route_id === route.id)')); assert.ok(moduleSource.includes('map_route_id=')); assert.ok(progressSource.includes('name="map_route_id"')); assert.ok(progressSource.includes('name="public_comment"')); assert.ok(progressSource.includes('name="visibility"')); });
 test('all mapping tables enable RLS and block anonymous/public access', () => {
   for (const table of ['climb_map_sites','climb_map_sectors','climb_map_routes','climb_map_sources','climb_map_feedback','climb_map_comments']) {
     assert.match(migration, new RegExp('alter table public\\.' + table + ' enable row level security'));
@@ -72,7 +82,7 @@ test('mapping interface is responsive and includes map-based geolocation', () =>
 
 test('mapping interface strings have French, English and Spanish entries', () => {
   const rowsStart = i18n.indexOf('const rows=') + 'const rows='.length;
-  const rowsEnd = i18n.indexOf('\n];\nconst translations=', rowsStart);
+  const rowsEnd = i18n.indexOf('\n];', rowsStart);
   const rows = new Function('return (' + i18n.slice(rowsStart, rowsEnd + 2) + ')')();
   const sources = new Map(rows.map(row => [row[0], row]));
   for (const key of [
@@ -154,6 +164,7 @@ test('map shows custom GPS pins, permanent labels, routes and community contribu
   assert.match(moduleSource,/map-contribution-picker/);
   assert.match(moduleSource,/data-map-popup-select='contribution'/);
   assert.match(moduleSource,/sitePopup\(site,point\.positionKind\)/);
-  assert.match(css,/\.community-map-pin\.is-parking/);
+  assert.match(css,/\.community-map-pin\.is-parking\{background:#2676c9\}/);
+  assert.match(css,/\.community-map-pin\.is-crag\{background:#c62828\}/);
   assert.match(css,/\.community-map-contribution/);
 });

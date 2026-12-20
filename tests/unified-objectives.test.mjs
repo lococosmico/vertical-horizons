@@ -9,6 +9,12 @@ const [main,app,migration,i18n] = await Promise.all([
   readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8'),
 ]);
 
+test('My Progress can open the climbing logbook directly from a same-origin view parameter', () => {
+  assert.match(main, /new URLSearchParams\(location\.search\)\.get\('view'\)/);
+  assert.match(main, /'home','activities','logbook','goals','calendar','profile'/);
+  assert.match(main, /await render\(initialView\)/);
+});
+
 test('My Progress exposes one objectives-and-projects navigation item', () => {
   assert.match(app, /data-view="goals">Objectifs et projets<\/button>/);
   assert.doesNotMatch(app, /data-view="projects"/);
@@ -52,7 +58,7 @@ test('migration maps legacy projects and keeps their ascent relationships before
 
 test('the base dictionary translates the unified objective and project UI in all languages', () => {
   const start = i18n.indexOf('const rows=[') + 'const rows=['.length - 1;
-  const end = i18n.indexOf('\n];\nconst translations=', start);
+  const end = i18n.indexOf('\n];', start);
   assert.ok(start >= 'const rows=['.length - 1 && end > start);
   const rows = new Function('return (' + i18n.slice(start, end + 2) + ')')();
   const byFrench = new Map(rows.map(row => [row[0], row]));

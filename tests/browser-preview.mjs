@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const testRef = 'rstclmqbwvyezlmyhqxb';
-const testOrigin = `https://${testRef}.supabase.co`;
+const testRef = 'vh-test-preview';
+const testOrigin = `https://${testRef}.invalid`;
 const userId = '10000000-0000-4000-8000-000000000091';
 const now = Math.floor(Date.now() / 1000);
 const isoNow = new Date().toISOString();

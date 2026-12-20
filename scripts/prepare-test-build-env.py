@@ -2,7 +2,7 @@
 """Prepare and validate an isolated TEST-only browser build configuration.
 
 The TEST publishable key is public by design. It is passed explicitly by the
-quality workflow and is validated against the pinned TEST project reference.
+quality workflow and is validated against the local mock TEST reference.
 The key value is never printed and is written only to the ephemeral GITHUB_ENV
 file used by the remainder of the current workflow job.
 """
@@ -13,7 +13,7 @@ import json
 import os
 import sys
 
-EXPECTED_REF = "rstclmqbwvyezlmyhqxb"
+EXPECTED_REF = "vh-test-preview"
 
 
 def key_role(key: str) -> str | None:
@@ -44,7 +44,7 @@ def main() -> int:
 
     role = key_role(key)
     if (
-        url != f"https://{EXPECTED_REF}.supabase.co"
+        url != f"https://{EXPECTED_REF}.invalid"
         or project_ref != EXPECTED_REF
         or role not in {"publishable", "anon"}
         or key.startswith("sb_secret_")

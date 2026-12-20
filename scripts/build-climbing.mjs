@@ -35,7 +35,7 @@ const missing = [prefix + '_URL', prefix + '_PROJECT_REF', prefix + '_PUBLISHABL
 if (missing.length) throw new Error('Missing ' + missing.join(', ') + '.');
 
 const parsed = new URL(url);
-const urlRef = parsed.hostname.match(/^([a-z0-9-]+)\.supabase\.co$/i)?.[1] || null;
+const urlRef = parsed.hostname.match(environment === 'test' ? /^([a-z0-9-]+)\.invalid$/i : /^([a-z0-9-]+)\.supabase\.co$/i)?.[1] || null;
 let jwtRole = '';
 if (key?.split('.').length === 3) {
   try { jwtRole = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString('utf8')).role || ''; } catch {}
@@ -45,10 +45,10 @@ const secretKey = key?.startsWith('sb_secret_') || jwtRole === 'service_role';
 if (parsed.protocol !== 'https:' || parsed.pathname !== '/' || parsed.search || parsed.hash || urlRef !== ref || !publicKey || secretKey) {
   throw new Error('Build must use a matching Supabase project URL and a public publishable/anon key.');
 }
-const testRef = 'rstclmqbwvyezlmyhqxb';
+const testRef = 'vh-test-preview';
 const productionRef = 'khrzxyvkxhqagwxqxnqp';
-if (environment === 'test' && (ref !== testRef || url !== 'https://' + testRef + '.supabase.co')) {
-  throw new Error('TEST build is pinned to the dedicated TEST project.');
+if (environment === 'test' && (ref !== testRef || url !== 'https://' + testRef + '.invalid')) {
+  throw new Error('TEST build is pinned to the non-routable local mock https://vh-test-preview.invalid.');
 }
 if (environment === 'production' && (ref !== productionRef || url !== 'https://' + productionRef + '.supabase.co')) {
   throw new Error('PRODUCTION build is pinned to the Vertical Horizons production project.');

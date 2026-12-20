@@ -14,7 +14,7 @@ const [i18n,training,app,loader,landing,climbingHtml,sw] = await Promise.all([
 
 function dictionary(source){
   const start=source.indexOf('const rows=')+'const rows='.length;
-  const end=source.indexOf('\n];\nconst translations=',start);
+  const end=source.indexOf('\n];',start);
   assert.ok(start>0&&end>start,'translation rows should be present');
   return new Function('return ('+source.slice(start,end+2)+')')();
 }
@@ -29,15 +29,15 @@ test('French is the first-visit default in both My Progress and Climbing, indepe
 });
 
 test('Language resources are cache-busted on the landing page, app loader and Climbing PWA',()=>{
-  assert.ok(app.includes('environment-loader.js?v=20261220-unified-objectives-v1'));
+  assert.ok(app.includes('environment-loader.js?v=20261221-unified-logbook-bridge-v1'));
   assert.ok(!app.includes('assets/i18n.js'),'My Progress app must load localization only once through environment-loader.');
-  assert.ok(loader.includes('assets/i18n.js?v=20261220-unified-objectives-v1'));
-  assert.ok(loader.includes('assets/app.js?v=20261220-unified-objectives-v1'));
+  assert.ok(loader.includes('assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));
+  assert.ok(loader.includes('assets/app.js?v=20261221-unified-logbook-bridge-v1'));
   assert.ok(loader.includes('assets/app.test.js'));
   assert.ok(landing.includes('assets/i18n.js?v=20261220-unified-objectives-v1'));
-  assert.ok(climbingHtml.includes('assets/i18n.js?v=20261220-unified-objectives-v1'));
-  assert.ok(sw.includes('vh-climbing-shell-v13-unified-objectives'));
-  assert.ok(sw.includes('../assets/i18n.js?v=20261220-unified-objectives-v1'));
+  assert.ok(climbingHtml.includes('assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));
+  assert.ok(sw.includes('vh-climbing-shell-v16-unified-logbook-bridge'));
+  assert.ok(sw.includes('../assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));
 });
 test('Training overview and navigation have complete French, English and Spanish labels',()=>{
   const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
