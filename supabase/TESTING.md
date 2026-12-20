@@ -1,6 +1,6 @@
 # Plan de validación antes de activar My Progress
 
-Esta lista requiere un proyecto Supabase de prueba en Zurich o una instancia local. No se ha ejecutado contra un backend en este repositorio. Usar cuentas y datos sintéticos solo en el proyecto de prueba; nunca ejecutar estas comprobaciones en producción.
+Esta lista se ejecuta contra el stack Supabase local y efímero. El antiguo proyecto remoto TEST está retirado; no utilizarlo. Usar exclusivamente cuentas y datos sintéticos en la instancia local; nunca ejecutar estas comprobaciones en producción.
 
 ## Compilación local
 
@@ -8,8 +8,8 @@ Esta lista requiere un proyecto Supabase de prueba en Zurich o una instancia loc
 - `npm run check:app` comprueba sintaxis y resolución de dependencias sin generar un bundle.
 - `npm run build:css`
 - La matriz adicional del hardening posterior está en `supabase/TESTING_HARDENING.md`.
-- npm.cmd run build:app:test creates the local TEST bundle from .env.test.local; never copy this bundle to production.
-- Desplegar Edge Function en proyecto de prueba e invocarla desde el sitio HTTPS permitido.
+- `npm run build:test` genera los bundles de navegador TEST con el endpoint `.invalid` interceptado; nunca copiar estos bundles a producción.
+- Probar Edge Functions solo con el stack Supabase local; no desplegar funciones a un proyecto remoto TEST.
 
 ## Matriz de cuentas y RLS
 
@@ -36,7 +36,7 @@ Crear dos alumnos de prueba A y B, una cuenta coach provisionada desde una sesi�
 | Revocación | Reutilizar una URL firmada antigua | La interfaz usa descargas autenticadas como blobs; verificar que no haya links firmados persistentes; la URL de blob local se descarta al cerrar/recargar la página |
 | Borrado de cuenta | Borrar cuenta de prueba con fotos | Se crea trabajo privado; Auth y filas en cascada se borran, después Storage; si Storage falla, token recupera el mismo trabajo |
 
-Las pruebas de llamadas directas deben ejecutarse con los JWT de cada cuenta y la clave publicable del proyecto de prueba, sin pegar ni registrar tokens en tickets, logs o capturas. Repetir las consultas con PostgREST y Storage, no solo con los botones del frontend.
+Las pruebas de llamadas directas deben ejecutarse con JWT sintéticos emitidos por el Auth local y la clave publicable local, sin pegar ni registrar tokens en tickets, logs o capturas. Repetir las consultas con PostgREST y Storage, no solo con los botones del frontend.
 
 ## Revisión SQL
 
@@ -56,4 +56,4 @@ On a machine with Docker Desktop: start Docker; run npx.cmd supabase start; veri
 
 To complete Storage and Edge Function integration tests, use two synthetic students and one coach, local Auth, the migration-created progress-photos bucket, and local-only VH_ENVIRONMENT=test, VH_ALLOWED_ORIGINS=http://localhost:8000, URL/anon key and local service role. Run npx.cmd supabase functions serve --env-file <ignored-local-file>. Test identity, CORS, owner isolation, consent revocation, retryable deletion, MIME, size and object prefixes. Never use remote project credentials.
 
-Remote migration status was not queried in this local-only audit. Compare the seven ordered local files with TEST migration history before planning deployment.
+El antiguo TEST remoto está retirado y no se consulta su historial. Antes de desplegar en PRODUCTION, revisar el orden de migraciones y tener una copia de seguridad reciente.

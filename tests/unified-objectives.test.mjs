@@ -9,6 +9,12 @@ const [main,app,migration,i18n] = await Promise.all([
   readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8'),
 ]);
 
+test('My Progress can open the climbing logbook directly from a same-origin view parameter', () => {
+  assert.match(main, /new URLSearchParams\(location\.search\)\.get\('view'\)/);
+  assert.match(main, /'home','activities','logbook','goals','calendar','profile'/);
+  assert.match(main, /await render\(initialView\)/);
+});
+
 test('My Progress exposes one objectives-and-projects navigation item', () => {
   assert.match(app, /data-view="goals">Objectifs et projets<\/button>/);
   assert.doesNotMatch(app, /data-view="projects"/);

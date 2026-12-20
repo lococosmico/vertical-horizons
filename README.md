@@ -53,31 +53,30 @@ El entrenamiento se almacena en `training_exercises` ligado a una actividad tipo
 
 ## Entornos My Progress (TEST / PRODUCTION)
 
-Hay dos proyectos Supabase independientes en la región de Zúrich (`eu-central-2`):
+El único proyecto Supabase remoto utilizado por la aplicación es **PRODUCTION**: `khrzxyvkxhqagwxqxnqp` (`https://khrzxyvkxhqagwxqxnqp.supabase.co`, región `eu-central-2`). El antiguo proyecto remoto TEST `rstclmqbwvyezlmyhqxb` está retirado de la aplicación y del enlace local del CLI (referencias archivadas en `backups/2026-12-21/`). El proyecto remoto todavía existe: las lecturas fallaron por timeout y Supabase rechazó la pausa al informar que ya estaba hibernando. No debe reactivarse ni usarse; la pausa/eliminación definitiva requiere soporte de Supabase.
 
-- **TEST:** `rstclmqbwvyezlmyhqxb` — `https://rstclmqbwvyezlmyhqxb.supabase.co`. Solo pruebas; nunca usar datos reales.
-- **PRODUCTION:** `khrzxyvkxhqagwxqxnqp` — `https://khrzxyvkxhqagwxqxnqp.supabase.co`. Proyecto nuevo del plan Free, sin datos de prueba importados.
+El frontend público se compila exclusivamente con la URL y la publishable key de PRODUCTION. Las claves publishable/anon están diseñadas para el navegador; las claves secret/service-role nunca deben aparecer en el frontend.
 
-El frontend público de producción debe compilarse exclusivamente con la URL y la publishable key del proyecto PRODUCTION. Las claves publishable/anon están diseñadas para el navegador; las claves secret/service-role no deben aparecer nunca en el frontend.
+### Build TEST local completamente simulado
 
-### Build y ejecución TEST local
+TEST ya no utiliza ningún proyecto remoto ni datos reales. `.env.example` contiene el host reservado `https://vh-test-preview.invalid` y una clave publicable ficticia. El dominio `.invalid` no es enrutable; Playwright intercepta las peticiones y devuelve respuestas sintéticas en memoria.
 
-1. En PowerShell, copiar la plantilla con `Copy-Item .env.example .env.test.local` y completar únicamente `SUPABASE_TEST_PUBLISHABLE_KEY` con la publishable key (o anon key antigua) del proyecto TEST. No usar service role, secret keys ni contraseñas.
-2. Desde la raíz del repositorio, ejecutar:
+Para generar las vistas TEST:
 
-   ```powershell
-   npm ci
-   npm run build:test
-   ```
+```powershell
+Copy-Item .env.example .env.test.local
+npm run build:test
+node scripts/verify-test-build.mjs
+npm run test:browser
+```
 
-   El build valida proyecto, URL y tipo de clave, y crea `my-progress/assets/app.test.js`, ignorado por Git. El bundle normal `assets/app.js` no se sobrescribe.
-3. Servir la raíz desde otra terminal con `py -m http.server 8000`. Abrir `http://localhost:8000/my-progress/login.html?vh-env=test`. El selector TEST solo funciona en el origen exacto localhost; la web pública siempre carga `assets/app.js`.
-4. Para compilar solo la app, usar `npm run build:app:test`. El build genérico `npm run build` requiere definir explícitamente `$env:VH_ENV="test"` antes de ejecutarlo.
-Variables en `.env.test.local`: `VH_ENV=test`, `SUPABASE_TEST_URL=https://rstclmqbwvyezlmyhqxb.supabase.co`, `SUPABASE_TEST_PROJECT_REF=rstclmqbwvyezlmyhqxb` y `SUPABASE_TEST_PUBLISHABLE_KEY=<clave pública del proyecto de pruebas>`. No configurar `SUPABASE_URL` genérica ni aceptar otra referencia.
+Los bundles se guardan como `app.test.js`, están excluidos de Git y nunca se copian a producción. La prueba de navegador cubre Physical, Mental, Technical & Safety, consentimientos independientes y diseño móvil, sin escribir en ningún Supabase remoto. La CI usa exactamente la misma configuración simulada; ya no necesita URL, clave ni credenciales del antiguo proyecto TEST.
+
+La prueba sintética no sustituye las verificaciones manuales de producción con cuentas reales, RLS y revocación.
 
 ### Previsualización TEST generada por GitHub Actions
 
-La workflow `My Progress quality checks`, en la rama `my-progress-review`, prepara el build TEST a partir de una configuración pública y dedicada al entorno TEST: URL, project reference y publishable key se validan contra `rstclmqbwvyezlmyhqxb`. La clave publicable está diseñada para ser usada por el navegador; la workflow rechaza claves secret/service-role y la transfiere al proceso de build mediante `GITHUB_ENV`. No se extrae ninguna configuración del bundle de producción.
+La workflow `My Progress quality checks` prepara el build TEST con el host `.invalid` y una clave ficticia, sin consultar ningún proyecto Supabase remoto ni secretos de TEST.
 
 Cuando la workflow termina correctamente, publica el artefacto `my-progress-test-preview` durante 7 días. Contiene únicamente `my-progress/assets/app.test.js`; no contiene una copia del sitio completo.
 
@@ -85,23 +84,21 @@ Para abrir la previsualización en un checkout local de la rama `my-progress-rev
 1. Descargar `my-progress-test-preview` desde la sección **Artifacts** de la ejecución exitosa de GitHub Actions.
 2. Copiar el archivo `app.test.js` descargado a `my-progress/assets/app.test.js` en el checkout local.
 3. Servir la raíz del repositorio con `py -m http.server 8000`.
-4. Abrir `http://localhost:8000/my-progress/login.html?vh-env=test` e iniciar sesión con una cuenta del proyecto Supabase TEST.
+4. Abrir `http://localhost:8000/my-progress/login.html?vh-env=test`; la prueba de navegador utiliza un usuario sintético y respuestas interceptadas en memoria.
 
-El archivo `app.test.js` está excluido por `.gitignore`. No subirlo a Git, no copiarlo sobre `app.js` y no publicarlo en el dominio. No usar cuentas ni datos reales de clientes en el proyecto TEST.
+El archivo `app.test.js` está excluido por `.gitignore`. No subirlo a Git, no copiarlo sobre `app.js` ni publicarlo en el dominio. TEST no contiene ni necesita cuentas reales.
 
 La prueba de navegador de CI utiliza un usuario sintético y respuestas Supabase simuladas en memoria. Verifica las interacciones de Physical, Mental, Technical & Safety, el guardado de datos y la independencia de consentimientos, pero no realiza escrituras en el proyecto Supabase remoto ni sustituye la prueba manual con dos cuentas reales, RLS y revocación.
 
 ### Build PRODUCTION
 
-La workflow `.github/workflows/my-progress-production-build.yml` compila el bundle de navegador con la configuración exclusiva del proyecto PRODUCTION, comprueba que no contiene la referencia TEST ni un valor de clave secreta y prepara `my-progress/assets/app.js` más `css/site.css`. La publishable key es pública por diseño. El artefacto TEST (`app.test.js`) nunca se copia al sitio público.
+La workflow `.github/workflows/my-progress-production-build.yml` compila el bundle de navegador con la configuración exclusiva del proyecto PRODUCTION, comprueba que no contiene referencias al host simulado TEST ni claves secretas y prepara `my-progress/assets/app.js` más `css/site.css`. La publishable key es pública por diseño. El artefacto TEST (`app.test.js`) nunca se copia al sitio público.
 
-Para compilación local, usar un archivo local ignorado por Git `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`, y ejecutar `npm run build:production`. No reutilizar la URL, el bundle ni las cuentas de TEST.
+Para compilación local, usar el archivo ignorado `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`, y ejecutar `npm run build:production`. El TEST simulado nunca debe sustituir esta configuración.
 
-### Auth y callbacks del proyecto TEST
+### Auth y callbacks de TEST
 
-La configuración local de `supabase/config.toml` usa `site_url = http://localhost:8000`, confirma email, requiere cambio seguro de contraseña y mínimo de 10 caracteres. Redirects permitidos en config son `http://localhost:8000/my-progress/app.html`, `reset.html` y `login.html`. La aplicación envía los callbacks de confirmación al app y recuperación al reset.
-
-La configuración local no modifica el Dashboard remoto. Antes de conectar/desplegar TEST, configurar manualmente Authentication → URL Configuration del proyecto TEST: Site URL `http://localhost:8000`; Redirect URLs exactas `http://localhost:8000/my-progress/app.html`, `http://localhost:8000/my-progress/reset.html` y `http://localhost:8000/my-progress/login.html`. En Authentication → Providers → Email, habilitar signup y confirmación de email; conservar doble confirmación de cambio de email, Secure password change, y mínimo 10. Configurar SMTP y plantillas de confirmación/recuperación antes de probar flujos de correo. No añadir el dominio público al proyecto TEST.
+No existe un backend TEST remoto. La configuración local de Supabase CLI se utiliza únicamente para pruebas PostgreSQL/RLS dentro del stack local efímero; los builds de navegador TEST usan un endpoint `.invalid` interceptado por Playwright y no realizan autenticación real ni envían correos.
 
 ### CORS y secretos de Edge Functions
 

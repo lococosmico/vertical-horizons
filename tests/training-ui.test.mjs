@@ -10,7 +10,7 @@ globalThis.localStorage = {
 };
 
 globalThis.__VH_ENV__ = 'test';
-globalThis.__SUPABASE_URL__ = 'https://rstclmqbwvyezlmyhqxb.supabase.co';
+globalThis.__SUPABASE_URL__ = 'https://vh-test-preview.invalid';
 globalThis.__SUPABASE_PUBLISHABLE_KEY__ = 'sb_publishable_unit_test_key';
 
 let accountFixture = null;

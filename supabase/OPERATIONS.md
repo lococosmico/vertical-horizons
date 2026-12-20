@@ -2,16 +2,13 @@
 
 ## Separación TEST / PRODUCTION
 
-Hay dos proyectos remotos independientes:
+Solo PRODUCTION utiliza un proyecto Supabase remoto para el funcionamiento de la aplicación: `khrzxyvkxhqagwxqxnqp`, región `eu-central-2`. El antiguo proyecto remoto TEST `rstclmqbwvyezlmyhqxb` está retirado de la aplicación y del enlace local del CLI. Sus referencias locales (`supabase/.temp/linked-project.json`, `project-ref` y `pooler-url`) se conservaron en `backups/2026-12-21/`. La URL de pooler es sensible y no debe restaurarse. El proyecto remoto aún existe: las lecturas expiraron por timeout y la petición de pausa fue rechazada por Supabase al indicar que ya estaba hibernando. No debe reactivarse ni usarse; para pausarlo/eliminarlo habrá que resolverlo con el soporte de Supabase. No se ha podido exportar un dump remoto de TEST.
 
-- TEST: `rstclmqbwvyezlmyhqxb`.
-- PRODUCTION: `khrzxyvkxhqagwxqxnqp`, plan Free, región `eu-central-2`.
+`supabase/config.toml` mantiene el stack local efímero para pruebas PostgreSQL/RLS con Auth limitado a `http://localhost:8000`. Los bundles TEST del navegador usan `https://vh-test-preview.invalid` y una clave ficticia; Playwright intercepta todas las peticiones. No existe conexión ni autenticación contra un proyecto Supabase TEST remoto.
 
-`supabase/config.toml` mantiene la configuración del stack local de pruebas con Auth limitado a `http://localhost:8000`; no representa la configuración Auth de los proyectos alojados y no debe utilizarse para sobrescribirla. No añadas `verticalhorizons.ch` a los callbacks TEST.
+Para generar los bundles locales simulados, copia `.env.example` a `.env.test.local` y ejecuta `npm run build:test`. Los artefactos `app.test.js` están ignorados por Git y nunca se publican. La prueba de navegador utiliza un usuario sintético y respuestas en memoria.
 
-Para configurar el cliente TEST, guarda `.env.example` como `.env.test.local`, completa `SUPABASE_TEST_PUBLISHABLE_KEY` y ejecuta `npm run build:app:test`. La URL y Project Reference están fijados por código a la referencia TEST conocida. El artefacto se genera como `my-progress/assets/app.test.js` y está ignorado por Git. Ejecuta un servidor estático en puerto 8000 y entra por `/my-progress/login.html?vh-env=test`. El loader solo selecciona ese artefacto en `http://localhost:8000`; en producción carga el bundle normal. No copies artefactos TEST a los archivos publicados.
-
-Para una compilación local de producción, crea un archivo local ignorado `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`. `npm run build:app:production` falla si falta cualquiera o si la referencia coincide con TEST. El resultado se escribe en `assets/app.js`. En el flujo publicado, GitHub Actions compila y verifica ese bundle en las ramas de trabajo; al fusionar en `main`, GitHub Pages publica el sitio. La aplicación Entraînement admite la cuenta Supabase en los builds TEST y PRODUCTION explícitos, y bloquea cualquier entorno desconocido. Las peticiones siguen sometidas a autenticación, aceptación legal vigente, RLS y consentimiento.
+Para una compilación local de producción, utiliza `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`. `npm run build:app:production` falla si falta cualquiera o si la referencia no coincide con PRODUCTION. En el flujo publicado, GitHub Actions compila y verifica los bundles; al fusionar en `main`, GitHub Pages publica el sitio. Las peticiones productivas siguen sometidas a autenticación, aceptación legal vigente, RLS y consentimiento.
 
 ### Configuración manual Auth de PRODUCTION
 
@@ -30,7 +27,7 @@ En Authentication → Email Templates, las plantillas Confirm signup y Reset pas
 
 No usar `{{ .SiteURL }}` como destino del enlace de autenticación ni añadir manualmente `redirect_to={{ .SiteURL }}`. La app productiva envía un `redirectTo` explícito a las rutas públicas anteriores. `{{ .ConfirmationURL }}` conserva ese destino seguro en el enlace de verificación.
 
-La aplicación también fija los callbacks de los bundles PRODUCTION a `https://verticalhorizons.ch/my-progress/`, incluso cuando ese bundle se abre desde un servidor local. El bundle TEST solo admite `http://localhost:8000`.
+La aplicación fija los callbacks de los bundles PRODUCTION a `https://verticalhorizons.ch/my-progress/`, incluso cuando ese bundle se abre desde un servidor local. El bundle TEST simulado solo se usa con Playwright y no realiza autenticación real.
 
 Estado verificado el 7 de diciembre de 2026: la Site URL y las tres Redirect URLs indicadas están guardadas en el proyecto PRODUCTION. Las plantillas Confirm signup y Reset password usan `{{ .ConfirmationURL }}`. El SMTP personalizado de Infomaniak está activo con remitente `contact@verticalhorizons.ch`; el envío de confirmación y recuperación ha sido comprobado, y el flujo de recuperación permitió actualizar la contraseña y volver a iniciar sesión. No se almacena aquí la contraseña de aplicación SMTP. Los ajustes remotos siguen siendo independientes del repositorio: un cambio de código no los modifica.
 
@@ -51,23 +48,17 @@ En Authentication → Email Templates, las plantillas Confirm signup y Reset pas
 
 No usar `{{ .SiteURL }}` como destino del enlace de autenticación ni añadir manualmente `redirect_to={{ .SiteURL }}`. La app productiva envía un `redirectTo` explícito a las rutas públicas anteriores. `{{ .ConfirmationURL }}` conserva ese destino seguro en el enlace de verificación.
 
-La aplicación también fija los callbacks de los bundles PRODUCTION a `https://verticalhorizons.ch/my-progress/`, incluso cuando ese bundle se abre desde un servidor local. El bundle TEST solo admite `http://localhost:8000`.
+La aplicación fija los callbacks de los bundles PRODUCTION a `https://verticalhorizons.ch/my-progress/`, incluso cuando ese bundle se abre desde un servidor local. El bundle TEST simulado solo se usa con Playwright y no realiza autenticación real.
 
 Estas opciones de Dashboard son configuración remota y deben verificarse allí después de guardar; cambiar archivos del repositorio no actualiza automáticamente las plantillas ni el Site URL alojados.
 
-### Configuración manual Auth de TEST
+### Configuración Auth de TEST
 
-En Dashboard → Authentication → URL Configuration configura Site URL `http://localhost:8000` y Redirect URLs explícitas:
-
-- `http://localhost:8000/my-progress/app.html`
-- `http://localhost:8000/my-progress/reset.html`
-- `http://localhost:8000/my-progress/login.html`
-
-En Authentication → Providers → Email deja signup y confirmación de email habilitados; conserva `double_confirm_changes`, `secure_password_change` y mínimo de contraseña 10. Revisa remitente SMTP y plantillas de confirmación y recuperación antes de probar correo. Son pasos manuales pendientes; esta guía no actualiza el Dashboard.
+No se configura Auth en un proyecto remoto TEST. Las pruebas de navegador utilizan un usuario sintético y endpoints interceptados por Playwright; el stack Supabase local se inicia y detiene dentro del workflow de CI.
 
 ### Configuración de Edge Function por entorno
 
-Las funciones leen `VH_ENVIRONMENT` y `VH_ALLOWED_ORIGINS` en runtime. Guardar como configuración/secretos separados en el entorno Supabase correspondiente. Para TEST: `VH_ENVIRONMENT=test`, `VH_ALLOWED_ORIGINS=http://localhost:8000`. Para PRODUCTION: `VH_ENVIRONMENT=production` y lista explícita de orígenes HTTPS de la web productiva, separados por comas. La allowlist de producción rechaza localhost y orígenes `*.supabase.co`; TEST rechaza todo salvo localhost:8000. Si falta la configuración o el Origin no coincide, la función rechaza también el preflight OPTIONS.
+Las funciones desplegadas en PRODUCTION leen `VH_ENVIRONMENT=production` y `VH_ALLOWED_ORIGINS` con la lista explícita de orígenes HTTPS de la web productiva. La allowlist rechaza localhost y orígenes `*.supabase.co`. No hay despliegue de Edge Functions en un proyecto TEST remoto.
 
 Los secretos funcionales `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` también van en el gestor de secretos de Edge Functions del proyecto correcto. Nunca exponer service role en `.env.*` del frontend. No ejecutar `supabase secrets set`, deploy, link ni config push como parte de esta preparación.
 ## Migración de hardening

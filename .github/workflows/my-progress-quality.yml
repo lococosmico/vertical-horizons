@@ -38,11 +38,11 @@ jobs:
         run: npx supabase stop --no-backup
       - name: Audit an optional source archive for credentials
         run: python scripts/audit-source-archive.py
-      - name: Prepare isolated TEST build configuration
+      - name: Prepare fully mocked TEST build configuration
         env:
-          SUPABASE_TEST_URL: https://rstclmqbwvyezlmyhqxb.supabase.co
-          SUPABASE_TEST_PROJECT_REF: rstclmqbwvyezlmyhqxb
-          SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_DNwxI3h45yoY_NrVIBomjw_tirR8BIP
+          SUPABASE_TEST_URL: https://vh-test-preview.invalid
+          SUPABASE_TEST_PROJECT_REF: vh-test-preview
+          SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_local_test_placeholder
         run: python scripts/prepare-test-build-env.py
       - name: Build both TEST-only browser bundles
         run: |
