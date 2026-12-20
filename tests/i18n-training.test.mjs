@@ -14,7 +14,7 @@ const [i18n,training,app,loader,landing,climbingHtml,sw] = await Promise.all([
 
 function dictionary(source){
   const start=source.indexOf('const rows=')+'const rows='.length;
-  const end=source.indexOf('\n];\nconst translations=',start);
+  const end=source.indexOf('\n];',start);
   assert.ok(start>0&&end>start,'translation rows should be present');
   return new Function('return ('+source.slice(start,end+2)+')')();
 }

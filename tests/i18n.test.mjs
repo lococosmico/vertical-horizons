@@ -6,10 +6,10 @@ const source = await readFile(new URL('../my-progress/assets/i18n.js', import.me
 const mainSource = await readFile(new URL('../src/my-progress/main.js', import.meta.url), 'utf8');
 const trainingSource = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
 const rowsStart = source.indexOf('const rows=') + 'const rows='.length;
-const rowsEnd = source.indexOf('\n];\nconst translations=', rowsStart);
+const rowsEnd = source.indexOf('\n];', rowsStart);
 const baseRows = new Function('return (' + source.slice(rowsStart, rowsEnd + 2) + ')')();
 const climbingRowsStart = source.indexOf('const climbingUiRows = [') + 'const climbingUiRows = '.length;
-const climbingRowsEnd = source.indexOf('\n];\nconst climbingUiDictionaryRows', climbingRowsStart);
+const climbingRowsEnd = source.indexOf('\n];', climbingRowsStart);
 const climbingRows = new Function('return (' + source.slice(climbingRowsStart, climbingRowsEnd + 2) + ')')();
 
 test('the localization script parses and defines all three languages', () => {
@@ -60,7 +60,7 @@ test('Climbing GPS, guidebook and training content have curated translations in 
 
 test('Climbing Beta has a dedicated reviewed dictionary for all visible sections', () => {
   const start = source.indexOf('const climbingUiRows = [') + 'const climbingUiRows = '.length;
-  const end = source.indexOf('\n];\nconst climbingUiDictionaryRows', start);
+  const end = source.indexOf('\n];', start);
   assert.ok(start >= 'const climbingUiRows = '.length && end > start, 'the climbing-specific dictionary must be present');
   const climbingRows = new Function('return (' + source.slice(start, end + 2) + ')')();
   assert.ok(climbingRows.length >= 300, 'the climbing dictionary should cover the full community interface');
@@ -72,7 +72,7 @@ test('Climbing Beta has a dedicated reviewed dictionary for all visible sections
   }
 
   const baseStart = source.indexOf('const rows=') + 'const rows='.length;
-  const baseEnd = source.indexOf('\n];\nconst translations=', baseStart);
+  const baseEnd = source.indexOf('\n];', baseStart);
   const baseRows = new Function('return (' + source.slice(baseStart, baseEnd + 2) + ')')();
   const spanishToFrench = new Map([...baseRows, ...climbingRows].map(row => [row[2], row[0]]));
   const expected = new Map([

@@ -58,7 +58,7 @@ test('migration maps legacy projects and keeps their ascent relationships before
 
 test('the base dictionary translates the unified objective and project UI in all languages', () => {
   const start = i18n.indexOf('const rows=[') + 'const rows=['.length - 1;
-  const end = i18n.indexOf('\n];\nconst translations=', start);
+  const end = i18n.indexOf('\n];', start);
   assert.ok(start >= 'const rows=['.length - 1 && end > start);
   const rows = new Function('return (' + i18n.slice(start, end + 2) + ')')();
   const byFrench = new Map(rows.map(row => [row[0], row]));
