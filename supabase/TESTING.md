@@ -17,11 +17,11 @@ Crear dos alumnos de prueba A y B, una cuenta coach provisionada desde una sesi�
 
 | Identidad / estado | Comprobación | Resultado esperado |
 |---|---|---|
-| Anónimo | REST select en `profiles`, `activities`, `goals`, `projects`, `ascents`, `coach_notes` y metadatos de Storage | Acceso denegado |
+| Anónimo | REST select en `profiles`, `activities`, `goals`, `ascents`, `coach_notes` y metadatos de Storage | Acceso denegado |
 | A | Leer, cambiar y borrar una fila de B con su UUID | Ninguna fila de B visible/modificada; inserciones con `user_id` de B rechazadas |
 | B | Repetir el mismo intento sobre A | Ninguna fila de A visible/modificada |
 | C no coach | `rpc('is_coach')`, `decide_coach_access`, leer notas privadas | `false`; decisión rechazada; notas invisibles |
-| A sin solicitud | Lectura por el coach de perfil, actividades, entrenamientos, objetivos, proyectos, ascensiones y fotos | Sin acceso |
+| A sin solicitud | Lectura por el coach de perfil, actividades, entrenamientos, objetivos/proyectos unificados, ascensiones y fotos | Sin acceso |
 | A solicita, antes de aprobación | Leer datos de A por el coach y llamar a `decide_coach_access` como A | Sin acceso; llamada de A rechazada |
 | Coach aprueba, A aún no comparte | Leer datos personales como coach | Sin acceso a datos; relación de coaching visible solo para las partes |
 | A activa consentimiento | Leer las tablas compartidas y fotos como coach | Filas de A visibles; datos de B siguen invisibles |
