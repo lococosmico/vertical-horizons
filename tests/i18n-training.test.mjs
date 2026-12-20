@@ -34,10 +34,10 @@ test('Language resources are cache-busted on the landing page, app loader and Cl
   assert.ok(loader.includes('assets/i18n.js?v=20261220-split'));
   assert.ok(loader.includes('assets/app.js?v=20261220-split'));
   assert.ok(loader.includes('assets/app.test.js'));
-  assert.match(landing,/assets\\/i18n\\.js\\?v=20261220-split/);
-  assert.match(climbingHtml,/assets\\/i18n\\.js\\?v=20261220-split/);
-  assert.match(sw,/vh-climbing-shell-v11-split/);
-  assert.match(sw,/\\.\\.\\/assets\\/i18n\\.js\\?v=20261220-split/);
+  assert.ok(landing.includes('assets/i18n.js?v=20261220-split'));
+  assert.ok(climbingHtml.includes('assets/i18n.js?v=20261220-split'));
+  assert.ok(sw.includes('vh-climbing-shell-v11-split'));
+  assert.ok(sw.includes('../assets/i18n.js?v=20261220-split'));
 });
 test('Training overview and navigation have complete French, English and Spanish labels',()=>{
   const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
