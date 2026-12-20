@@ -29,7 +29,7 @@ test('French is the first-visit default in both My Progress and Climbing, indepe
 });
 
 test('Language resources are cache-busted on the landing page, app loader and Climbing PWA',()=>{
-  assert.ok(app.includes('environment-loader.js'));
+  assert.ok(app.includes('environment-loader.js?v=20261220-split'));
   assert.ok(!app.includes('assets/i18n.js'),'My Progress app must load localization only once through environment-loader.');
   assert.ok(loader.includes('assets/i18n.js?v=20261220-split'));
   assert.ok(loader.includes('assets/app.js?v=20261220-split'));
