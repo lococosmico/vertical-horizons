@@ -43,3 +43,13 @@
 4. Investigate relevant current climbing platforms and research literature; document useful ideas with source URLs and dates.
 5. Use browser-based checks where access is available. If a service requires a fresh CAPTCHA/2FA/manual sign-in, ask only for that specific intervention.
 6. Keep deployment and production migrations gated on explicit user approval.
+
+## Checkpoint de continuidad — 2026-12-21
+
+- Checkout sincronizado con origin/main tras fusionarse PR #20; rama local main.
+- Creada documentación central: docs/README.md, START_HERE.md, HANDOFF_2026-12-21.md, WORKFLOWS_AND_TOOLS.md y TRAINING_MODULE_ROADMAP.md.
+- Wallet TinyFish consultado: USD 6.65114 al 2026-12-20 23:54 UTC; auto-reload sin configurar. Tarifas y política de ahorro documentadas.
+- Dataset GPS existente revisado: 56 filas, no importado por falta de correspondencia segura de nombres con la lista objetivo.
+- Estado de entrenamiento aclarado: tests físicos, evaluaciones y registro de sesiones existen; biblioteca/planificador/periodización/analítica completa no están implementados.
+- Pendiente: probar la segunda cuenta; diseñar e implementar el módulo de entrenamiento; conciliar GPS; resolver TEST remoto antiguo.
+- No se han cambiado datos ni migraciones de producción en este checkpoint.

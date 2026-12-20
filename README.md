@@ -158,3 +158,8 @@ My Progress PRODUCTION está en el plan Supabase Free: **0 USD/mes**. Los límit
 - GitHub Actions ejecuta pruebas JavaScript, pruebas PostgreSQL/RLS, validación de los bundles TEST y pruebas de navegador. El workflow de producción compila y comprueba ambos bundles antes de incorporarlos a la rama que sirve GitHub Pages.
 
 Beta Climbing sigue siendo una beta privada: el acceso comunitario requiere invitación. Publicar el código del sitio no cambia las invitaciones, la autenticación ni los datos de los miembros.
+
+
+## Retomar el proyecto
+
+La documentación de continuidad está centralizada en docs/README.md. Empieza por docs/START_HERE.md, consulta el handoff completo en docs/HANDOFF_2026-12-21.md y el roadmap de entrenamiento en docs/TRAINING_MODULE_ROADMAP.md.
