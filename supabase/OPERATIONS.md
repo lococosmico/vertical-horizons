@@ -11,7 +11,28 @@ Hay dos proyectos remotos independientes:
 
 Para configurar el cliente TEST, guarda `.env.example` como `.env.test.local`, completa `SUPABASE_TEST_PUBLISHABLE_KEY` y ejecuta `npm run build:app:test`. La URL y Project Reference están fijados por código a la referencia TEST conocida. El artefacto se genera como `my-progress/assets/app.test.js` y está ignorado por Git. Ejecuta un servidor estático en puerto 8000 y entra por `/my-progress/login.html?vh-env=test`. El loader solo selecciona ese artefacto en `http://localhost:8000`; en producción carga el bundle normal. No copies artefactos TEST a los archivos publicados.
 
-Para producción, crea un archivo local ignorado `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`. No inventes la referencia antes de crear el proyecto. `npm run build:app:production` falla si falta cualquiera o si la referencia coincide con TEST. El resultado se escribe en `assets/app.js`; úsalo solo cuando el proyecto real de producción y su pipeline hayan sido revisados. No existe deploy automático.
+Para una compilación local de producción, crea un archivo local ignorado `.env.production.local` con `VH_ENV=production`, `SUPABASE_PRODUCTION_URL`, `SUPABASE_PRODUCTION_PROJECT_REF` y `SUPABASE_PRODUCTION_PUBLISHABLE_KEY`. `npm run build:app:production` falla si falta cualquiera o si la referencia coincide con TEST. El resultado se escribe en `assets/app.js`. En el flujo publicado, GitHub Actions compila y verifica ese bundle en las ramas de trabajo; al fusionar en `main`, GitHub Pages publica el sitio. La aplicación Entraînement admite la cuenta Supabase en los builds TEST y PRODUCTION explícitos, y bloquea cualquier entorno desconocido. Las peticiones siguen sometidas a autenticación, aceptación legal vigente, RLS y consentimiento.
+
+### Configuración manual Auth de PRODUCTION
+
+En el Dashboard del proyecto `khrzxyvkxhqagwxqxnqp`, Authentication → URL Configuration:
+
+- Site URL: `https://verticalhorizons.ch/my-progress/` (configurada y comprobada el 7 de diciembre de 2026).
+- Redirect URLs exactas:
+  - `https://verticalhorizons.ch/my-progress/app.html`
+  - `https://verticalhorizons.ch/my-progress/reset.html`
+  - `https://verticalhorizons.ch/my-progress/login.html`
+
+En Authentication → Email Templates, las plantillas Confirm signup y Reset password deben enlazar con la URL generada por Supabase, no construir manualmente una URL usando `.SiteURL`. Usar:
+
+- Confirm signup: `<a href="{{ .ConfirmationURL }}">Confirm email address</a>`
+- Reset password: `<a href="{{ .ConfirmationURL }}">Reset password</a>`
+
+No usar `{{ .SiteURL }}` como destino del enlace de autenticación ni añadir manualmente `redirect_to={{ .SiteURL }}`. La app productiva envía un `redirectTo` explícito a las rutas públicas anteriores. `{{ .ConfirmationURL }}` conserva ese destino seguro en el enlace de verificación.
+
+La aplicación también fija los callbacks de los bundles PRODUCTION a `https://verticalhorizons.ch/my-progress/`, incluso cuando ese bundle se abre desde un servidor local. El bundle TEST solo admite `http://localhost:8000`.
+
+Estado verificado el 7 de diciembre de 2026: la Site URL y las tres Redirect URLs indicadas están guardadas en el proyecto PRODUCTION. Las plantillas Confirm signup y Reset password usan `{{ .ConfirmationURL }}`. El SMTP personalizado de Infomaniak está activo con remitente `contact@verticalhorizons.ch`; el envío de confirmación y recuperación ha sido comprobado, y el flujo de recuperación permitió actualizar la contraseña y volver a iniciar sesión. No se almacena aquí la contraseña de aplicación SMTP. Los ajustes remotos siguen siendo independientes del repositorio: un cambio de código no los modifica.
 
 ### Configuración manual Auth de PRODUCTION
 

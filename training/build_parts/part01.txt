@@ -1,0 +1,166 @@
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_LEFT, TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, PageBreak,
+                                Table, TableStyle, KeepTogether, HRFlowable, Flowable)
+from reportlab.pdfgen import canvas
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase.pdfmetrics import stringWidth
+import os, math
+
+OUT=os.path.dirname(os.path.abspath(__file__))
+NAVY=HexColor('#132336')
+INK=HexColor('#1D2935')
+MUTED=HexColor('#637484')
+TEAL=HexColor('#24B99A')
+PALE=HexColor('#EAF5F2')
+PALEBLUE=HexColor('#EEF3F7')
+AMBER=HexColor('#D79A38')
+LIGHT=HexColor('#F5F7F8')
+WHITE=colors.white
+RED=HexColor('#C45B5B')
+
+font_path='/usr/share/fonts/truetype/lato'
+pdfmetrics.registerFont(TTFont('Lato',font_path+'/Lato-Regular.ttf'))
+pdfmetrics.registerFont(TTFont('Lato-Bold',font_path+'/Lato-Bold.ttf'))
+pdfmetrics.registerFont(TTFont('Lato-Italic',font_path+'/Lato-Italic.ttf'))
+pdfmetrics.registerFontFamily('Lato',normal='Lato',bold='Lato-Bold',italic='Lato-Italic',boldItalic='Lato-Bold')
+
+PAGE_W,PAGE_H=A4
+LEFT=18*mm; RIGHT=18*mm; TOP=19*mm; BOTTOM=18*mm
+CONTENT_W=PAGE_W-LEFT-RIGHT
+
+styles={}
+styles['title']=ParagraphStyle('title',fontName='Lato-Bold',fontSize=28,leading=32,textColor=NAVY,spaceAfter=8)
+styles['subtitle']=ParagraphStyle('subtitle',fontName='Lato',fontSize=12,leading=17,textColor=MUTED,spaceAfter=10)
+styles['h1']=ParagraphStyle('h1',fontName='Lato-Bold',fontSize=19,leading=23,textColor=NAVY,spaceBefore=5,spaceAfter=9,keepWithNext=True)
+styles['h2']=ParagraphStyle('h2',fontName='Lato-Bold',fontSize=13,leading=16,textColor=TEAL,spaceBefore=10,spaceAfter=5,keepWithNext=True)
+styles['h3']=ParagraphStyle('h3',fontName='Lato-Bold',fontSize=10.3,leading=13,textColor=NAVY,spaceBefore=6,spaceAfter=3,keepWithNext=True)
+styles['body']=ParagraphStyle('body',fontName='Lato',fontSize=8.8,leading=12.3,textColor=INK,spaceAfter=5)
+styles['small']=ParagraphStyle('small',fontName='Lato',fontSize=7.4,leading=10,textColor=MUTED,spaceAfter=3)
+styles['tiny']=ParagraphStyle('tiny',fontName='Lato',fontSize=6.5,leading=8,textColor=MUTED)
+styles['bullet']=ParagraphStyle('bullet',parent=styles['body'],leftIndent=10,firstLineIndent=-7,bulletIndent=0,spaceAfter=2)
+styles['tablehead']=ParagraphStyle('tablehead',fontName='Lato-Bold',fontSize=7.6,leading=9.2,textColor=WHITE)
+styles['tablecell']=ParagraphStyle('tablecell',fontName='Lato',fontSize=7.2,leading=9.4,textColor=INK)
+styles['tablebold']=ParagraphStyle('tablebold',fontName='Lato-Bold',fontSize=7.2,leading=9.4,textColor=NAVY)
+styles['callout']=ParagraphStyle('callout',fontName='Lato',fontSize=8.3,leading=11.5,textColor=NAVY)
+styles['coverlabel']=ParagraphStyle('coverlabel',fontName='Lato-Bold',fontSize=9,leading=11,textColor=TEAL,uppercase=True,spaceAfter=9)
+styles['coverfoot']=ParagraphStyle('coverfoot',fontName='Lato',fontSize=8,leading=12,textColor=MUTED)
+styles['sessiontitle']=ParagraphStyle('sessiontitle',fontName='Lato-Bold',fontSize=16,leading=19,textColor=NAVY,spaceAfter=4)
+
+class VHDocTemplate(BaseDocTemplate):
+    def __init__(self, filename, title, subtitle, **kwargs):
+        super().__init__(filename,pagesize=A4,leftMargin=LEFT,rightMargin=RIGHT,topMargin=TOP,bottomMargin=BOTTOM,**kwargs)
+        self.doc_title=title; self.doc_subtitle=subtitle
+        frame=Frame(LEFT,BOTTOM,CONTENT_W,PAGE_H-TOP-BOTTOM,id='normal',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)
+        self.addPageTemplates([PageTemplate(id='main',frames=[frame],onPage=self._page)] )
+    def _page(self,c,doc):
+        if doc.page==1:
+            c.saveState()
+            c.setFillColor(NAVY); c.rect(0,PAGE_H-9*mm,PAGE_W,9*mm,fill=1,stroke=0)
+            c.restoreState(); return
+        c.saveState()
+        c.setStrokeColor(HexColor('#DCE4E8')); c.setLineWidth(.5)
+        c.line(LEFT,PAGE_H-11*mm,PAGE_W-RIGHT,PAGE_H-11*mm)
+        c.setFont('Lato-Bold',7); c.setFillColor(NAVY)
+        c.drawString(LEFT,PAGE_H-8.2*mm,'VERTICAL HORIZONS  /  TRAINING')
+        c.setFont('Lato',7); c.setFillColor(MUTED)
+        c.drawRightString(PAGE_W-RIGHT,PAGE_H-8.2*mm,self.doc_title.upper()[:62])
+        c.line(LEFT,11*mm,PAGE_W-RIGHT,11*mm)
+        c.setFont('Lato',6.8); c.setFillColor(MUTED)
+        c.drawString(LEFT,7*mm,'Plan de trabajo individual - revisar segun respuesta y contexto')
+        c.drawRightString(PAGE_W-RIGHT,7*mm,str(doc.page))
+        c.restoreState()
+
+def P(txt,style='body'):
+    return Paragraph(txt,styles[style])
+def bullets(items):
+    return KeepTogether([Paragraph('&bull; '+x,styles['bullet']) for x in items])
+def heading(txt,level=1):
+    return P(txt,'h1' if level==1 else 'h2' if level==2 else 'h3')
+def callout(title,body,bg=PALE,border=TEAL):
+    content=Paragraph(f'<b>{title}</b><br/>{body}',styles['callout'])
+    t=Table([[content]],colWidths=[CONTENT_W-8*mm])
+    t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),bg),('BOX',(0,0),(-1,-1),.7,border),('LINEBEFORE',(0,0),(0,-1),3,border),('LEFTPADDING',(0,0),(-1,-1),8),('RIGHTPADDING',(0,0),(-1,-1),8),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)]))
+    return t
+
+def make_table(headers, rows, widths, repeatRows=1, font='tablecell'):
+    data=[[P(h,'tablehead') for h in headers]]
+    for row in rows:
+        data.append([P(str(v), 'tablebold' if j==0 else font) for j,v in enumerate(row)])
+    t=Table(data,colWidths=widths,repeatRows=repeatRows,hAlign='LEFT')
+    t.setStyle(TableStyle([
+        ('BACKGROUND',(0,0),(-1,0),NAVY),('VALIGN',(0,0),(-1,-1),'TOP'),
+        ('GRID',(0,0),(-1,-1),.35,HexColor('#D5DEE4')),
+        ('ROWBACKGROUNDS',(0,1),(-1,-1),[WHITE,LIGHT]),
+        ('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5),
+        ('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5)
+    ]))
+    return t
+
+def cover(story,tag,title,subtitle,meta,accent='PERFORMANCE / CLIMBING'):
+    story.append(Spacer(1,24*mm))
+    story.append(P('VERTICAL HORIZONS  /  '+accent,'coverlabel'))
+    story.append(Spacer(1,5*mm))
+    story.append(P(title,'title'))
+    story.append(P(subtitle,'subtitle'))
+    story.append(Spacer(1,6*mm))
+    story.append(HRFlowable(width='100%',thickness=2,color=TEAL,spaceBefore=4,spaceAfter=9))
+    for line in meta:
+        story.append(P(line,'coverfoot'))
+    story.append(Spacer(1,35*mm))
+    story.append(callout('PUNTO DE PARTIDA',tag,bg=PALEBLUE,border=NAVY))
+    story.append(Spacer(1,30*mm))
+    story.append(P('Documento de trabajo personal. No es un plan cerrado: los bloques avanzan por semanas de entrenamiento efectivamente realizadas, no por semanas del calendario.','small'))
+    story.append(PageBreak())
+
+def session_card(code,title,goal,duration,load,kit,steps,quality,progress,avoid=None):
+    out=[P(f'{code}  |  {title}','sessiontitle')]
+    rows=[('Objetivo',goal),('Duracion orientativa',duration),('Carga',load),('Material',kit)]
+    t=Table([[P(a,'tablebold'),P(b,'tablecell')] for a,b in rows],colWidths=[34*mm,CONTENT_W-34*mm])
+    t.setStyle(TableStyle([('BACKGROUND',(0,0),(0,-1),PALEBLUE),('GRID',(0,0),(-1,-1),.35,HexColor('#D5DEE4')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5),('TOPPADDING',(0,0),(-1,-1),4),('BOTTOMPADDING',(0,0),(-1,-1),4)]))
+    out += [t,Spacer(1,5),heading('Desarrollo',3)]
+    for s in steps: out.append(Paragraph('&bull; '+s,styles['bullet']))
+    out += [heading('Control de calidad',3),P(quality)]
+    out += [heading('Progresion',3),P(progress)]
+    if avoid: out += [heading('Evitar',3),P(avoid)]
+    out += [Spacer(1,4),HRFlowable(width='100%',thickness=.5,color=HexColor('#DCE4E8'),spaceBefore=2,spaceAfter=7)]
+    return out
+
+# ---------------- ANNUAL PLAN ----------------
+story=[]
+cover(story,
+      'Escalador de nivel avanzado. 18 anos de practica; maximo 8b encadenado tras 5 sesiones y 12-15 intentos totales; alrededor de 40 vias 8a; bloque maximo 7C con 2-3 sesiones; prioridad habitual: roca y vias.',
+      'PLAN ANUAL DE ENTRENAMIENTO',
+      'Escalada deportiva - fuerza, potencia, resistencia especifica y rendimiento en roca',
+      ['Perfil de referencia: escalador avanzado con alta especificidad en roca',
+       'Estructura semanal habitual: lunes roca / miercoles sala / viernes roca',
+       'Version de trabajo: diciembre 2026 - ciclo de 52 semanas de entrenamiento'])
+
+story += [heading('01  /  Perfil y criterio de trabajo'),
+ P('El historial descrito refleja un escalador avanzado, con rendimiento de referencia en via y experiencia amplia de lectura, gestion de intentos y proyecto. El objetivo no es acumular mas sesiones duras ni convertir el plan en una preparacion de competicion de bloque: es mejorar la disponibilidad de fuerza, la capacidad de repetir movimientos intensos, la resistencia local y la ejecucion de vias duras, preservando la calidad de la escalada exterior.'),
+ make_table(['Dato aportado','Lectura operativa'],[
+ ('18 anos escalando; roca frecuente','La especificidad y la experiencia tecnica son activos centrales. El trabajo fisico debe complementar, no sustituir, la roca.'),
+ ('8b despues de 5 sesiones / 12-15 pegues','La via objetivo suele resolverse con exposicion y repeticion. Priorizar la calidad de cada intento, el descanso y el aprendizaje entre intentos.'),
+ ('~40 vias 8a, con costes variables','No asumir un unico limitante. Analizar estilo, longitud, continuidad, tipo de agarre, reposos y secuencia.'),
+ ('Bloque maximo 7C tras 2-3 sesiones; poco volumen habitual','Hay margen de practica especifica de bloque/potencia, pero el 7C no diagnostica por si solo falta de fuerza.'),
+ ('Lunes roca / miercoles sala / viernes roca; semanas variables','Usar microciclos flexibles. Si faltan dias, no recuperar sesiones perdidas ni comprimir cargas.')
+ ],[48*mm,CONTENT_W-48*mm]),
+ Spacer(1,5),callout('HIPOTESIS QUE DEBE VALIDARSE', 'No conocemos edad, historial de lesiones, medidas de fuerza, tiempo disponible por sesion, estilo de vias objetivo ni material exacto. Por eso las dosis iniciales son conservadoras y se ajustan tras 3-4 semanas de registro. No se prescribe campus maximo ni fingerboard al fallo.'),
+ heading('02  /  Reglas maestras'),
+ bullets([
+ '<b>La roca manda.</b> Cuando hay una via objetivo o condiciones buenas, el trabajo de sala se adapta para llegar fresco a la roca.',
+ '<b>Maximo dos estimulos duros de dedos por semana.</b> En muchas semanas bastara uno. Un dia duro incluye bloque limite, hangs maximos o proyecto de via muy exigente.',
+ '<b>El miercoles no tiene que ser duro.</b> Debe ser el dia estructurado, pero su contenido cambia segun la carga del lunes y el objetivo del viernes.',
+ '<b>Calidad antes que cantidad.</b> Cortar una sesion cuando la precision, la velocidad, la coordinacion o la calidad de agarre caen de forma clara.',
+ '<b>Progresion por entrenamiento realizado.</b> Una semana sin entrenar no cuenta como semana completada del bloque.'
+ ])]
+
+story += [PageBreak(),heading('03  /  Macro ciclo anual de 52 semanas'),
+ P('La secuencia siguiente es un modelo anual. Esta expresada en semanas de entrenamiento efectivo; se puede desplazar para coincidir con la temporada de roca, los viajes o los proyectos. No se avanza automaticamente si hay semanas sin entrenar, enfermedad, dolor o fatiga acumulada.'),
+ make_table(['Bloque','Duracion','Prioridad','Resultado buscado'],[
+ ('A. Transicion y diagnostico','4 sem.','Descargar fatiga, revisar tecnica, establecer referencias y elegir limitantes.','Llegar fresco y tener 2-3 objetivos medibles.'),

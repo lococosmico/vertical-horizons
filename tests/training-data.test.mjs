@@ -110,9 +110,9 @@ test('a zero-row update is reported as denied instead of false success',async()=
 });
 
 test('maps missing migration and RLS failures to non-sensitive error states',()=>{
-  assert.equal(data.trainingErrorMessage({code:'TRAINING_MIGRATION_PENDING'}).includes('202611240003'),true);
-  assert.equal(data.trainingErrorMessage({code:'TRAINING_MIGRATION_PENDING'}).includes('202611250001'),true);
-  assert.equal(data.trainingErrorMessage({code:'TRAINING_MIGRATION_PENDING'}).includes('202612060001'),true);
+  const migrationMessage=data.trainingErrorMessage({code:'TRAINING_MIGRATION_PENDING'});
+  assert.match(migrationMessage,/schéma des évaluations/i);
+  assert.doesNotMatch(migrationMessage,/Supabase TEST/);
   assert.equal(data.trainingErrorMessage({code:'TRAINING_ACCESS_DENIED'}).includes('autorisations'),true);
   assert.equal(data.trainingErrorMessage({code:'OTHER'}).includes('test-project'),false);
 });
@@ -220,10 +220,13 @@ test('Safety migration defines per-competency, expiring permissions and append-o
   assert.equal(new Set(ids).size,26);
 });
 
-test('account data adapter refuses non-TEST builds before making a request',()=>{
-  const script=`globalThis.__VH_ENV__='production';globalThis.__SUPABASE_URL__='https://production.example.supabase.co';globalThis.__SUPABASE_PUBLISHABLE_KEY__='sb_publishable_unit_test_key';let calls=0;globalThis.fetch=async()=>{calls++;return Response.json([])};const mod=await import('./src/my-progress/training-data.js');try{await mod.loadTrainingAccount('user-1');process.exit(2)}catch(error){if(error.code!=='TRAINING_TEST_ONLY'||calls!==0)process.exit(3);console.log('Production guard passed')}`;
-  const output=execFileSync(process.execPath,['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON','--input-type=module','-e',script],{cwd:process.cwd(),encoding:'utf8'});
-  assert.match(output,/Production guard passed/);
+test('account data adapter accepts PRODUCTION and TEST builds, but blocks unknown environments',()=>{
+  const productionScript=`globalThis.__VH_ENV__='production';globalThis.__SUPABASE_URL__='https://khrzxyvkxhqagwxqxnqp.supabase.co';globalThis.__SUPABASE_PUBLISHABLE_KEY__='sb_publishable_unit_test_key';let calls=0;const hosts=[];globalThis.fetch=async(input)=>{calls++;hosts.push(new URL(String(input)).hostname);return Response.json([])};const mod=await import('./src/my-progress/training-data.js');const account=await mod.loadTrainingAccount('user-1');if(calls!==7||account.results.length!==0||hosts.some(host=>host!=='khrzxyvkxhqagwxqxnqp.supabase.co'))process.exit(2);console.log('Production account adapter passed')`;
+  const productionOutput=execFileSync(process.execPath,['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON','--input-type=module','-e',productionScript],{cwd:process.cwd(),encoding:'utf8'});
+  assert.match(productionOutput,/Production account adapter passed/);
+  const unknownScript=`globalThis.__VH_ENV__='unknown';globalThis.__SUPABASE_URL__='https://unknown.example.supabase.co';globalThis.__SUPABASE_PUBLISHABLE_KEY__='sb_publishable_unit_test_key';let calls=0;globalThis.fetch=async()=>{calls++;return Response.json([])};const mod=await import('./src/my-progress/training-data.js');try{await mod.loadTrainingAccount('user-1');process.exit(2)}catch(error){if(error.code!=='TRAINING_ENVIRONMENT_UNSUPPORTED'||calls!==0)process.exit(3);console.log('Unknown environment blocked')}`;
+  const unknownOutput=execFileSync(process.execPath,['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON','--input-type=module','-e',unknownScript],{cwd:process.cwd(),encoding:'utf8'});
+  assert.match(unknownOutput,/Unknown environment blocked/);
 });
 
 test('physical results retain actual equipment in climber and coach flows',async()=>{

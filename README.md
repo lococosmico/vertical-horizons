@@ -4,11 +4,11 @@ Sitio estático bilingüe (francés/inglés), publicado actualmente desde GitHub
 
 ## My Progress — estado
 
-El bundle histórico que llegó a `main` estaba compilado como `production` pero apuntaba al proyecto Supabase TEST (`rstclmqbwvyezlmyhqxb`); no debe utilizarse para datos reales. La rama `my-progress-review` ya contiene el nuevo bundle generado y verificado contra el proyecto PRODUCTION (`khrzxyvkxhqagwxqxnqp`), separado de TEST. Ese bundle solo pasará a la web pública cuando se publique el PR. Para pruebas locales aisladas, `npm.cmd run build:app:test` genera `my-progress/assets/app.test.js`, ignorado por Git y servido únicamente en `localhost:8000` con `?vh-env=test`.
+El bundle público `my-progress/assets/app.js` se genera para PRODUCTION (`khrzxyvkxhqagwxqxnqp`) y se comprueba antes de publicarse; nunca debe contener la referencia TEST ni claves secretas. El workflow `My Progress production bundle` compila y valida el frontend y el workflow de GitHub Pages publica `main` en la web. El módulo Entraînement permite ahora la cuenta Supabase tanto en TEST como en PRODUCTION; los entornos desconocidos quedan bloqueados. Para pruebas locales aisladas, `npm.cmd run build:app:test` genera `my-progress/assets/app.test.js`, ignorado por Git y servido únicamente en `localhost:8000` con `?vh-env=test`.
 
 El ZIP temporal subido para transferir el código fue retirado del árbol actual de `my-progress-review` porque incluía metadatos locales `supabase/.temp/` del CLI. No se reescribió el historial Git: el archivo sigue estando en el commit antiguo que lo introdujo. El escáner `scripts/audit-source-archive.py` queda disponible para revisar cualquier archivo `my-progress-source.zip` que se vuelva a aportar.
 
-El repositorio contiene diez migraciones y tres funciones Supabase Edge. Las diez migraciones están aplicadas y verificadas en el proyecto Supabase PRODUCTION `khrzxyvkxhqagwxqxnqp`; las tres funciones de borrado están desplegadas allí. No se han importado cuentas ni datos del proyecto TEST. El alta pública sigue cerrada hasta completar Auth URL/callbacks y SMTP personalizado.
+El repositorio contiene diez migraciones y tres funciones Supabase Edge. Las diez migraciones están aplicadas y verificadas en el proyecto Supabase PRODUCTION `khrzxyvkxhqagwxqxnqp`; las tres funciones de borrado están desplegadas allí. No se han importado cuentas ni datos del proyecto TEST. En PRODUCTION están configuradas la Site URL, las Redirect URLs y las plantillas de autenticación; el SMTP de Infomaniak ha entregado correos de confirmación y recuperación. El 7 de diciembre de 2026 se comprobó el ciclo de recuperación completo. My Progress está disponible en `https://verticalhorizons.ch/my-progress/` para usuarios con cuenta autenticada. El contenido de entrenamiento permanece privado por defecto: una relación de coaching debe ser solicitada y aprobada, y el escalador debe activar sus consentimientos antes de compartir cada categoría o competencia. Aún deben completarse las pruebas operativas reales de ambas cuentas para aprobación, revocación, almacenamiento y borrado.
 
 ## Arquitectura
 
@@ -144,3 +144,20 @@ La guía de aceptación, exportación, borrados, límites de backups y la polít
 ## Hosting y costes
 
 My Progress PRODUCTION está en el plan Supabase Free: **0 USD/mes**. Los límites publicados incluyen 500 MB de base de datos, 1 GB de almacenamiento, 5 GB de egress y 50 000 MAU; el plan permite como máximo dos proyectos activos gratuitos por organización y puede pausar proyectos con actividad insuficiente durante siete días. No incluye copias de seguridad descargables. La entrega de correo a visitantes requiere un proveedor SMTP propio, que puede tener condiciones o costes independientes. GitHub Pages sigue alojando los archivos estáticos. Consultar las [cuotas y el precio vigente de Supabase](https://supabase.com/pricing) antes de aumentar el uso.
+
+## Separación de las aplicaciones
+
+- **My Progress** (`my-progress/`): diario personal, entrenamiento, pruebas Physical/Mental/Technical & Safety, objetivos, progresión y Training Coach.
+- **Beta Climbing** (`my-progress/climbing/`): guía comunitaria, mapa, sectores y vías, reseñas/contribuciones, salidas, quedadas, mensajería y notificaciones.
+- Las dos aplicaciones comparten autenticación, pero mantienen sus secciones y navegación separadas. My Progress enlaza con Beta Climbing y Beta ofrece el retorno a My Progress.
+- Francés es el idioma inicial; francés, español e inglés están disponibles mediante el selector de idioma.
+- La guía comunitaria distingue los datos documentados por fuentes de las contribuciones pendientes de confirmación. Las competencias de seguridad del perfil son autodeclaradas y no equivalen a certificaciones.
+
+### Builds y verificaciones de ambas aplicaciones
+
+- `npm run build:test`: compila los dos bundles TEST separados (`my-progress/assets/app.test.js` y `my-progress/climbing/assets/app.test.js`).
+- `npm run build:production`: compila los dos bundles públicos con el proyecto Supabase PRODUCTION.
+- `node scripts/verify-test-build.mjs` y `node scripts/verify-production-build.mjs`: comprueban la referencia de proyecto y que no se hayan incluido claves secretas.
+- GitHub Actions ejecuta pruebas JavaScript, pruebas PostgreSQL/RLS, validación de los bundles TEST y pruebas de navegador. El workflow de producción compila y comprueba ambos bundles antes de incorporarlos a la rama que sirve GitHub Pages.
+
+Beta Climbing sigue siendo una beta privada: el acceso comunitario requiere invitación. Publicar el código del sitio no cambia las invitaciones, la autenticación ni los datos de los miembros.

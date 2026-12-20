@@ -1,9 +1,13 @@
-name: My Progress production bundle
+name: My Progress production bundles
 
 on:
+  workflow_dispatch:
   push:
     branches:
+      - main
       - my-progress-review
+      - "fix/**"
+      - "feat/**"
     paths:
       - "src/my-progress/**"
       - "src/climbing/**"
@@ -19,7 +23,12 @@ on:
       - "package.json"
       - "package-lock.json"
       - "README.md"
+      - "tests/**"
       - ".github/workflows/my-progress-production-build.yml"
+
+concurrency:
+  group: my-progress-production-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -27,11 +36,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: my-progress-review
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -41,33 +50,34 @@ jobs:
         run: |
           npm test
           npm run check:app
-      - name: Build production frontend
+      - name: Build both production frontends
         env:
           VH_ENV: production
           SUPABASE_PRODUCTION_URL: https://khrzxyvkxhqagwxqxnqp.supabase.co
           SUPABASE_PRODUCTION_PROJECT_REF: khrzxyvkxhqagwxqxnqp
-          SUPABASE_PRODUCTION_PUBLISHABLE_KEY: sb_publishable_LJdpUITzP7K7uU6iX6KdEw_QaTzCs8c
+          SUPABASE_PRODUCTION_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PRODUCTION_PUBLISHABLE_KEY || 'sb_publishable_LJdpUITzP7K7uU6iX6KdEw_QaTzCs8c' }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
         run: npm run build:production
       - name: Verify both production bundles
         run: node scripts/verify-production-build.mjs
       - name: Upload production frontend artifact
         uses: actions/upload-artifact@v4
         with:
-          name: my-progress-production
+          name: vertical-horizons-production
           path: |
             my-progress/assets/app.js
             my-progress/climbing/assets/app.js
             css/site.css
           if-no-files-found: error
           retention-days: 14
-      - name: Commit production bundle to review branch
+      - name: Commit production bundles to the triggering branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add my-progress/assets/app.js my-progress/climbing/assets/app.js css/site.css
           if git diff --cached --quiet; then
-            echo "Production bundle already up to date."
+            echo "Production bundles already up to date."
             exit 0
           fi
-          git commit -m "build: compile Vertical Horizons apps for production Supabase"
-          git push origin HEAD:my-progress-review
+          git commit -m "build: compile Vertical Horizons production frontends"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

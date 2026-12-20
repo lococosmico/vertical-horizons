@@ -3,8 +3,10 @@ name: My Progress quality checks
 on:
   push:
     branches:
+      - main
       - my-progress-review
       - feature/my-progress-beta-split
+      - integration/my-progress-beta-release
   pull_request:
     branches:
       - main
@@ -15,7 +17,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,8 +29,10 @@ jobs:
         run: npx supabase start
       - name: Run PostgreSQL RLS and pgTAP integration tests
         run: npx supabase test db
-      - run: npm test
-      - run: npm run check:app
+      - name: Run JavaScript unit tests
+        run: npm test
+      - name: Check source syntax and dependencies
+        run: npm run check:app
       - name: Stop isolated local Supabase stack
         if: always()
         run: npx supabase stop --no-backup
@@ -40,22 +44,22 @@ jobs:
           SUPABASE_TEST_PROJECT_REF: rstclmqbwvyezlmyhqxb
           SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_DNwxI3h45yoY_NrVIBomjw_tirR8BIP
         run: python scripts/prepare-test-build-env.py
-      - name: Build TEST-only browser bundles
+      - name: Build both TEST-only browser bundles
         run: |
           npm run build:app:test
           npm run build:climbing:test
-      - name: Verify TEST bundles
+      - name: Verify both isolated TEST bundles
         run: node scripts/verify-test-build.mjs
       - name: Install pinned Playwright browser runner
         run: npm install --no-save --package-lock=false playwright@1.65.2
       - name: Install Chromium for browser checks
         run: npx playwright install --with-deps chromium
-      - name: Exercise all three dimensions in an isolated browser
+      - name: Exercise the training and account flows in an isolated browser
         run: npm run test:browser
-      - name: Upload isolated TEST preview bundle
+      - name: Upload isolated TEST preview bundles
         uses: actions/upload-artifact@v4
         with:
-          name: my-progress-test-preview
+          name: vertical-horizons-test-preview
           path: |
             my-progress/assets/app.test.js
             my-progress/climbing/assets/app.test.js

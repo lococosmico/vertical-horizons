@@ -13,6 +13,13 @@ export const supabase = createClient(__SUPABASE_URL__, __SUPABASE_PUBLISHABLE_KE
 });
 
 export function safeMessage(error) {
+  if (
+    error?.code === 'over_email_send_rate_limit' ||
+    error?.status === 429 ||
+    /over_email_send_rate_limit|after \d+ seconds/i.test(error?.message || '')
+  ) {
+    return 'Une demande vient déjà d’être envoyée. Vérifiez votre boîte de réception et attendez quelques instants avant de demander un nouveau lien.';
+  }
   const allowed = [
     'Invalid login credentials', 'Email not confirmed', 'User already registered',
     'Password should be at least 8 characters', 'New password should be different from the old password',
