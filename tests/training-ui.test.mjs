@@ -41,9 +41,9 @@ const { renderTraining, SAFETY_GROUPS, TESTS } = await import('../src/my-progres
 test('overview keeps Physical, Mental and Technical & Safety distinct', async () => {
   const html = await renderTraining('training', { mode:'demo', userId });
   assert.match(html, /Comprendre sa progression/);
-  assert.match(html, />Physical</);
+  assert.match(html, />Physique</);
   assert.match(html, />Mental</);
-  assert.match(html, /Technical &amp; Safety/);
+  assert.match(html, /Technique et/);
   assert.match(html, /Aucun score global/);
 });
 

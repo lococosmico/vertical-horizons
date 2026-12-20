@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getAuthRedirectUrl } from '../src/my-progress/auth-redirects.js';
+import { getAuthRedirectUrl, getPostLoginDestination } from '../src/my-progress/auth-redirects.js';
 
 test('production auth callbacks always use the public HTTPS website', () => {
   assert.equal(
@@ -33,4 +33,33 @@ test('unknown pages and origins outside the active environment are rejected', ()
   assert.throws(() => getAuthRedirectUrl('reset.html', 'test', 'http://localhost:3000'), TypeError);
   assert.throws(() => getAuthRedirectUrl('reset.html', 'test', 'https://verticalhorizons.ch'), TypeError);
   assert.throws(() => getAuthRedirectUrl('reset.html', 'unknown', 'https://verticalhorizons.ch'), TypeError);
+});
+
+
+test('login preserves a valid one-time Beta invitation in the same app origin', () => {
+  const token = 'a'.repeat(64);
+  const next = 'climbing/index.html?invite=' + token;
+  assert.equal(
+    getPostLoginDestination('?next=' + encodeURIComponent(next), 'https://verticalhorizons.ch/my-progress/login.html'),
+    '/my-progress/climbing/index.html?invite=' + token,
+  );
+  assert.equal(getPostLoginDestination('', 'https://verticalhorizons.ch/my-progress/login.html'), 'app.html');
+});
+
+test('login rejects external, unrelated, malformed or ambiguous next destinations', () => {
+  const token = 'a'.repeat(64);
+  const current = 'https://verticalhorizons.ch/my-progress/login.html';
+  const cases = [
+    'https://evil.example/climbing/index.html?invite=' + token,
+    '//evil.example/climbing/index.html?invite=' + token,
+    '../index.html',
+    'app.html',
+    'climbing/index.html?invite=short',
+    'climbing/index.html?invite=' + token + '&redirect=https://evil.example',
+    'climbing/index.html?invite=' + token + '&invite=' + token,
+    'climbing/index.html?invite=' + token + '#external',
+  ];
+  for (const next of cases) {
+    assert.equal(getPostLoginDestination('?next=' + encodeURIComponent(next), current), 'app.html', next);
+  }
 });

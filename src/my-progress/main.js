@@ -1,5 +1,5 @@
 import { supabase, supabaseAuthStorageKey, requireSession, safeMessage } from './client.js';
-import { getAuthRedirectUrl } from './auth-redirects.js';
+import { getAuthRedirectUrl, getPostLoginDestination } from './auth-redirects.js';
 import { renderTraining, bindTraining, SAFETY_GROUPS, TESTS } from './training.js';
 import { loadCoachTraining, loadTrainingCatalog, insertCoachObservation, insertSafetyCompetencyObservation, insertTrainingResult, trainingErrorMessage } from './training-data.js';
 import { zurichDateInput, zurichDateTimeInput, zurichDateParts, zurichCalendarMonth, toZurichIso, zurichEndLocal } from './date-time.js';
@@ -9,6 +9,7 @@ import { renderTrainingCoach, bindTrainingCoach } from './training-coach.js';
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = (value = '') => String(value).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const userText = (value = '') => '<span data-no-translate>' + esc(value) + '</span>';
 const dateText = (value) => value ? new Intl.DateTimeFormat('fr-CH', { dateStyle: 'medium', timeZone: 'Europe/Zurich' }).format(new Date(value)) : '—';
 const zurichParts = zurichDateParts;
 const durationText = (minutes = 0) => `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
@@ -41,7 +42,7 @@ function initAuthPages() {
   const login = $('#login-form');
   if (login) login.addEventListener('submit', (e) => { e.preventDefault(); authAction(login, async () => {
     const fd = new FormData(login); const { error } = await supabase.auth.signInWithPassword({ email: fd.get('email').trim(), password: fd.get('password') });
-    if (error) throw error; location.replace('app.html');
+    if (error) throw error; location.replace(getPostLoginDestination(location.search, location.href));
   }); });
   const register = $('#register-form');
   if (register) register.addEventListener('submit', (e) => { e.preventDefault(); authAction(register, async () => {
@@ -109,7 +110,7 @@ function activityForm(item = {}, goals = [], selectedGoals = []) {
     <label>Intensité<select name="intensity">${ratingOptions(item.intensity)}</select></label>
     <label>Effort perçu<select name="perceived_effort">${ratingOptions(item.perceived_effort)}</select></label>
     <label>État<select name="status"><option value="completed" ${item.status!=='planned'?'selected':''}>Réalisée</option><option value="planned" ${item.status==='planned'?'selected':''}>Planifiée</option></select></label>
-    <label class="wide">Objectifs liés (facultatif)<select name="goal_ids" multiple size="3">${goals.map(g=>`<option value="${g.id}" ${selectedGoals.includes(g.id)?'selected':''}>${esc(g.title)}</option>`).join('')}</select></label>
+    <label class="wide">Objectifs liés (facultatif)<select name="goal_ids" multiple size="3">${goals.map(g=>`<option data-no-translate value="${g.id}" ${selectedGoals.includes(g.id)?'selected':''}>${esc(g.title)}</option>`).join('')}</select></label>
     <details class="wide form-optional"><summary>Ajouter des détails (facultatif)</summary><label>Description<textarea name="description" maxlength="8000">${val('description')}</textarea></label><label>Notes personnelles<textarea name="personal_notes" maxlength="8000">${val('personal_notes')}</textarea></label></details>
     <label class="wide">Photo facultative (JPEG, PNG ou WebP, max. 5 Mo)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
     <fieldset class="wide" id="exercise-fieldset" hidden><legend>Exercices de cette séance</legend><div class="exercise-fields" id="exercise-list"></div><button type="button" class="small-button" id="add-exercise">Ajouter un exercice</button></fieldset>
@@ -351,7 +352,7 @@ async function render(view=currentView) {
     else { const output=({home:showHome,activities:showActivities,logbook:showLogbook,goals:showGoals,projects:showProjects,calendar:showCalendar,profile:showProfile,coach:showCoach}[view]||showHome);app.innerHTML=await output();bindView(); }
   } catch(error) { app.innerHTML=`<h1>Impossible de charger cette page</h1><p class="form-message error">${esc(friendly(error))}</p><button class="small-button" data-view="home">Retour à l’accueil</button>`;bindView(); }
 }
-function navigate(view) { if(view==='activity-new'){showActivityForm();return;} if(view==='logbook-new'){render('logbook').then(()=>$('#ascent-form')?.scrollIntoView({behavior:'smooth'}));return;} if(view==='goal-new'){showGoalForm();return;} if(view==='project-new'){showProjectForm();return;} render(view); }
+function navigate(view) { if(view==='beta'){location.href='climbing/index.html';return;} if(view==='activity-new'){showActivityForm();return;} if(view==='logbook-new'){render('logbook').then(()=>$('#ascent-form')?.scrollIntoView({behavior:'smooth'}));return;} if(view==='goal-new'){showGoalForm();return;} if(view==='project-new'){showProjectForm();return;} render(view); }
 function bindView() {
   $$('[data-view]',app).forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
   $$('[data-go]',app).forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));

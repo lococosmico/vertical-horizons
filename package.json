@@ -5,12 +5,15 @@
     "build:app": "node scripts/build-app.mjs",
     "build:app:test": "node scripts/build-app.mjs --env=test",
     "build:app:production": "node scripts/build-app.mjs --env=production",
-    "build:test": "npm run build:css && npm run build:app:test",
-    "build:production": "npm run build:css && npm run build:app:production",
-    "build": "npm run build:css && npm run build:app",
+    "build:test": "npm run build:css && npm run build:app:test && npm run build:climbing:test",
+    "build:production": "npm run build:css && npm run build:app:production && npm run build:climbing:production",
+    "build": "npm run build:css && npm run build:app && npm run build:climbing",
     "check:app": "node scripts/check-app.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser-preview.mjs"
+    "test:browser": "node tests/browser-preview.mjs",
+    "build:climbing": "node scripts/build-climbing.mjs",
+    "build:climbing:test": "node scripts/build-climbing.mjs --env=test",
+    "build:climbing:production": "node scripts/build-climbing.mjs --env=production"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

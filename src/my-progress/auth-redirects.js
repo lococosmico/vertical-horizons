@@ -31,3 +31,28 @@ export function getAuthRedirectUrl(page, environment, currentOrigin) {
 
   throw new TypeError('Unknown Supabase environment; authentication redirect blocked.');
 }
+
+
+/**
+ * Keep a beta invitation through the shared My Progress login without
+ * accepting arbitrary redirect destinations.
+ */
+export function getPostLoginDestination(search, currentUrl) {
+  const fallback = 'app.html';
+  const next = new URLSearchParams(search || '').get('next');
+  if (!next) return fallback;
+  try {
+    const current = new URL(currentUrl);
+    const beta = new URL('climbing/index.html', current);
+    const target = new URL(next, current);
+    if (target.origin !== current.origin || target.pathname !== beta.pathname || target.hash ||
+        target.username || target.password) return fallback;
+    const invites = target.searchParams.getAll('invite');
+    const keys = [...target.searchParams.keys()];
+    if (invites.length !== 1 || keys.length !== 1 || keys[0] !== 'invite' ||
+        !/^[A-Za-z0-9_-]{32,128}$/.test(invites[0])) return fallback;
+    return beta.pathname + '?invite=' + encodeURIComponent(invites[0]);
+  } catch {
+    return fallback;
+  }
+}

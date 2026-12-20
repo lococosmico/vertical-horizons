@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - my-progress-review
+      - feature/my-progress-beta-split
   pull_request:
     branches:
       - main
@@ -39,9 +40,11 @@ jobs:
           SUPABASE_TEST_PROJECT_REF: rstclmqbwvyezlmyhqxb
           SUPABASE_TEST_PUBLISHABLE_KEY: sb_publishable_DNwxI3h45yoY_NrVIBomjw_tirR8BIP
         run: python scripts/prepare-test-build-env.py
-      - name: Build TEST-only browser bundle
-        run: npm run build:app:test
-      - name: Verify TEST bundle
+      - name: Build TEST-only browser bundles
+        run: |
+          npm run build:app:test
+          npm run build:climbing:test
+      - name: Verify TEST bundles
         run: node scripts/verify-test-build.mjs
       - name: Install pinned Playwright browser runner
         run: npm install --no-save --package-lock=false playwright@1.65.2
@@ -53,6 +56,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: my-progress-test-preview
-          path: my-progress/assets/app.test.js
+          path: |
+            my-progress/assets/app.test.js
+            my-progress/climbing/assets/app.test.js
           if-no-files-found: error
           retention-days: 7

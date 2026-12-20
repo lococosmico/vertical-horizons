@@ -51,19 +51,24 @@ Deno.serve(async request => {
       if(updateError)throw updateError;
     }
 
-    const bucket='progress-photos';
-    const walk=async(prefix:string):Promise<string[]>=>{
+    const buckets=['progress-photos','climbing-beta-media'];
+    const walk=async(bucket:string,prefix:string):Promise<string[]>=>{
       const paths:string[]=[];
       for(let offset=0;;offset+=100){
         const {data,error}=await admin.storage.from(bucket).list(prefix,{limit:100,offset,sortBy:{column:'name',order:'asc'}});
         if(error)throw error;
-        for(const entry of data||[]){const path=`${prefix}/${entry.name}`;if(entry.id===null)paths.push(...await walk(path));else paths.push(path);}
+        for(const entry of data||[]){const path=prefix+'/'+entry.name;if(entry.id===null)paths.push(...await walk(bucket,path));else paths.push(path);}
         if(!data||data.length<100)break;
       }
       return paths;
     };
-    const objects=await walk(userId);
-    for(let i=0;i<objects.length;i+=100){const {error}=await admin.storage.from(bucket).remove(objects.slice(i,i+100));if(error)throw error;}
+    for(const bucket of buckets){
+      const objects=await walk(bucket,userId);
+      for(let i=0;i<objects.length;i+=100){
+        const {error}=await admin.storage.from(bucket).remove(objects.slice(i,i+100));
+        if(error)throw error;
+      }
+    }
     const {error:completeError}=await admin.from('account_deletion_jobs').update({completed_at:new Date().toISOString()}).eq('id',jobId);
     if(completeError)throw completeError;
     return json({deleted:true},200,cors);
