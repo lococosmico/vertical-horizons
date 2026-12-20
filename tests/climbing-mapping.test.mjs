@@ -157,4 +157,3 @@ test('map shows custom GPS pins, permanent labels, routes and community contribu
   assert.match(css,/\.community-map-pin\.is-parking/);
   assert.match(css,/\.community-map-contribution/);
 });
-

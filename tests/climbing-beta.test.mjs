@@ -16,10 +16,9 @@ test('PWA manifest and service worker cache only static shell, not private Supab
  assert.ok(sw.includes('auth|rest|storage|functions'));
  assert.ok(sw.includes('SHELL='));
 });
-test('Login only redirects back into the internal climbing beta route',()=>{
- assert.ok(auth.includes('const safeNext = requestedNext'));
- assert.ok(auth.includes('^climbing\\/index\\.html(?:\\?invite='));
- assert.ok(auth.includes('invite=[a-f0-9]{64}'));
+test('Login preserves only a same-origin Beta invitation after authentication',()=>{
+ assert.ok(auth.includes('getPostLoginDestination'));
+ assert.ok(auth.includes('location.replace(getPostLoginDestination(location.search, location.href))'));
 });
 
 test('Account deletion cleans private media from both My Progress and Climbing Beta buckets',()=>{
@@ -71,13 +70,13 @@ test('Offline packs use local IndexedDB and OpenStreetMap feature data, not bulk
 });
 
 
-test('Climbing Beta reuses the existing authenticated My Progress training module',()=>{
- assert.match(source,/import \{ renderTraining, bindTraining \} from '\.\.\/my-progress\/training\.js'/);
- assert.match(source,/renderTraining\(trainingSubView,\{userId:user\.id,mode:'account'\}\)/);
- assert.match(source,/bindTraining\(root/);
+test('Training and progression stay in My Progress, outside the Beta community app',()=>{
+ assert.doesNotMatch(source,/renderTraining|bindTraining|data-view="training"/);
  assert.match(training,/export async function renderTraining/);
  assert.match(training,/training-tests/);
  assert.match(training,/training-progress/);
+ assert.match(appHtml,/data-view="training"/);
+ assert.match(appHtml,/data-view="beta"/);
 });
 test('Climbing Beta defaults to French and provides a dedicated French-Spanish preference',()=>{
  assert.match(html,/<html lang="fr">/);
@@ -116,16 +115,17 @@ test('OpenBeta guide search explicitly performs partial-name matching and preser
  assert.match(source,/Créer cette zone manuellement/);
 });
 
-test('the refreshed climbing PWA shell caches the bilingual and training dependencies',()=>{
- assert.match(sw,/vh-climbing-shell-v10/);
+test('the refreshed climbing PWA shell caches the bilingual community app without training assets',()=>{
+ assert.match(sw,/vh-climbing-shell-v11-split/);
  assert.match(sw,/FRESH_ASSETS/);
- assert.match(sw,/\.\.\/training\.css/);
+ assert.doesNotMatch(sw,/training\.css/);
  assert.match(sw,/\.\.\/assets\/i18n\.js/);
  assert.match(sw,/\.\.\/assets\/i18n\.css/);
 });
 
 test('My Progress exposes the Climbing beta and guide independently of the catalogue API',()=>{
- assert.match(appHtml,/href="climbing\/index\.html"/);
+ assert.match(appHtml,/data-view="beta"/);
+ assert.match(auth,/location\.href='climbing\/index\.html'/);
  assert.match(source,/data-new-community-area/);
  assert.match(source,/Créer cette zone manuellement/);
  assert.match(source,/async function loadCachedGuide/);
@@ -155,18 +155,19 @@ test('GPS capture supports map taps, current location, multiple markers and priv
 });
 
 test('Climbing Beta has a five-tab mobile navigation with an accessible secondary menu',()=>{
- assert.match(source,/const primaryViews=\['home','sessions','training','guide','meetups'\]/);
+ assert.match(source,/const primaryViews=\['home','sessions','guide','meetups'\]/);
  assert.match(source,/mobile-more-menu/);
  assert.match(source,/data-more-toggle/);
  assert.match(source,/aria-expanded/);
  assert.match(css,/\.mobile-more-menu/);
  assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
 });
-test('Climbing dashboard combines recent weekly activity, route notes, training and community entry points',()=>{
- for(const marker of ['recentSessions','recentRoutes','recentSends','activeProjects','recentNotes','data-view="training"','data-view="guide"','data-view="mapping"'])assert.ok(source.includes(marker),marker+' should be available from the dashboard');
+test('Climbing dashboard focuses on outings, route notes and community entry points',()=>{
+ for(const marker of ['recentSessions','recentRoutes','recentSends','activeProjects','recentNotes','data-view="guide"','data-view="mapping"'])assert.ok(source.includes(marker),marker+' should be available from the dashboard');
+ assert.doesNotMatch(source,/data-view="training"/);
  assert.match(css,/\.home-week-stats/);
  assert.match(css,/\.home-notes/);
 });
 test('Mobile navigation changes invalidate the cached shell',()=>{
- assert.match(sw,/vh-climbing-shell-v10/);
+ assert.match(sw,/vh-climbing-shell-v11-split/);
 });

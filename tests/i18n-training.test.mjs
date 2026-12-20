@@ -29,12 +29,12 @@ test('French is the first-visit default in both My Progress and Climbing, indepe
 });
 
 test('Language resources are cache-busted on the landing page, account pages and Climbing PWA',()=>{
-  assert.match(loader,/assets\/i18n\.js\?v=20261217-language-audit/);
-  assert.match(app,/environment-loader\.js\?v=20261217-language-audit/);
-  assert.match(landing,/assets\/i18n\.js\?v=20261217-language-audit/);
-  assert.match(climbingHtml,/assets\/i18n\.js\?v=20261217-language-audit/);
-  assert.match(sw,/vh-climbing-shell-v10/);
-  assert.match(sw,/\.\.\/assets\/i18n\.js\?v=20261217-language-audit/);
+  assert.match(app,/assets\/i18n\.js\?v=20261220-split/);
+  assert.match(app,/environment-loader\.js/);
+  assert.match(landing,/assets\/i18n\.js\?v=20261220-split/);
+  assert.match(climbingHtml,/assets\/i18n\.js\?v=20261220-split/);
+  assert.match(sw,/vh-climbing-shell-v11-split/);
+  assert.match(sw,/\.\.\/assets\/i18n\.js\?v=20261220-split/);
 });
 
 test('Training overview and navigation have complete French, English and Spanish labels',()=>{

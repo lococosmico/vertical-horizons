@@ -34,6 +34,27 @@ La aplicación también fija los callbacks de los bundles PRODUCTION a `https://
 
 Estado verificado el 7 de diciembre de 2026: la Site URL y las tres Redirect URLs indicadas están guardadas en el proyecto PRODUCTION. Las plantillas Confirm signup y Reset password usan `{{ .ConfirmationURL }}`. El SMTP personalizado de Infomaniak está activo con remitente `contact@verticalhorizons.ch`; el envío de confirmación y recuperación ha sido comprobado, y el flujo de recuperación permitió actualizar la contraseña y volver a iniciar sesión. No se almacena aquí la contraseña de aplicación SMTP. Los ajustes remotos siguen siendo independientes del repositorio: un cambio de código no los modifica.
 
+### Configuración manual Auth de PRODUCTION
+
+En el Dashboard del proyecto `khrzxyvkxhqagwxqxnqp`, Authentication → URL Configuration:
+
+- Site URL: `https://verticalhorizons.ch`.
+- Redirect URLs exactas:
+  - `https://verticalhorizons.ch/my-progress/app.html`
+  - `https://verticalhorizons.ch/my-progress/reset.html`
+  - `https://verticalhorizons.ch/my-progress/login.html`
+
+En Authentication → Email Templates, las plantillas Confirm signup y Reset password deben enlazar con la URL generada por Supabase, no construir manualmente una URL usando `.SiteURL`. Usar:
+
+- Confirm signup: `<a href="{{ .ConfirmationURL }}">Confirm email address</a>`
+- Reset password: `<a href="{{ .ConfirmationURL }}">Reset password</a>`
+
+No usar `{{ .SiteURL }}` como destino del enlace de autenticación ni añadir manualmente `redirect_to={{ .SiteURL }}`. La app productiva envía un `redirectTo` explícito a las rutas públicas anteriores. `{{ .ConfirmationURL }}` conserva ese destino seguro en el enlace de verificación.
+
+La aplicación también fija los callbacks de los bundles PRODUCTION a `https://verticalhorizons.ch/my-progress/`, incluso cuando ese bundle se abre desde un servidor local. El bundle TEST solo admite `http://localhost:8000`.
+
+Estas opciones de Dashboard son configuración remota y deben verificarse allí después de guardar; cambiar archivos del repositorio no actualiza automáticamente las plantillas ni el Site URL alojados.
+
 ### Configuración manual Auth de TEST
 
 En Dashboard → Authentication → URL Configuration configura Site URL `http://localhost:8000` y Redirect URLs explícitas:

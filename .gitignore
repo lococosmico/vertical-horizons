@@ -4,3 +4,6 @@ node_modules/
 !.env.example
 supabase/.temp/
 my-progress/assets/app.test.js
+
+# Isolated TEST-only Climbing browser bundle
+my-progress/climbing/assets/app.test.js

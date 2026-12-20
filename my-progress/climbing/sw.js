@@ -1,10 +1,10 @@
-const CACHE='vh-climbing-shell-v10';
-const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../training.css','../assets/i18n.js?v=20261217-language-audit','../assets/i18n.css','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg'];
+const CACHE='vh-climbing-shell-v11-split';
+const SHELL=['./','./index.html','./styles.css','./assets/app.js','./manifest.webmanifest','./icon.svg','../assets/i18n.js?v=20261220-split','../assets/i18n.css','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg'];
 const LIBRARY_ASSETS=[
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
 ];
-const FRESH_ASSETS=['./assets/app.js','../assets/i18n.js?v=20261217-language-audit'].map(path=>new URL(path,self.registration.scope).href);
+const FRESH_ASSETS=['./assets/app.js','../assets/i18n.js?v=20261220-split'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(SHELL);

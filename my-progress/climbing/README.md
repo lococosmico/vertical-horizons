@@ -1,10 +1,11 @@
 # Vertical Horizons Climbing Beta
 
-A private invitation-only beta for connecting outdoor climbing, personal training and finding a compatible climbing partner.
+A private invitation-only community for climbing outings, a collaborative crag and route guide, map contributions and finding compatible climbing partners. Training plans, tests and personal progression remain in My Progress.
 
 ## What is in this first beta
 
 - Private-by-default climbing outings with date, area, discipline, conditions and notes.
+- A separate My Progress space for training, assessment, goals and performance history, using the same account.
 - Separate GPS pins for parking, access and crag sectors. Each exact point has its own explicit sharing switch.
 - Route logbook per outing: route, grade, style, attempts, outcome and notes.
 - Private photo/topo uploads, with per-image sharing control.
@@ -20,7 +21,7 @@ A private invitation-only beta for connecting outdoor climbing, personal trainin
 
 ## Access
 
-The beta is mounted under `/my-progress/climbing/` and reuses the existing My Progress authentication session.
+The beta is a separate PWA mounted under `/my-progress/climbing/`. It reuses the existing My Progress authentication session; the two spaces have distinct navigation and purposes.
 
 An existing My Progress account that is present in `public.coach_admins` is provisioned as a beta administrator when the migration runs. That administrator can invite friends from the beta home screen. The invite link is bound to the recipient email and may be redeemed only once. Invitees who do not yet have a My Progress account must register, confirm their email, and reopen the invite link.
 

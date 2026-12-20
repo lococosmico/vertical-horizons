@@ -31,9 +31,6 @@
  .chat-messages{height:48vh}
 }
 
-/* Training and community climbing guide */
-.training-module{max-width:100%;min-height:0;margin:0 0 28px;border:1px solid #e0e3dc;box-shadow:0 12px 36px rgba(25,39,29,.06)}
-.training-loading{display:flex;align-items:center;justify-content:center;gap:14px;min-height:250px}
 #climb-language-switch{display:flex;align-items:center;flex:none}
 #climb-language-switch .language-switch{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#f6f8f3}
 #climb-language-switch .language-switch button{border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:10px;font-weight:800;padding:5px 8px;cursor:pointer}
@@ -196,9 +193,6 @@
 .home-feature-card strong{font-size:13px}
 .home-feature-card>span:not(.home-feature-icon):not(.home-feature-link){font-size:11px;line-height:1.5;color:var(--muted)}
 .home-feature-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#edf3e5;font-size:17px;color:#476335}
-.home-training-card{margin-top:9px;background:#18251b;color:#fff;border-color:#18251b}
-.home-training-card .home-feature-icon{background:#c5f36b;color:#24311e}
-.home-training-card>span:not(.home-feature-icon):not(.home-feature-link){color:#c5d1c3}
 .home-feature-link{font-size:11px;font-weight:800;color:var(--lime)}
 .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 .bottom-nav .mobile-more-toggle{border:0;background:none;color:#9cac9b;font-size:10px;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;padding:0}

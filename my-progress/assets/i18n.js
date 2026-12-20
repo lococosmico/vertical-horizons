@@ -910,6 +910,9 @@ const rows=[
   ["Regard du professeur","Instructor’s notes","Observaciones del instructor"],
   ["Nouveau repère","New indicator","Nueva referencia"],
   ["VERTICAL HORIZONS · MON PROGRÈS","VERTICAL HORIZONS · MY PROGRESS","VERTICAL HORIZONS · MI PROGRESO"],
+  ["Guide d'escalade, sorties et communauté pour préparer la prochaine journée.","A climbing guide, outings and a community to plan your next day out.","Tu guía de escalada, tus salidas y una comunidad para organizar la próxima jornada."],
+  ["Guide d'escalade, sorties et communauté.","Climbing guide, outings and community.","Guía de escalada, salidas y comunidad."],
+  ['Beta Climbing','Beta Climbing','Beta Climbing']
 ];
 const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 let lang='fr';

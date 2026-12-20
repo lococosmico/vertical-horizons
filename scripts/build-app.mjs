@@ -53,6 +53,11 @@ if (environment === 'test' && (projectRef !== testRef || url !== `https://${test
   throw new Error('TEST builds are pinned to https://rstclmqbwvyezlmyhqxb.supabase.co (project rstclmqbwvyezlmyhqxb).');
 }
 
+const productionRef = 'khrzxyvkxhqagwxqxnqp';
+if (environment === 'production' && (projectRef !== productionRef || url !== 'https://' + productionRef + '.supabase.co')) {
+  throw new Error('PRODUCTION builds are pinned to the Vertical Horizons production project. Check SUPABASE_PRODUCTION_URL and SUPABASE_PRODUCTION_PROJECT_REF.');
+}
+
 
 const output = environment === 'test' ? '../my-progress/assets/app.test.js' : '../my-progress/assets/app.js';
 const outputPath = resolve(fileURLToPath(new URL('.', import.meta.url)), output);

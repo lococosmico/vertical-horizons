@@ -57,7 +57,7 @@ Deno.serve(async request => {
       for(let offset=0;;offset+=100){
         const {data,error}=await admin.storage.from(bucket).list(prefix,{limit:100,offset,sortBy:{column:'name',order:'asc'}});
         if(error)throw error;
-        for(const entry of data||[]){const path=`${prefix}/${entry.name}`;if(entry.id===null)paths.push(...await walk(bucket,path));else paths.push(path);}
+        for(const entry of data||[]){const path=prefix+'/'+entry.name;if(entry.id===null)paths.push(...await walk(bucket,path));else paths.push(path);}
         if(!data||data.length<100)break;
       }
       return paths;

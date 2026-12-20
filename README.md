@@ -144,3 +144,20 @@ La guía de aceptación, exportación, borrados, límites de backups y la polít
 ## Hosting y costes
 
 My Progress PRODUCTION está en el plan Supabase Free: **0 USD/mes**. Los límites publicados incluyen 500 MB de base de datos, 1 GB de almacenamiento, 5 GB de egress y 50 000 MAU; el plan permite como máximo dos proyectos activos gratuitos por organización y puede pausar proyectos con actividad insuficiente durante siete días. No incluye copias de seguridad descargables. La entrega de correo a visitantes requiere un proveedor SMTP propio, que puede tener condiciones o costes independientes. GitHub Pages sigue alojando los archivos estáticos. Consultar las [cuotas y el precio vigente de Supabase](https://supabase.com/pricing) antes de aumentar el uso.
+
+## Separación de las aplicaciones
+
+- **My Progress** (`my-progress/`): diario personal, entrenamiento, pruebas Physical/Mental/Technical & Safety, objetivos, progresión y Training Coach.
+- **Beta Climbing** (`my-progress/climbing/`): guía comunitaria, mapa, sectores y vías, reseñas/contribuciones, salidas, quedadas, mensajería y notificaciones.
+- Las dos aplicaciones comparten autenticación, pero mantienen sus secciones y navegación separadas. My Progress enlaza con Beta Climbing y Beta ofrece el retorno a My Progress.
+- Francés es el idioma inicial; francés, español e inglés están disponibles mediante el selector de idioma.
+- La guía comunitaria distingue los datos documentados por fuentes de las contribuciones pendientes de confirmación. Las competencias de seguridad del perfil son autodeclaradas y no equivalen a certificaciones.
+
+### Builds y verificaciones de ambas aplicaciones
+
+- `npm run build:test`: compila los dos bundles TEST separados (`my-progress/assets/app.test.js` y `my-progress/climbing/assets/app.test.js`).
+- `npm run build:production`: compila los dos bundles públicos con el proyecto Supabase PRODUCTION.
+- `node scripts/verify-test-build.mjs` y `node scripts/verify-production-build.mjs`: comprueban la referencia de proyecto y que no se hayan incluido claves secretas.
+- GitHub Actions ejecuta pruebas JavaScript, pruebas PostgreSQL/RLS, validación de los bundles TEST y pruebas de navegador. El workflow de producción compila y comprueba ambos bundles antes de incorporarlos a la rama que sirve GitHub Pages.
+
+Beta Climbing sigue siendo una beta privada: el acceso comunitario requiere invitación. Publicar el código del sitio no cambia las invitaciones, la autenticación ni los datos de los miembros.
