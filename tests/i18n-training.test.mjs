@@ -28,15 +28,17 @@ test('French is the first-visit default in both My Progress and Climbing, indepe
   assert.match(climbingHtml,/<html lang="fr">/);
 });
 
-test('Language resources are cache-busted on the landing page, account pages and Climbing PWA',()=>{
-  assert.match(app,/assets\/i18n\.js\?v=20261220-split/);
-  assert.match(app,/environment-loader\.js/);
-  assert.match(landing,/assets\/i18n\.js\?v=20261220-split/);
-  assert.match(climbingHtml,/assets\/i18n\.js\?v=20261220-split/);
-  assert.match(sw,/vh-climbing-shell-v11-split/);
-  assert.match(sw,/\.\.\/assets\/i18n\.js\?v=20261220-split/);
+test('Language resources are cache-busted on the landing page, app loader and Climbing PWA',()=>{
+  assert.ok(app.includes('environment-loader.js'));
+  assert.ok(!app.includes('assets/i18n.js'),'My Progress app must load localization only once through environment-loader.');
+  assert.ok(loader.includes('assets/i18n.js?v=20261220-split'));
+  assert.ok(loader.includes('assets/app.js?v=20261220-split'));
+  assert.ok(loader.includes('assets/app.test.js'));
+  assert.ok(landing.includes('assets/i18n.js?v=20261220-split'));
+  assert.ok(climbingHtml.includes('assets/i18n.js?v=20261220-split'));
+  assert.ok(sw.includes('vh-climbing-shell-v11-split'));
+  assert.ok(sw.includes('../assets/i18n.js?v=20261220-split'));
 });
-
 test('Training overview and navigation have complete French, English and Spanish labels',()=>{
   const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
   const keys=[
