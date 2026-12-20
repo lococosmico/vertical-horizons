@@ -20,13 +20,13 @@
     script.dataset.vhAppBundle = 'true';
     script.src = useTest
       ? 'assets/app.test.js'
-      : 'assets/app.js?v=20261220-split';
+      : 'assets/app.js?v=20261220-climbing-fr-copy-v1';
     script.defer = true;
     document.body.append(script);
   };
 
   const languageScript = document.createElement('script');
-  languageScript.src = 'assets/i18n.js?v=20261220-split';
+  languageScript.src = 'assets/i18n.js?v=20261220-climbing-fr-copy-v1';
   languageScript.onload = loadApp;
   languageScript.onerror = loadApp;
   document.body.append(languageScript);

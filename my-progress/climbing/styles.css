@@ -32,9 +32,9 @@
 }
 
 #climb-language-switch{display:flex;align-items:center;flex:none}
-#climb-language-switch .language-switch{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#f6f8f3}
-#climb-language-switch .language-switch button{border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:10px;font-weight:800;padding:5px 8px;cursor:pointer}
-#climb-language-switch .language-switch button.is-active{background:#24382a;color:#fff}
+#climb-language-switch .language-switch{display:flex;align-items:center;gap:7px;padding:4px;border:1px solid var(--line);border-radius:999px;background:#f6f8f3}
+#climb-language-switch .language-switch button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 9px;cursor:pointer}
+#climb-language-switch .language-switch button.is-active{background:#24382a;color:#fff;box-shadow:0 1px 3px rgba(20,35,25,.16)}
 .community-guide-panel{margin-bottom:24px}
 .community-guide-panel> .row{align-items:flex-start}
 .community-guide-map{height:320px;margin:18px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#edf1e8}

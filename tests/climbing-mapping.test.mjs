@@ -29,9 +29,9 @@ test('site, sector and route records expose the requested community facts', () =
     assert.ok(migration.includes(field), 'missing mapping field: ' + field);
   }
   assert.match(moduleSource, /Parking/);
-  assert.match(moduleSource, /Heures de soleil/);
+  assert.match(moduleSource, /Ensoleillement en été/);
   assert.match(moduleSource, /Nombre de points/);
-  assert.match(moduleSource, /Rééquipement par/);
+  assert.match(moduleSource, /rebolted_by:/);
 });
 
 test('community feedback supports confirmation and dispute; comments default to private', () => {
@@ -40,7 +40,7 @@ test('community feedback supports confirmation and dispute; comments default to 
   assert.match(migration, /visibility='community' or user_id=\(select auth\.uid\(\)\)/);
   assert.match(moduleSource, /Contester \/ révoquer/);
   assert.match(moduleSource, /Privé · moi seul/);
-  assert.match(moduleSource, /Partager avec la communauté beta/);
+  assert.match(moduleSource, /Partager avec la communauté bêta/);
 });
 
 test('all mapping tables enable RLS and block anonymous/public access', () => {

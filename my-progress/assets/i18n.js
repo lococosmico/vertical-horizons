@@ -914,19 +914,3129 @@ const rows=[
   ["Guide d'escalade, sorties et communauté.","Climbing guide, outings and community.","Guía de escalada, salidas y comunidad."],
   ['Beta Climbing','Beta Climbing','Beta Climbing']
 ];
-const translations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
+const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
+const climbingUiRows = [
+  [
+    "Sorties",
+    "Outings",
+    "Salidas"
+  ],
+  [
+    "Carte",
+    "Map",
+    "Mapa"
+  ],
+  [
+    "Sorties entre membres",
+    "Member outings",
+    "Quedadas"
+  ],
+  [
+    "Guide",
+    "Guidebook",
+    "Guía"
+  ],
+  [
+    "Notifications",
+    "Notifications",
+    "Avisos"
+  ],
+  [
+    "Profil",
+    "Profile",
+    "Perfil"
+  ],
+  [
+    "La falaise vous attend",
+    "The crag is waiting",
+    "La roca te espera"
+  ],
+  [
+    "Plus de grimpe. Plus d’histoires.",
+    "More climbing. More stories.",
+    "Más roca. Más historias."
+  ],
+  [
+    "Votre activité récente",
+    "Your recent activity",
+    "Tu actividad reciente"
+  ],
+  [
+    "Les 7 derniers jours",
+    "The last 7 days",
+    "Los últimos 7 días"
+  ],
+  [
+    "Un indicateur d’activité, pas une note.",
+    "An activity indicator, not a score.",
+    "Una referencia de actividad, no una puntuación."
+  ],
+  [
+    "Dernières sorties",
+    "Latest outings",
+    "Últimas salidas"
+  ],
+  [
+    "Votre carnet, au pied des voies.",
+    "Your climbing log, from the crag.",
+    "Tu historial, a pie de roca."
+  ],
+  [
+    "Voir le carnet",
+    "View logbook",
+    "Ver diario"
+  ],
+  [
+    "Votre prochaine sortie commence ici.",
+    "Your next outing starts here.",
+    "Tu próxima aventura empieza aquí."
+  ],
+  [
+    "Notes sur vos voies",
+    "Route notes",
+    "Notas de tus vías"
+  ],
+  [
+    "Gardez en mémoire les détails qui comptent.",
+    "Keep the details that matter.",
+    "Recuerda los detalles que no quieres olvidar."
+  ],
+  [
+    "Ouvrir le carnet",
+    "Open logbook",
+    "Abrir diario"
+  ],
+  [
+    "Les commentaires ajoutés à vos voies apparaîtront ici.",
+    "Comments added to your routes will appear here.",
+    "Cuando añadas comentarios a tus vías, aparecerán aquí."
+  ],
+  [
+    "Prochaines sorties entre membres",
+    "Upcoming member outings",
+    "Próximas quedadas"
+  ],
+  [
+    "Trouvez des partenaires qui partagent vos projets de grimpe.",
+    "Find partners who share your climbing plans.",
+    "Encuentra gente con tus mismos planes."
+  ],
+  [
+    "Aucune sortie entre membres n’est encore proposée.",
+    "No member outings have been proposed yet.",
+    "Todavía no hay quedadas abiertas."
+  ],
+  [
+    "Consultez et enrichissez les fiches des sites, secteurs et voies.",
+    "Explore and improve crag, sector and route records.",
+    "Consulta y enriquece zonas, sectores y vías."
+  ],
+  [
+    "Carte collaborative",
+    "Community map",
+    "Cartografía compartida"
+  ],
+  [
+    "Ajoutez des accès, des parkings et des repères GPS en indiquant leur provenance.",
+    "Add approaches, parking areas and GPS markers with their sources.",
+    "Aporta accesos, parkings y puntos GPS con su procedencia."
+  ],
+  [
+    "CARNET DE SORTIES",
+    "OUTDOOR LOGBOOK",
+    "DIARIO OUTDOOR"
+  ],
+  [
+    "Mes sorties",
+    "My outings",
+    "Mis salidas"
+  ],
+  [
+    "Retrouvez le contexte, les lieux, les voies et les souvenirs de chaque journée.",
+    "Keep the context, places, routes and memories of each climbing day.",
+    "Guarda el contexto, los lugares, las vías y los recuerdos de cada jornada."
+  ],
+  [
+    "Nouvelle sortie",
+    "New outing",
+    "Nueva salida"
+  ],
+  [
+    "Vous n’avez pas encore enregistré de sortie.",
+    "You have not logged an outing yet.",
+    "Aún no has guardado ninguna salida."
+  ],
+  [
+    "TOUT AU MÊME ENDROIT",
+    "ALL IN ONE PLACE",
+    "UN MISMO LUGAR"
+  ],
+  [
+    "Du parking aux dernières voies de la journée.",
+    "From the parking area to the last route of the day.",
+    "Del parking a la última vía."
+  ],
+  [
+    "Chaque sortie peut comporter plusieurs repères GPS. La carte générale rassemble les lieux que vous avez visités.",
+    "Each outing can include several GPS markers. The main map brings together the places you have visited.",
+    "Cada salida puede guardar varios puntos GPS. El mapa general reúne los lugares que has visitado."
+  ],
+  [
+    "CARTOGRAPHIE PERSONNELLE",
+    "PERSONAL MAP",
+    "GEOGRAFÍA PERSONAL"
+  ],
+  [
+    "Ma carte",
+    "My map",
+    "Mi mapa"
+  ],
+  [
+    "Vos parkings, accès et secteurs. Les repères partagés n’apparaissent qu’avec votre autorisation.",
+    "Your parking areas, approaches and sectors. Shared markers appear only with your permission.",
+    "Tus parkings, accesos y sectores. Los puntos compartidos aparecen solo con permiso."
+  ],
+  [
+    "repères enregistrés",
+    "markers saved",
+    "puntos guardados"
+  ],
+  [
+    "Chaque repère ouvre la sortie correspondante et permet de lancer l’itinéraire.",
+    "Each marker opens the related outing and provides directions.",
+    "Cada marcador abre su salida y navegación."
+  ],
+  [
+    "Coordonnées GPS privées par défaut",
+    "GPS private by default",
+    "GPS privado por defecto"
+  ],
+  [
+    "Aucun lieu enregistré pour le moment.",
+    "No places saved yet.",
+    "Todavía no hay lugares guardados."
+  ],
+  [
+    "TROUVEZ VOTRE CORDÉE",
+    "FIND YOUR CLIMBING PARTNERS",
+    "ENCUENTRA TU CORDADA"
+  ],
+  [
+    "Des projets concrets, avec une date, une zone, une cotation et des attentes claires.",
+    "Real plans, with a date, an area, a grade and clear expectations.",
+    "Planes reales, con fecha, zona, grado y expectativas claras."
+  ],
+  [
+    "Proposer une sortie",
+    "Propose an outing",
+    "Proponer salida"
+  ],
+  [
+    "Les compétences en matière d’assurage sont déclarées par les membres. Avant de grimper ensemble, échangez et vérifiez vous-mêmes que vos pratiques et vos systèmes d’assurage sont compatibles.",
+    "Belaying skills are self-declared. Before climbing together, discuss and personally check that your practices and belay systems are compatible.",
+    "Las competencias de aseguramiento son autodeclaradas. Acordad y comprobad personalmente la compatibilidad y los sistemas de seguridad antes de escalar."
+  ],
+  [
+    "Filtrer par zone",
+    "Filter by area",
+    "Filtrar por zona"
+  ],
+  [
+    "Toutes les disciplines",
+    "All disciplines",
+    "Todos los tipos"
+  ],
+  [
+    "Aucune proposition ne correspond à ces filtres.",
+    "No outings match these filters.",
+    "No hay propuestas que coincidan con los filtros."
+  ],
+  [
+    "Aucune sortie entre membres n’est encore proposée. Soyez le premier à en publier une.",
+    "No member outings have been proposed yet. Be the first to post one.",
+    "Todavía no hay propuestas. Publica la primera."
+  ],
+  [
+    "COMPATIBILITÉ",
+    "COMPATIBILITY",
+    "COMPATIBILIDAD"
+  ],
+  [
+    "Former une cordée ne se résume pas à avoir la même cotation.",
+    "A good climbing partnership is about more than matching grades.",
+    "Coincidir no es solo tener el mismo grado."
+  ],
+  [
+    "Tenez compte de la discipline, des horaires, des objectifs et de l’expérience réelle de chaque personne.",
+    "Consider each person’s discipline, schedule, goals and actual experience.",
+    "Ten en cuenta disciplina, horario, objetivos y experiencia real de cada persona."
+  ],
+  [
+    "Zone et déplacement",
+    "Area and travel",
+    "Zona y desplazamiento"
+  ],
+  [
+    "Date et horaires",
+    "Date and times",
+    "Fecha y horario"
+  ],
+  [
+    "Soleil / ombre",
+    "Sun / shade",
+    "Sol / sombra"
+  ],
+  [
+    "Cotations",
+    "Grades",
+    "Grados"
+  ],
+  [
+    "En tête / en second",
+    "Leading / following",
+    "Primero / segundo"
+  ],
+  [
+    "Assurage",
+    "Belaying",
+    "Aseguramiento"
+  ],
+  [
+    "Organisé par :",
+    "Organised by:",
+    "Organiza:"
+  ],
+  [
+    "place(s)",
+    "place(s)",
+    "plaza(s)"
+  ],
+  [
+    "Votre proposition",
+    "Your proposal",
+    "Tu propuesta"
+  ],
+  [
+    "Zone approximative",
+    "Approximate area",
+    "Zona aproximada"
+  ],
+  [
+    "Fin",
+    "End",
+    "Fin"
+  ],
+  [
+    "Discipline",
+    "Discipline",
+    "Tipo"
+  ],
+  [
+    "Sans préférence",
+    "No preference",
+    "Indiferente"
+  ],
+  [
+    "Cotation minimale",
+    "Minimum grade",
+    "Grado mínimo"
+  ],
+  [
+    "Cotation maximale",
+    "Maximum grade",
+    "Grado máximo"
+  ],
+  [
+    "Objectif",
+    "Goal",
+    "Objetivo"
+  ],
+  [
+    "Plaisir",
+    "Enjoyment",
+    "Disfrutar"
+  ],
+  [
+    "Volume",
+    "Volume",
+    "Volumen"
+  ],
+  [
+    "Projet",
+    "Project",
+    "Proyecto"
+  ],
+  [
+    "Technique",
+    "Technique",
+    "Técnica"
+  ],
+  [
+    "Endurance",
+    "Endurance",
+    "Resistencia"
+  ],
+  [
+    "Force",
+    "Strength",
+    "Fuerza"
+  ],
+  [
+    "Apprentissage",
+    "Learning",
+    "Aprender"
+  ],
+  [
+    "Attentes en matière d’assurage",
+    "Belaying expectations",
+    "Expectativas de aseguramiento"
+  ],
+  [
+    "À convenir avec les participants",
+    "To be agreed with the group",
+    "Acordar con el grupo"
+  ],
+  [
+    "Escalade en second / en moulinette",
+    "Climb following / on top rope",
+    "Escalar de segundo / top-rope"
+  ],
+  [
+    "Escalade en tête",
+    "Lead climbing",
+    "Escalar de primero"
+  ],
+  [
+    "Escalade en tête et assurage d’un premier de cordée",
+    "Lead climbing and belaying a lead climber",
+    "Escalar y asegurar a primero"
+  ],
+  [
+    "Expérience en falaise requise",
+    "Outdoor climbing experience required",
+    "Experiencia exterior requerida"
+  ],
+  [
+    "Participants (vous compris)",
+    "Participants (including you)",
+    "Participantes (incluido tú)"
+  ],
+  [
+    "Précisions",
+    "Details",
+    "Detalles"
+  ],
+  [
+    "Publier la sortie",
+    "Publish outing",
+    "Publicar quedada"
+  ],
+  [
+    "L’heure de fin doit être postérieure à l’heure de début.",
+    "The end time must be after the start time.",
+    "La hora de fin debe ser posterior al inicio."
+  ],
+  [
+    "Sortie publiée.",
+    "Outing published.",
+    "Quedada publicada."
+  ],
+  [
+    "Vous avez rejoint cette sortie. Convenez des détails et vérifiez les compétences de chacun avant de partir.",
+    "You have joined this outing. Agree on the details and check everyone's skills before setting off.",
+    "Te has apuntado. Acordad los detalles y verificad las competencias antes de salir."
+  ],
+  [
+    "Vous avez quitté cette sortie.",
+    "You have left this outing.",
+    "Has cancelado tu participación."
+  ],
+  [
+    "CORDÉE CONNECTÉE",
+    "CONNECTED CLIMBING PARTNERS",
+    "CORDADA CONECTADA"
+  ],
+  [
+    "Messages privés et conversations liées à vos sorties.",
+    "Private messages and conversations linked to your outings.",
+    "Mensajes privados y conversaciones de tus quedadas."
+  ],
+  [
+    "non lus",
+    "unread",
+    "sin leer"
+  ],
+  [
+    "Vos conversations",
+    "Your conversations",
+    "Tus conversaciones"
+  ],
+  [
+    "Seuls les membres ajoutés à une conversation peuvent y participer.",
+    "Only members added to a conversation can take part.",
+    "Solo participan los miembros añadidos a cada conversación."
+  ],
+  [
+    "Discussion de sortie",
+    "Outing chat",
+    "Chat de quedada"
+  ],
+  [
+    "Message privé",
+    "Private message",
+    "Mensaje privado"
+  ],
+  [
+    "Ouvrir la discussion",
+    "Open chat",
+    "Abrir chat"
+  ],
+  [
+    "Vous n’avez pas encore de conversation. Vous pouvez écrire à un membre dont le profil est visible ou rejoindre une sortie.",
+    "You do not have any conversations yet. You can message a member whose profile is visible or join an outing.",
+    "Aún no tienes conversaciones. Puedes iniciar una conversación con un miembro que haya hecho visible su perfil o apuntarte a una quedada."
+  ],
+  [
+    "Démarrer une conversation",
+    "Start a conversation",
+    "Iniciar una conversación"
+  ],
+  [
+    "Membre",
+    "Member",
+    "Miembro"
+  ],
+  [
+    "Sélectionnez un membre",
+    "Select a member",
+    "Selecciona un miembro"
+  ],
+  [
+    "Écrire",
+    "Write",
+    "Escribir"
+  ],
+  [
+    "Seuls les profils des membres ayant choisi d’être visibles apparaissent ici.",
+    "Only profiles of members who have chosen to be visible appear here.",
+    "Solo aparecen los perfiles que han decidido ser visibles."
+  ],
+  [
+    "Chargement des messages…",
+    "Loading messages…",
+    "Cargando mensajes…"
+  ],
+  [
+    "Écrivez un message…",
+    "Write a message…",
+    "Escribe un mensaje…"
+  ],
+  [
+    "Envoyer",
+    "Send",
+    "Enviar"
+  ],
+  [
+    "Veillez à garder des échanges respectueux. Ne partagez pas de localisation privée sans autorisation.",
+    "Please keep conversations respectful. Do not share private locations without permission.",
+    "Mantén la conversación respetuosa. No compartas ubicaciones privadas sin permiso."
+  ],
+  [
+    "Soyez le premier à écrire.",
+    "Be the first to say hello.",
+    "Sé el primero en saludar."
+  ],
+  [
+    "Vous",
+    "You",
+    "Tú"
+  ],
+  [
+    "Conversation privée",
+    "Private conversation",
+    "Conversación privada"
+  ],
+  [
+    "CENTRE D’ACTIVITÉ",
+    "ACTIVITY CENTRE",
+    "CENTRO DE ACTIVIDAD"
+  ],
+  [
+    "Messages, sorties et activité de votre communauté.",
+    "Messages, outings and activity in your community.",
+    "Mensajes, quedadas y actividad de tu comunidad."
+  ],
+  [
+    "Notifications",
+    "Notifications",
+    "Notificaciones"
+  ],
+  [
+    "Marquer toutes comme lues",
+    "Mark all as read",
+    "Marcar todas como leídas"
+  ],
+  [
+    "Lue",
+    "Read",
+    "Leída"
+  ],
+  [
+    "Ouvrir",
+    "Open",
+    "Abrir"
+  ],
+  [
+    "Vous n’avez encore aucune notification.",
+    "You do not have any notifications yet.",
+    "Todavía no tienes avisos."
+  ],
+  [
+    "NOTIFICATIONS PUSH",
+    "PUSH NOTIFICATIONS",
+    "NOTIFICACIONES PUSH"
+  ],
+  [
+    "Recevez des notifications même lorsque l’application est fermée.",
+    "Receive notifications even when the app is closed.",
+    "Recibe avisos aunque no tengas la app abierta"
+  ],
+  [
+    "Autorisez les notifications dans votre navigateur et activez la clé push côté serveur. Vous pouvez retirer cette autorisation à tout moment.",
+    "Allow notifications in your browser and enable the server-side push key. You can withdraw permission at any time.",
+    "Necesitas permitir las notificaciones en el navegador y tener activada la clave push del servidor. Puedes retirar el permiso cuando quieras."
+  ],
+  [
+    "Activer les notifications",
+    "Enable notifications",
+    "Activar notificaciones"
+  ],
+  [
+    "Désactiver sur cet appareil",
+    "Disable on this device",
+    "Desactivar en este dispositivo"
+  ],
+  [
+    "Configurez cet appareil pour recevoir des notifications.",
+    "Set up this device to receive notifications.",
+    "Configura este dispositivo para recibir notificaciones."
+  ],
+  [
+    "En attente de la configuration VAPID côté serveur et dans la version publique.",
+    "Waiting for VAPID configuration on the server and in the public build.",
+    "Pendiente de configurar VAPID en el servidor y en el build público."
+  ],
+  [
+    "VOTRE PROFIL DE GRIMPE",
+    "YOUR CLIMBING PROFILE",
+    "QUIÉN ERES EN LA ROCA"
+  ],
+  [
+    "Présentez votre pratique pour aider les autres membres à trouver une cordée qui leur correspond.",
+    "Describe your climbing so other members can find a suitable partner.",
+    "Describe tu práctica para que otros escaladores sepan qué tipo de cordada buscas."
+  ],
+  [
+    "Ajoutez votre zone habituelle",
+    "Add your usual area",
+    "Añade tu zona habitual"
+  ],
+  [
+    "an(s) de pratique",
+    "year(s) of experience",
+    "años de experiencia"
+  ],
+  [
+    "En extérieur",
+    "Outdoor",
+    "Exterior"
+  ],
+  [
+    "Pas de pratique en extérieur",
+    "No outdoor climbing",
+    "Sin exterior"
+  ],
+  [
+    "Je grimpe en salle",
+    "I climb indoors",
+    "Escalo en sala"
+  ],
+  [
+    "Je grimpe en extérieur",
+    "I climb outdoors",
+    "Escalo en exterior"
+  ],
+  [
+    "Je grimpe en tête",
+    "I lead climb",
+    "Escalo de primero"
+  ],
+  [
+    "Je grimpe en second",
+    "I climb as a follower",
+    "Escalo de segundo"
+  ],
+  [
+    "J’assure en moulinette / un grimpeur en second",
+    "I belay on top rope / belay a follower",
+    "Aseguro en top-rope / segundo"
+  ],
+  [
+    "J’assure un grimpeur en tête",
+    "I belay a lead climber",
+    "Aseguro a un primero"
+  ],
+  [
+    "J’ai suivi une formation à l’assurage dynamique",
+    "I have completed dynamic belaying training",
+    "He recibido formación sobre aseguramiento dinámico"
+  ],
+  [
+    "Rendre mon profil visible aux autres membres",
+    "Make my profile visible to other members",
+    "Mostrar mi perfil a otros miembros"
+  ],
+  [
+    "Les formations et compétences sont déclarées par les membres. L’application ne les vérifie pas et ne délivre aucune certification. Votre profil reste masqué tant que vous n’avez pas choisi de le rendre visible.",
+    "Training and skills are self-declared. The app does not validate them or issue certifications. Your profile stays hidden until you choose to make it visible.",
+    "La formación y las competencias son autodeclaradas. La aplicación no las valida ni emite acreditaciones. El perfil permanece oculto a otros miembros hasta que actives su visibilidad."
+  ],
+  [
+    "Enregistrer mon profil",
+    "Save my profile",
+    "Guardar mi perfil"
+  ],
+  [
+    "ADMINISTRATION DE LA BÊTA",
+    "BETA ADMINISTRATION",
+    "GESTIÓN DE LA BETA"
+  ],
+  [
+    "Invitez vos partenaires",
+    "Invite your climbing partners",
+    "Invita a tus compañeros"
+  ],
+  [
+    "Chaque invitation est liée à une adresse e-mail, utilisable une seule fois et valable 14 jours.",
+    "Each invitation is linked to an email address, can be used once and is valid for 14 days.",
+    "Cada invitación está ligada a un email, se puede usar una vez y caduca en 14 días."
+  ],
+  [
+    "Adresse e-mail du membre invité",
+    "Invitee email address",
+    "Email del invitado"
+  ],
+  [
+    "Créer une invitation",
+    "Create invitation",
+    "Crear invitación"
+  ],
+  [
+    "Invitation créée · 14 jours",
+    "Invitation created · 14 days",
+    "Invitación creada · 14 días"
+  ],
+  [
+    "Copier le lien",
+    "Copy link",
+    "Copiar enlace"
+  ],
+  [
+    "Lien copié.",
+    "Link copied.",
+    "Enlace copiado."
+  ],
+  [
+    "Copiez le lien manuellement.",
+    "Copy the link manually.",
+    "Copia el enlace manualmente."
+  ],
+  [
+    "Invitation créée. Partagez-la uniquement avec la personne concernée.",
+    "Invitation created. Share it only with the intended person.",
+    "Invitación creada. Compártela solo con esa persona."
+  ],
+  [
+    "Enregistrer une sortie",
+    "Log an outing",
+    "Registrar una salida"
+  ],
+  [
+    "Nom de la sortie",
+    "Outing title",
+    "Nombre de la jornada"
+  ],
+  [
+    "Une journée en falaise",
+    "A day at the crag",
+    "Un día en la roca"
+  ],
+  [
+    "Site d’escalade",
+    "Climbing area / crag",
+    "Zona / escuela"
+  ],
+  [
+    "Orientation / ensoleillement",
+    "Aspect / sunlight",
+    "Orientación / luz"
+  ],
+  [
+    "État du rocher",
+    "Rock condition",
+    "Estado de la roca"
+  ],
+  [
+    "Sèche",
+    "Dry",
+    "Seca"
+  ],
+  [
+    "Humide",
+    "Damp",
+    "Húmeda"
+  ],
+  [
+    "Mouillée",
+    "Wet",
+    "Mojada"
+  ],
+  [
+    "Température approximative (°C)",
+    "Approximate temperature (°C)",
+    "Temperatura aproximada (°C)"
+  ],
+  [
+    "Visibilité de la sortie",
+    "Outing visibility",
+    "Visibilidad de la salida"
+  ],
+  [
+    "Privée · visible uniquement par vous",
+    "Private · visible only to you",
+    "Solo yo (privada)"
+  ],
+  [
+    "Partager avec les membres de la bêta",
+    "Share with the beta community",
+    "Compartir con la beta"
+  ],
+  [
+    "Partenaires, conditions, sensations…",
+    "Partners, conditions, impressions…",
+    "Compañeros, condiciones, sensaciones…"
+  ],
+  [
+    "Repères GPS de cette sortie",
+    "GPS markers for this outing",
+    "Puntos GPS de esta salida"
+  ],
+  [
+    "Ajoutez séparément le parking, l’accès et le secteur. Vous pouvez utiliser votre position actuelle ou toucher la carte pour placer chaque repère.",
+    "Add the parking area, approach and sector separately. Use your current location or tap the map to place each marker.",
+    "Añade el parking, el acceso y el sector por separado. Puedes usar tu ubicación actual o tocar el mapa para colocar cada marcador."
+  ],
+  [
+    "Privés par défaut",
+    "Private by default",
+    "Privados por defecto"
+  ],
+  [
+    "Type de repère",
+    "Marker type",
+    "Tipo de punto"
+  ],
+  [
+    "Nom du repère",
+    "Marker name",
+    "Nombre del punto"
+  ],
+  [
+    "Ex. Parking principal",
+    "e.g. Main parking area",
+    "Ej. Parking principal"
+  ],
+  [
+    "Partager ce repère avec les membres de la bêta",
+    "Share this marker with the beta community",
+    "Compartir este punto con la beta"
+  ],
+  [
+    "Touchez la carte pour choisir un emplacement. Il ne sera enregistré qu’après avoir appuyé sur « Ajouter ce repère ».",
+    "Tap the map to choose a location. It will only be saved after selecting “Add this marker”.",
+    "Toca el mapa para elegir una posición. La ubicación no se guarda hasta que pulses «Añadir este punto»."
+  ],
+  [
+    "Saisir les coordonnées manuellement",
+    "Enter coordinates manually",
+    "Introducir coordenadas manualmente"
+  ],
+  [
+    "Vous pouvez ajouter plusieurs repères",
+    "You can add several markers",
+    "Puedes añadir varios"
+  ],
+  [
+    "Ajouter ce point",
+    "Add this marker",
+    "Añadir este punto"
+  ],
+  [
+    "Retirer",
+    "Remove",
+    "Quitar"
+  ],
+  [
+    "Voir",
+    "View",
+    "Ver"
+  ],
+  [
+    "Position sélectionnée sur la carte. Ajoutez le repère à la sortie une fois son emplacement vérifié.",
+    "Location selected on the map. Add the marker to the outing once its position has been checked.",
+    "Posición seleccionada en el mapa. Añádela a la salida cuando esté bien colocada."
+  ],
+  [
+    "Les coordonnées sont prêtes. Vérifiez le repère avant de l’ajouter.",
+    "Coordinates are ready. Check the marker before adding it.",
+    "Coordenadas listas. Comprueba el marcador y añade el punto."
+  ],
+  [
+    "Recherche de votre position GPS…",
+    "Finding your GPS position…",
+    "Buscando tu posición GPS…"
+  ],
+  [
+    "Position détectée (précision estimée : ±",
+    "Location found (estimated accuracy: ±",
+    "Ubicación detectada (precisión aproximada: ±"
+  ],
+  [
+    "Choisissez un point sur la carte, utilisez le GPS ou saisissez deux coordonnées valides.",
+    "Choose a point on the map, use GPS or enter two valid coordinates.",
+    "Elige una posición en el mapa, usa el GPS o introduce dos coordenadas válidas."
+  ],
+  [
+    "Repère ajouté. Vous pouvez en placer un autre ou enregistrer la sortie.",
+    "Marker added. You can add another or save the outing.",
+    "Punto añadido. Puedes colocar otro marcador o guardar la salida."
+  ],
+  [
+    "Enregistrer la sortie",
+    "Save outing",
+    "Guardar salida"
+  ],
+  [
+    "Partagée avec la communauté bêta",
+    "Shared with the beta community",
+    "Compartida con la beta"
+  ],
+  [
+    "Aucune note pour cette sortie.",
+    "No notes for this outing.",
+    "Sin notas para esta jornada."
+  ],
+  [
+    "Voies enregistrées",
+    "Routes logged",
+    "Vías registradas"
+  ],
+  [
+    "voie(s)",
+    "route(s)",
+    "vías"
+  ],
+  [
+    "Aucune voie n’a encore été enregistrée.",
+    "No routes have been logged yet.",
+    "Todavía no hay vías registradas."
+  ],
+  [
+    "Voie",
+    "Route",
+    "Vía"
+  ],
+  [
+    "Résultat",
+    "Outcome",
+    "Resultado"
+  ],
+  [
+    "Style d’ascension",
+    "Climbing style",
+    "Estilo"
+  ],
+  [
+    "En tête",
+    "Leading",
+    "De primero"
+  ],
+  [
+    "En second / en moulinette",
+    "Following / top-rope",
+    "De segundo / top-rope"
+  ],
+  [
+    "Nombre d’essais",
+    "Number of attempts",
+    "Intentos"
+  ],
+  [
+    "Enregistrer la voie",
+    "Save route",
+    "Guardar vía"
+  ],
+  [
+    "Cette sortie appartient à un autre membre. Le carnet partagé est accessible en lecture seule.",
+    "This outing belongs to another member. The shared logbook is read-only.",
+    "Esta salida pertenece a otro miembro. El diario compartido es de solo lectura."
+  ],
+  [
+    "Repère partagé",
+    "Shared marker",
+    "Punto compartido"
+  ],
+  [
+    "Repère privé",
+    "Private marker",
+    "Punto privado"
+  ],
+  [
+    "Naviguer",
+    "Get directions",
+    "Navegar"
+  ],
+  [
+    "Carte de la sortie",
+    "Outing map",
+    "Mapa de la jornada"
+  ],
+  [
+    "Photos et croquis",
+    "Photos and sketches",
+    "Fotos y croquis"
+  ],
+  [
+    "Photo ou croquis",
+    "Photo or sketch",
+    "Foto o croquis"
+  ],
+  [
+    "Lier à une voie",
+    "Link to a route",
+    "Vincular a una vía"
+  ],
+  [
+    "Ne pas associer à une voie précise",
+    "Do not link to a specific route",
+    "Sin asociar a una vía concreta"
+  ],
+  [
+    "Type d’image",
+    "Image type",
+    "Tipo de imagen"
+  ],
+  [
+    "Photographie",
+    "Photograph",
+    "Fotografía"
+  ],
+  [
+    "Croquis / topo personnel",
+    "Personal sketch / topo",
+    "Croquis / topo propio"
+  ],
+  [
+    "Légende",
+    "Caption",
+    "Descripción"
+  ],
+  [
+    "Partager cette image si la sortie est partagée",
+    "Share this image if the outing is shared",
+    "Compartir esta imagen si la salida está compartida"
+  ],
+  [
+    "Téléverser l’image",
+    "Upload image",
+    "Subir imagen"
+  ],
+  [
+    "Seul le propriétaire peut ajouter des images à cette sortie.",
+    "Only the owner can add images to this outing.",
+    "Solo el propietario puede añadir imágenes a esta salida."
+  ],
+  [
+    "Veuillez sélectionner une image.",
+    "Please select an image.",
+    "Selecciona una imagen."
+  ],
+  [
+    "L’image ne peut pas dépasser 8 Mo.",
+    "The image cannot exceed 8 MB.",
+    "La imagen no puede superar 8 MB."
+  ],
+  [
+    "Image ajoutée au carnet.",
+    "Image added to the logbook.",
+    "Imagen añadida al diario."
+  ],
+  [
+    "Sortie enregistrée.",
+    "Outing saved.",
+    "Salida guardada."
+  ],
+  [
+    "Sortie supprimée.",
+    "Outing deleted.",
+    "Salida eliminada."
+  ],
+  [
+    "Vous ne pouvez supprimer que vos propres sorties.",
+    "You can only delete your own outings.",
+    "Solo puedes eliminar tus salidas."
+  ],
+  [
+    "Supprimer cette sortie, ses voies, ses coordonnées et ses photos ?",
+    "Delete this outing, its routes, coordinates and photos?",
+    "¿Eliminar esta salida, sus vías, coordenadas y fotos?"
+  ],
+  [
+    "La carte n’a pas pu être chargée. Vérifiez votre connexion.",
+    "The map could not be loaded. Check your connection.",
+    "El mapa no se ha cargado. Comprueba la conexión."
+  ],
+  [
+    "Guide d’escalade",
+    "Climbing guidebook",
+    "Guide d’escalade"
+  ],
+  [
+    "Recherchez une zone dans le catalogue ou ajoutez-la manuellement.",
+    "Search the catalogue for an area or add it manually.",
+    "Busca una zona en el catálogo o añádela manualmente."
+  ],
+  [
+    "Mes zones hors connexion",
+    "My offline areas",
+    "Mis zonas sin conexión"
+  ],
+  [
+    "Packs enregistrés sur cet appareil. Ils comprennent le guide et une cartographie vectorielle simplifiée d’OpenStreetMap.",
+    "Packs saved on this device. They include the guidebook and a simplified OpenStreetMap vector map.",
+    "Paquetes guardados en este dispositivo. Incluyen la guía y una cartografía vectorial simplificada de OpenStreetMap."
+  ],
+  [
+    "Vos zones enregistrées",
+    "Your saved areas",
+    "Tus zonas guardadas"
+  ],
+  [
+    "Vous pouvez consulter les zones et voies téléchargées sur cet appareil. Les données personnelles et le chat nécessitent une connexion.",
+    "You can view areas and routes downloaded to this device. Personal data and chat require an internet connection.",
+    "Puedes consultar las zonas y vías descargadas en este dispositivo. Los datos personales y el chat necesitan conexión."
+  ],
+  [
+    "Aucune zone enregistrée pour le moment. Connectez-vous et enregistrez une zone depuis le Guide.",
+    "No areas saved yet. Connect and save an area from the guidebook.",
+    "No hay zonas guardadas todavía. Conéctate y guarda una zona desde la Guía."
+  ],
+  [
+    "Aperçu de démonstration",
+    "Demo preview",
+    "Vista de ejemplo"
+  ],
+  [
+    "Exemple avec des sorties, des voies, des cartes et des rencontres. Ces données sont fictives et ne sont pas enregistrées.",
+    "Sample outings, routes, maps and meetups. This data is fictional and is not saved.",
+    "Vista de muestra con salidas, vías, mapas y quedadas. Estos datos son ficticios y no se guardan."
+  ],
+  [
+    "Entrer dans la bêta",
+    "Enter the beta",
+    "Entrar en la beta"
+  ],
+  [
+    "Quitter la démonstration",
+    "Exit demo",
+    "Salir de la demo"
+  ],
+  [
+    "Impossible de démarrer la bêta",
+    "Could not start the beta",
+    "No se pudo iniciar la beta"
+  ],
+  [
+    "Votre compte est connecté, mais vous ne faites pas encore partie de la bêta. Utilisez le lien d’invitation personnel de l’administrateur.",
+    "Your account is connected, but you are not yet a member of the beta. Use the administrator’s personal invitation link.",
+    "Tu cuenta está conectada, pero todavía no forma parte de la beta. Usa el enlace personal del administrador."
+  ],
+  [
+    "Proposer une sortie",
+    "Propose an outing",
+    "Proponer una quedada"
+  ],
+  [
+    "À convenir avec les participants",
+    "To be agreed with participants",
+    "Acordar en grupo"
+  ],
+  [
+    "Escalade en second / en moulinette",
+    "Following / top-rope climbing",
+    "Segundo / top-rope"
+  ],
+  [
+    "Membre de la bêta",
+    "Beta member",
+    "Miembro de la beta"
+  ],
+  [
+    "Je participe",
+    "Join outing",
+    "Me apunto"
+  ],
+  [
+    "Me désinscrire",
+    "Leave outing",
+    "Retirarme"
+  ],
+  [
+    "Complet",
+    "Full",
+    "Completa"
+  ],
+  [
+    "place(s)",
+    "place(s)",
+    "plazas"
+  ],
+  [
+    "Orientation",
+    "Aspect",
+    "Orientación"
+  ],
+  [
+    "Escalade sportive",
+    "Sport climbing",
+    "Deportiva"
+  ],
+  [
+    "Bloc",
+    "Bouldering",
+    "Bloque"
+  ],
+  [
+    "Trad",
+    "Trad",
+    "Tradicional"
+  ],
+  [
+    "Grande voie",
+    "Multi-pitch",
+    "Vía larga"
+  ],
+  [
+    "Salle",
+    "Indoor",
+    "Sala"
+  ],
+  [
+    "Autre",
+    "Other",
+    "Otra"
+  ],
+  [
+    "Non renseigné",
+    "Not specified",
+    "Sin dato"
+  ],
+  [
+    "Soleil",
+    "Sun",
+    "Sol"
+  ],
+  [
+    "Ombre",
+    "Shade",
+    "Sombra"
+  ],
+  [
+    "Alternance soleil / ombre",
+    "Sun and shade",
+    "Sol y sombra"
+  ],
+  [
+    "Ciel couvert",
+    "Cloudy",
+    "Nublado"
+  ],
+  [
+    "Vous n’avez pas encore ajouté de point",
+    "You have not added a marker yet",
+    "Aún no has añadido puntos"
+  ],
+  [
+    "Ajouter le repère à la sortie",
+    "Add the marker to the outing",
+    "Añadir este punto a la salida"
+  ],
+  [
+    "Obteniendo ubicación…",
+    "Getting your location…",
+    "Obteniendo ubicación…"
+  ],
+  [
+    "Position sélectionnée sur la carte. Vérifiez son emplacement avant de l’ajouter à la sortie.",
+    "Location selected on the map. Check its position before adding it to the outing.",
+    "Posición seleccionada en el mapa. Revisa su ubicación antes de añadirla a la salida."
+  ],
+  [
+    "Les coordonnées sont prêtes. Vérifiez le marqueur avant d’ajouter le repère.",
+    "Coordinates are ready. Check the marker before adding it.",
+    "Coordenadas listas. Comprueba el marcador antes de añadir el punto."
+  ],
+  [
+    "Ce navigateur ne permet pas d’accéder au GPS. Vous pouvez choisir un point sur la carte.",
+    "This browser cannot access GPS. You can choose a point on the map.",
+    "Este navegador no permite acceder al GPS. Puedes elegir el punto en el mapa."
+  ],
+  [
+    "Aucune fiche n’a été trouvée pour «",
+    "No record was found for “",
+    "No se han encontrado resultados para «"
+  ],
+  [
+    "Vous pouvez créer cette zone et ses fiches manuellement ; cette fonction ne dépend pas du catalogue externe.",
+    "You can create this area and its records manually; this feature does not depend on the external catalogue.",
+    "Puedes crear la zona y sus fichas manualmente; esta función no depende del catálogo externo."
+  ],
+  [
+    "Coordonnées disponibles",
+    "Coordinates available",
+    "Coordenadas disponibles"
+  ],
+  [
+    "Coordonnées absentes de la fiche",
+    "No coordinates in this record",
+    "Sin coordenadas en la ficha"
+  ],
+  [
+    "Aucune voie n’est répertoriée directement dans ce secteur.",
+    "No routes are listed directly in this area.",
+    "No hay vías listadas directamente en este sector."
+  ],
+  [
+    "Aucune voie trouvée",
+    "No routes found",
+    "No se han encontrado vías"
+  ],
+  [
+    "Enregistrer dans le carnet",
+    "Save to logbook",
+    "Guardar en el diario"
+  ],
+  [
+    "Enregistrer hors connexion",
+    "Save offline",
+    "Guardar zona offline"
+  ],
+  [
+    "Le stockage hors connexion n’est pas disponible dans ce navigateur.",
+    "Offline storage is not available in this browser.",
+    "El almacenamiento offline no está disponible en este navegador."
+  ],
+  [
+    "Cette zone n’apparaît pas dans les résultats.",
+    "This area does not appear in the results.",
+    "No se encuentra esa zona en los resultados."
+  ],
+  [
+    "OpenBeta ne fournit pas de coordonnées pour cette zone ; la carte hors connexion ne peut pas être créée.",
+    "OpenBeta does not provide coordinates for this area; an offline map cannot be created.",
+    "OpenBeta no proporciona coordenadas para esta zona; no se puede crear el mapa offline."
+  ],
+  [
+    "Mode hors connexion",
+    "Offline mode",
+    "Modo offline"
+  ],
+  [
+    "Vue de démonstration",
+    "Demo view",
+    "Vista de muestra"
+  ],
+  [
+    "Photo de grimpe",
+    "Climbing photo",
+    "Foto de escalada"
+  ],
+  [
+    "Fermer la session",
+    "Log out",
+    "Cerrar sesión"
+  ],
+  [
+    "Votre profil",
+    "Your profile",
+    "Tu perfil"
+  ],
+  [
+    "an(s)",
+    "year(s)",
+    "años"
+  ],
+  [
+    "Les compétences et formations sont déclarées par les membres. L’application ne les contrôle pas et ne délivre aucune certification.",
+    "Skills and training are self-declared. The app does not validate them or issue certifications.",
+    "La formación y las competencias son autodeclaradas. La aplicación no las valida ni emite acreditaciones."
+  ],
+  [
+    "Organisme et année, le cas échéant",
+    "Organisation and year, if applicable",
+    "Entidad y año, si procede"
+  ],
+  [
+    "Assurage dynamique, falaise, relais, grandes voies…",
+    "Dynamic belaying, crag climbing, anchors, multi-pitch routes…",
+    "Aseguramiento dinámico, exterior, reuniones, vías largas."
+  ],
+  [
+    "Voies d’escalade",
+    "Climbing routes",
+    "Vías de escalada"
+  ],
+  [
+    "FERMER LA SESSION",
+    "LOG OUT",
+    "CERRAR SESIÓN"
+  ],
+  [
+    "Mon escalade",
+    "My climbing",
+    "Mi escalada"
+  ],
+  [
+    "Communauté",
+    "Community",
+    "Comunidad"
+  ],
+  [
+    "Bêta privée",
+    "Private beta",
+    "Beta privada"
+  ],
+  [
+    "CLIMBING BETA",
+    "CLIMBING BETA",
+    "CLIMBING BETA"
+  ],
+  [
+    "Annuler",
+    "Cancel",
+    "Cancelar"
+  ],
+  [
+    "Modifier",
+    "Edit",
+    "Modificar"
+  ],
+  [
+    "Enregistrer",
+    "Save",
+    "Guardar"
+  ],
+  [
+    "Supprimer",
+    "Delete",
+    "Eliminar"
+  ],
+  [
+    "Actualiser",
+    "Refresh",
+    "Actualizar"
+  ],
+  [
+    "Ajouter",
+    "Add",
+    "Añadir"
+  ],
+  [
+    "Rechercher",
+    "Search",
+    "Buscar"
+  ],
+  [
+    "Filtres",
+    "Filters",
+    "Filtros"
+  ],
+  [
+    "Date",
+    "Date",
+    "Fecha"
+  ],
+  [
+    "Titre",
+    "Title",
+    "Título"
+  ],
+  [
+    "Zone",
+    "Area",
+    "Zona"
+  ],
+  [
+    "Escalade en tête et assurage d’un partenaire en tête",
+    "Lead climbing and belaying a lead climber",
+    "Primero y asegurar"
+  ],
+  [
+    "Votre inscription est confirmée.",
+    "Your place is confirmed.",
+    "Te has apuntado."
+  ],
+  [
+    "Les profils visibles",
+    "Visible profiles",
+    "Perfiles visibles"
+  ],
+  [
+    "Plus aucun message pour le moment.",
+    "No messages yet.",
+    "Todavía no hay mensajes."
+  ],
+  [
+    "Nom affiché",
+    "Display name",
+    "Nombre visible"
+  ],
+  [
+    "Zone habituelle",
+    "Usual area",
+    "Zona habitual"
+  ],
+  [
+    "Années de pratique",
+    "Years of experience",
+    "Años de experiencia"
+  ],
+  [
+    "Cotation maximale en tête",
+    "Maximum lead grade",
+    "Grado máximo de primero"
+  ],
+  [
+    "Cotation maximale en second / en moulinette",
+    "Maximum following / top-rope grade",
+    "Grado máximo de segundo / top-rope"
+  ],
+  [
+    "Formations et qualifications déclarées",
+    "Declared training and qualifications",
+    "Formación / titulaciones declaradas"
+  ],
+  [
+    "Expérience en matière d’assurage",
+    "Belaying experience",
+    "Experiencia de aseguramiento"
+  ],
+  [
+    "À propos",
+    "About me",
+    "Sobre mí"
+  ],
+  [
+    "Ma pratique",
+    "My climbing practice",
+    "Mi práctica"
+  ],
+  [
+    "Version bêta · Les compétences indiquées dans le profil sont autodéclarées et ne constituent pas des certifications de sécurité. © Vertical Horizons",
+    "Beta version · Skills listed in profiles are self-declared and do not constitute safety certifications. © Vertical Horizons",
+    "Versión beta · Las competencias del perfil son autodeclaradas y no constituyen certificaciones de seguridad. © Vertical Horizons"
+  ],
+  [
+    "Préparation de votre prochaine sortie…",
+    "Preparing your next outing…",
+    "Preparación de tu próxima salida…"
+  ],
+  [
+    "Cette application nécessite JavaScript.",
+    "This application requires JavaScript.",
+    "Esta aplicación necesita JavaScript activado."
+  ],
+  [
+    "Aucune zone ne correspond à cette recherche. Essayez un autre nom.",
+    "No areas match this search. Try another name.",
+    "No se han encontrado zonas. Prueba con otro nombre."
+  ],
+  [
+    "Zone enregistrée sur cet appareil pour une consultation hors connexion.",
+    "Area saved on this device for offline use.",
+    "Zona guardada en este dispositivo para usar sin cobertura."
+  ],
+  [
+    "Carte hors connexion simplifiée. Les données OpenStreetMap sont sous licence ODbL ; les fiches de voies proviennent du catalogue OpenBeta.",
+    "Simplified offline map. OpenStreetMap data is licensed under ODbL; route records come from the OpenBeta catalogue.",
+    "Mapa offline simplificado. Datos © OpenStreetMap contributors (ODbL). Las vías proceden del catálogo OpenBeta."
+  ],
+  [
+    "Privée",
+    "Private",
+    "Privada"
+  ],
+  [
+    "Aucun secteur lié",
+    "No linked sector",
+    "Ningún sector asociado"
+  ],
+  [
+    "Voie non renseignée",
+    "Route not specified",
+    "Vía no indicada"
+  ],
+  [
+    "Cotations à confirmer",
+    "Grades to be confirmed",
+    "Grado por confirmar"
+  ],
+  [
+    "La fiche a été mise à jour.",
+    "Record updated.",
+    "Ficha actualizada."
+  ],
+  [
+    "Fiche enregistrée dans votre carnet.",
+    "Record saved to your logbook.",
+    "Ficha guardada en tu diario."
+  ],
+  [
+    "Aucune voie n’a encore été enregistrée.",
+    "No routes have been logged yet.",
+    "Aún no hay vías registradas."
+  ],
+  [
+    "Aucun point GPS n’est enregistré.",
+    "No GPS markers have been saved.",
+    "No hay puntos GPS guardados."
+  ],
+  [
+    "Le paquet hors connexion n’est plus disponible.",
+    "The offline pack is no longer available.",
+    "El paquete offline ya no está disponible."
+  ],
+  [
+    "OpenStreetMap n’a pas pu préparer la carte (",
+    "OpenStreetMap could not prepare the map (",
+    "OpenStreetMap no ha podido preparar el mapa ("
+  ],
+  [
+    "La zone est trop étendue pour être enregistrée hors connexion.",
+    "The area is too large to save offline.",
+    "La zona es demasiado extensa para guardar offline."
+  ],
+  [
+    "Vos prochains lieux apparaîtront ici.",
+    "Your next places will appear here.",
+    "Tus próximos lugares aparecerán aquí."
+  ],
+  [
+    "Zone habituelle non renseignée",
+    "Usual area not specified",
+    "Zona habitual no indicada"
+  ],
+  [
+    "Protection :",
+    "Protection:",
+    "Protección:"
+  ],
+  [
+    "Cotation non renseignée",
+    "Grade not specified",
+    "Grado no indicado"
+  ],
+  [
+    "La discussion n’a pas pu être ouverte.",
+    "The conversation could not be opened.",
+    "No se pudo abrir la conversación."
+  ],
+  [
+    "Impossible d’envoyer le message.",
+    "Could not send the message.",
+    "No se pudo enviar el mensaje."
+  ],
+  [
+    "Impossible de démarrer la conversation.",
+    "Could not start the conversation.",
+    "No se pudo iniciar la conversación."
+  ],
+  [
+    "Les notifications sont activées sur cet appareil.",
+    "Notifications are enabled on this device.",
+    "Notificaciones activadas en este dispositivo."
+  ],
+  [
+    "Les notifications sont désactivées sur cet appareil.",
+    "Notifications are disabled on this device.",
+    "Notificaciones desactivadas en este dispositivo."
+  ],
+  [
+    "À venir",
+    "Upcoming",
+    "Próximas"
+  ],
+  [
+    "Explorer",
+    "Explore",
+    "Explorar"
+  ],
+  [
+    "Itinéraire",
+    "Directions",
+    "Cómo llegar"
+  ],
+  [
+    "Voir la sortie",
+    "View outing",
+    "Ver salida"
+  ],
+  [
+    "Aucune zone enregistrée pour le moment.",
+    "No areas saved yet.",
+    "No hay zonas guardadas todavía."
+  ],
+  [
+    "Toutes les zones",
+    "All areas",
+    "Todas las zonas"
+  ],
+  [
+    "Description de la journée",
+    "Outing description",
+    "Descripción de la jornada"
+  ],
+  [
+    "Veuillez vérifier le nom et la date de la sortie.",
+    "Please check the outing name and date.",
+    "Comprueba el nombre y la fecha de la salida."
+  ],
+  [
+    "Impossible d’enregistrer la sortie.",
+    "Could not save the outing.",
+    "No se pudo guardar la salida."
+  ],
+  [
+    "Le profil a été enregistré.",
+    "The profile has been saved.",
+    "Perfil guardado."
+  ],
+  [
+    "Invitation copiée.",
+    "Invitation copied.",
+    "Invitación copiada."
+  ],
+  [
+    "Annulation de votre participation",
+    "Cancel your participation",
+    "Cancelar participación"
+  ],
+  [
+    "Cette sortie est complète.",
+    "This outing is full.",
+    "La quedada está completa."
+  ],
+  [
+    "Escalade en tête",
+    "Lead climbing",
+    "Escalada de primero"
+  ],
+  [
+    "Escalade en moulinette",
+    "Top-rope climbing",
+    "Escalada en top-rope"
+  ],
+  [
+    "Assurage dynamique",
+    "Dynamic belaying",
+    "Aseguramiento dinámico"
+  ],
+  [
+    "Escalade en salle",
+    "Indoor climbing",
+    "Escalada en sala"
+  ],
+  [
+    "Escalade en falaise",
+    "Outdoor climbing",
+    "Escalada en exterior"
+  ],
+  [
+    "Mon profil",
+    "My profile",
+    "Mi perfil"
+  ],
+  [
+    "Horaires souples, approche, matériel et objectifs…",
+    "Flexible timing, approach, equipment and goals…",
+    "Horario flexible, aproximación, material y objetivos…"
+  ],
+  [
+    "Indiquez une zone approximative, pas les coordonnées d’un parking ou d’un domicile. Échangez et vérifiez personnellement la compatibilité de vos pratiques d’assurage.",
+    "Share an approximate area, not exact coordinates for parking or a home. Discuss and personally check belaying compatibility.",
+    "Publica una zona aproximada, no coordenadas de parking o domicilio. Acordad y comprobad personalmente la compatibilidad de aseguramiento."
+  ],
+  [
+    "Une sortie est un projet commun : mettez-vous d’accord sur l’horaire, l’approche, le matériel et les pratiques d’assurage avant de partir.",
+    "An outing is a shared plan: agree on timing, approach, equipment and belaying practices before setting off.",
+    "Una salida es un plan compartido: acordad horarios, aproximación, material y prácticas de aseguramiento antes de salir."
+  ],
+  [
+    "Trouver votre cordée",
+    "Find your climbing partners",
+    "Encuentra tu cordada"
+  ],
+  [
+    "Accès sur invitation",
+    "Invite-only access",
+    "Acceso por invitación"
+  ],
+  [
+    "Navigation principale",
+    "Main navigation",
+    "Navegación principal"
+  ],
+  [
+    "Autres sections",
+    "More sections",
+    "Más secciones"
+  ],
+  [
+    "☀ Soleil",
+    "☀ Sun",
+    "☀ Sol"
+  ],
+  [
+    "◐ À l’ombre",
+    "◐ Shade",
+    "◐ Sombra"
+  ],
+  [
+    "◌ Sans préférence",
+    "◌ No preference",
+    "◌ Indiferente"
+  ],
+  [
+    "Administrateur de la bêta",
+    "Beta administrator",
+    "Administrador beta"
+  ],
+  [
+    "Le carnet et les coordonnées GPS restent privés par défaut.",
+    "The logbook and GPS coordinates are private by default.",
+    "El diario y las coordenadas GPS son privados por defecto."
+  ],
+  [
+    "La carte n’a pas pu être chargée. Vous pouvez saisir les coordonnées manuellement.",
+    "The map could not be loaded. You can enter the coordinates manually.",
+    "El mapa no se ha podido cargar. Puedes introducir las coordenadas manualmente."
+  ],
+  [
+    "Utiliser ma position actuelle",
+    "Use my current location",
+    "Usar mi ubicación actual"
+  ],
+  [
+    "Autorisez l’accès à la localisation dans les paramètres du navigateur.",
+    "Allow location access in your browser settings.",
+    "Permite el acceso a la ubicación en los ajustes del navegador."
+  ],
+  [
+    "Impossible de déterminer votre position GPS. Vérifiez le signal ou placez le repère sur la carte.",
+    "Unable to determine your GPS position. Check the signal or place the marker on the map.",
+    "No se ha podido determinar la posición GPS. Comprueba la señal o coloca el marcador en el mapa."
+  ],
+  [
+    "La recherche GPS a pris trop de temps. Réessayez ou choisissez un point sur la carte.",
+    "GPS lookup took too long. Try again or choose a point on the map.",
+    "La búsqueda GPS ha tardado demasiado. Inténtalo de nuevo o selecciona el punto en el mapa."
+  ],
+  [
+    "Repère(s) prêt(s)",
+    "Marker(s) ready",
+    "Punto(s) preparado(s)"
+  ],
+  [
+    "Repère(s) GPS",
+    "GPS marker(s)",
+    "Punto(s) GPS"
+  ],
+  [
+    "L’image n’a pas pu être traitée.",
+    "The image could not be processed.",
+    "No se pudo procesar la imagen."
+  ],
+  [
+    "La sortie a été enregistrée avec",
+    "The outing was saved with",
+    "Salida guardada con"
+  ],
+  [
+    "repère(s) GPS.",
+    "GPS marker(s).",
+    "punto(s) GPS."
+  ],
+  [
+    "Impossible de s’inscrire à cette sortie.",
+    "Could not join this outing.",
+    "No se pudo apuntar."
+  ],
+  [
+    "Impossible de quitter cette sortie.",
+    "Could not leave this outing.",
+    "No se pudo cancelar."
+  ],
+  [
+    "Impossible de créer l’invitation.",
+    "Could not create the invitation.",
+    "No se pudo crear la invitación."
+  ],
+  [
+    "Nouvelle activité dans Climbing.",
+    "New activity in Climbing.",
+    "Nueva actividad en Climbing."
+  ],
+  [
+    "Impossible de charger les messages.",
+    "Could not load messages.",
+    "No se pudieron cargar los mensajes."
+  ],
+  [
+    "La clé publique VAPID n’est pas encore configurée sur le serveur.",
+    "The VAPID public key is not configured on the server yet.",
+    "El servidor todavía no tiene configurada la clave pública VAPID."
+  ],
+  [
+    "Ce navigateur ne prend pas en charge Web Push.",
+    "This browser does not support Web Push.",
+    "Este navegador no admite Web Push."
+  ],
+  [
+    "L’autorisation d’envoyer des notifications n’a pas été accordée.",
+    "Notification permission was not granted.",
+    "Permiso de notificaciones no concedido."
+  ],
+  [
+    "Cet appareil est enregistré pour recevoir les notifications.",
+    "This device is registered to receive notifications.",
+    "Este dispositivo está registrado para recibir avisos."
+  ],
+  [
+    "Impossible d’activer les notifications.",
+    "Could not enable notifications.",
+    "No se pudieron activar las notificaciones."
+  ],
+  [
+    "Cet appareil n’est plus abonné aux notifications.",
+    "This device is no longer subscribed to notifications.",
+    "Este dispositivo ya no está suscrito."
+  ],
+  [
+    "Impossible de désactiver les notifications.",
+    "Could not disable notifications.",
+    "No se pudo desactivar."
+  ],
+  [
+    "Enregistrer dans mes favoris",
+    "Save to favourites",
+    "Guardar en favoritos"
+  ],
+  [
+    "Impossible d’enregistrer cette voie dans vos favoris.",
+    "Could not save this route to your favourites.",
+    "No se pudo guardar la vía."
+  ],
+  [
+    "Partagée avec des amis",
+    "Shared with friends",
+    "Compartida con amigos"
+  ],
+  [
+    "Carnet de démonstration",
+    "Sample logbook",
+    "Diario de ejemplo"
+  ],
+  [
+    "Sorties entre membres · Exemple",
+    "Sample member outings",
+    "Quedadas de ejemplo"
+  ],
+  [
+    "Sorties enregistrées",
+    "Outings logged",
+    "Salidas registradas"
+  ],
+  [
+    "Voies au carnet",
+    "Routes in the logbook",
+    "Vías en el diario"
+  ],
+  [
+    "Voies enchaînées",
+    "Routes sent",
+    "Encadenamientos"
+  ],
+  [
+    "Sites enregistrés",
+    "Places saved",
+    "Lugares guardados"
+  ],
+  [
+    "2 places disponibles",
+    "2 places available",
+    "2 plazas libres"
+  ],
+  [
+    "Plus de grimpe.",
+    "More climbing.",
+    "Más roca."
+  ],
+  [
+    "Plus d’histoires.",
+    "More stories.",
+    "Más historias."
+  ],
+  [
+    "Vérifiez que la migration de la bêta est installée et que vous êtes connecté à My Progress.",
+    "Check that the beta migration is installed and that you are signed in to My Progress.",
+    "Comprueba que la migración de beta está instalada y que has iniciado sesión en My Progress."
+  ],
+  [
+    "Ouvrir My Progress",
+    "Open My Progress",
+    "Abrir My Progress"
+  ],
+  [
+    "Le catalogue ouvert est en cours de consultation…",
+    "Searching the open catalogue…",
+    "Consultation du catalogue ouvert…"
+  ],
+  [
+    "Ajouter le point",
+    "Add marker",
+    "Añadir punto"
+  ],
+  [
+    "Nom de la voie",
+    "Route name",
+    "Nombre de la vía"
+  ],
+  [
+    "Cotation",
+    "Grade",
+    "Grado"
+  ],
+  [
+    "Tentée",
+    "Attempted",
+    "Intentada"
+  ],
+  [
+    "Enchaînée",
+    "Sent",
+    "Encadenada"
+  ],
+  [
+    "Répétée",
+    "Repeated",
+    "Repetida"
+  ],
+  [
+    "À vue",
+    "On-sight",
+    "A vista"
+  ],
+  [
+    "Flash",
+    "Flash",
+    "Flash"
+  ],
+  [
+    "Autre",
+    "Other",
+    "Otro"
+  ],
+  [
+    "Notes",
+    "Notes",
+    "Notas"
+  ],
+  [
+    "Voie enregistrée.",
+    "Route saved.",
+    "Vía registrada."
+  ],
+  [
+    "Recevez des notifications même lorsque l’application est fermée.",
+    "Receive notifications even when the app is closed.",
+    "Recibe avisos aunque no tengas la app abierta."
+  ],
+  [
+    "Autorisez les notifications dans votre navigateur et activez la clé push côté serveur. Vous pouvez retirer cette autorisation à tout moment.",
+    "Allow notifications in your browser and enable the server-side push key. You can withdraw permission at any time.",
+    "Permite las notificaciones en el navegador y activa la clave push del servidor. Puedes retirar el permiso cuando quieras."
+  ],
+  [
+    "Mes zones, mes secteurs, mes voies",
+    "My areas, sectors and routes",
+    "Mis zonas, sectores y vías"
+  ],
+  [
+    "Catalogue et carnet personnel",
+    "Catalogue and personal logbook",
+    "Catálogo y diario personal"
+  ],
+  [
+    "Ajouter manuellement",
+    "Add manually",
+    "Añadir manualmente"
+  ],
+  [
+    "Créer une zone",
+    "Create an area",
+    "Crear una zona"
+  ],
+  [
+    "Mes ascensions",
+    "My ascents",
+    "Mi diario de ascensiones"
+  ],
+  [
+    "Créer une zone → Ajouter un secteur → Ajouter une voie → Carnet / ascension.",
+    "Create an area → Add a sector → Add a route → Logbook / ascent.",
+    "Crear una zona → Añadir un sector → Añadir una vía → Diario / ascensión."
+  ],
+  [
+    "Le catalogue est fourni par OpenBeta et dépend de sa disponibilité. La création manuelle reste toujours accessible, même en cas d’indisponibilité du catalogue.",
+    "The catalogue is provided by OpenBeta and depends on its availability. Manual creation remains available if the catalogue is down.",
+    "El catálogo lo proporciona OpenBeta y depende de su disponibilidad. La creación manual sigue disponible si falla el catálogo."
+  ],
+  [
+    "Ouvrir OpenBeta",
+    "Open OpenBeta",
+    "Abrir OpenBeta"
+  ],
+  [
+    "Les données personnelles et le chat nécessitent une connexion.",
+    "Personal data and chat require a connection.",
+    "Los datos personales y el chat necesitan conexión."
+  ],
+  [
+    "Message",
+    "Message",
+    "Mensaje"
+  ],
+  [
+    "Inscription à une sortie",
+    "Joined an outing",
+    "Nueva persona en tu quedada"
+  ],
+  [
+    "Mise à jour de sortie",
+    "Outing update",
+    "Actualización de quedada"
+  ],
+  [
+    "Invitation",
+    "Invitation",
+    "Invitación"
+  ],
+  [
+    "Système",
+    "System",
+    "Sistema"
+  ],
+  [
+    "Notification",
+    "Notification",
+    "Notificación"
+  ],
+  [
+    "Nouveau message",
+    "New message",
+    "Nuevo mensaje"
+  ],
+  [
+    "Cartographie",
+    "Mapping",
+    "Cartografía"
+  ],
+  [
+    "Votre guide d’escalade, vos sorties et une communauté pour préparer votre prochaine journée de grimpe.",
+    "Your climbing guide, your outings and a community to plan your next day out.",
+    "Tu guía de escalada, tus salidas y una comunidad para organizar la próxima jornada."
+  ],
+  [
+    "＋ Enregistrer une sortie",
+    "＋ Log an outing",
+    "＋ Registrar una salida"
+  ],
+  [
+    "Projets en cours",
+    "Active projects",
+    "Proyectos activos"
+  ],
+  [
+    "Guide communautaire",
+    "Community guidebook",
+    "Guía comunitaria"
+  ],
+  [
+    "＋ Nouvelle sortie",
+    "＋ New outing",
+    "＋ Nueva salida"
+  ],
+  [
+    "＋ Proposer une sortie",
+    "＋ Propose an outing",
+    "＋ Proponer salida"
+  ],
+  [
+    "En salle",
+    "Indoor",
+    "En sala"
+  ],
+  [
+    "Sans pratique en salle",
+    "No indoor climbing",
+    "Sin práctica en sala"
+  ],
+  [
+    "Assurage dynamique, grimpe en falaise, relais, grandes voies…",
+    "Dynamic belaying, crag climbing, anchors and multi-pitch routes…",
+    "Aseguramiento dinámico, exterior, reuniones, vías largas…"
+  ],
+  [
+    "Profil mis à jour.",
+    "Profile updated.",
+    "Perfil actualizado."
+  ],
+  [
+    "Impossible d’enregistrer le profil.",
+    "Could not save the profile.",
+    "No se pudo guardar el perfil."
+  ],
+  [
+    "Parking",
+    "Parking area",
+    "Parking"
+  ],
+  [
+    "Accès",
+    "Approach",
+    "Acceso"
+  ],
+  [
+    "Secteur",
+    "Sector",
+    "Sector"
+  ],
+  [
+    "Latitude",
+    "Latitude",
+    "Latitud"
+  ],
+  [
+    "Longitude",
+    "Longitude",
+    "Longitud"
+  ],
+  [
+    "Vous n’avez pas encore ajouté de repère",
+    "You have not added a marker yet",
+    "Todavía no has añadido puntos"
+  ],
+  [
+    "＋ Ajouter ce repère",
+    "＋ Add this marker",
+    "＋ Añadir este punto"
+  ],
+  [
+    "Position GPS détectée (précision estimée : ± ",
+    "GPS position found (estimated accuracy: ± ",
+    "Ubicación detectada (precisión aproximada: ± "
+  ],
+  [
+    "Vérifiez le repère avant de l’ajouter.",
+    "Check the marker before adding it.",
+    "Revisa el marcador antes de añadirlo."
+  ],
+  [
+    "Repère GPS",
+    "GPS marker",
+    "Punto GPS"
+  ],
+  [
+    "Partagé",
+    "Shared",
+    "Compartido"
+  ],
+  [
+    "Privé",
+    "Private",
+    "Privado"
+  ],
+  [
+    "Voies",
+    "Routes",
+    "Vías"
+  ],
+  [
+    "Sportive ",
+    "Sport climbing ",
+    "Deportiva "
+  ],
+  [
+    "Trad ",
+    "Trad ",
+    "Trad "
+  ],
+  [
+    "Ajouter au carnet",
+    "＋ Logbook",
+    "＋ Carnet"
+  ],
+  [
+    "Carnet et ascensions",
+    "Logbook and ascents",
+    "Carnet / ascension"
+  ],
+  [
+    "Sortie enregistrée avec ",
+    "Outing saved with ",
+    "Salida guardada con "
+  ],
+  [
+    "Escalade sportive au soleil",
+    "Sport climbing in the sun",
+    "Deportiva al sol"
+  ],
+  [
+    "Expérience en falaise requise",
+    "Outdoor experience required",
+    "Experiencia de exterior requerida"
+  ],
+  [
+    "Chat",
+    "Chat",
+    "Chat"
+  ],
+  [
+    "CATALOGUE ET CARNET PERSONNEL",
+    "CATALOGUE AND PERSONAL LOGBOOK",
+    "CATALOGUE ET CARNET PERSONNEL"
+  ],
+  [
+    "Zone, secteur ou site d’escalade",
+    "Area, sector or crag",
+    "Zona, sector o escuela"
+  ],
+  [
+    "Ex. Saint-Loup, Gastlosen, Magic Wood…",
+    "e.g. Saint-Loup, Gastlosen, Magic Wood…",
+    "Ej. Saint-Loup, Gastlosen, Magic Wood…"
+  ],
+  [
+    "CARNET PERSONNEL ET COMMUNAUTAIRE",
+    "PERSONAL AND COMMUNITY LOGBOOK",
+    "DIARIO PERSONAL Y COMUNITARIO"
+  ],
+  [
+    "Créez une zone, ajoutez-y des secteurs puis renseignez les voies et vos ascensions. Chaque fiche est privée par défaut ; le partage est facultatif.",
+    "Create an area, add sectors, then record routes and ascents. Each record is private by default; sharing is optional.",
+    "Crea una zona, añade sectores y registra vías y ascensiones. Cada ficha es privada por defecto; compartir es opcional."
+  ],
+  [
+    "Les coordonnées GPS sont facultatives et restent privées, sauf partage explicite.",
+    "GPS coordinates are optional and remain private unless explicitly shared.",
+    "Las coordenadas GPS son opcionales y permanecen privadas salvo que las compartas expresamente."
+  ],
+  [
+    "Sur cet appareil uniquement",
+    "This device only",
+    "Solo en este dispositivo"
+  ],
+  [
+    "Chargement de votre carnet…",
+    "Loading your logbook…",
+    "Cargando tu diario…"
+  ],
+  [
+    "Le catalogue est fourni par OpenBeta et dépend de sa disponibilité. La création manuelle reste accessible ci-dessous, même si le catalogue est indisponible.",
+    "The catalogue is provided by OpenBeta and depends on its availability. Manual creation remains available below, even if the catalogue is unavailable.",
+    "El catálogo lo proporciona OpenBeta y depende de su disponibilidad. La creación manual sigue disponible aunque falle el catálogo."
+  ],
+  [
+    "Aucune fiche trouvée pour «",
+    "No record found for “",
+    "No se ha encontrado ninguna ficha para «"
+  ],
+  [
+    "Enregistrer cette zone hors connexion",
+    "Save this area offline",
+    "Guardar esta zona offline"
+  ],
+  [
+    "OpenBeta :",
+    "OpenBeta:",
+    "OpenBeta:"
+  ],
+  [
+    "Catalogue local :",
+    "Local catalogue:",
+    "Catálogo local:"
+  ],
+  [
+    "Ouvrir OpenBeta ↗",
+    "Open OpenBeta ↗",
+    "Abrir OpenBeta ↗"
+  ],
+  [
+    "Vous n’avez pas encore enregistré de zone sur cet appareil.",
+    "You have not saved any areas on this device yet.",
+    "Todavía no has guardado zonas en este dispositivo."
+  ],
+  [
+    "Carte hors connexion simplifiée.",
+    "Simplified offline map.",
+    "Mapa offline simplificado."
+  ],
+  [
+    "Elle comprend les chemins, l’eau, l’occupation du sol, les sommets et les secteurs cartographiés ; elle ne comprend ni images aériennes ni tuiles raster.",
+    "Includes paths, water, land use, peaks and mapped crags; it does not include aerial images or raster tiles.",
+    "Incluye caminos, agua, usos del suelo, cimas y sectores mapeados; no incluye imágenes aéreas ni teselas raster."
+  ],
+  [
+    "VERTICAL HORIZONS · HORS CONNEXION",
+    "VERTICAL HORIZONS · OFFLINE",
+    "VERTICAL HORIZONS · SIN CONEXIÓN"
+  ],
+  [
+    "VERTICAL HORIZONS · APERÇU",
+    "VERTICAL HORIZONS · PREVIEW",
+    "VERTICAL HORIZONS · PREVIEW"
+  ],
+  [
+    "Grandes voies en Valais",
+    "Multi-pitch routes in Valais",
+    "Vías largas en el Valais"
+  ],
+  [
+    "Samedi",
+    "Saturday",
+    "Sábado"
+  ],
+  [
+    "Unknown",
+    "Unknown",
+    "Desconocido"
+  ],
+  [
+    "Début",
+    "Start",
+    "Inicio"
+  ],
+  [
+    "Emplacement GPS",
+    "GPS location",
+    "Ubicación GPS"
+  ],
+  [
+    "Coordonnées GPS",
+    "GPS coordinates",
+    "Coordenadas GPS"
+  ],
+  [
+    "Facultatif",
+    "Optional",
+    "Opcional"
+  ],
+  [
+    "Nom du site d’escalade",
+    "Climbing area name",
+    "Nombre del sitio de escalada"
+  ],
+  [
+    "Site d’escalade",
+    "Climbing area",
+    "Sitio de escalada"
+  ],
+  [
+    "Site",
+    "Area",
+    "Sitio"
+  ],
+  [
+    "Région",
+    "Region",
+    "Región"
+  ],
+  [
+    "Pays",
+    "Country",
+    "País"
+  ],
+  [
+    "Commune",
+    "Municipality",
+    "Municipio"
+  ],
+  [
+    "Canton",
+    "Canton",
+    "Cantón"
+  ],
+  [
+    "Description / accès",
+    "Description / approach",
+    "Descripción / acceso"
+  ],
+  [
+    "Créer un site",
+    "Create an area",
+    "Crear un sitio"
+  ],
+  [
+    "Modifier le site",
+    "Edit area",
+    "Modificar el sitio"
+  ],
+  [
+    "Enregistrer le site",
+    "Save area",
+    "Guardar el sitio"
+  ],
+  [
+    "Le nom du site est obligatoire.",
+    "The area name is required.",
+    "El nombre del sitio es obligatorio."
+  ],
+  [
+    "Nom du secteur",
+    "Sector name",
+    "Nombre del sector"
+  ],
+  [
+    "Enregistrer le secteur",
+    "Save sector",
+    "Guardar el sector"
+  ],
+  [
+    "Aucun secteur n’est encore enregistré dans ce site.",
+    "No sectors have been recorded for this area yet.",
+    "Todavía no hay sectores registrados en este sitio."
+  ],
+  [
+    "Discipline",
+    "Discipline",
+    "Disciplina"
+  ],
+  [
+    "Escalade sportive",
+    "Sport climbing",
+    "Escalada deportiva"
+  ],
+  [
+    "Longueur (m)",
+    "Length (m)",
+    "Longitud (m)"
+  ],
+  [
+    "Nombre de longueurs",
+    "Number of pitches",
+    "Número de largos"
+  ],
+  [
+    "Nombre de points d’équipement",
+    "Number of protection bolts",
+    "Número de puntos de equipamiento"
+  ],
+  [
+    "Type de relais",
+    "Anchor type",
+    "Tipo de reunión"
+  ],
+  [
+    "Chaîne, relais à deux points, anneau…",
+    "Chain, two-point anchor, ring…",
+    "Cadena, reunión de dos puntos, anilla…"
+  ],
+  [
+    "État de la voie",
+    "Route condition",
+    "Estado de la vía"
+  ],
+  [
+    "Non renseigné",
+    "Not specified",
+    "Sin indicar"
+  ],
+  [
+    "En bon état",
+    "Good condition",
+    "En buen estado"
+  ],
+  [
+    "À contrôler",
+    "Needs checking",
+    "Pendiente de revisión"
+  ],
+  [
+    "Dégradée",
+    "Damaged",
+    "Deteriorada"
+  ],
+  [
+    "Fermée",
+    "Closed",
+    "Cerrada"
+  ],
+  [
+    "Équipement, accès, remarques utiles…",
+    "Equipment, approach and useful notes…",
+    "Equipamiento, acceso y observaciones útiles…"
+  ],
+  [
+    "Enregistrer la voie",
+    "Save route",
+    "Guardar la vía"
+  ],
+  [
+    "En moulinette",
+    "Top-rope",
+    "En top-rope"
+  ],
+  [
+    "Après travail",
+    "Redpoint",
+    "Después de trabajarla"
+  ],
+  [
+    "Enregistrer dans mon carnet d’escalade",
+    "Save to my climbing logbook",
+    "Guardar en mi diario de escalada"
+  ],
+  [
+    "Vérifiez le nombre d’essais.",
+    "Check the number of attempts.",
+    "Comprueba el número de intentos."
+  ],
+  [
+    "Aucune ascension enregistrée.",
+    "No ascents recorded.",
+    "Todavía no hay ascensiones registradas."
+  ],
+  [
+    "Aucune voie n’est encore enregistrée. Ajoutez la première fiche.",
+    "No routes have been recorded yet. Add the first route.",
+    "Todavía no hay vías registradas. Añade la primera ficha."
+  ],
+  [
+    "Voie OpenBeta",
+    "OpenBeta route",
+    "Vía de OpenBeta"
+  ],
+  [
+    "Carte communautaire",
+    "Community map",
+    "Mapa comunitario"
+  ],
+  [
+    "Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.",
+    "Each area brings together its parking, sectors and routes. Beta members can add coordinates, access details, aspect and route information.",
+    "Cada sitio reúne su parking, sus sectores y sus vías. Los miembros de la beta pueden completar coordenadas, accesos, orientación e información de las vías."
+  ],
+  [
+    "Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.",
+    "Initial records are compiled from the cited sources; they are not presented as reports of personal visits.",
+    "Las fichas iniciales se recopilan a partir de las fuentes indicadas; no se presentan como reseñas de visitas personales."
+  ],
+  [
+    "Ajouter un repère GPS",
+    "Add a GPS marker",
+    "Añadir un punto GPS"
+  ],
+  [
+    "Ajouter un site",
+    "Add an area",
+    "Añadir un sitio"
+  ],
+  [
+    "Base de données collaborative",
+    "Collaborative database",
+    "Base de datos colaborativa"
+  ],
+  [
+    "Un site comprend plusieurs secteurs ; chaque secteur regroupe les voies qui s’y trouvent. Les informations non sourcées ou non confirmées restent signalées comme telles.",
+    "An area contains several sectors, each with its routes. Information without a source or confirmation is labelled accordingly.",
+    "Un sitio comprende varios sectores y cada sector agrupa sus vías. La información sin fuente o sin confirmar se identifica como tal."
+  ],
+  [
+    "Réservé aux membres de la bêta",
+    "For beta members only",
+    "Solo para miembros de la beta"
+  ],
+  [
+    "Rechercher un site, un secteur ou une voie",
+    "Search for an area, sector or route",
+    "Buscar un sitio, un sector o una vía"
+  ],
+  [
+    "Ex. Dorénaz, Miéville, une cotation…",
+    "e.g. Dorénaz, Miéville or a grade…",
+    "Ej. Dorénaz, Miéville o una dificultad…"
+  ],
+  [
+    "Parkings et sites d’escalade",
+    "Parking areas and climbing sites",
+    "Parkings y sitios de escalada"
+  ],
+  [
+    "Lorsqu’il est connu, le parking est indiqué par un repère distinct. Sélectionnez un site pour afficher ses secteurs et les voies documentées.",
+    "When known, the parking area is marked separately. Select a site to view its sectors and documented routes.",
+    "Cuando se conoce, el parking aparece marcado por separado. Selecciona un sitio para ver sus sectores y las vías documentadas."
+  ],
+  [
+    "Sites répertoriés",
+    "Listed areas",
+    "Sitios registrados"
+  ],
+  [
+    "Choisissez un site sur la carte ou dans la liste pour afficher sa fiche, ses secteurs et ses voies.",
+    "Select an area on the map or in the list to view its record, sectors and routes.",
+    "Selecciona un sitio en el mapa o en la lista para ver su ficha, sectores y vías."
+  ],
+  [
+    "Les cotations, l’équipement, les conditions d’accès et les périodes d’ensoleillement peuvent évoluer. Vérifiez les restrictions locales, l’état des équipements et les informations récentes avant de grimper.",
+    "Grades, equipment, access conditions and sunlight periods can change. Always check local restrictions, equipment condition and recent information before climbing.",
+    "Las dificultades, el equipamiento, las condiciones de acceso y las horas de sol pueden cambiar. Comprueba las restricciones locales, el estado del material y la información reciente antes de escalar."
+  ],
+  [
+    "Aucune source ajoutée pour le moment.",
+    "No sources have been added yet.",
+    "Todavía no se han añadido fuentes."
+  ],
+  [
+    "Consulté le",
+    "Accessed on",
+    "Consultado el"
+  ],
+  [
+    "Aucun commentaire. Ajoutez une observation personnelle ou partagez-la avec la communauté.",
+    "No comments yet. Add a personal observation or share it with the community.",
+    "Todavía no hay comentarios. Añade una observación personal o compártela con la comunidad."
+  ],
+  [
+    "Ajouter un commentaire",
+    "Add a comment",
+    "Añadir un comentario"
+  ],
+  [
+    "confirmation(s)",
+    "confirmation(s)",
+    "confirmación(es)"
+  ],
+  [
+    "contestation(s)",
+    "challenge(s)",
+    "objeción(es)"
+  ],
+  [
+    "Confirmer",
+    "Confirm",
+    "Confirmar"
+  ],
+  [
+    "Contester / révoquer",
+    "Challenge / revoke",
+    "Impugnar / revocar"
+  ],
+  [
+    "À documenter",
+    "To be documented",
+    "Pendiente de documentar"
+  ],
+  [
+    "Information contestée",
+    "Disputed information",
+    "Información cuestionada"
+  ],
+  [
+    "Confirmée par la communauté · ",
+    "Confirmed by the community · ",
+    "Confirmada por la comunidad · "
+  ],
+  [
+    "Source documentée · confirmation locale attendue",
+    "Source documented · local confirmation pending",
+    "Fuente documentada · pendiente de confirmación local"
+  ],
+  [
+    "À vérifier",
+    "To be checked",
+    "Pendiente de comprobar"
+  ],
+  [
+    "Observation personnelle",
+    "Personal observation",
+    "Observación personal"
+  ],
+  [
+    "Information rapportée par un membre",
+    "Information reported by a member",
+    "Información comunicada por un miembro"
+  ],
+  [
+    "Donnée issue d’une source",
+    "Information from a source",
+    "Dato procedente de una fuente"
+  ],
+  [
+    "Site associé (facultatif)",
+    "Linked area (optional)",
+    "Sitio asociado (opcional)"
+  ],
+  [
+    "Secteur associé (facultatif)",
+    "Linked sector (optional)",
+    "Sector asociado (opcional)"
+  ],
+  [
+    "Voie associée (facultatif)",
+    "Linked route (optional)",
+    "Vía asociada (opcional)"
+  ],
+  [
+    "Aucun site lié",
+    "No linked area",
+    "Ningún sitio asociado"
+  ],
+  [
+    "Aucune voie liée",
+    "No linked route",
+    "Ninguna vía asociada"
+  ],
+  [
+    "Site d’escalade · parking indiqué séparément",
+    "Climbing area · parking shown separately",
+    "Sitio de escalada · parking indicado por separado"
+  ],
+  [
+    "Position GPS à compléter",
+    "GPS position to be added",
+    "Posición GPS pendiente de completar"
+  ],
+  [
+    "Cotation à confirmer",
+    "Grade to be confirmed",
+    "Dificultad por confirmar"
+  ],
+  [
+    "Ouvrir la fiche complète",
+    "Open full record",
+    "Abrir ficha completa"
+  ],
+  [
+    "Secteurs et voies liés à ce repère",
+    "Sectors and routes linked to this marker",
+    "Sectores y vías vinculados a este punto"
+  ],
+  [
+    "Aucun secteur enregistré.",
+    "No sectors recorded.",
+    "No hay sectores registrados."
+  ],
+  [
+    "Ouvrir la fiche associée",
+    "Open linked record",
+    "Abrir ficha asociada"
+  ],
+  [
+    "Titre du repère",
+    "Marker title",
+    "Título del punto"
+  ],
+  [
+    "Origine de l’information",
+    "Information source",
+    "Origen de la información"
+  ],
+  [
+    "Topo / source consultée",
+    "Guidebook / source consulted",
+    "Guía / fuente consultada"
+  ],
+  [
+    "Observation personnelle sur place",
+    "Personal observation on site",
+    "Observación personal en el lugar"
+  ],
+  [
+    "Cliquez sur la carte à l’emplacement exact ou utilisez votre GPS si vous êtes sur place.",
+    "Click the map at the exact location or use GPS if you are on site.",
+    "Haz clic en el lugar exacto del mapa o utiliza el GPS si estás allí."
+  ],
+  [
+    "Utiliser ma position",
+    "Use my location",
+    "Usar mi ubicación"
+  ],
+  [
+    "Information à partager",
+    "Information to share",
+    "Información que compartir"
+  ],
+  [
+    "Parking autorisé, approche, orientation, conditions du rocher, relais, point à vérifier…",
+    "Parking permission, approach, aspect, rock conditions, anchors, details to check…",
+    "Parking autorizado, aproximación, orientación, condiciones de la roca, reuniones, datos por comprobar…"
+  ],
+  [
+    "Nom de la source (facultatif)",
+    "Source name (optional)",
+    "Nombre de la fuente (opcional)"
+  ],
+  [
+    "Lien vers la source (facultatif)",
+    "Source link (optional)",
+    "Enlace a la fuente (opcional)"
+  ],
+  [
+    "Garder privé",
+    "Keep private",
+    "Mantener privado"
+  ],
+  [
+    "Choisissez « Observation personnelle » uniquement pour une information constatée sur place. Les repères initiaux sont identifiés comme des données compilées depuis des sources.",
+    "Choose “Personal observation” only for information you have verified on site. Initial markers are identified as information compiled from sources.",
+    "Selecciona «Observación personal» solo para información comprobada allí. Los puntos iniciales se identifican como datos recopilados de fuentes."
+  ],
+  [
+    "Ajouter le repère à la carte",
+    "Add marker to map",
+    "Añadir el punto al mapa"
+  ],
+  [
+    "Nom du site",
+    "Area name",
+    "Nombre del sitio"
+  ],
+  [
+    "Position du site",
+    "Area location",
+    "Ubicación del sitio"
+  ],
+  [
+    "Touchez la carte ou utilisez le GPS. Les coordonnées de parking se saisissent séparément ci-dessous.",
+    "Tap the map or use GPS. Parking coordinates are entered separately below.",
+    "Toca el mapa o utiliza el GPS. Las coordenadas del parking se introducen por separado más abajo."
+  ],
+  [
+    "Latitude du site",
+    "Area latitude",
+    "Latitud del sitio"
+  ],
+  [
+    "Longitude du site",
+    "Area longitude",
+    "Longitud del sitio"
+  ],
+  [
+    "Parking et accès",
+    "Parking and approach",
+    "Parking y acceso"
+  ],
+  [
+    "Latitude du parking",
+    "Parking latitude",
+    "Latitud del parking"
+  ],
+  [
+    "Longitude du parking",
+    "Parking longitude",
+    "Longitud del parking"
+  ],
+  [
+    "Position du parking sur la carte",
+    "Parking location on the map",
+    "Ubicación del parking en el mapa"
+  ],
+  [
+    "Informations sur le parking",
+    "Parking information",
+    "Información sobre el parking"
+  ],
+  [
+    "Accès et approche",
+    "Access and approach",
+    "Acceso y aproximación"
+  ],
+  [
+    "Restrictions et règles",
+    "Restrictions and rules",
+    "Restricciones y normas"
+  ],
+  [
+    "Recommandations",
+    "Recommendations",
+    "Recomendaciones"
+  ],
+  [
+    "Temps d’approche à pied (min)",
+    "Walking approach time (min)",
+    "Tiempo de aproximación a pie (min)"
+  ],
+  [
+    "Altitude (m)",
+    "Altitude (m)",
+    "Altitud (m)"
+  ],
+  [
+    "Nature du rocher",
+    "Rock type",
+    "Tipo de roca"
+  ],
+  [
+    "Lien vers le topo ou la source",
+    "Link to guidebook or source",
+    "Enlace a la guía o fuente"
+  ],
+  [
+    "Cette fiche est partagée uniquement avec les membres de la bêta. Ses coordonnées GPS ne sont pas indexées publiquement.",
+    "This record is shared only with beta members. Its GPS coordinates are not publicly indexed.",
+    "Esta ficha solo se comparte con los miembros de la beta. Sus coordenadas GPS no se indexan públicamente."
+  ],
+  [
+    "Ensoleillement en été",
+    "Sun exposure in summer",
+    "Sol en verano"
+  ],
+  [
+    "Ensoleillement en hiver",
+    "Sun exposure in winter",
+    "Sol en invierno"
+  ],
+  [
+    "Approche, accès et remarques",
+    "Approach, access and notes",
+    "Aproximación, acceso y observaciones"
+  ],
+  [
+    "Laissez vides les points, le type de relais, l’équipeur ou les dates lorsqu’ils ne sont pas confirmés par une source fiable.",
+    "Leave protection points, anchor type, equipper or dates blank unless confirmed by a reliable source.",
+    "Deja sin rellenar los puntos, el tipo de reunión, equipador o fechas cuando no estén confirmados por una fuente fiable."
+  ],
+  [
+    "Longueur totale (m)",
+    "Total length (m)",
+    "Longitud total (m)"
+  ],
+  [
+    "Année d’ouverture",
+    "Year opened",
+    "Año de apertura"
+  ],
+  [
+    "Année du rééquipement",
+    "Year rebolted",
+    "Año del reequipamiento"
+  ],
+  [
+    "Équipé par",
+    "Equipped by",
+    "Equipado por"
+  ],
+  [
+    "Rééquipement par",
+    "Rebolted by",
+    "Reequipado por"
+  ],
+  [
+    "Détails du rééquipement",
+    "Rebolting details",
+    "Detalles del reequipamiento"
+  ],
+  [
+    "Description et remarques",
+    "Description and notes",
+    "Descripción y observaciones"
+  ],
+  [
+    "Votre observation peut rester privée ou être partagée avec les membres de la bêta.",
+    "Your observation can remain private or be shared with beta members.",
+    "Tu observación puede ser privada o compartirse con los miembros de la beta."
+  ],
+  [
+    "Conditions récentes, précision sur le parking, remarque sur l’équipement…",
+    "Recent conditions, parking details, equipment notes…",
+    "Condiciones recientes, detalles del parking, observaciones sobre el equipamiento…"
+  ],
+  [
+    "Privé · vous seul",
+    "Private · you only",
+    "Privado · solo tú"
+  ],
+  [
+    "Enregistrer le commentaire",
+    "Save comment",
+    "Guardar comentario"
+  ],
+  [
+    "Aucun site ne correspond à cette recherche.",
+    "No areas match this search.",
+    "Ningún sitio coincide con esta búsqueda."
+  ],
+  [
+    "Aucune voie enregistrée pour ce secteur.",
+    "No routes recorded for this sector.",
+    "No hay vías registradas en este sector."
+  ],
+  [
+    "Position GPS du repère",
+    "Marker GPS location",
+    "Ubicación GPS del punto"
+  ],
+  [
+    "Partagée dans la bêta",
+    "Shared in the beta",
+    "Compartida en la beta"
+  ]
+];
+const climbingUiDictionaryRows=[...new Map(climbingUiRows.map(r=>[r[2],r])).values()];
+climbingUiDictionaryRows.forEach(r=>{climbingTranslations.en[r[0]]=r[1];climbingTranslations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
+const climbingTranslationMaps={en:{...translations.en,...climbingTranslations.en},es:{...translations.es,...climbingTranslations.es}};
+function escapeClimbingKey(value){let out='';for(const character of value){if('\\^$.*+?()[]{}|'.includes(character))out+='\\';out+=character;}return out;}
+function compileClimbingPattern(mapping){
+  const alternatives=Object.keys(mapping).filter(key=>key.length>=4).sort((a,b)=>b.length-a.length)
+    .map(escapeClimbingKey).join('|');
+  return new RegExp('(^|[^\\p{L}\\p{N}_])('+alternatives+')(?=$|[^\\p{L}\\p{N}_])','giu');
+}
+const climbingLocalizedPatterns={en:compileClimbingPattern(climbingTranslationMaps.en),es:compileClimbingPattern(climbingTranslationMaps.es)};
+const climbingSpanishPattern=compileClimbingPattern(climbingSpanishToFrench);
+const climbingSpanishToFrenchLookup=Object.fromEntries(Object.entries(climbingSpanishToFrench).map(([key,value])=>[key.toLocaleLowerCase('fr-CH'),value]));
+const climbingTranslationLookups=Object.fromEntries(['en','es'].map(language=>[language,Object.fromEntries(Object.entries(climbingTranslationMaps[language]).map(([key,value])=>[key.toLocaleLowerCase('fr-CH'),value]))]));
 let lang='fr';
 const isClimbing=()=>!!document.querySelector('#vh-climb-app');
-function climbingFrench(value){const trim=value.trim();if(Object.prototype.hasOwnProperty.call(climbingSpanishToFrench,trim))return value.replace(trim,climbingSpanishToFrench[trim]);let out=value;for(const key of Object.keys(climbingSpanishToFrench).filter(k=>k.length>=3).sort((a,b)=>b.length-a.length)){if(out.includes(key))out=out.split(key).join(climbingSpanishToFrench[key]);}return out;}
+function climbingFrench(value){const trim=value.trim();if(Object.prototype.hasOwnProperty.call(climbingSpanishToFrench,trim))return value.replace(trim,climbingSpanishToFrench[trim]);climbingSpanishPattern.lastIndex=0;return value.replace(climbingSpanishPattern,(match,prefix,key)=>prefix+(climbingSpanishToFrenchLookup[key.toLocaleLowerCase('fr-CH')]||key));}
 const originals=new WeakMap(),lastRendered=new WeakMap(),attrOriginals=new WeakMap(),attrRendered=new WeakMap();
 function preferred(){const q=new URLSearchParams(location.search).get('lang');if(isClimbing()){if(['fr','en','es'].includes(q))return q;try{const s=localStorage.getItem(CLIMB_KEY);if(['fr','en','es'].includes(s))return s;}catch{}return 'fr';}if(languages.includes(q))return q;try{const s=localStorage.getItem(KEY);if(languages.includes(s))return s;}catch{}return 'fr';}
-function t(value){if(!value)return value;if(isClimbing()){value=climbingFrench(value);if(lang==='fr')return value;}else if(lang==='fr')return value;const map=translations[lang],trim=value.trim();if(Object.prototype.hasOwnProperty.call(map,trim))return value.replace(trim,map[trim]);let out=value;for(const key of Object.keys(map).filter(k=>k.length>=11).sort((a,b)=>b.length-a.length)){if(out.includes(key))out=out.split(key).join(map[key]);}for(const key of Object.keys(map).filter(k=>k.length>=5).sort((a,b)=>b.length-a.length)){if(out.startsWith(key)&&/^[,!:;·( ]/.test(out.slice(key.length,key.length+1))){out=map[key]+out.slice(key.length);break;}}return out;}
+function t(value){if(!value)return value;if(isClimbing()){let out=climbingFrench(value);if(lang==='fr')return out;const map=climbingTranslationMaps[lang],trim=out.trim();if(Object.prototype.hasOwnProperty.call(map,trim))return out.replace(trim,map[trim]);const pattern=climbingLocalizedPatterns[lang],lookup=climbingTranslationLookups[lang];pattern.lastIndex=0;return out.replace(pattern,(match,prefix,key)=>prefix+(lookup[key.toLocaleLowerCase('fr-CH')]||key));}if(lang==='fr')return value;const map=translations[lang],trim=value.trim();if(Object.prototype.hasOwnProperty.call(map,trim))return value.replace(trim,map[trim]);let out=value;for(const key of Object.keys(map).filter(k=>k.length>=11).sort((a,b)=>b.length-a.length)){if(out.includes(key))out=out.split(key).join(map[key]);}for(const key of Object.keys(map).filter(k=>k.length>=5).sort((a,b)=>b.length-a.length)){if(out.startsWith(key)&&/^[,!:;·( ]/.test(out.slice(key.length,key.length+1))){out=map[key]+out.slice(key.length);break;}}return out;}
 function skip(node){const p=node.parentElement;return !p||!!p.closest('script,style,noscript,textarea,code,pre,[contenteditable="true"],[data-no-translate]');}
 function textNode(node){if(!node||skip(node)||!node.nodeValue||!node.nodeValue.trim())return;const now=node.nodeValue,last=lastRendered.get(node);if(!originals.has(node)||(last!==undefined&&last!==now))originals.set(node,now);const next=t(originals.get(node));if(next!==now)node.nodeValue=next;lastRendered.set(node,next);}
 function attrs(root){if(!root||root.nodeType!==1)return;for(const el of [root,...root.querySelectorAll('*')]){if(el.closest('[data-no-translate]'))continue;for(const name of ['placeholder','title','aria-label','aria-description','alt','content']){if(!el.hasAttribute(name))continue;const now=el.getAttribute(name);let base=attrOriginals.get(el)||{};let last=attrRendered.get(el)||{};if(!(name in base)||(name in last&&now!==last[name]))base[name]=now;const next=t(base[name]);if(next!==now)el.setAttribute(name,next);last[name]=next;attrOriginals.set(el,base);attrRendered.set(el,last);}}}
 function tree(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))textNode(n);attrs(root.nodeType===1?root:root.parentElement);if(root===document.body){if(!window.__vhOriginalTitle)window.__vhOriginalTitle=document.title;document.title=t(window.__vhOriginalTitle);}}
 function addSwitcher(){let target=null,box=null;if(isClimbing()){target=document.querySelector('#climb-language-switch');if(!target)return;box=target.querySelector('.language-switch');if(!box){box=document.createElement('div');box.className='language-switch';box.setAttribute('role','group');box.setAttribute('aria-label','Langue');box.innerHTML='<button type="button" data-lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>';target.append(box);box.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLanguage(b.dataset.lang);});}}else{let nav=document.querySelector('.site-header nav');if(!nav){const header=document.createElement('header');header.className='site-header';header.innerHTML='<a class="brand" href="../index.html"><span>Vertical Horizons</span></a><nav><a href="index.html">My Progress</a></nav>';document.body.prepend(header);nav=header.querySelector('nav');}box=nav.querySelector('.language-switch');if(!box){box=document.createElement('div');box.className='language-switch';box.setAttribute('role','group');box.setAttribute('aria-label','Langue');box.innerHTML='<button type="button" data-lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button>';nav.append(box);box.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLanguage(b.dataset.lang);});}}box.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('is-active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang));});}
 function setLanguage(next){if(!languages.includes(next))return;lang=next;try{localStorage.setItem(isClimbing()?CLIMB_KEY:KEY,next);}catch{}document.documentElement.lang=next;document.documentElement.dataset.language=next;tree(document.body);addSwitcher();window.dispatchEvent(new CustomEvent('vh-language-change',{detail:{language:next,locale:({fr:'fr-CH',en:'en-GB',es:'es-ES'})[next]}}));}
-function init(){lang=preferred();document.documentElement.lang=lang;document.documentElement.dataset.language=lang;addSwitcher();tree(document.body);const observer=new MutationObserver(records=>records.forEach(r=>{if(r.type==='characterData')textNode(r.target);else r.addedNodes.forEach(n=>{if(n.nodeType===3)textNode(n);else if(n.nodeType===1)tree(n);});if(isClimbing())addSwitcher();}));observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.VH_I18N={get language(){return lang;},get locale(){return ({fr:'fr-CH',en:'en-GB',es:'es-ES'})[lang]||'fr-CH';},setLanguage,translate:key=>translations[lang]?.[key]||key};}
+function init(){lang=preferred();document.documentElement.lang=lang;document.documentElement.dataset.language=lang;addSwitcher();tree(document.body);const observer=new MutationObserver(records=>records.forEach(r=>{if(r.type==='characterData')textNode(r.target);else r.addedNodes.forEach(n=>{if(n.nodeType===3)textNode(n);else if(n.nodeType===1)tree(n);});if(isClimbing())addSwitcher();}));observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.VH_I18N={get language(){return lang;},get locale(){return ({fr:'fr-CH',en:'en-GB',es:'es-ES'})[lang]||'fr-CH';},setLanguage,translate:t};}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
