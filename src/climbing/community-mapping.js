@@ -9,19 +9,19 @@ const sourceType = url => {
 };
 const fieldLabels = {
   parking_description:'Parking', access_description:'Accès', access_restrictions:'Restrictions',
-  recommendations:'Conseils', orientation:'Orientation', sun_hours_summer:'Heures de soleil en été',
-  sun_hours_winter:'Heures de soleil en hiver', bolts_count:'Nombre de points', anchor_type:'Type de relais',
-  equipped_by:'Équipeur', opened_year:'Année d’ouverture', rebolted_year:'Année du rééquipement',
+  recommendations:'Conseils', orientation:'Orientation', sun_hours_summer:'Ensoleillement en été',
+  sun_hours_winter:'Ensoleillement en hiver', bolts_count:'Nombre de points d’équipement', anchor_type:'Type de relais',
+  equipped_by:'Équipé par', opened_year:'Année d’ouverture', rebolted_year:'Année du rééquipement',
   rebolted_by:'Rééquipement par', grade:'Cotation', approach_minutes:'Temps d’approche',
-  altitude_m:'Altitude', rock_type:'Type de rocher', access_notes:'Accès et approche'
+  altitude_m:'Altitude', rock_type:'Nature du rocher', access_notes:'Accès et approche'
 };
 
 export function communityMappingView() {
-  return "<div class='page-title'><div><div class='eyebrow'>CARTE COMMUNAUTAIRE · VERTICAL HORIZONS</div><h1>Cartographie commune</h1><p>Chaque repère ouvre le parking, les secteurs et les voies associés. Les membres beta peuvent compléter les coordonnées, les accès, l’orientation et les détails des voies.</p><p class='meta'>Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.</p></div><div class='card-actions'><button class='btn lime' type='button' data-map-action='add-contribution'>＋ Ajouter une étiquette GPS</button><button class='btn ghost' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div></div>" +
-    "<section class='panel community-map-intro'><div class='row'><div><strong>Base de données collaborative</strong><p class='meta'>Un site contient ses secteurs; chaque secteur regroupe ses voies. Les informations sans source ou sans confirmation restent signalées comme telles.</p></div><span class='pill lime'>Réservé aux membres beta</span></div><div class='form-grid community-map-filters'><label class='field wide'>Rechercher un site, un secteur ou une voie<input class='input' id='community-map-search' type='search' placeholder='Ex. Dorénaz, Miéville, une cotation…'></label></div></section>" +
-    "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Parkings et zones d’escalade</h2><p class='meta'>Les épingles indiquent le parking lorsqu’il est connu. Le clic affiche les secteurs et les voies déjà documentés.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites référencés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
+  return "<div class='page-title'><div><div class='eyebrow'>CARTE COMMUNAUTAIRE · VERTICAL HORIZONS</div><h1>Carte communautaire</h1><p>Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.</p><p class='meta'>Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.</p></div><div class='card-actions'><button class='btn lime' type='button' data-map-action='add-contribution'>＋ Ajouter un repère GPS</button><button class='btn ghost' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div></div>" +
+    "<section class='panel community-map-intro'><div class='row'><div><strong>Base de données collaborative</strong><p class='meta'>Un site comprend plusieurs secteurs ; chaque secteur regroupe les voies qui s’y trouvent. Les informations non sourcées ou non confirmées restent signalées comme telles.</p></div><span class='pill lime'>Réservé aux membres de la bêta</span></div><div class='form-grid community-map-filters'><label class='field wide'>Rechercher un site, un secteur ou une voie<input class='input' id='community-map-search' type='search' placeholder='Ex. Dorénaz, Miéville, une cotation…'></label></div></section>" +
+    "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Parkings et sites d’escalade</h2><p class='meta'>Lorsqu’il est connu, le parking est indiqué par un repère distinct. Sélectionnez un site pour afficher ses secteurs et les voies documentées.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites répertoriés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
     "<aside class='panel community-map-detail' id='community-map-detail'><div class='empty'>Choisissez un site sur la carte ou dans la liste pour afficher sa fiche, ses secteurs et ses voies.</div></aside></div>" +
-    "<p class='notice' style='margin-top:16px'>Les cotations, équipements, accès et horaires de soleil peuvent évoluer. Vérifiez toujours les restrictions locales, l’état du matériel et les informations récentes avant de grimper.</p>";
+    "<p class='notice' style='margin-top:16px'>Les cotations, l’équipement, les conditions d’accès et les périodes d’ensoleillement peuvent évoluer. Vérifiez les restrictions locales, l’état des équipements et les informations récentes avant de grimper.</p>";
 }
 
 export function bindCommunityMapping(root, supabase, userId, notify = () => {}) {
@@ -151,7 +151,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "</div><div class='community-map-source-footer'>" + sourceLink('site',site.id) + "</div>" +
       "<div class='row community-map-sector-heading'><h2>Secteurs · " + sectors.length + "</h2></div>" +
       (sectors.length ? sectors.map(sectorMarkup).join('') : "<p class='empty'>Aucun secteur documenté. Ajoutez le premier secteur.</p>") +
-      "<section class='community-map-contributions'><div class='row'><h3>Étiquettes et contributions</h3><button class='btn tiny lime' type='button' data-map-action='add-contribution' data-site-id='" + site.id + "'>＋ Ajouter ici</button></div>" + (contributionsFor(site.id).length ? contributionsFor(site.id).map(contributionMarkup).join('') : "<p class='meta'>Aucune étiquette complémentaire pour ce site.</p>") + "</section>" +
+      "<section class='community-map-contributions'><div class='row'><h3>Repères et contributions</h3><button class='btn tiny lime' type='button' data-map-action='add-contribution' data-site-id='" + site.id + "'>＋ Ajouter ici</button></div>" + (contributionsFor(site.id).length ? contributionsFor(site.id).map(contributionMarkup).join('') : "<p class='meta'>Aucune repère complémentaire pour ce site.</p>") + "</section>" +
       commentsMarkup('site',site.id) + recordVote('site',site.id,'__record__');
   };
   const filteredSites = () => {
@@ -182,7 +182,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const filtered = filteredSites();
     if (list) list.innerHTML = filtered.length ? filtered.map(siteCard).join('') : "<p class='empty'>Aucun site ne correspond à cette recherche.</p>";
     if (detail) detail.innerHTML = detailMarkup(siteById(selectedSiteId));
-    if (count) count.textContent = data.sites.length + " sites · " + data.sectors.length + " secteurs · " + data.routes.length + " voies · " + data.contributions.filter(row => row.visibility === 'community' || row.created_by === userId).length + " étiquettes";
+    if (count) count.textContent = data.sites.length + " sites · " + data.sectors.length + " secteurs · " + data.routes.length + " voies · " + data.contributions.filter(row => row.visibility === 'community' || row.created_by === userId).length + " repères";
     root.querySelectorAll('[data-map-action]').forEach(button => {
       if (button.dataset.bound === '1') return;
       button.dataset.bound = '1';
@@ -207,7 +207,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       (site.parking_description ? "<p class='meta' data-no-translate>" + esc(site.parking_description) + "</p>" : '') +
       "<button type='button' data-map-popup-select='site' data-id='" + site.id + "'>Ouvrir la fiche complète</button>" +
       "<div class='map-popup-sector-list'><strong>Secteurs et voies liés à ce repère</strong>" + (sectorBlocks || "<p class='meta'>Aucun secteur enregistré.</p>") + "</div>" +
-      (contributionBlocks ? "<div class='map-popup-sector-list'><strong>Étiquettes et apports de la communauté</strong>" + contributionBlocks + "</div>" : '') + "</div>";
+      (contributionBlocks ? "<div class='map-popup-sector-list'><strong>Repères et apports de la communauté</strong>" + contributionBlocks + "</div>" : '') + "</div>";
   };
   const renderMarkers = () => {
     if (!leafletMap || !markerLayer) return;
@@ -231,7 +231,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       if (row.visibility !== 'community' && row.created_by !== userId) continue;
       if (row.site_id && !visibleSiteIds.has(row.site_id)) continue;
       if (!validCoord(row.latitude,row.longitude)) continue;
-      points.push({type:'contribution',id:row.id,name:'Étiquette · ' + row.title,lat:Number(row.latitude),lng:Number(row.longitude)});
+      points.push({type:'contribution',id:row.id,name:'Repère · ' + row.title,lat:Number(row.latitude),lng:Number(row.longitude)});
     }
     const groups = new Map();
     for (const point of points) {
@@ -466,20 +466,20 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const sectorOptions = data.sectors.map(sector => "<option value='" + sector.id + "'>" + esc(siteById(sector.site_id)?.site_name || 'Site') + " — " + esc(sector.sector_name) + "</option>").join('');
     const routeOptions = data.routes.map(route => "<option value='" + route.id + "'>" + esc(sectorById(route.sector_id)?.sector_name || 'Secteur') + " — " + esc(route.route_name) + (route.grade ? ' (' + esc(route.grade) + ')' : '') + "</option>").join('');
     const body = "<form><div class='form-grid'>" +
-      "<label class='field wide'>Titre de l’étiquette *<input class='input' name='title' required maxlength='160' placeholder='Ex. Parking principal, accès au secteur, état d’une voie…'></label>" +
+      "<label class='field wide'>Titre du repère *<input class='input' name='title' required maxlength='160' placeholder='Ex. Parking principal, accès au secteur, état d’une voie…'></label>" +
       "<label class='field'>Type de repère<select class='select' name='marker_type'><option value='parking'>Parking</option><option value='crag'>Falaise / zone</option><option value='sector'>Secteur</option><option value='route'>Voie</option><option value='observation' selected>Observation / conseil</option></select></label>" +
       "<label class='field'>Origine de l’information<select class='select' name='entry_basis'><option value='source_research' selected>Topo / source consultée</option><option value='personal_observation'>Observation personnelle sur place</option><option value='member_report'>Information rapportée par un membre</option></select></label>" +
       "<label class='field wide'>Site associé (facultatif)<select class='select' name='site_id'><option value=''>Aucun site lié</option>" + siteOptions + "</select></label>" +
       "<label class='field'>Secteur associé (facultatif)<select class='select' name='sector_id'><option value=''>Aucun secteur lié</option>" + sectorOptions + "</select></label>" +
       "<label class='field'>Voie associée (facultatif)<select class='select' name='route_id'><option value=''>Aucune voie liée</option>" + routeOptions + "</select></label>" +
-      "<div class='field wide'><strong>Position GPS de l’étiquette</strong><p class='meta'>Cliquez sur la carte à l’emplacement exact ou utilisez votre GPS si vous êtes sur place.</p><div class='map-tools'><button class='btn small ghost' type='button' id='contribution-current-location'>◎ Utiliser ma position</button></div><div id='map-contribution-picker' class='community-map-picker'></div></div>" +
+      "<div class='field wide'><strong>Position GPS du repère</strong><p class='meta'>Cliquez sur la carte à l’emplacement exact ou utilisez votre GPS si vous êtes sur place.</p><div class='map-tools'><button class='btn small ghost' type='button' id='contribution-current-location'>◎ Utiliser ma position</button></div><div id='map-contribution-picker' class='community-map-picker'></div></div>" +
       "<label class='field'>Latitude *<input class='input' name='latitude' type='number' step='any' inputmode='decimal' required></label><label class='field'>Longitude *<input class='input' name='longitude' type='number' step='any' inputmode='decimal' required></label>" +
       "<label class='field wide'>Information à partager *<textarea class='textarea' name='description' required maxlength='2000' rows='4' placeholder='Parking autorisé, approche, orientation, conditions du rocher, relais, point à vérifier…'></textarea></label>" +
       "<label class='field wide'>Nom de la source (facultatif)<input class='input' name='source_name' placeholder='Ex. topo CAS, association, guide…'></label>" +
       "<label class='field wide'>Lien vers la source (facultatif)<input class='input' name='source_url' type='url' placeholder='https://…'></label>" +
-      "<label class='field wide'>Visibilité<select class='select' name='visibility'><option value='community' selected>Partager avec la communauté beta</option><option value='private'>Garder privé</option></select></label>" +
-      "</div><div class='notice'>Choisissez « Observation personnelle » uniquement pour une information constatée sur place. Les étiquettes initiales sont identifiées comme des données compilées depuis des sources.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Ajouter l’étiquette à la carte</button></div></form>";
-    const wrap = openForm('Ajouter une étiquette GPS',body,'contribution',null,{});
+      "<label class='field wide'>Visibilité<select class='select' name='visibility'><option value='community' selected>Partager avec la communauté bêta</option><option value='private'>Garder privé</option></select></label>" +
+      "</div><div class='notice'>Choisissez « Observation personnelle » uniquement pour une information constatée sur place. Les repères initiales sont identifiées comme des données compilées depuis des sources.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Ajouter le repère à la carte</button></div></form>";
+    const wrap = openForm('Ajouter une repère GPS',body,'contribution',null,{});
     openPicker(wrap,'map-contribution-picker','latitude','longitude');
     wireCurrentLocation(wrap,'contribution-current-location','latitude','longitude','map-contribution-picker');
   };
@@ -503,12 +503,12 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field wide'>Accès et approche<textarea class='textarea' name='access_description'>" + val('access_description') + "</textarea></label>" +
       "<label class='field wide'>Restrictions et règles<textarea class='textarea' name='access_restrictions'>" + val('access_restrictions') + "</textarea></label>" +
       "<label class='field wide'>Recommandations<textarea class='textarea' name='recommendations'>" + val('recommendations') + "</textarea></label>" +
-      "<label class='field'>Approche à pied (min)<input class='input' name='approach_minutes' type='number' min='0' max='1440' value='" + val('approach_minutes') + "'></label>" +
+      "<label class='field'>Temps d’approche à pied (min)<input class='input' name='approach_minutes' type='number' min='0' max='1440' value='" + val('approach_minutes') + "'></label>" +
       "<label class='field'>Altitude (m)<input class='input' name='altitude_m' type='number' min='-500' max='9000' value='" + val('altitude_m') + "'></label>" +
-      "<label class='field'>Type de rocher<input class='input' name='rock_type' value='" + val('rock_type') + "'></label>" +
+      "<label class='field'>Nature du rocher<input class='input' name='rock_type' value='" + val('rock_type') + "'></label>" +
       "<label class='field wide'>Nom de la source<input class='input' name='source_name' value='" + val('source_name') + "' placeholder='Ex. topo officiel, CAS, association…'></label>" +
       "<label class='field wide'>Lien vers le topo ou la source<input class='input' name='source_url' type='url' value='" + val('topo_url') + "' placeholder='https://…'></label>" +
-      "</div><div class='notice'>Une fiche est partagée avec les membres de la beta. Les coordonnées GPS restent dans cet espace privé, non indexé publiquement.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le site</button></div></form>";
+      "</div><div class='notice'>Une fiche est partagée avec les membres de la bêta. Les coordonnées GPS restent dans cet espace privé, non indexé publiquement.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le site</button></div></form>";
     const wrap = openForm(item ? 'Modifier le site' : 'Ajouter un site',body,'site',item);
     openPicker(wrap,'map-site-picker','latitude','longitude');
     wireCurrentLocation(wrap,'site-current-location','latitude','longitude','map-site-picker');
@@ -526,10 +526,10 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field'>Longitude<input class='input' name='longitude' type='number' step='any' inputmode='decimal' value='" + val('longitude') + "'></label>" +
       "<label class='field'>Orientation<input class='input' name='orientation' value='" + val('orientation') + "' placeholder='N, NE, E, SE, S, SW, W, NW'></label>" +
       "<label class='field'>Temps d’approche (min)<input class='input' name='approach_minutes' type='number' min='0' max='1440' value='" + val('approach_minutes') + "'></label>" +
-      "<label class='field'>Ensoleillement été<input class='input' name='sun_hours_summer' value='" + val('sun_hours_summer') + "' placeholder='Ex. soleil dès 10 h · estimation'></label>" +
-      "<label class='field'>Ensoleillement hiver<input class='input' name='sun_hours_winter' value='" + val('sun_hours_winter') + "' placeholder='Ex. ombre jusqu’à 12 h · estimation'></label>" +
+      "<label class='field'>Ensoleillement en été<input class='input' name='sun_hours_summer' value='" + val('sun_hours_summer') + "' placeholder='Ex. soleil dès 10 h · estimation'></label>" +
+      "<label class='field'>Ensoleillement en hiver<input class='input' name='sun_hours_winter' value='" + val('sun_hours_winter') + "' placeholder='Ex. ombre jusqu’à 12 h · estimation'></label>" +
       "<label class='field'>Altitude (m)<input class='input' name='altitude_m' type='number' min='-500' max='9000' value='" + val('altitude_m') + "'></label>" +
-      "<label class='field'>Type de rocher<input class='input' name='rock_type' value='" + val('rock_type') + "'></label>" +
+      "<label class='field'>Nature du rocher<input class='input' name='rock_type' value='" + val('rock_type') + "'></label>" +
       "<label class='field wide'>Approche, accès et remarques<textarea class='textarea' name='access_notes'>" + val('access_notes') + "</textarea></label>" +
       "<label class='field wide'>Restrictions<textarea class='textarea' name='access_restrictions'>" + val('access_restrictions') + "</textarea></label>" +
       "<label class='field wide'>Recommandations<textarea class='textarea' name='recommendations'>" + val('recommendations') + "</textarea></label>" +
@@ -552,9 +552,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field'>Discipline<select class='select' name='discipline'>" + disciplineOptions + "</select></label>" +
       "<label class='field'>Longueur totale (m)<input class='input' name='length_m' type='number' min='1' max='3000' value='" + val('length_m') + "'></label>" +
       "<label class='field'>Nombre de longueurs<input class='input' name='pitches' type='number' min='1' max='100' value='" + val('pitches') + "'></label>" +
-      "<label class='field'>Nombre de points<input class='input' name='bolts_count' type='number' min='0' max='500' value='" + val('bolts_count') + "'></label>" +
+      "<label class='field'>Nombre de points d’équipement<input class='input' name='bolts_count' type='number' min='0' max='500' value='" + val('bolts_count') + "'></label>" +
       "<label class='field'>Type de relais<input class='input' name='anchor_type' value='" + val('anchor_type') + "' placeholder='Chaîne, deux points, moulinette…'></label>" +
-      "<label class='field'>Équipeur(s)<input class='input' name='equipped_by' value='" + val('equipped_by') + "'></label>" +
+      "<label class='field'>Équipé par<input class='input' name='equipped_by' value='" + val('equipped_by') + "'></label>" +
       "<label class='field'>Année d’ouverture<input class='input' name='opened_year' type='number' min='1800' max='2100' value='" + val('opened_year') + "'></label>" +
       "<label class='field'>Année du rééquipement<input class='input' name='rebolted_year' type='number' min='1800' max='2100' value='" + val('rebolted_year') + "'></label>" +
       "<label class='field'>Rééquipement par<input class='input' name='rebolted_by' value='" + val('rebolted_by') + "'></label>" +
@@ -566,7 +566,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     openForm(item ? 'Modifier la voie' : 'Ajouter une voie',body,'route',item,{sector,site:siteById(sector.site_id)});
   };
   const commentForm = (type,id) => {
-    const body = "<form><p>Votre observation peut rester privée ou être partagée avec les membres de la beta.</p><label class='field wide'>Commentaire<textarea class='textarea' name='content' required maxlength='1200' rows='4' placeholder='Conditions récentes, précision sur le parking, remarque sur l’équipement…'></textarea></label><label class='field wide'>Visibilité<select class='select' name='visibility'><option value='private'>Privé · moi seul</option><option value='community'>Partager avec la communauté beta</option></select></label><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le commentaire</button></div></form>";
+    const body = "<form><p>Votre observation peut rester privée ou être partagée avec les membres de la bêta.</p><label class='field wide'>Commentaire<textarea class='textarea' name='content' required maxlength='1200' rows='4' placeholder='Conditions récentes, précision sur le parking, remarque sur l’équipement…'></textarea></label><label class='field wide'>Visibilité<select class='select' name='visibility'><option value='private'>Privé · moi seul</option><option value='community'>Partager avec la communauté bêta</option></select></label><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le commentaire</button></div></form>";
     const wrap = openForm('Ajouter un commentaire',body,'comment',null,{type,id});
     wrap.querySelector('form').addEventListener('submit',async event => {
       event.preventDefault();

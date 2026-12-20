@@ -7,6 +7,10 @@ const mainSource = await readFile(new URL('../src/my-progress/main.js', import.m
 const trainingSource = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
 const rowsStart = source.indexOf('const rows=') + 'const rows='.length;
 const rowsEnd = source.indexOf('\n];\nconst translations=', rowsStart);
+const baseRows = new Function('return (' + source.slice(rowsStart, rowsEnd + 2) + ')')();
+const climbingRowsStart = source.indexOf('const climbingUiRows = [') + 'const climbingUiRows = '.length;
+const climbingRowsEnd = source.indexOf('\n];\nconst climbingUiDictionaryRows', climbingRowsStart);
+const climbingRows = new Function('return (' + source.slice(climbingRowsStart, climbingRowsEnd + 2) + ')')();
 
 test('the localization script parses and defines all three languages', () => {
   assert.doesNotThrow(() => new Function(source));
@@ -51,6 +55,143 @@ test('Climbing GPS, guidebook and training content have curated translations in 
     assert.ok(row, 'missing curated localization source: ' + key);
     assert.ok(row[1].trim() && row[2].trim(), 'missing English or Spanish translation: ' + key);
   }
+});
+
+
+test('Climbing Beta has a dedicated reviewed dictionary for all visible sections', () => {
+  const start = source.indexOf('const climbingUiRows = [') + 'const climbingUiRows = '.length;
+  const end = source.indexOf('\n];\nconst climbingUiDictionaryRows', start);
+  assert.ok(start >= 'const climbingUiRows = '.length && end > start, 'the climbing-specific dictionary must be present');
+  const climbingRows = new Function('return (' + source.slice(start, end + 2) + ')')();
+  assert.ok(climbingRows.length >= 300, 'the climbing dictionary should cover the full community interface');
+  assert.equal(new Set(climbingRows.map(row => row[2])).size, climbingRows.length, 'Spanish source keys must be unique so each label has one reviewed translation');
+  for (const [index, row] of climbingRows.entries()) {
+    assert.equal(row.length, 3, `climbing row ${index} must contain FR, EN and ES`);
+    for (const value of row) assert.equal(typeof value, 'string', `climbing row ${index} values must be strings`);
+    for (const value of row) assert.ok(value.trim(), `climbing row ${index} values must not be empty`);
+  }
+
+  const baseStart = source.indexOf('const rows=') + 'const rows='.length;
+  const baseEnd = source.indexOf('\n];\nconst translations=', baseStart);
+  const baseRows = new Function('return (' + source.slice(baseStart, baseEnd + 2) + ')')();
+  const spanishToFrench = new Map([...baseRows, ...climbingRows].map(row => [row[2], row[0]]));
+  const expected = new Map([
+    ['Inicio', 'Début'],
+    ['Objetivo', 'Objectif'],
+    ['Expectativas de aseguramiento', 'Attentes en matière d’assurage'],
+    ['Escalar de primero', 'Escalade en tête'],
+    ['Escalar de segundo / top-rope', 'Escalade en second / en moulinette'],
+    ['Primero y asegurar', 'Escalade en tête et assurage d’un partenaire en tête'],
+    ['Acordar en grupo', 'À convenir avec les participants'],
+    ['Mensajes privados y conversaciones de tus quedadas.', 'Messages privés et conversations liées à vos sorties.'],
+    ['Solo aparecen los perfiles que han decidido ser visibles.', 'Seuls les profils des membres ayant choisi d’être visibles apparaissent ici.'],
+    ['Acceso por invitación', 'Accès sur invitation'],
+    ['Solo yo (privada)', 'Privée · visible uniquement par vous'],
+    ['De primero', 'En tête'],
+    ['Acordar con el grupo', 'À convenir avec les participants'],
+    ['☀ Sol', '☀ Soleil'],
+    ['Mi escalada', 'Mon escalade'],
+  ]);
+  for (const [spanish, french] of expected) {
+    assert.equal(spanishToFrench.get(spanish), french, `incorrect French translation for: ${spanish}`);
+  }
+  assert.ok(source.includes("return 'fr';"), 'French must remain the default climbing language');
+  assert.ok(source.includes("CLIMB_KEY='vh.climbing.language.v2'"), 'the climbing language preference must remain independent');
+});
+
+
+test('climbing Spanish-to-French conversion respects word boundaries', () => {
+  const dictionary = Object.fromEntries(new Map([...baseRows, ...climbingRows].map(row => [row[2], row[0]])));
+  const localizationStart = source.indexOf('const climbingUiDictionaryRows=');
+  const localizationEnd = source.indexOf('\nlet lang=', localizationStart);
+  const frenchFunctionStart = source.indexOf('function climbingFrench(');
+  const frenchFunctionEnd = source.indexOf('\nconst originals=', frenchFunctionStart);
+  assert.ok(localizationStart >= 0 && localizationEnd > localizationStart && frenchFunctionStart >= 0 && frenchFunctionEnd > frenchFunctionStart);
+  const localization = new Function('climbingUiRows','climbingTranslations','climbingSpanishToFrench','translations',
+    source.slice(localizationStart, localizationEnd) +
+      '\nreturn { climbingSpanishPattern, climbingSpanishToFrenchLookup };'
+  )(climbingRows, { en:{}, es:{} }, dictionary, { en:{}, es:{} });
+  const convert = new Function('climbingSpanishToFrench','climbingSpanishPattern','climbingSpanishToFrenchLookup',
+    source.slice(frenchFunctionStart, frenchFunctionEnd) + '\nreturn climbingFrench;'
+  )(dictionary,localization.climbingSpanishPattern,localization.climbingSpanishToFrenchLookup);
+  assert.equal(convert('Solo yo (privada)'), 'Privée · visible uniquement par vous');
+  assert.equal(convert('☀ Sol'), '☀ Soleil');
+  assert.equal(convert('Solamente'), 'Solamente', 'short keys must not alter part of another word');
+  assert.equal(convert('Mensajes privados y conversaciones de tus quedadas.'),
+    'Messages privés et conversations liées à vos sorties.');
+});
+
+
+test('Climbing Beta translates representative interface copy in French, English and Spanish', () => {
+  const base = { en: {}, es: {} }, climbing = { en: {}, es: {} }, spanishToFrench = {};
+  for (const row of baseRows) {
+    base.en[row[0]] = row[1];
+    base.es[row[0]] = row[2];
+    if (row[2]) spanishToFrench[row[2]] = row[0];
+  }
+  for (const row of climbingRows) {
+    climbing.en[row[0]] = row[1];
+    climbing.es[row[0]] = row[2];
+    if (row[2]) spanishToFrench[row[2]] = row[0];
+  }
+  const frenchStart = source.indexOf('function climbingFrench(');
+  const frenchEnd = source.indexOf('\nconst originals=', frenchStart);
+  const tStart = source.indexOf('function t(value){');
+  const tEnd = source.indexOf('\nfunction skip(', tStart);
+  const localizationStart = source.indexOf('const climbingUiDictionaryRows=');
+  const localizationEnd = source.indexOf('\nlet lang=', localizationStart);
+  const localization = new Function(
+    'climbingUiRows','climbingTranslations','climbingSpanishToFrench','translations',
+    source.slice(localizationStart, localizationEnd) +
+      '\nreturn { climbingSpanishPattern, climbingSpanishToFrenchLookup, climbingTranslationMaps, climbingLocalizedPatterns, climbingTranslationLookups };'
+  )(climbingRows, climbing, spanishToFrench, base);
+  const { climbingSpanishPattern: spanishPattern, climbingSpanishToFrenchLookup: spanishLookup,
+    climbingTranslationMaps: translationMaps, climbingLocalizedPatterns: localizedPatterns,
+    climbingTranslationLookups: translationLookups } = localization;
+  const build = (language, climbingPage = true) => new Function(
+    'translations','climbingTranslations','climbingSpanishToFrench','climbingSpanishPattern',
+    'climbingSpanishToFrenchLookup','climbingTranslationMaps','climbingLocalizedPatterns',
+    'climbingTranslationLookups','lang','isClimbing',
+    source.slice(frenchStart, frenchEnd) + '\n' +
+    source.slice(tStart, tEnd) + '\nreturn t;'
+  )(base, climbing, spanishToFrench, spanishPattern, spanishLookup, translationMaps,
+    localizedPatterns, translationLookups, language, () => climbingPage);
+  const fr = build('fr'), en = build('en'), es = build('es');
+  assert.equal(fr('Accueil'), 'Accueil', 'the home navigation label must remain Accueil');
+  assert.equal(en('Accueil'), 'Home');
+  assert.equal(es('Accueil'), 'Inicio');
+  assert.equal(fr('Inicio'), 'Début', 'the outing start-time label must not become Accueil');
+  assert.equal(en('Inicio'), 'Start');
+  assert.equal(es('Inicio'), 'Inicio');
+  assert.equal(fr('Objetivo'), 'Objectif');
+  assert.equal(en('Objetivo'), 'Goal');
+  assert.equal(es('Objetivo'), 'Objetivo');
+  assert.equal(fr('Escalar de primero'), 'Escalade en tête');
+  assert.equal(en('Escalar de primero'), 'Lead climbing');
+  assert.equal(es('Escalar de primero'), 'Escalada de primero');
+  assert.equal(fr('Mensajes privados y conversaciones de tus quedadas.'),
+    'Messages privés et conversations liées à vos sorties.');
+  assert.equal(en('Mensajes privados y conversaciones de tus quedadas.'),
+    'Private messages and conversations linked to your outings.');
+  assert.equal(es('Mensajes privados y conversaciones de tus quedadas.'),
+    'Mensajes privados y conversaciones de tus quedadas.');
+  const myProgressEnglish = build('en', false);
+  assert.equal(myProgressEnglish('Mensajes privados y conversaciones de tus quedadas.'),
+    'Mensajes privados y conversaciones de tus quedadas.');
+});
+
+test('Climbing Beta dictionary does not overwrite My Progress dictionaries', () => {
+  assert.ok(source.includes('climbingTranslations.en[r[0]]=r[1]'));
+  assert.ok(source.includes('climbingTranslations.es[r[0]]=r[2]'));
+  assert.ok(!source.includes('climbingUiRows.forEach(r=>{translations.en'));
+  assert.ok(source.includes('climbingTranslationMaps[lang]'));
+});
+
+test('climbing terminology uses established French lead and top-rope wording', () => {
+  assert.ok(source.includes('Grimper en tête'));
+  assert.ok(source.includes('Grimper en second / en moulinette'));
+  assert.ok(source.includes('J’assure un grimpeur en tête'));
+  assert.ok(!source.includes('Vies d’escalade'));
 });
 
 test('the language switcher and browser preference are wired', () => {

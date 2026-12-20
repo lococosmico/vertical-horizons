@@ -7,7 +7,7 @@ const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Z
 const conditionLabels = { good:'En bon état', needs_attention:'À contrôler', damaged:'Dégradée', closed:'Fermée', unknown:'Non renseigné' };
 const disciplineLabels = { sport:'Sportive', trad:'Trad', boulder:'Bloc', multipitch:'Grande voie', other:'Autre' };
 const outcomeLabels = { sent:'Enchaînée', attempted:'Tentée', project:'Projet', repeated:'Répétée' };
-const styleLabels = { onsight:'À vue', flash:'Flash', redpoint:'Après travail', lead:'De premier', top_rope:'En moulinette', other:'Autre' };
+const styleLabels = { onsight:'À vue', flash:'Flash', redpoint:'Après travail', lead:'En tête', top_rope:'En moulinette', other:'Autre' };
 let current = { areas:[], sectors:[], routes:[], logs:[], profiles:[], openbetaRoutes:[] };
 let activeUserId = null;
 let mountedMap = null;
@@ -106,24 +106,24 @@ function coordPayload(fd) {
 }
 function visibilitySelect(value = 'private', allowed = true) {
   return '<label class="field">Visibilité<select class="select" name="visibility"><option value="private" ' + (value === 'private' ? 'selected' : '') + '>Privée · seulement moi</option>' +
-    (allowed ? '<option value="community" ' + (value === 'community' ? 'selected' : '') + '>Partager avec la communauté beta</option>' : '') +
-    '</select><small class="meta">Le partage concerne les membres connectés de la beta, pas le site public.</small></label>';
+    (allowed ? '<option value="community" ' + (value === 'community' ? 'selected' : '') + '>Partager avec la communauté bêta</option>' : '') +
+    '</select><small class="meta">Le partage concerne les membres connectés à la bêta, pas le site public.</small></label>';
 }
 function openAreaForm(item = null) {
   const row = item || {};
   const body = '<form class="guide-form"><div class="form-grid">' +
-    '<label class="field wide">Nom de la zone / école *<input class="input" name="area_name" required maxlength="160" value="' + esc(row.area_name || '') + '" placeholder="Ex. Saint-Loup"></label>' +
+    '<label class="field wide">Nom du site d’escalade *<input class="input" name="area_name" required maxlength="160" value="' + esc(row.area_name || '') + '" placeholder="Ex. Saint-Loup"></label>' +
     '<label class="field">Région<input class="input" name="region" maxlength="120" value="' + esc(row.region || '') + '" placeholder="Vaud, Valais…"></label>' +
     '<label class="field">Pays<input class="input" name="country" maxlength="80" value="' + esc(row.country || 'Suisse') + '"></label>' +
     '<label class="field wide">Description / accès<textarea class="textarea" name="description" maxlength="2000">' + esc(row.description || '') + '</textarea></label>' +
     gpsFields(row) +
     visibilitySelect(row.visibility || 'private', true) +
-    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer la zone</button></div></form>';
-  modal(item ? 'Modifier la zone' : 'Créer une zone', body, async fd => {
+    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer le site</button></div></form>';
+  modal(item ? 'Modifier le site' : 'Créer une zone', body, async fd => {
     const coords = coordPayload(fd);
     const payload = { area_name:fd.get('area_name').trim(), region:fd.get('region').trim() || null, country:fd.get('country').trim() || null,
       description:fd.get('description').trim() || null, ...coords, visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
-    if (!payload.area_name) throw new Error('Le nom de la zone est obligatoire.');
+    if (!payload.area_name) throw new Error('Le nom du site est obligatoire.');
     if (item) { const { error } = await supabase.from('climb_community_areas').update(payload).eq('id',item.id); if (error) throw error; }
     else { const { error } = await supabase.from('climb_community_areas').insert({ ...payload, created_by:activeUserId }); if (error) throw error; }
   });
@@ -151,9 +151,9 @@ function openRouteForm(sector, area, item = null) {
     '<label class="field">Cotation<input class="input" name="grade" maxlength="24" value="' + esc(row.grade || '') + '" placeholder="7a+"></label>' +
     '<label class="field">Discipline<select class="select" name="discipline">' + [['sport','Sportive'],['trad','Trad'],['boulder','Bloc'],['multipitch','Grande voie'],['other','Autre']].map(x => '<option value="' + x[0] + '" ' + ((row.discipline || 'sport') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
     '<label class="field">Longueur (m)<input class="input" name="length_m" type="number" min="1" max="5000" value="' + esc(row.length_m ?? '') + '"></label>' +
-    '<label class="field">Nombre de points / ancrages<input class="input" name="bolts_count" type="number" min="0" max="100" value="' + esc(row.bolts_count ?? '') + '" placeholder="Facultatif"></label>' +
-    '<label class="field">Type de relais / réunion<input class="input" name="anchor_type" maxlength="120" value="' + esc(row.anchor_type || '') + '" placeholder="Chaîne, deux points, moulinette…"></label>' +
-    '<label class="field">État actuel<select class="select" name="route_condition">' + [['unknown','Non renseigné'],['good','En bon état'],['needs_attention','À contrôler'],['damaged','Dégradée'],['closed','Fermée']].map(x => '<option value="' + x[0] + '" ' + ((row.route_condition || 'unknown') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+    '<label class="field">Nombre de points d’équipement<input class="input" name="bolts_count" type="number" min="0" max="100" value="' + esc(row.bolts_count ?? '') + '" placeholder="Facultatif"></label>' +
+    '<label class="field">Type de relais<input class="input" name="anchor_type" maxlength="120" value="' + esc(row.anchor_type || '') + '" placeholder="Chaîne, relais à deux points, anneau…"></label>' +
+    '<label class="field">État de la voie<select class="select" name="route_condition">' + [['unknown','Non renseigné'],['good','En bon état'],['needs_attention','À contrôler'],['damaged','Dégradée'],['closed','Fermée']].map(x => '<option value="' + x[0] + '" ' + ((row.route_condition || 'unknown') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
     '<label class="field wide">Commentaire<textarea class="textarea" name="comment" maxlength="2000" placeholder="Équipement, accès, remarques utiles…">' + esc(row.comment || '') + '</textarea></label>' +
     gpsFields(row) +
     visibilitySelect(row.visibility || 'private', allowed) +
@@ -174,11 +174,11 @@ function openLogForm(route, item = null) {
   const body = '<form class="guide-form"><p class="meta">Voie : <strong>' + esc(route.name) + '</strong> · Enregistrement personnel. Les données restent privées par défaut.</p><div class="form-grid">' +
     '<label class="field">Date<input class="input" type="date" name="climbed_on" required value="' + esc(row.climbed_on || today()) + '"></label>' +
     '<label class="field">Résultat<select class="select" name="outcome">' + [['attempted','Tentée'],['project','Projet'],['sent','Enchaînée'],['repeated','Répétée']].map(x => '<option value="' + x[0] + '" ' + ((row.outcome || 'attempted') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
-    '<label class="field">Style<select class="select" name="style">' + [['lead','De premier'],['top_rope','En moulinette'],['onsight','À vue'],['flash','Flash'],['redpoint','Après travail'],['other','Autre']].map(x => '<option value="' + x[0] + '" ' + ((row.style || 'lead') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+    '<label class="field">Style d’ascension<select class="select" name="style">' + [['lead','En tête'],['top_rope','En moulinette'],['onsight','À vue'],['flash','Flash'],['redpoint','Après travail'],['other','Autre']].map(x => '<option value="' + x[0] + '" ' + ((row.style || 'lead') === x[0] ? 'selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
     '<label class="field">Essais<input class="input" type="number" name="attempts" min="1" max="999" value="' + esc(row.attempts ?? 1) + '"></label>' +
     '<label class="field wide">Notes<textarea class="textarea" name="notes" maxlength="1200">' + esc(row.notes || '') + '</textarea></label>' +
     visibilitySelect(row.visibility || 'private', allowShare) +
-    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer dans mon carnet</button></div></form>';
+    '</div><div class="form-actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn lime" type="submit">Enregistrer dans mon carnet d’escalade</button></div></form>';
   modal(item ? 'Modifier ma sortie' : 'Ajouter à mon carnet', body, async fd => {
     const payload = { climbed_on:fd.get('climbed_on'), outcome:fd.get('outcome'), style:fd.get('style'), attempts:Number(fd.get('attempts') || 1),
       notes:fd.get('notes').trim() || null, visibility:fd.get('visibility'), updated_at:new Date().toISOString() };
@@ -191,7 +191,7 @@ function openLogForm(route, item = null) {
 }
 function authorName(id, userId) {
   if (id === userId) return 'Vous';
-  return current.profiles.find(p => p.user_id === id)?.display_name || 'Membre beta';
+  return current.profiles.find(p => p.user_id === id)?.display_name || 'Membre de la bêta';
 }
 function renderMap() {
   const node = document.querySelector('#community-guide-map');
@@ -216,14 +216,14 @@ function render() {
   const areaCards = current.areas.map(area => {
     const own = area.created_by === activeUserId;
     const sectors = current.sectors.filter(s => s.area_id === area.id);
-    return '<article class="panel community-area"><div class="row"><div><span class="pill ' + (area.visibility === 'community' ? 'lime' : '') + '">' + (area.visibility === 'community' ? 'Communauté beta' : 'Privée') + '</span><h3>' + userText(area.area_name) + '</h3><p class="meta">' + userText([area.region,area.country].filter(Boolean).join(' · ')) + (area.description ? ' · ' + userText(area.description) : '') + '</p></div><span class="meta">' + sectors.length + ' secteur(s)</span></div><div class="card-actions">' +
-      (own ? '<button class="btn small ghost" data-edit-community-area="' + area.id + '">Modifier la zone</button>' : '') +
+    return '<article class="panel community-area"><div class="row"><div><span class="pill ' + (area.visibility === 'community' ? 'lime' : '') + '">' + (area.visibility === 'community' ? 'Communauté bêta' : 'Privée') + '</span><h3>' + userText(area.area_name) + '</h3><p class="meta">' + userText([area.region,area.country].filter(Boolean).join(' · ')) + (area.description ? ' · ' + userText(area.description) : '') + '</p></div><span class="meta">' + sectors.length + ' secteur(s)</span></div><div class="card-actions">' +
+      (own ? '<button class="btn small ghost" data-edit-community-area="' + area.id + '">Modifier le site</button>' : '') +
       '<button class="btn small lime" data-add-community-sector="' + area.id + '">＋ Ajouter un secteur</button>' +
       (area.latitude != null && area.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(area.latitude+','+area.longitude) + '" target="_blank" rel="noopener">Ouvrir la carte</a>' : '') + '</div>' +
       sectors.map(sector => {
         const sectorOwn = sector.created_by === activeUserId;
         const sectorRoutes = current.routes.filter(r => r.sector_id === sector.id);
-        return '<section class="community-sector"><div class="row"><div><span class="pill">' + (sector.visibility === 'community' ? 'Communauté beta' : 'Privé') + '</span><h4>' + userText(sector.sector_name) + '</h4><p class="meta">' + userText(sector.description || '') + '</p></div><span class="meta">' + sectorRoutes.length + ' voie(s)</span></div><div class="card-actions">' +
+        return '<section class="community-sector"><div class="row"><div><span class="pill">' + (sector.visibility === 'community' ? 'Communauté bêta' : 'Privé') + '</span><h4>' + userText(sector.sector_name) + '</h4><p class="meta">' + userText(sector.description || '') + '</p></div><span class="meta">' + sectorRoutes.length + ' voie(s)</span></div><div class="card-actions">' +
           (sectorOwn ? '<button class="btn small ghost" data-edit-community-sector="' + sector.id + '">Modifier</button>' : '') +
           '<button class="btn small lime" data-add-community-route="' + sector.id + '">＋ Ajouter une voie</button>' +
           (sector.latitude != null && sector.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(sector.latitude+','+sector.longitude) + '" target="_blank" rel="noopener">GPS</a>' : '') + '</div>' +
@@ -238,8 +238,8 @@ function render() {
               (route.latitude != null && route.longitude != null ? '<a class="btn small ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(route.latitude+','+route.longitude) + '" target="_blank" rel="noopener">GPS</a>' : '') + '</div>' +
               (logs.length ? '<div class="community-logs"><strong>Progression partagée et carnet personnel</strong>' + logs.slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on)).slice(0,8).map(log => '<div class="community-log"><span>' + esc(fmtDay(log.climbed_on)) + ' · ' + userText(authorName(log.user_id,activeUserId)) + '</span><b>' + esc(outcomeLabels[log.outcome] || log.outcome) + '</b><small>' + esc(styleLabels[log.style] || log.style || '') + ' · ' + esc(log.attempts || 1) + ' essais' + (log.notes ? ' · ' + userText(log.notes) : '') + '</small>' +
                 (log.user_id === activeUserId ? '<span class="card-actions"><button class="btn small ghost" data-edit-community-log="' + log.id + '">Modifier</button><button class="btn small ghost" data-delete-community-log="' + log.id + '">Supprimer</button></span>' : '') + '</div>').join('') + '</div>' : '<p class="meta">Aucune ascension enregistrée.</p>') + '</div>';
-          }).join('') + (sectorRoutes.length ? '' : '<p class="empty">Pas encore de voies. Ajoutez la première fiche.</p>') + '</section>';
-      }).join('') + (sectors.length ? '' : '<p class="empty">Pas encore de secteurs dans cette zone.</p>') + '</article>';
+          }).join('') + (sectorRoutes.length ? '' : '<p class="empty">Aucune voie n’est encore enregistrée. Ajoutez la première fiche.</p>') + '</section>';
+      }).join('') + (sectors.length ? '' : '<p class="empty">Aucun secteur n’est encore enregistré dans ce site.</p>') + '</article>';
   }).join('');
   const ownLogs = current.logs.filter(log => log.user_id === activeUserId).slice().sort((a,b)=>b.climbed_on.localeCompare(a.climbed_on));
   node.innerHTML = areaCards + (areaCards ? '' : '<div class="empty">Aucune zone renseignée. Créez votre première zone, ajoutez un secteur, puis enregistre vos voies.</div>');
