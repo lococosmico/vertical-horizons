@@ -28,9 +28,12 @@ test('French is the first-visit default in both My Progress and Climbing, indepe
   assert.match(climbingHtml,/<html lang="fr">/);
 });
 
-test('Language resources are cache-busted on the landing page, account pages and Climbing PWA',()=>{
-  assert.match(app,/assets\/i18n\.js\?v=20261220-split/);
-  assert.match(app,/environment-loader\.js/);
+test('Language resources are cache-busted on the landing page, app loader and Climbing PWA',()=>{
+  assert.match(app,/environment-loader\\.js/);
+  assert.doesNotMatch(app,/assets\\/i18n\\.js/,'My Progress app must load localization only once through environment-loader.');
+  assert.match(loader,/assets\\/i18n\\.js\\?v=20261220-split/);
+  assert.match(loader,/assets\\/app\\.js\\?v=20261220-split/);
+  assert.match(loader,/assets\\/app\\.test\\.js/);
   assert.match(landing,/assets\/i18n\.js\?v=20261220-split/);
   assert.match(climbingHtml,/assets\/i18n\.js\?v=20261220-split/);
   assert.match(sw,/vh-climbing-shell-v11-split/);
