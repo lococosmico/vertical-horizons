@@ -53,3 +53,12 @@
 - Estado de entrenamiento aclarado: tests físicos, evaluaciones y registro de sesiones existen; biblioteca/planificador/periodización/analítica completa no están implementados.
 - Pendiente: probar la segunda cuenta; diseñar e implementar el módulo de entrenamiento; conciliar GPS; resolver TEST remoto antiguo.
 - No se han cambiado datos ni migraciones de producción en este checkpoint.
+## Training Ideas beta — 2026-12-21
+
+- Rama local creada: feat/training-ideas-holiday-beta.
+- Nueva biblioteca educativa My Progress: seis temas; cuatro borradores de sesión; contenido original VH con referencias y precauciones; traducción FR/EN/ES.
+- Las fichas cargan sin consultas a Supabase; planificar abre el formulario actual y solo persiste al confirmar.
+- Se actualizó la navegación y la caché de My Progress; el diccionario de Beta Climbing permanece separado.
+- Tests: 110 passed, 0 failed. check:app correcto. Build de app de producción local correcto.
+- Documentación: TRAINING_LIBRARY_BETA_2026-12-21.md y TRAINING_MODULE_ROADMAP.md actualizados.
+- No se han ejecutado migraciones ni cambiado datos de producción. Pendiente inspección manual y autorización antes de publicar.

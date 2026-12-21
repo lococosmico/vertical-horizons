@@ -99,7 +99,7 @@ test('Technical & Safety page renders five contexts and all 26 self-positioning 
 test('Safety permission sharing is clearly unavailable in local demonstration mode', async () => {
   const html = await renderTraining('training-safety', { mode:'demo', userId });
   assert.match(html, /Autorisations par compétence/);
-  assert.match(html, /nécessite un compte My Progress connecté à Supabase TEST/);
+  assert.match(html, /nécessite une connexion à votre compte My Progress/);
   assert.doesNotMatch(html, /data-tr-safety-permission=/);
   assert.equal(SAFETY_GROUPS.length, 5);
   assert.equal(SAFETY_GROUPS.reduce((count, group) => count + group.skills.length, 0), 26);

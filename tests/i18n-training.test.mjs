@@ -29,12 +29,12 @@ test('French is the first-visit default in both My Progress and Climbing, indepe
 });
 
 test('Language resources are cache-busted on the landing page, app loader and Climbing PWA',()=>{
-  assert.ok(app.includes('environment-loader.js?v=20261221-unified-logbook-bridge-v1'));
+  assert.ok(app.includes('environment-loader.js?v=20261221-training-library-v1'));
   assert.ok(!app.includes('assets/i18n.js'),'My Progress app must load localization only once through environment-loader.');
-  assert.ok(loader.includes('assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));
-  assert.ok(loader.includes('assets/app.js?v=20261221-unified-logbook-bridge-v1'));
+  assert.ok(loader.includes('assets/i18n.js?v=20261221-training-library-v1'));
+  assert.ok(loader.includes('assets/app.js?v=20261221-training-library-v1'));
   assert.ok(loader.includes('assets/app.test.js'));
-  assert.ok(landing.includes('assets/i18n.js?v=20261220-unified-objectives-v1'));
+  assert.ok(landing.includes('assets/i18n.js?v=20261221-training-library-v1'));
   assert.ok(climbingHtml.includes('assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));
   assert.ok(sw.includes('vh-climbing-shell-v16-unified-logbook-bridge'));
   assert.ok(sw.includes('../assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));

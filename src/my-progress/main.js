@@ -194,13 +194,15 @@ async function showActivities() {
 }
 async function showActivityForm(item = null) {
   const goals=await rows('goals',{order:'title',ascending:true});let selectedGoals=[];
-  if(item){const {data,error}=await supabase.from('activity_goals').select('goal_id').eq('activity_id',item.id);if(error)throw error;selectedGoals=(data||[]).map(x=>x.goal_id);}
-  const view=shell(item?'Modifier une activité':'Ajouter une activité','Une séance simple se renseigne en moins d’une minute.',activityForm(item||{},goals,selectedGoals));
+  if(item?.id){const {data,error}=await supabase.from('activity_goals').select('goal_id').eq('activity_id',item.id);if(error)throw error;selectedGoals=(data||[]).map(x=>x.goal_id);}
+  const heading=item?.id?'Modifier une activité':item?'Planifier une séance':'Ajouter une activité';
+  const view=shell(heading,'Une séance simple se renseigne en moins d’une minute.',activityForm(item||{},goals,selectedGoals));
   const target=$('#app');target.innerHTML=view;
   const form=$('#activity-form');const type=$('[name="activity_type"]',form);const setType=()=>{$('#exercise-fieldset',form).hidden=!['climbing_training','strength_training'].includes(type.value);};
   type.addEventListener('change',setType);setType();
   $('#add-exercise',form).addEventListener('click',()=>addExercise());
-  if(item&&['climbing_training','strength_training'].includes(item.activity_type)) {const ex=await rows('training_exercises',{eq:{activity_id:item.id},order:'sort_order',ascending:true});ex.forEach(addExercise);}
+  if(item?.id&&['climbing_training','strength_training'].includes(item.activity_type)) {const ex=await rows('training_exercises',{eq:{activity_id:item.id},order:'sort_order',ascending:true});ex.forEach(addExercise);}
+  else if(item?._exercises?.length){item._exercises.forEach(addExercise);}
   form.addEventListener('submit',(e)=>{e.preventDefault();authAction(form,async()=>{await storeActivity(form);await render('activities');});});
 }
 async function showLogbook() {
@@ -397,11 +399,11 @@ async function showCoach() {
   return shell('Suivi coaching','Demandes, élèves ayant autorisé le partage et notes privées.',`<label>Rechercher un élève <input id="coach-search" type="search" placeholder="Nom ou identifiant"></label><div class="data-list">${entries.map(({r,profile})=>`<article class="data-row" data-coach-student data-search="${esc(`${profile?.display_name||profile?.preferred_name||'identité non partagée '+r.student_id}`.toLowerCase())}"><div><h3>${esc(profile?.display_name||profile?.preferred_name||'Identité non partagée')}</h3><p>${statusLabel(r.status)} · ${r.share_data?'Partage autorisé':'Partage désactivé'} · demande ${dateText(r.requested_at)}</p></div><div class="row-actions">${r.status==='requested'?`<button class="small-button" data-approve="${r.student_id}" data-value="true">Accepter</button><button class="small-button danger" data-approve="${r.student_id}" data-value="false">Refuser</button>`:''}${r.status==='active'?`<a class="small-button" href="?student=${r.student_id}">Consulter</a>`:''}</div></article>`).join('')||empty('Aucune demande de suivi.')}</div>${detail}`);
 }
 async function render(view=currentView) {
-  currentView=view;const activeView=view==='training-coach'?'training-coach':(view.startsWith('training-')?'training':view);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===activeView));
+  currentView=view;const activeView=view==='training-coach'?'training-coach':view==='training-library'?'training-library':(view.startsWith('training-')?'training':view);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===activeView));
   photoObjectUrls.forEach(url=>URL.revokeObjectURL(url));photoObjectUrls=[];
   try {
     if(view==='training-coach') { app.innerHTML=await renderTrainingCoach(currentSession?.user?.id);bindTrainingCoach(app,{userId:currentSession?.user?.id,onSaved:()=>render('training-coach')}); }
-    else if(view.startsWith('training')) { app.innerHTML=await renderTraining(view,{userId:currentSession?.user?.id,mode:currentTrainingMode});bindTraining(app,navigate,{userId:currentSession?.user?.id,mode:currentTrainingMode,onModeChange:(mode)=>{currentTrainingMode=mode;render(currentView);}}); }
+    else if(view.startsWith('training')) { app.innerHTML=await renderTraining(view,{userId:currentSession?.user?.id,mode:currentTrainingMode});bindTraining(app,navigate,{userId:currentSession?.user?.id,mode:currentTrainingMode,onModeChange:(mode)=>{currentTrainingMode=mode;render(currentView);},onPlan:(plan)=>showActivityForm(plan)}); }
     else { const output=({home:showHome,activities:showActivities,logbook:showLogbook,goals:showGoals,calendar:showCalendar,profile:showProfile,coach:showCoach}[view]||showHome);app.innerHTML=await output();bindView(); }
   } catch(error) { app.innerHTML=`<h1>Impossible de charger cette page</h1><p class="form-message error">${esc(friendly(error))}</p><button class="small-button" data-view="home">Retour à l’accueil</button>`;bindView(); }
 }
@@ -472,6 +474,6 @@ async function initApp() {
   let coachLookupError=false;try{const {data:isCoach,error}=await supabase.rpc('is_coach');coachLookupError=!!error;if(!error&&isCoach)$('#coach-nav').hidden=false;}catch{coachLookupError=true;}
   $('#logout').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){alert(friendly(error));return;}location.replace('index.html');});
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)location.replace('login.html');else if(session.user?.id!==currentSession?.user?.id)location.reload();});
-  const requestedView=new URLSearchParams(location.search).get('view');const initialView=['home','activities','logbook','goals','calendar','profile'].includes(requestedView)?requestedView:'home';await render(initialView);if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La verification des acces coach est temporairement indisponible.';app.prepend(warning);}
+  const requestedView=new URLSearchParams(location.search).get('view');const initialView=['home','activities','logbook','goals','calendar','profile','training-library'].includes(requestedView)?requestedView:'home';await render(initialView);if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La verification des acces coach est temporairement indisponible.';app.prepend(warning);}
 }
 initAuthPages();initApp();initDeletionPending();

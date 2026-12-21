@@ -56,4 +56,4 @@ No crear otra carpeta o repositorio paralelo. La documentación de continuidad v
 
 ## Prioridad funcional
 
-Completar el módulo de entrenamiento. Tests físicos y registro de sesiones ya existen, pero no equivalen a biblioteca de ejercicios, planificador, carga y recuperación. Ver TRAINING_MODULE_ROADMAP.md.
+La primera biblioteca educativa de entrenamiento está implementada en la rama `feat/training-ideas-holiday-beta` (6 temas; 4 borradores de sesión; FR/EN/ES). Validada localmente con 110 tests y build de producción, pero aún no desplegada ni probada manualmente con una segunda cuenta. Ver `TRAINING_LIBRARY_BETA_2026-12-21.md` y `TRAINING_MODULE_ROADMAP.md`.
