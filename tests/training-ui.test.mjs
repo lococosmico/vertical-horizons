@@ -38,40 +38,47 @@ store.set(storageKey, JSON.stringify(seed));
 
 const { renderTraining, SAFETY_GROUPS, TESTS } = await import('../src/my-progress/training.js');
 
-test('overview keeps Physical, Mental and Technical & Safety distinct', async () => {
+test('overview keeps Physical, Technique, Mental and Safety as distinct domains', async () => {
   const html = await renderTraining('training', { mode:'demo', userId });
   assert.match(html, /Comprendre sa progression/);
   assert.match(html, />Physique</);
   assert.match(html, />Mental</);
-  assert.match(html, /Technique et/);
+  assert.match(html, /Technique du mouvement/);
+  assert.match(html, /Sécurité &amp; autonomie/);
   assert.match(html, /Aucun score global/);
 });
 
-test('Physical catalogue renders the complete eight-test battery, evidence labels and low-friction forms', async () => {
+test('Physical catalogue renders the twelve-test battery, evidence labels and low-friction forms', async () => {
   const html = await renderTraining('training-tests', { mode:'demo', userId });
-  assert.equal(TESTS.length, 8);
-  assert.equal(new Set(TESTS.map(item => item.id)).size, 8);
-  for (const name of ['Force isométrique des doigts','Tractions strictes','Pompes strictes','Squat unilatéral vers une cible','Saut vertical avec contre-mouvement','Gainage ventral','Gainage latéral','Fente genou-au-mur']) {
+  assert.equal(TESTS.length, 12);
+  assert.equal(new Set(TESTS.map(item => item.id)).size, 12);
+  for (const name of ['Force isométrique des doigts','Tractions strictes','Pompes strictes','Squat unilatéral vers une cible','Saut vertical avec contre-mouvement','Gainage ventral','Gainage latéral','Fente genou-au-mur','Endurance intermittente des doigts','Puissance de traction · Power slap','Endurance spécifique · circuit à cadence constante','Rock-over climbing test · ROCT']) {
     assert.ok(html.includes(name), `Missing physical test: ${name}`);
   }
-  assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 8);
+  assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 12);
   assert.match(html, /PROPOSITION VH/);
-  assert.match(html, /transfert à la performance en escalade ne sont pas établis/i);
+  assert.match(html, /mesures exploratoires dont la fiabilité ou le transfert ne sont pas établis/i);
   assert.ok(TESTS.every(item => Array.isArray(item.protocol) && item.protocol.length >= 3));
   assert.ok(TESTS.every(item => Array.isArray(item.conditionsOptions) && item.conditionsOptions.length > 0));
   assert.ok(TESTS.every(item => Array.isArray(item.equipmentOptions) && item.equipmentOptions.length > 0));
   assert.equal(TESTS.find(item => item.id === 'doigts-isometriques')?.bodyweightRequired, true);
   assert.match(TESTS.find(item => item.id === 'saut-contre-mouvement')?.status || '', /FSC 2025/);
   assert.match(TESTS.find(item => item.id === 'gainage-ventral')?.status || '', /adaptation VH à valider/);
+  assert.match(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.status || '', /protocole.*étudié/i);
+  assert.equal(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.trackBodyweight, true);
+  assert.equal(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.bodyweightRequired, true);
+  assert.match(TESTS.find(item => item.id === 'puissance-traction-slap')?.transfer || '', /fiabilité/i);
+  assert.match(TESTS.find(item => item.id === 'endurance-escalade-circuit')?.status || '', /standardisation/i);
+  assert.match(TESTS.find(item => item.id === 'roct-flexibilite-escalade')?.transfer || '', /validité reste modérée/i);
   assert.match(html, /Arrêtez si douleur, vertige ou perte de contrôle/);
 });
 
-test('dashboard highlights the eight-test battery and only plots comparable real measurements', async () => {
+test('dashboard highlights the twelve-test battery and only plots comparable real measurements', async () => {
   const html = await renderTraining('training', { mode:'demo', userId });
-  assert.match(html, /8 repères pour suivre les capacités physiques/);
-  assert.match(html, /Ouvrir les 8 tests/);
+  assert.match(html, /12 tests pour explorer les capacités physiques/);
+  assert.match(html, /Ouvrir les 12 tests/);
   assert.match(html, /Deux mesures strictement comparables/);
-  assert.match(html, /aria-valuemax="8"/);
+  assert.match(html, /aria-valuemax="12"/);
 });
 
 test('Mental page renders five distinct, non-clinical personal check-in items', async () => {

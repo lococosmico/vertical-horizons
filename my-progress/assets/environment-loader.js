@@ -20,13 +20,13 @@
     script.dataset.vhAppBundle = 'true';
     script.src = useTest
       ? 'assets/app.test.js'
-      : 'assets/app.js?v=20261221-training-library-v1';
+      : 'assets/app.js?v=20261221-capability-map-v1';
     script.defer = true;
     document.body.append(script);
   };
 
   const languageScript = document.createElement('script');
-  languageScript.src = 'assets/i18n.js?v=20261221-training-library-v1';
+  languageScript.src = 'assets/i18n.js?v=20261221-capability-map-v1';
   languageScript.onload = loadApp;
   languageScript.onerror = loadApp;
   document.body.append(languageScript);

@@ -56,4 +56,4 @@ No crear otra carpeta o repositorio paralelo. La documentación de continuidad v
 
 ## Prioridad funcional
 
-La primera biblioteca educativa de entrenamiento está implementada en la rama `feat/training-ideas-holiday-beta` (6 temas; 4 borradores de sesión; FR/EN/ES). Validada localmente con 110 tests y build de producción, pero aún no desplegada ni probada manualmente con una segunda cuenta. Ver `TRAINING_LIBRARY_BETA_2026-12-21.md` y `TRAINING_MODULE_ROADMAP.md`.
+La biblioteca educativa de entrenamiento y el mapa del perfil del grimpeur están integrados en la rama `feat/training-ideas-holiday-beta`. Batería física: 12 tests; radar: 6 ejes físicos, 5 técnicos y 5 mentales; seguridad: 26 competencias separadas. Validación local actual: 117 tests, check:app y build de producción correctos. Despliegue a producción y prueba con segunda cuenta aún pendientes. Ver `TRAINING_LIBRARY_BETA_2026-12-21.md`, `CLIMBER_CAPABILITY_MAP_2026-12-21.md` y `TRAINING_MODULE_ROADMAP.md`.

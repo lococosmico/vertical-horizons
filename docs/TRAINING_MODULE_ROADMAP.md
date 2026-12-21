@@ -6,7 +6,7 @@
 
 La documentación antigua docs/training-module.md se centra en tests, autoevaluaciones, consentimientos y coaching. Eso no equivalía a una biblioteca educativa ni a un planificador completo.
 
-**Actualización 21-12-2026:** ya está implementada en la rama `feat/training-ideas-holiday-beta` una primera biblioteca educativa de seis temas, con cuatro propuestas que se pueden enviar como borrador al formulario de actividades. Tiene traducciones FR/EN/ES, enlaces a fuentes y precauciones explícitas. Se valida localmente con 110 tests y build de producción. No está desplegada ni probada todavía con una segunda cuenta. El detalle se documenta en `docs/TRAINING_LIBRARY_BETA_2026-12-21.md`.
+**Actualización 21-12-2026:** la rama `feat/training-ideas-holiday-beta` contiene la biblioteca educativa de seis temas (cuatro borradores de sesión), una batería física ampliada a 12 tests y un mapa de 16 capacidades (6 físicas, 5 técnicas y 5 mentales) en la página de inicio. La seguridad conserva su matriz separada de 26 competencias. Los objetivos personales pueden vincularse a una capacidad y fijar una meta numérica o un nivel 1–5. La suite pasa 117 tests, check:app y build:production correctos en local. Despliegue y verificación con segunda cuenta pendientes. Detalles en `docs/TRAINING_LIBRARY_BETA_2026-12-21.md` y `docs/CLIMBER_CAPABILITY_MAP_2026-12-21.md`.
 
 Esta entrega cubre la primera experiencia de aprendizaje, no el producto completo: siguen pendientes la biblioteca ampliada de ejercicios, sesiones didácticas, constructor, plantillas, calendario de bloques, analítica de carga y recomendaciones adaptativas.
 

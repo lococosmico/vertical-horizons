@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const testRef = 'vh-test-preview';
-const testOrigin = `https://${testRef}.invalid`;
+const testRef = 'khrzxyvkxhqagwxqxnqp';
+const testOrigin = `https://${testRef}.supabase.co`;
 const userId = '10000000-0000-4000-8000-000000000091';
 const now = Math.floor(Date.now() / 1000);
 const isoNow = new Date().toISOString();
@@ -45,8 +45,18 @@ const catalog = [
 
 const database = {
   training_test_protocol_versions: catalog,
-  training_test_results: [],
-  training_self_assessments: [],
+  training_test_results: [
+    { id:'seed-physical', user_id:userId, test_id:'doigts-isometriques', result_value:44, result_unit:'kg', assessed_on:'2026-12-20', side:'Gauche', bodyweight_kg:70, conditions:'Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s', equipment:'Poutre calibrée' }
+  ],
+  training_self_assessments: [
+    { id:'seed-mental', user_id:userId, questionnaire_version:'vh-mental-checkin-1.0', assessed_on:'2026-12-20', scores:{'mental-confidence':3,'mental-focus':4,'mental-apprehension':2,'mental-pressure':3,'mental-recovery':4} },
+    { id:'seed-technique', user_id:userId, questionnaire_version:'vh-technique-self-assessment-1.0', assessed_on:'2026-12-20', scores:{'technique-support-base':4,'technique-transitions':3,'technique-coordination':4,'technique-movement-solutions':2,'technique-tactics':3} },
+    { id:'seed-safety', user_id:userId, questionnaire_version:'vh-safety-self-assessment-1.0', assessed_on:'2026-12-20', scores:{'safety-indoor-second':3,'safety-indoor-belay-second':2} }
+  ],
+  goals: [
+    { id:'goal-finger', user_id:userId, title:'Force maximale des doigts', status:'in_progress', capacity_key:'finger-max', target_value:70, created_at:isoNow },
+    { id:'goal-confidence', user_id:userId, title:'Confiance en tête', status:'in_progress', capacity_key:'mental-confidence', target_level:4, created_at:isoNow }
+  ],
   training_coach_observations: [],
   training_data_consents: [],
 };
@@ -206,6 +216,14 @@ try {
 
   await page.goto(`${origin}/my-progress/app.html?vh-env=test`, { waitUntil:'networkidle' });
   await page.locator('.home-activity-chart').waitFor({ state:'visible' });
+  const capabilityMap = page.locator('#climber-capability-map');
+  await capabilityMap.waitFor({ state:'visible' });
+  assert.match(await capabilityMap.innerText(), /La carte de mes capacités/);
+  assert.match(await capabilityMap.innerText(), /Objectifs personnels/);
+  assert.ok(await capabilityMap.locator('.capability-dot.capability-currentValue').count() >= 10,
+    'Radar should plot the seeded physical, technical and mental observations.');
+  assert.ok(await capabilityMap.locator('.capability-dot.capability-targetValue').count() >= 2,
+    'Radar should plot current personal goals in the second colour.');
   await page.locator('#app [data-view="training"]').click();
   await page.locator('.tr-hero h1').waitFor({ state:'visible' });
   assert.match(await page.locator('.tr-hero h1').innerText(), /Comprendre sa progression/);
@@ -213,7 +231,7 @@ try {
   // PHYSICAL: create a result with the actual hardware recorded separately.
   await page.locator('[data-tr-view="training-tests"]').click();
   await page.locator('.tr-test-card').first().waitFor();
-  assert.equal(await page.locator('.tr-test-card').count(), 8);
+  assert.equal(await page.locator('.tr-test-card').count(), 12);
   await page.locator('[data-tr-action="test-detail"]').first().click();
   await page.locator('#tr-detail [data-tr-action="record"]').click();
   await page.locator('#tr-result-form [name="value"]').fill('42');
@@ -248,13 +266,31 @@ try {
   assert.ok(mentalWrite, 'Mental check-in should be persisted.');
   assert.deepEqual(mentalWrite.body.scores, Object.fromEntries(Object.entries(mentalValues).map(([key,value]) => [`mental-${key}`, value])));
 
-  // TECHNICAL & SAFETY: the self-assessment is separate from instructor validation.
+  // TECHNIQUE: the original VH movement self-assessment is separate from objective tests.
+  await page.locator('[data-tr-view="training-technique"]').click();
+  const techniqueValues = {
+    'technique-support-base':4,
+    'technique-transitions':3,
+    'technique-coordination':4,
+    'technique-movement-solutions':2,
+    'technique-tactics':3,
+  };
+  for (const [key,value] of Object.entries(techniqueValues)) {
+    await page.locator(`#tr-technique-form input[name="${key}"][value="${value}"]`).check();
+  }
+  await page.locator('#tr-technique-form button[type="submit"]').click();
+  await page.getByText('Repères du mouvement').waitFor();
+  const techniqueWrite = writes.find(item => item.table === 'training_self_assessments' && item.body.questionnaire_version === 'vh-technique-self-assessment-1.0');
+  assert.ok(techniqueWrite, 'Technique self-assessment should be persisted separately from safety.');
+  assert.deepEqual(techniqueWrite.body.scores, techniqueValues);
+
+  // SAFETY: self-positioning stays separate from the technique movement dimensions.
   await page.locator('[data-tr-view="training-safety"]').click();
   await page.locator('#tr-safety-form select[name="safety-indoor-second"]').selectOption('3');
   await page.locator('.tr-safety-group').nth(1).locator('summary').click();
   await page.locator('#tr-safety-form select[name="safety-outdoor-lead"]').selectOption('2');
   await page.locator('#tr-safety-form button[type="submit"]').click();
-  await page.getByText('Compétences techniques').waitFor();
+  await page.getByText('Compétences de sécurité et autonomie').waitFor();
   const safetyWrite = writes.find(item => item.table === 'training_self_assessments' && item.body.questionnaire_version === 'vh-safety-self-assessment-1.0');
   assert.ok(safetyWrite, 'Technical & Safety self-assessment should be persisted.');
   assert.equal(safetyWrite.body.scores['safety-indoor-second'], 3);
@@ -276,6 +312,12 @@ try {
 
   // Check the key layout does not overflow on a narrow viewport.
   await page.setViewportSize({ width:390, height:844 });
+  await page.locator('.private-sidebar [data-view="home"]').click();
+  await capabilityMap.waitFor({ state:'visible' });
+  const mapDimensions = await capabilityMap.evaluate(node => ({ clientWidth:node.clientWidth, scrollWidth:node.scrollWidth }));
+  assert.ok(mapDimensions.scrollWidth <= mapDimensions.clientWidth + 2,
+    `Capability map overflows on mobile: ${JSON.stringify(mapDimensions)}`);
+  await page.locator('#app [data-view="training"]').click();
   await page.locator('[data-tr-view="training-safety"]').click();
   const dimensions = await page.locator('.tr-content').evaluate(node => ({
     clientWidth:node.clientWidth, scrollWidth:node.scrollWidth,
@@ -284,7 +326,7 @@ try {
     `Training content overflows on mobile: ${JSON.stringify(dimensions)}`);
   assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join('; ')}`);
 
-  console.log('Browser preview checks passed: Physical save, Mental save, Technical & Safety save, independent sharing, mobile layout.');
+  console.log('Browser preview checks passed: 12-test catalogue, homepage 16-axis capability map, physical/technical/mental/safety saves, independent sharing and mobile layout.');
 } finally {
   await browser.close();
   await new Promise(resolvePromise => server.close(resolvePromise));

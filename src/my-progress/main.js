@@ -1,6 +1,7 @@
 import { supabase, supabaseAuthStorageKey, requireSession, safeMessage } from './client.js';
 import { getAuthRedirectUrl, getPostLoginDestination } from './auth-redirects.js';
-import { renderTraining, bindTraining, SAFETY_GROUPS, TESTS } from './training.js';
+import { renderTraining, bindTraining, SAFETY_GROUPS, TESTS, MENTAL_VERSION, TECHNIQUE_VERSION, SAFETY_VERSION } from './training.js';
+import { CAPACITY_AXES, renderCapabilityMap } from './capability-map.js';
 import { loadCoachTraining, loadTrainingCatalog, insertCoachObservation, insertSafetyCompetencyObservation, insertTrainingResult, trainingErrorMessage } from './training-data.js';
 import { zurichDateInput, zurichDateTimeInput, zurichDateParts, zurichCalendarMonth, toZurichIso, zurichEndLocal } from './date-time.js';
 import { exportPhotoFiles } from './export-photos.js';
@@ -168,20 +169,24 @@ function activityWeekChart(activities){
  return '<section class="home-activity-chart"><div class="home-chart-heading"><div><p class="eyebrow">VOTRE RYTHME</p><h2>Six dernières semaines</h2><p>Un aperçu du volume d’activités enregistré, sans objectif imposé.</p></div><strong>'+activities.length+'<small> activités récentes</small></strong></div><svg viewBox="0 0 330 100" role="img" aria-label="Nombre d’activités par semaine sur les six dernières semaines"><path d="M8 74H322" stroke="#dfe5de" fill="none"/>'+bars+'</svg><div class="home-chart-foot"><span>'+weeks.reduce((total,week)=>total+week.count,0)+' activités sur les six dernières semaines</span><span>Heures réalisées : '+Math.round(weeks.reduce((total,week)=>total+week.minutes,0)/60*10)/10+' h</span></div></section>';
 }
 async function showHome() {
-  const [profile,summaryResult,activityResult,upcomingResult,goals] = await Promise.all([
+  const [profile,summaryResult,activityResult,upcomingResult,goals,trainingResultsResult,trainingAssessmentsResult] = await Promise.all([
     supabase.from('profiles').select('display_name').eq('id',currentSession.user.id).single(),
     supabase.rpc('my_progress_summary'),
     supabase.from('activities').select('id,title,activity_type,activity_date,status,location,duration_minutes').order('activity_date',{ascending:false}).limit(100),
     supabase.from('activities').select('id,title,activity_type,activity_date,status').eq('status','planned').gte('activity_date',new Date().toISOString()).order('activity_date',{ascending:true}).limit(4),
     rows('goals',{order:'created_at'}),
+    supabase.from('training_test_results').select('test_id,result_value,result_unit,assessed_on,side,bodyweight_kg,conditions,created_at').eq('user_id',currentSession.user.id).order('assessed_on',{ascending:false}).limit(200),
+    supabase.from('training_self_assessments').select('questionnaire_version,scores,assessed_on,created_at').eq('user_id',currentSession.user.id).order('assessed_on',{ascending:false}).limit(100),
   ]);
-  if(profile.error) throw profile.error;if(summaryResult.error)throw summaryResult.error;if(activityResult.error)throw activityResult.error;if(upcomingResult.error)throw upcomingResult.error;
+  if(profile.error) throw profile.error;if(summaryResult.error)throw summaryResult.error;if(activityResult.error)throw activityResult.error;if(upcomingResult.error)throw upcomingResult.error;if(trainingResultsResult.error)throw trainingResultsResult.error;if(trainingAssessmentsResult.error)throw trainingAssessmentsResult.error;
   const summary=summaryResult.data?.[0]||{},all=activityResult.data||[],upcoming=upcomingResult.data||[];
   const activeGoals=goals.filter(g=>['not_started','in_progress'].includes(g.status));
+  const capabilityMap=renderCapabilityMap({results:trainingResultsResult.data||[],reflections:trainingAssessmentsResult.data||[],goals});
   return shell(`Bonjour${profile.data.display_name?`, ${profile.data.display_name}`:''}`,'Votre pratique, séance après séance.',
     `<div class="home-quick-actions"><button class="button button-primary" data-go="activity-new"><span aria-hidden="true">＋</span> Ajouter une activité</button><button class="button button-outline" data-go="logbook-new">Noter une voie</button><button class="button button-outline" data-go="goal-new">Créer un objectif / projet</button><button class="button button-outline" data-view="training">Suivre ma progression</button><button class="button button-outline" data-view="training-coach">Training Coach</button></div>` +
     `<div class="summary-grid"><div class="summary"><span>Séances ce mois</span><strong>${Number(summary.activities_this_month||0)}</strong></div><div class="summary"><span>Activités enregistrées</span><strong>${Number(summary.activity_count||0)}</strong></div><div class="summary"><span>Temps de pratique</span><strong>${Math.round(Number(summary.completed_minutes||0)/60*10)/10} h</strong></div><div class="summary"><span>Séances d’escalade</span><strong>${Number(summary.climbing_sessions||0)}</strong></div><div class="summary"><span>Essais consignés</span><strong>${Number(summary.ascent_records||0)}</strong></div></div>
     ${activityWeekChart(all)}
+    ${capabilityMap}
     <section class="panel"><div class="home-panel-heading"><h2>Activités récentes</h2><button class="small-button" data-view="activities">Tout l’historique →</button></div>${all.slice(0,5).length?`<div class="data-list">${all.slice(0,5).map(a=>`<article class="data-row"><div><h3>${esc(a.title)}</h3><p>${dateText(a.activity_date)} · ${humanType(a.activity_type)} · ${statusLabel(a.status)}${a.duration_minutes?` · ${durationText(a.duration_minutes)}`:''}</p></div></article>`).join('')}</div>`:empty('Vos séances enregistrées apparaîtront ici.')}</section>
     <section class="panel"><div class="home-panel-heading"><h2>À venir</h2><button class="small-button" data-view="calendar">Ouvrir le calendrier →</button></div>${upcoming.map(a=>`<p>${dateText(a.activity_date)} · ${esc(a.title)} · ${humanType(a.activity_type)}</p>`).join('')||empty('Aucune activité planifiée pour le moment.')}</section>
     <section class="panel"><div class="home-panel-heading"><h2>Objectifs et projets actifs · ${activeGoals.length}</h2><button class="small-button" data-view="goals">Tout voir →</button></div>${activeGoals.slice(0,6).map(g=>`<article class="data-row"><div><strong>${esc(g.title)}${g.grade?` · ${esc(g.grade)}`:''}</strong><p>${[g.location,g.sector,g.discipline].filter(Boolean).map(esc).join(' · ')} · ${statusLabel(g.status)}</p></div></article>`).join('')||empty('Ajoutez un objectif ou un projet de voie lorsque vous le souhaitez.')}</section>`);
@@ -253,6 +258,12 @@ async function showGoalForm(item=null) {
   const options=(items,current,labels={})=>items.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+esc(labels[v]||v)+'</option>').join('');
   const parents=all.filter(g=>g.id!==item?.id);
   const parentOptions=parents.map(g=>'<option value="'+g.id+'" '+(g.id===item?.parent_goal_id?'selected':'')+'>'+esc(g.title)+'</option>').join('');
+  const selectedCapacityAxis=CAPACITY_AXES.find(axis=>axis.key===item?.capacity_key);
+  const capacityTargetPhysicalHidden=selectedCapacityAxis?.group==='physical'?'':'hidden';
+  const capacityTargetRatingHidden=['mental','technique'].includes(selectedCapacityAxis?.group)?'':'hidden';
+  const capacityTargetUnit=esc(selectedCapacityAxis?.targetUnit||'valeur');
+  const capacityTargetValue=val('target_value');
+  const capacityTargetLevelOptions=[1,2,3,4,5].map(level=>'<option value="'+level+'" '+(Number(item?.target_level)===level?'selected':'')+'>'+level+'/5</option>').join('');
   const html='<form class="app-form panel" id="goal-form"><input type="hidden" name="id" value="'+val('id')+'"><div class="form-grid">'+
     '<label>Nom<input name="title" required maxlength="200" value="'+val('title')+'"></label>'+
     '<label>Catégorie<select name="category">'+options(categories,item?.category||'climbing',categoryLabels)+'</select></label>'+
@@ -264,17 +275,47 @@ async function showGoalForm(item=null) {
     '<label>Date cible<input type="date" name="target_date" value="'+val('target_date')+'"></label>'+
     '<label>Objectif parent<select name="parent_goal_id"><option value="">Aucun</option>'+parentOptions+'</select></label>'+
     '<label>Statut<select name="status">'+options(statuses,item?.status||'not_started',{not_started:'Pas commencé',in_progress:'En cours',achieved:'Atteint',paused:'En pause',abandoned:'Abandonné'})+'</select></label>'+
+    '<label class="wide">Capacité à suivre (facultatif)<select name="capacity_key"><option value="">Aucune capacité associée</option>'+CAPACITY_AXES.map(axis=>'<option value="'+axis.key+'" '+(item?.capacity_key===axis.key?'selected':'')+'>'+axis.code+' · '+esc(axis.label)+'</option>').join('')+'</select><small>Lie cet objectif à un axe du radar du grimpeur.</small></label>'+
+    '<label class="capacity-target-field" data-capacity-target="physical" '+capacityTargetPhysicalHidden+'>Cible physique <span data-capacity-unit>'+capacityTargetUnit+'</span><input type="number" name="target_value" min="0.1" max="100000" step="0.1" value="'+capacityTargetValue+'" inputmode="decimal"></label>'+
+    '<label class="capacity-target-field" data-capacity-target="rating" '+capacityTargetRatingHidden+'>Niveau cible (1 à 5)<select name="target_level"><option value="">Choisir</option>'+capacityTargetLevelOptions+'</select></label>'+
     '<label class="wide">Description<textarea name="description" maxlength="8000">'+val('description')+'</textarea></label>'+
     '<label class="wide">Note de progression<textarea name="progress_note" maxlength="2000">'+val('progress_note')+'</textarea></label>'+
     '<label class="wide">Notes personnelles<textarea name="personal_notes" maxlength="5000">'+val('personal_notes')+'</textarea></label>'+
     '</div><button class="button auth-button" type="submit">Enregistrer</button><button type="button" class="small-button" data-view="goals">Annuler</button><div class="form-message" role="status" aria-live="polite" hidden></div></form>';
   app.innerHTML=shell(item?'Modifier un objectif / projet':'Nouvel objectif / projet','Ajoutez une cotation, un lieu et un secteur pour suivre un projet concret, ou laissez ces champs vides pour un objectif général.',html);
   bindView();
-  $('#goal-form').addEventListener('submit',e=>{
+  const goalForm=$('#goal-form'),capacitySelect=$('[name="capacity_key"]',goalForm);
+  let previousCapacityKey=capacitySelect.value;
+  const updateCapacityFields=()=>{
+    if(capacitySelect.value!==previousCapacityKey){
+      goalForm.querySelector('[data-capacity-target="physical"] input').value='';
+      goalForm.querySelector('[data-capacity-target="rating"] select').value='';
+      previousCapacityKey=capacitySelect.value;
+    }
+    const axis=CAPACITY_AXES.find(candidate=>candidate.key===capacitySelect.value);
+    const physical=goalForm.querySelector('[data-capacity-target="physical"]');
+    const rating=goalForm.querySelector('[data-capacity-target="rating"]');
+    physical.hidden=axis?.group!=='physical';
+    rating.hidden=!['mental','technique'].includes(axis?.group);
+    physical.querySelector('input').required=axis?.group==='physical';
+    rating.querySelector('select').required=['mental','technique'].includes(axis?.group);
+    physical.querySelector('[data-capacity-unit]').textContent=axis?.targetUnit||'valeur';
+    if(axis?.group!=='physical')physical.querySelector('input').value='';
+    if(!['mental','technique'].includes(axis?.group))rating.querySelector('select').value='';
+  };
+  capacitySelect.addEventListener('change',updateCapacityFields);
+  updateCapacityFields();
+  goalForm.addEventListener('submit',e=>{
     e.preventDefault();
     authAction(e.currentTarget,async()=>{
       const fd=new FormData(e.currentTarget),id=fd.get('id');
       const data=Object.fromEntries(['title','category','grade','discipline','location','sector','started_on','target_date','parent_goal_id','status','description','progress_note','personal_notes'].map(k=>[k,fd.get(k)||null]));
+      const axis=CAPACITY_AXES.find(candidate=>candidate.key===fd.get('capacity_key'));
+      data.capacity_key=axis?.key||null;
+      data.target_value=axis?.group==='physical'&&fd.get('target_value')!==''?Number(fd.get('target_value')):null;
+      data.target_level=['mental','technique'].includes(axis?.group)&&fd.get('target_level')!==''?Number(fd.get('target_level')):null;
+      if(axis?.group==='physical'&&(!Number.isFinite(data.target_value)||data.target_value<=0))throw new Error('Saisissez une cible physique supérieure à zéro.');
+      if(['mental','technique'].includes(axis?.group)&&(!Number.isInteger(data.target_level)||data.target_level<1||data.target_level>5))throw new Error('Choisissez un niveau cible entre 1 et 5.');
       if(id){const {error}=await supabase.from('goals').update(data).eq('id',id);if(error)throw error;}
       else {const {error}=await supabase.from('goals').insert(data);if(error)throw error;}
       await render('goals');
@@ -474,6 +515,6 @@ async function initApp() {
   let coachLookupError=false;try{const {data:isCoach,error}=await supabase.rpc('is_coach');coachLookupError=!!error;if(!error&&isCoach)$('#coach-nav').hidden=false;}catch{coachLookupError=true;}
   $('#logout').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){alert(friendly(error));return;}location.replace('index.html');});
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)location.replace('login.html');else if(session.user?.id!==currentSession?.user?.id)location.reload();});
-  const requestedView=new URLSearchParams(location.search).get('view');const initialView=['home','activities','logbook','goals','calendar','profile','training-library'].includes(requestedView)?requestedView:'home';await render(initialView);if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La verification des acces coach est temporairement indisponible.';app.prepend(warning);}
+  const requestedView=new URLSearchParams(location.search).get('view');const initialView=['home','activities','logbook','goals','calendar','profile','training-library','training-tests','training-technique','training-reflection','training-safety','training-progress'].includes(requestedView)?requestedView:'home';await render(initialView);if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La verification des acces coach est temporairement indisponible.';app.prepend(warning);}
 }
 initAuthPages();initApp();initDeletionPending();
