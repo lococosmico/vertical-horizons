@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+<title>Half-crimp on a 20 millimetre edge</title><desc>Side view of a half-crimp: the proximal finger joints are flexed, the fingertips stay on the edge, and the thumb does not lock over the index finger.</desc>
+<rect width="320" height="200" rx="14" fill="#eef2f4"/>
+<rect x="58" y="42" width="204" height="24" rx="5" fill="#334155"/><path d="M58 66H262" stroke="#64748b" stroke-width="4"/>
+<path d="M158 184L158 119" stroke="#d8a17c" stroke-width="25" stroke-linecap="round"/>
+<path d="M135 117L135 94Q135 83 146 83L146 65M151 115L151 94Q151 83 162 83L162 65M167 115L167 94Q167 83 178 83L178 65" fill="none" stroke="#334155" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M179 112Q194 108 201 96" fill="none" stroke="#d8a17c" stroke-width="12" stroke-linecap="round"/>
+<path d="M208 103L208 133" stroke="#2f855a" stroke-width="3" stroke-dasharray="5 5"/><path d="M200 125L208 135L216 125" fill="none" stroke="#2f855a" stroke-width="3"/>
+<text x="160" y="27" font-family="Arial,sans-serif" font-size="13" fill="#334155" text-anchor="middle">20 mm edge · half-crimp</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+<title>Core control plank</title><desc>A person holds a straight, stable plank with shoulders, hips and ankles aligned.</desc>
+<rect width="320" height="200" rx="14" fill="#eef2f4"/><path d="M20 160H300" stroke="#a9b7c2" stroke-width="5"/>
+<circle cx="76" cy="92" r="13" fill="#d8a17c" stroke="#334155" stroke-width="4"/>
+<path d="M91 99L166 111L238 128" fill="none" stroke="#334155" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M166 111L141 151M238 128L267 157M91 99L69 142" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+<path d="M67 142L51 158M141 151L128 160M267 157L282 160" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+<path d="M76 47L166 67L238 83" fill="none" stroke="#2f855a" stroke-width="3" stroke-dasharray="5 5"/>
+</svg>

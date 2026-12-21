@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+<title>Grip on an inclined sloper</title><desc>Open hand pressing across a rounded sloping hold, with the palm and extended fingers following the surface.</desc>
+<rect width="320" height="200" rx="14" fill="#eef2f4"/>
+<path d="M65 145Q90 84 157 72Q222 61 262 111L270 145Z" fill="#64748b" stroke="#334155" stroke-width="4"/>
+<path d="M93 65Q121 54 153 59L197 72" fill="none" stroke="#d8a17c" stroke-width="17" stroke-linecap="round"/>
+<path d="M103 61L91 45M124 57L119 37M146 59L146 39M168 64L176 46" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+<path d="M195 73Q216 85 225 100" fill="none" stroke="#d8a17c" stroke-width="12" stroke-linecap="round"/>
+<path d="M50 163H270" stroke="#a9b7c2" stroke-width="4"/>
+<path d="M72 35L98 35M89 27L99 35L89 43" fill="none" stroke="#2f855a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="160" y="185" font-family="Arial,sans-serif" font-size="13" fill="#334155" text-anchor="middle">Open palm · fixed inclination</text>
+</svg>

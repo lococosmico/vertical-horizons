@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+<title>Aerobic climbing traverse</title><desc>A climber moves continuously across an easy wall using relaxed, controlled movements.</desc>
+<rect width="320" height="200" rx="14" fill="#eef2f4"/><path d="M18 28V182H302V28" fill="none" stroke="#a9b7c2" stroke-width="5"/>
+<g fill="#64748b"><circle cx="52" cy="145" r="9"/><circle cx="92" cy="105" r="8"/><circle cx="145" cy="155" r="9"/><circle cx="186" cy="92" r="8"/><circle cx="245" cy="137" r="9"/><circle cx="276" cy="78" r="8"/></g>
+<circle cx="151" cy="62" r="13" fill="#d8a17c" stroke="#334155" stroke-width="4"/>
+<path d="M145 78Q125 94 115 115L91 103M145 83Q171 91 190 91L205 75M115 115Q128 135 145 151L145 160M115 115Q93 128 70 145L60 145" fill="none" stroke="#334155" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M145 82Q163 103 175 119" fill="none" stroke="#d8a17c" stroke-width="8" stroke-linecap="round"/>
+<path d="M211 50H274M265 41L275 50L265 59" fill="none" stroke="#2f855a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

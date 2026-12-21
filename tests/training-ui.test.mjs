@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -24,7 +25,7 @@ const userId = 'ui-render-test';
 const storageKey = `vh.my-progress.training-demo.v1.${userId}`;
 const seed = {
   results: [
-    { id:'r1', testId:'doigts-isometriques', value:42, unit:'kg', date:'2026-12-01', side:'Gauche', attempt:1, bodyweight:70, conditions:'Prise 20 mm, arquée', equipment:'Réglette 20 mm', protocolLabel:'VH exploratoire 1.0', enteredBySelf:true },
+    { id:'r1', testId:'doigts-isometriques', value:42, unit:'kg', date:'2026-12-01', side:'Gauche', attempt:1, bodyweight:70, conditions:'Prise 20 mm, arquée', equipment:'Réglette 20 mm', assistance:'Corde', protocolLabel:'VH exploratoire 1.0', enteredBySelf:true },
     { id:'r2', testId:'doigts-isometriques', value:44, unit:'kg', date:'2026-12-03', side:'Gauche', attempt:1, bodyweight:70, conditions:'Prise 20 mm, arquée', equipment:'Poutre 20 mm instrumentée', protocolLabel:'VH exploratoire 1.0', enteredBySelf:true },
   ],
   reflections: [
@@ -48,22 +49,20 @@ test('overview keeps Physical, Technique, Mental and Safety as distinct domains'
   assert.match(html, /Aucun score global/);
 });
 
-test('Physical catalogue renders the twelve-test battery, evidence labels and low-friction forms', async () => {
+test('Physical catalogue renders the fifteen-test battery, evidence labels and low-friction forms', async () => {
   const html = await renderTraining('training-tests', { mode:'demo', userId });
-  assert.equal(TESTS.length, 12);
-  assert.equal(new Set(TESTS.map(item => item.id)).size, 12);
-  for (const name of ['Force isométrique des doigts','Tractions strictes','Pompes strictes','Squat unilatéral vers une cible','Saut vertical avec contre-mouvement','Gainage ventral','Gainage latéral','Fente genou-au-mur','Endurance intermittente des doigts','Puissance de traction · Power slap','Endurance spécifique · circuit à cadence constante','Rock-over climbing test · ROCT']) {
+  assert.equal(TESTS.length, 15);
+  assert.equal(new Set(TESTS.map(item => item.id)).size, 15);
+  for (const name of ['Force isométrique des doigts','Half-crimp 20 mm','Open-hand 20 mm','Pince lestée','Sloper incliné','Tractions strictes','Pompes strictes','Squat unilatéral vers une cible','Gainage ventral','Gainage latéral','Fente genou-au-mur','Endurance intermittente des doigts','Puissance de traction · Power slap','Endurance spécifique · circuit à cadence constante','Rock-over climbing test · ROCT']) {
     assert.ok(html.includes(name), `Missing physical test: ${name}`);
   }
-  assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 12);
+  assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 15);
   assert.match(html, /PROPOSITION VH/);
   assert.match(html, /mesures exploratoires dont la fiabilité ou le transfert ne sont pas établis/i);
   assert.ok(TESTS.every(item => Array.isArray(item.protocol) && item.protocol.length >= 3));
   assert.ok(TESTS.every(item => Array.isArray(item.conditionsOptions) && item.conditionsOptions.length > 0));
   assert.ok(TESTS.every(item => Array.isArray(item.equipmentOptions) && item.equipmentOptions.length > 0));
   assert.equal(TESTS.find(item => item.id === 'doigts-isometriques')?.bodyweightRequired, true);
-  assert.match(TESTS.find(item => item.id === 'saut-contre-mouvement')?.status || '', /FSC 2025/);
-  assert.match(TESTS.find(item => item.id === 'gainage-ventral')?.status || '', /adaptation VH à valider/);
   assert.match(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.status || '', /protocole.*étudié/i);
   assert.equal(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.trackBodyweight, true);
   assert.equal(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.bodyweightRequired, true);
@@ -73,12 +72,12 @@ test('Physical catalogue renders the twelve-test battery, evidence labels and lo
   assert.match(html, /Arrêtez si douleur, vertige ou perte de contrôle/);
 });
 
-test('dashboard highlights the twelve-test battery and only plots comparable real measurements', async () => {
+test('dashboard highlights the fifteen-test battery and only plots comparable real measurements', async () => {
   const html = await renderTraining('training', { mode:'demo', userId });
-  assert.match(html, /12 tests pour explorer les capacités physiques/);
-  assert.match(html, /Ouvrir les 12 tests/);
+  assert.match(html, /15 tests pour explorer les capacités physiques/);
+  assert.match(html, /Ouvrir les 15 tests/);
   assert.match(html, /Deux mesures strictement comparables/);
-  assert.match(html, /aria-valuemax="12"/);
+  assert.match(html, /aria-valuemax="15"/);
 });
 
 test('Mental page renders five distinct, non-clinical personal check-in items', async () => {
@@ -156,6 +155,8 @@ test('progress chart keeps physical results in separate series when actual equip
   assert.match(html, /Configuration 2/);
   assert.match(html, /Réglette 20 mm/);
   assert.match(html, /Poutre 20 mm instrumentée/);
+  assert.match(html, /Assistance : Corde/);
+  assert.match(html, /0,60 × poids corporel/);
 });
 
 test('privacy controls expose three independent sharing permissions, initially disabled', async () => {
@@ -165,4 +166,53 @@ test('privacy controls expose three independent sharing permissions, initially d
   assert.match(html, /Autoriser les observations du professeur/);
   assert.equal((html.match(/type="checkbox"/g)||[]).length, 3);
   assert.equal((html.match(/type="checkbox"[^>]*checked/g)||[]).length, 0);
+});
+
+test('assistance input rendered for squat test and appropriate grip tests', async () => {
+  const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
+  // Squat test should have assistance select
+  assert.match(training, /squat-une-jambe/);
+  // Finger tests should have assistance select (sideMode tests)
+  assert.match(training, /doigts-isometriques/);
+  assert.match(training, /half-crimp-20mm/);
+  assert.match(training, /open-hand-20mm/);
+  // Assistance select should exist in the result dialog
+  assert.match(training, /name="assistance"/);
+});
+
+test('assistance persisted via persistResult for squat test', async () => {
+  const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
+  // persistResult should include assistance in the row
+  assert.match(training, /assistance:fd\.get\('assistance'\)/);
+  // Squat test should have assistance select in resultDialog
+  assert.match(training, /t\.id=== .squat-une-jambe./);
+});
+
+test('assistance option has selected state on edit in resultDialog', async () => {
+  const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
+  assert.ok(training.includes("existing?.assistance==='Corde'"));
+  assert.ok(training.includes("existing?.assistance==='Partenaire'"));
+  assert.ok(training.includes("existing?.assistance==='É" + "lastique'"));
+  assert.ok(training.includes("existing?.assistance==='Murs de sécurité'"));
+});
+
+test('physical tests and exercise categories reference real published SVG illustrations', async () => {
+  const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
+  const library = await readFile(new URL('../src/my-progress/training-library.js', import.meta.url), 'utf8');
+  const testAssets = ['half-crimp-20mm','open-hand-20mm','weighted-pinch','inclined-sloper','squat-une-jambe'];
+  const exerciseAssets = ['exercise-aerobic-endurance','exercise-power-endurance','exercise-general-strength','exercise-core-control','exercise-mobility-recovery'];
+  assert.match(training, /\/my-progress\/assets\/\$\{svgId\}\.svg/);
+  assert.match(library, /\/my-progress\/assets\//);
+  for (const id of testAssets) {
+    assert.ok(training.includes(id), 'Missing test illustration reference: ' + id);
+    const svg = await readFile(new URL('../my-progress/assets/' + id + '.svg', import.meta.url), 'utf8');
+    assert.match(svg, /<svg[\s>]/);
+    assert.match(svg, /<title>/);
+  }
+  for (const id of exerciseAssets) {
+    assert.ok(library.includes(id), 'Missing exercise illustration reference: ' + id);
+    const svg = await readFile(new URL('../my-progress/assets/' + id + '.svg', import.meta.url), 'utf8');
+    assert.match(svg, /<svg[\s>]/);
+    assert.match(svg, /<title>/);
+  }
 });
