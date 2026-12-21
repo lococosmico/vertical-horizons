@@ -56,4 +56,4 @@ No crear otra carpeta o repositorio paralelo. La documentación de continuidad v
 
 ## Prioridad funcional
 
-Completar el módulo de entrenamiento. Tests físicos y registro de sesiones ya existen, pero no equivalen a biblioteca de ejercicios, planificador, carga y recuperación. Ver TRAINING_MODULE_ROADMAP.md.
+La biblioteca educativa de entrenamiento y el mapa del perfil del grimpeur están integrados en la rama `feat/training-ideas-holiday-beta`. Batería física: 12 tests; radar: 6 ejes físicos, 5 técnicos y 5 mentales; seguridad: 26 competencias separadas. Validación local actual: 117 tests, check:app y build de producción correctos. Despliegue a producción y prueba con segunda cuenta aún pendientes. Ver `TRAINING_LIBRARY_BETA_2026-12-21.md`, `CLIMBER_CAPABILITY_MAP_2026-12-21.md` y `TRAINING_MODULE_ROADMAP.md`.

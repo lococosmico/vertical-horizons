@@ -2,11 +2,13 @@
 
 **Actualizado:** 21-12-2026
 
-## 1. Por qué aún no está la sección completa
+## 1. Estado de la sección de entrenamiento
 
-Hasta ahora se ha avanzado en base de datos, tests de evaluación y registro estructurado de actividades. No se ha implementado todavía el producto de entrenamiento descrito como inspirado en Crimpd y otras aplicaciones.
+La documentación antigua docs/training-module.md se centra en tests, autoevaluaciones, consentimientos y coaching. Eso no equivalía a una biblioteca educativa ni a un planificador completo.
 
-La documentación antigua docs/training-module.md se centra en tests, autoevaluaciones, consentimientos y coaching. No es una especificación de un planificador completo. Por tanto, no sería correcto decir que el módulo completo ya está hecho.
+**Actualización 21-12-2026:** la rama `feat/training-ideas-holiday-beta` contiene la biblioteca educativa de seis temas (cuatro borradores de sesión), una batería física ampliada a 12 tests y un mapa de 16 capacidades (6 físicas, 5 técnicas y 5 mentales) en la página de inicio. La seguridad conserva su matriz separada de 26 competencias. Los objetivos personales pueden vincularse a una capacidad y fijar una meta numérica o un nivel 1–5. La suite pasa 117 tests, check:app y build:production correctos en local. Despliegue y verificación con segunda cuenta pendientes. Detalles en `docs/TRAINING_LIBRARY_BETA_2026-12-21.md` y `docs/CLIMBER_CAPABILITY_MAP_2026-12-21.md`.
+
+Esta entrega cubre la primera experiencia de aprendizaje, no el producto completo: siguen pendientes la biblioteca ampliada de ejercicios, sesiones didácticas, constructor, plantillas, calendario de bloques, analítica de carga y recomendaciones adaptativas.
 
 ## 2. Investigación realizada y límites
 
@@ -104,16 +106,18 @@ No pedir detalles médicos innecesarios. Si hay dolor/lesión, no prescribir car
 
 ## 8. Próximo trabajo
 
-1. Auditar código actual de Training y modelos existentes.
-2. Investigar funciones públicas actuales de Crimpd, Lattice, Climbro, KAYA y LEDGER con fuentes oficiales; evitar TinyFish Browser si basta web/fetch.
-3. Crear matriz: función, referencia, fuente, idea original VH, prioridad.
-4. Diseñar wireframe y modelo mínimo antes de migrar.
-5. Implementar por fases:
-   - Fase 1: biblioteca original + constructor + registro planificado/realizado.
-   - Fase 2: plantillas y calendario de bloques.
-   - Fase 3: analítica de carga/recuperación.
-   - Fase 4: recomendaciones adaptativas/coaching.
-6. Tests, RLS y pruebas con cuentas separadas; despliegue solo tras autorización.
+La primera biblioteca beta ya está implementada en la rama `feat/training-ideas-holiday-beta`. En esta fase se verificaron las páginas oficiales públicas de Crimpd y Lattice y literatura científica accesible; no se ha inspeccionado contenido privado de ninguna cuenta ni descargado programas propietarios. Ver `docs/TRAINING_LIBRARY_BETA_2026-12-21.md`.
+
+Siguientes pasos, en este orden:
+
+1. Revisar visualmente la biblioteca en desktop y móvil con un usuario autenticado y comprobar el selector FR/EN/ES.
+2. Probar el borrador de sesión: abrir desde la ficha, comprobar ejercicios y detalles, cancelar sin guardar, y guardar una sesión solo mediante confirmación explícita.
+3. Autorizar la publicación a producción antes de invitar testers; después, probar el acceso con una segunda cuenta real.
+4. Recoger feedback del grupo durante Navidad y corregir problemas de comprensión, seguridad y navegación.
+5. Preparar el protocolo colectivo de tests a partir del 13–14 de enero de 2027, con orden, calentamiento, descansos, condiciones y criterios de interrupción comunes.
+6. Después del piloto, priorizar biblioteca ampliada y sesiones didácticas originales; en fases posteriores, constructor flexible, plantillas/calendario por bloques, carga/recuperación y, solo con suficiente evidencia y datos, recomendaciones adaptativas.
+
+No se ha aplicado ninguna migración de Supabase ni despliegue de producción en esta entrega. Los tests automatizados y la compilación no sustituyen la validación manual con cuentas reales.
 
 ## 9. Evitar rehacer trabajo
 

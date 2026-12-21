@@ -29,12 +29,12 @@ test('French is the first-visit default in both My Progress and Climbing, indepe
 });
 
 test('Language resources are cache-busted on the landing page, app loader and Climbing PWA',()=>{
-  assert.ok(app.includes('environment-loader.js?v=20261221-unified-logbook-bridge-v1'));
+  assert.ok(app.includes('environment-loader.js?v=20261221-capability-map-v1'));
   assert.ok(!app.includes('assets/i18n.js'),'My Progress app must load localization only once through environment-loader.');
-  assert.ok(loader.includes('assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));
-  assert.ok(loader.includes('assets/app.js?v=20261221-unified-logbook-bridge-v1'));
+  assert.ok(loader.includes('assets/i18n.js?v=20261221-capability-map-v1'));
+  assert.ok(loader.includes('assets/app.js?v=20261221-capability-map-v1'));
   assert.ok(loader.includes('assets/app.test.js'));
-  assert.ok(landing.includes('assets/i18n.js?v=20261220-unified-objectives-v1'));
+  assert.ok(landing.includes('assets/i18n.js?v=20261221-capability-map-v1'));
   assert.ok(climbingHtml.includes('assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));
   assert.ok(sw.includes('vh-climbing-shell-v16-unified-logbook-bridge'));
   assert.ok(sw.includes('../assets/i18n.js?v=20261221-unified-logbook-bridge-v1'));
@@ -43,13 +43,13 @@ test('Training overview and navigation have complete French, English and Spanish
   const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
   const keys=[
     'Comprendre sa progression','dans toutes ses dimensions.','Résumé','Physique',
-    'Technique et sécurité','Profil d’escalade','VERTICAL HORIZONS · PROFIL D’ESCALADE',
-    '01 · Physique','03 · Technique et sécurité','Progression','tests & mesures',
+    'Technique du mouvement','Sécurité & autonomie','Profil d’escalade','VERTICAL HORIZONS · PROFIL D’ESCALADE',
+    '01 · Physique','02 · Technique','03 · Mental','04 · Sécurité','Progression','tests & mesures',
     'Dernière auto-évaluation','compétences renseignées','Radar de perception personnelle',
     'Données & partage','Vous gardez le contrôle de vos données.',
     'Un instructeur ne voit que les catégories que vous avez explicitement choisi de partager.',
     'Derniers repères','MENTAL · PROFIL PERSONNEL','GARDER LE CAP','PROFIL D’ESCALADE',
-    'BATTERIE PHYSIQUE · 01 / 03'
+    'BATTERIE PHYSIQUE · 01 / 04'
   ];
   for(const key of keys){
     const row=map.get(key);
@@ -59,7 +59,9 @@ test('Training overview and navigation have complete French, English and Spanish
   }
   assert.match(training,/Comprendre sa progression/);
   assert.match(training,/01 · Physique/);
-  assert.match(training,/03 · Technique et sécurité/);
+  assert.match(training,/02 · Technique/);
+  assert.match(training,/03 · Mental/);
+  assert.match(training,/04 · Sécurité/);
   assert.match(training,/Progression/);
 });
 
@@ -97,7 +99,7 @@ test('The translation dictionary has no empty language values',()=>{
 
 test('Remaining training overlines use translated canonical labels in French, English and Spanish',()=>{
  const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
- for(const key of ['VERTICAL HORIZONS · MON PROGRÈS','Batterie physique · Vertical Horizons','Évolution physique','Historique','Votre profil','Partage des observations','Couverture du profil','Regard du professeur','Nouveau repère','01 · Physique','02 · Mental','03 · Technique et sécurité','Derniers repères']){
+ for(const key of ['VERTICAL HORIZONS · MON PROGRÈS','Batterie physique · Vertical Horizons','Évolution physique','Historique','Votre profil','Partage des observations','Couverture du profil','Regard du professeur','Nouveau repère','01 · Physique','02 · Technique','03 · Mental','04 · Sécurité','Derniers repères']){
   const row=map.get(key);
   assert.ok(row,'missing translation: '+key);
   assert.ok(row[1]?.trim()&&row[2]?.trim(),'incomplete translation: '+key);
