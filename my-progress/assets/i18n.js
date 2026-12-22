@@ -4432,6 +4432,8 @@ const climbingUiRows = [
 
   ["Test historique · absent de la batterie active. Les résultats sont conservés pour consultation; la modification n’est pas disponible.","Historical test · not in the active battery. Results are kept for reference; editing is unavailable.","Prueba histórica · fuera de la batería activa. Los resultados se conservan para consulta; no se pueden modificar."],
 
+  ["Consigner la charge de pince effectivement soutenue. Le poids corporel peut être noté comme contexte, mais aucune normalisation par le poids corporel n’est validée pour cette variante. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.","Record the pinch load actually supported. Body mass may be noted as context, but body-mass normalisation has not been validated for this variant. Perform up to 3 attempts with full recovery; retain the best valid attempt.","Registra la carga de pinza realmente soportada. El peso corporal puede anotarse como contexto, pero no se ha validado una normalización por peso corporal para esta variante. Realiza hasta 3 intentos con recuperación completa y conserva el mejor intento válido."],
+
 ];
 const climbingUiDictionaryRows=[...new Map(climbingUiRows.map(r=>[r[2],r])).values()];
 climbingUiDictionaryRows.forEach(r=>{climbingTranslations.en[r[0]]=r[1];climbingTranslations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
