@@ -113,7 +113,7 @@ test('grip protocols use correct positions and never add an unsupported thumb wr
   assert.equal(slap.source, 'https://pubmed.ncbi.nlm.nih.gov/33652414/');
   assert.equal(slap.secondarySource, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/');
   assert.equal(slap.conditionsOptions.length, 1);
-  assert.match(slap.conditionsOptions.join(' '), /réglette de départ 25 mm/);
+  assert.match(slap.conditionsOptions.join(' '), /Réglette de départ 25 mm/);
   assert.match(slap.protocol.join(' '), /réglette de départ de 25 mm/);
   assert.match(slap.equipment, /25 mm/);
   assert.match(slap.transfer, /trois tentatives sont un choix VH/);
