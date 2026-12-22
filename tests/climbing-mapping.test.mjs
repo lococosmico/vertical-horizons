@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [moduleSource,mainSource,progressSource,css,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration,logbookMigration] = await Promise.all([
+const [moduleSource,mainSource,progressSource,css,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration,logbookMigration,inviteMigration] = await Promise.all([
   readFile(new URL('../src/climbing/community-mapping.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/climbing/main.js', import.meta.url), 'utf8'), readFile(new URL('../src/my-progress/main.js', import.meta.url), 'utf8'),
   readFile(new URL('../my-progress/climbing/styles.css', import.meta.url), 'utf8'),
@@ -10,7 +10,8 @@ const [moduleSource,mainSource,progressSource,css,migration,coordinatesMigration
   readFile(new URL('../supabase/migrations/20261216135401_climbing_map_sector_coordinates.sql', import.meta.url), 'utf8'),
   readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216165725_climbing_map_contributions.sql', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/migrations/20261216170201_seed_initial_climbing_map_contributions.sql', import.meta.url), 'utf8'), readFile(new URL('../supabase/migrations/20261221000100_unified_climbing_logbook.sql', import.meta.url), 'utf8')
+  readFile(new URL('../supabase/migrations/20261216170201_seed_initial_climbing_map_contributions.sql', import.meta.url), 'utf8'), readFile(new URL('../supabase/migrations/20261221000100_unified_climbing_logbook.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/migrations/20261222030000_invite_only_app_access.sql', import.meta.url), 'utf8')
 ]);
 
 test('community mapping module parses and is registered as a dedicated navigation section', () => {
@@ -49,7 +50,7 @@ test('community feedback supports confirmation and dispute; comments default to 
   assert.match(migration, /visibility='community' or user_id=\(select auth\.uid\(\)\)/);
   assert.match(moduleSource, /Contester \/ révoquer/);
   assert.match(moduleSource, /Privé · moi seul/);
-  assert.match(moduleSource, /Partager avec la communauté bêta/); assert.match(logbookMigration, /alter column visibility set default 'community'/); assert.ok(moduleSource.includes("option value='community' selected"));
+  assert.match(moduleSource, /Partager avec la communauté bêta/); assert.match(logbookMigration, /alter column visibility set default 'community'/); assert.match(inviteMigration, /alter table public\.ascents alter column visibility set default 'private'/); assert.ok(progressSource.includes('option value="private" selected'));
 });
 
 test('unified logbook bridges public ascents to map routes and protects existing data',()=>{ assert.ok(logbookMigration.includes('add column if not exists map_route_id')); assert.ok(logbookMigration.includes("set visibility = 'private'")); assert.ok(logbookMigration.includes('public_comment text')); assert.ok(logbookMigration.includes("visibility = 'community'")); assert.ok(moduleSource.includes('data.ascents.filter(ascent => ascent.map_route_id === route.id)')); assert.ok(moduleSource.includes('map_route_id=')); assert.ok(progressSource.includes('name="map_route_id"')); assert.ok(progressSource.includes('name="public_comment"')); assert.ok(progressSource.includes('name="visibility"')); });

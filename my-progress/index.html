@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="polish.css">
   <title>My Progress · Carnet d’escalade & entraînement | Vertical Horizons</title>
   <link rel="stylesheet" href="assets/i18n.css">
-  <script src="assets/i18n.js?v=20261221-capability-map-v1" defer></script>
+
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -28,7 +28,7 @@
       <a class="nav-secondary" href="climbing/index.html">Beta Climbing</a>
       <a class="nav-secondary" href="#confidentialite">Confidentialité</a>
       <a class="nav-login" href="login.html">Se connecter</a>
-      <a class="nav-cta" href="register.html">Créer mon espace <span aria-hidden="true">↗</span></a>
+      <button class="nav-cta" type="button" data-open-invite-request>Demander une invitation <span aria-hidden="true">↗</span></button>
     </nav>
   </header>
 
@@ -40,7 +40,7 @@
         <p class="lead">Le carnet qui relie vos séances, vos projets et votre entraînement.</p>
         <p class="intro">Gardez une trace de vos sorties, retrouvez l’historique de vos voies et observez votre progression physique, mentale et technique — sans classement ni pression.</p>
         <div class="actions">
-          <a class="button button-primary" href="register.html">Créer mon espace <span aria-hidden="true">↗</span></a>
+          <button class="button button-primary" type="button" data-open-invite-request>Demander une invitation <span aria-hidden="true">↗</span></button>
           <a class="button button-quiet" href="login.html">J’ai déjà un compte</a>
         </div>
         <ul class="hero-trust" aria-label="Principes de My Progress">
@@ -132,8 +132,8 @@
       <div class="journey-steps">
         <article class="journey-step">
           <span>01</span>
-          <h3>Créez votre espace</h3>
-          <p>Inscrivez-vous avec votre adresse e-mail et confirmez-la pour accéder à votre compte personnel.</p>
+          <h3>Demandez une invitation</h3>
+          <p>Présentez brièvement votre pratique et l’usage envisagé. Chaque accès à My Progress et Beta Climbing est accordé sur invitation.</p>
         </article>
         <article class="journey-step">
           <span>02</span>
@@ -181,7 +181,7 @@
         </details>
         <details>
           <summary>Comment accéder à mon carnet ?</summary>
-          <p>Créez un compte, confirmez votre adresse e-mail, puis connectez-vous. Vous pourrez commencer à enregistrer vos séances et vos projets.</p>
+          <p>Envoyez une demande d’invitation en précisant l’usage envisagé. Après validation et réception de votre invitation personnelle, vous pourrez créer votre compte et accéder à My Progress ainsi qu’à Beta Climbing.</p>
         </details>
       </div>
     </section>
@@ -189,16 +189,36 @@
     <section class="next-step section-wrap" aria-labelledby="next-title">
       <p class="eyebrow">MY PROGRESS · VERTICAL HORIZONS</p>
       <h2 id="next-title">La suite de votre progression commence ici.</h2>
-      <p>Créez votre espace et commencez avec votre prochaine séance. Vous pourrez enrichir votre carnet à votre rythme.</p>
+      <p>Demandez une invitation pour accéder à votre carnet personnel. My Progress et Beta Climbing utilisent le même accès sur invitation.</p>
       <p>Pour les sorties, le guide communautaire et les rencontres, retrouvez aussi <a href="climbing/index.html">Beta Climbing</a>.</p>
       <div class="actions next-actions">
-        <a class="button button-primary" href="register.html">Créer mon espace <span aria-hidden="true">↗</span></a>
+        <button class="button button-primary" type="button" data-open-invite-request>Demander une invitation <span aria-hidden="true">↗</span></button>
         <a class="button button-outline" href="login.html">Se connecter</a>
       </div>
       <p class="contact-note">Une question ? <a href="mailto:contact@verticalhorizons.ch?subject=My%20Progress">Contacter Vertical Horizons</a>.</p>
     </section>
   </main>
 
+  <dialog id="request-access-dialog" aria-labelledby="request-access-title">
+    <div class="request-dialog-heading"><p class="eyebrow">VERTICAL HORIZONS · ACCÈS SUR INVITATION</p><h2 id="request-access-title">Demander une invitation</h2><p>Indiquez comment vous souhaitez utiliser My Progress. La demande ne crée pas de compte et ne donne pas automatiquement accès à l’application.</p></div>
+    <form id="access-request-form" class="auth-form">
+      <label>Nom affiché<input type="text" name="display_name" required maxlength="100" autocomplete="name"></label>
+      <label>Adresse e-mail<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+      <fieldset class="request-purpose"><legend>Quelle est la finalité principale de votre demande ?</legend>
+        <label class="check-label"><input type="radio" name="purpose" value="personal_tracking" required><span>Suivre ma pratique, mes voies et ma progression personnelle</span></label>
+        <label class="check-label"><input type="radio" name="purpose" value="training"><span>Préparer et suivre mon entraînement</span></label>
+        <label class="check-label"><input type="radio" name="purpose" value="coaching"><span>Bénéficier d’un suivi avec un coach Vertical Horizons</span></label>
+        <label class="check-label"><input type="radio" name="purpose" value="community"><span>Participer aux sorties et à la communauté Beta Climbing</span></label>
+        <label class="check-label"><input type="radio" name="purpose" value="guide"><span>Consulter et contribuer au guide, aux secteurs et aux voies</span></label>
+        <label class="check-label"><input type="radio" name="purpose" value="other"><span>Autre utilisation</span></label>
+      </fieldset>
+      <label>Précisions (facultatif)<textarea name="details" rows="4" maxlength="2000" placeholder="Votre expérience, vos attentes ou le projet qui vous amène ici…"></textarea></label>
+      <label class="request-honeypot" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="row-actions"><button class="button auth-button" type="submit">Envoyer ma demande</button><button class="small-button" type="button" data-close-invite-request>Fermer</button></div>
+      <div class="form-message" role="status" aria-live="polite" hidden></div>
+    </form>
+  </dialog>
   <footer class="site-footer"><a href="../index.html">Vertical Horizons</a><span>© 2026 · <a href="../conditions.html">Conditions</a> · <a href="../confidentialite.html">Confidentialité</a></span></footer>
+  <script src="assets/environment-loader.js?v=20261222-invite-only" defer></script>
 </body>
 </html>

@@ -36,13 +36,15 @@ test('unknown pages and origins outside the active environment are rejected', ()
 });
 
 
-test('login preserves a valid one-time Beta invitation in the same app origin', () => {
+test('login preserves a valid one-time invitation for either app in the same origin', () => {
   const token = 'a'.repeat(64);
-  const next = 'climbing/index.html?invite=' + token;
-  assert.equal(
-    getPostLoginDestination('?next=' + encodeURIComponent(next), 'https://verticalhorizons.ch/my-progress/login.html'),
-    '/my-progress/climbing/index.html?invite=' + token,
-  );
+  for (const page of ['climbing/index.html','app.html']) {
+    const next = page + '?invite=' + token;
+    assert.equal(
+      getPostLoginDestination('?next=' + encodeURIComponent(next), 'https://verticalhorizons.ch/my-progress/login.html'),
+      '/my-progress/' + page + '?invite=' + token,
+    );
+  }
   assert.equal(getPostLoginDestination('', 'https://verticalhorizons.ch/my-progress/login.html'), 'app.html');
 });
 
@@ -54,6 +56,7 @@ test('login rejects external, unrelated, malformed or ambiguous next destination
     '//evil.example/climbing/index.html?invite=' + token,
     '../index.html',
     'app.html',
+    'app.html?invite=short',
     'climbing/index.html?invite=short',
     'climbing/index.html?invite=' + token + '&redirect=https://evil.example',
     'climbing/index.html?invite=' + token + '&invite=' + token,

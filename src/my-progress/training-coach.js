@@ -111,7 +111,7 @@ export async function renderTrainingCoach(userId){
             <label>Nombre de blocs faciles<input type="number" name="easy_problems_count" min="0" max="200" step="1" placeholder="Ex. 4"></label>
             <label>Degré du bloc flash<input name="flash_grade" maxlength="20" placeholder="Ex. 7A"></label>
             <label>Degré du projet travaillé<input name="project_grade" maxlength="20" placeholder="Ex. 7B+"></label>
-            <label>Intentos sobre el proyecto<input type="number" name="project_attempts" min="0" max="999" step="1" placeholder="No indicado"></label>
+            <label>Nombre d’essais sur le projet<input type="number" name="project_attempts" min="0" max="999" step="1" placeholder="Non renseigné"></label>
             <label>Résultat<select name="project_result"><option value="not_completed">Pas enchaîné</option><option value="completed">Enchaîné</option></select></label>
             <label class="tc-wide">Mouvement restant / observation<input name="project_last_move" maxlength="500" placeholder="Facultatif"></label>
           </fieldset>

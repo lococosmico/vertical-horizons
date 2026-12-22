@@ -15,7 +15,7 @@ const dateText = (value) => value ? new Intl.DateTimeFormat('fr-CH', { dateStyle
 const zurichParts = zurichDateParts;
 const durationText = (minutes = 0) => `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 const humanType = (key) => ({ sport_climbing:'Escalade sportive',bouldering:'Bloc',indoor_climbing:'Escalade en salle',outdoor_climbing:'Escalade en falaise',multipitch:'Grande voie',climbing_training:'Entraînement escalade',strength_training:'Renforcement',running:'Course',trail_running:'Trail',hiking:'Randonnée',skiing:'Ski',cycling:'Vélo',yoga:'Yoga',mobility:'Mobilité',other:'Autre' }[key] || key);
-const statusLabel = (key) => ({ planned:'Planifiée',completed:'Réalisée',project:'Projet',attempted:'Tentée',repeated:'Répétée',not_started:'À commencer',in_progress:'En cours',achieved:'Atteint',paused:'En pause',abandoned:'Abandonné',active:'En cours',requested:'En attente',revoked:'Révoqué',scheduled:'Planifiée',cancelled:'Annulée' }[key] || key);
+const statusLabel = (key) => ({ planned:'Planifiée',completed:'Réalisée',project:'Projet',attempted:'Tentée',repeated:'Répétée',not_started:'À commencer',in_progress:'En cours',achieved:'Atteint',paused:'En pause',abandoned:'Abandonné',active:'En cours',requested:'En attente',pending:'En attente',invited:'Invitation créée',approved:'Approuvée',rejected:'Refusée',revoked:'Révoqué',scheduled:'Planifiée',cancelled:'Annulée' }[key] || key);
 
 function message(form, text, error = false) {
   const node = $('.form-message', form);
@@ -46,12 +46,44 @@ function initAuthPages() {
     if (error) throw error; location.replace(getPostLoginDestination(location.search, location.href));
   }); });
   const register = $('#register-form');
-  if (register) register.addEventListener('submit', (e) => { e.preventDefault(); authAction(register, async () => {
-    const fd = new FormData(register); if (fd.get('password') !== fd.get('confirm_password')) throw new Error('Les mots de passe ne correspondent pas.');
-    if (!fd.get('terms')) throw new Error('Vous devez accepter les conditions et la politique de confidentialité.');
-    const { error } = await supabase.auth.signUp({ email: fd.get('email').trim(), password: fd.get('password'), options: { data: { display_name: fd.get('display_name').trim(), legal_accepted: true }, emailRedirectTo: getAuthRedirectUrl('app.html', __VH_ENV__, location.origin) } });
+  if (register) {
+    const inviteToken = new URLSearchParams(location.search).get('invite') || '';
+    const validInvite = /^[a-f0-9]{64}$/i.test(inviteToken);
+    const inviteNotice = $('#invite-required');
+    if (!validInvite) {
+      register.hidden = true;
+      if (inviteNotice) inviteNotice.hidden = false;
+    } else {
+      const existingLink = $('#existing-account-link');
+      if (existingLink) existingLink.href = 'login.html?next=' + encodeURIComponent('app.html?invite=' + inviteToken);
+      register.addEventListener('submit', (e) => { e.preventDefault(); authAction(register, async () => {
+        const fd = new FormData(register); if (fd.get('password') !== fd.get('confirm_password')) throw new Error('Les mots de passe ne correspondent pas.');
+        if (!fd.get('terms')) throw new Error('Vous devez accepter les conditions et la politique de confidentialité.');
+        const { error } = await supabase.auth.signUp({ email: fd.get('email').trim(), password: fd.get('password'), options: { data: { display_name: fd.get('display_name').trim(), legal_accepted: true, app_invite_token: inviteToken }, emailRedirectTo: getAuthRedirectUrl('app.html', __VH_ENV__, location.origin) } });
+        if (error) throw error;
+        register.reset(); message(register, 'Compte créé. Consultez votre boîte mail pour confirmer votre adresse avant de vous connecter.');
+      }); });
+    }
+  }
+  const accessDialog = $('#request-access-dialog');
+  if (accessDialog && location.hash === '#request-access-dialog' && accessDialog.showModal) accessDialog.showModal();
+  $$('[data-open-invite-request]').forEach(button => button.addEventListener('click', event => {
+    event.preventDefault();
+    if (accessDialog?.showModal) accessDialog.showModal();
+    else location.href = 'request-invite.html';
+  }));
+  $$('[data-close-invite-request]').forEach(button => button.addEventListener('click', () => accessDialog?.close()));
+  const accessForm = $('#access-request-form');
+  if (accessForm) accessForm.addEventListener('submit', event => { event.preventDefault(); authAction(accessForm, async () => {
+    const fd = new FormData(accessForm);
+    const payload = { display_name: fd.get('display_name').trim(), email: fd.get('email').trim(), purpose: fd.get('purpose'), details: fd.get('details').trim(), website: fd.get('website') || '' };
+    const { data, error } = await supabase.functions.invoke('request-app-access', { body: payload });
     if (error) throw error;
-    register.reset(); message(register, 'Compte créé. Consultez votre boîte mail pour confirmer votre adresse avant de vous connecter.');
+    accessForm.reset();
+    const notice = data?.emailSent
+      ? 'Votre demande a bien été envoyée à Vertical Horizons. Nous reviendrons vers vous après examen.'
+      : 'Votre demande est enregistrée. La notification automatique par e-mail n’est pas encore configurée ; vous pouvez aussi écrire à contact@verticalhorizons.ch.';
+    message(accessForm, notice);
   }); });
   const request = $('#reset-request-form');
   if (request) request.addEventListener('submit', (e) => { e.preventDefault(); authAction(request, async () => {
@@ -228,10 +260,10 @@ async function showLogbook() {
     <label>Résultat<select name="status"><option value="attempted">Essai sans enchaînement</option><option value="project">Projet</option><option value="completed">Enchaînée</option><option value="repeated">Répétée</option></select></label>
     <label>Style<select name="style"><option value="">—</option><option value="onsight">À vue</option><option value="flash">Flash</option><option value="redpoint">Après travail</option><option value="top_rope">Moulinette</option><option value="lead">En tête</option><option value="boulder">Bloc</option><option value="other">Autre</option></select></label>
     <label>Voie dans la cartographie commune<select name="map_route_id"><option value="">Aucune voie liée</option>${routeOptions}</select></label>
-    <label>Visibilité de cette ascension<select name="visibility"><option value="community" selected>Partager avec la communauté</option><option value="private">Garder privée</option></select></label>
+    <label>Visibilité de cette ascension<select name="visibility"><option value="private" selected>Garder privée</option><option value="community">Partager avec la communauté</option></select></label>
     <label>Objectif / projet associé<select name="goal_id"><option value="">Aucun</option>${goalOptions}</select></label>
     <label class="wide">Commentaire partagé avec la communauté<textarea name="public_comment" maxlength="1200" placeholder="Qualité de la voie, conditions, remarques utiles aux autres grimpeurs…"></textarea></label>
-    <label class="wide">Notes personnelles (privées)<textarea name="comments" maxlength="4000"></textarea></label></div><p class="form-note">Les nouvelles ascensions sont publiques par défaut. Tes notes personnelles restent privées. Tu peux aussi garder l’ascension elle-même privée.</p><p class="meta">Une voie absente de la liste ? <a href="climbing/index.html?view=mapping">Ouvre la cartographie commune pour l’ajouter.</a></p><button class="button auth-button" type="submit">Enregistrer cet essai</button><div class="form-message" role="status" aria-live="polite" hidden></div></form>
+    <label class="wide">Notes personnelles (privées)<textarea name="comments" maxlength="4000"></textarea></label></div><p class="form-note">Les nouvelles ascensions restent privées par défaut. Vous choisissez explicitement si vous souhaitez partager une voie avec la communauté. Vos notes personnelles restent toujours privées.</p><p class="meta">Une voie absente de la liste ? <a href="climbing/index.html?view=mapping">Ouvre la cartographie commune pour l’ajouter.</a></p><button class="button auth-button" type="submit">Enregistrer cet essai</button><div class="form-message" role="status" aria-live="polite" hidden></div></form>
     <div class="panel"><h2>Historique des essais</h2><label>Rechercher <input id="logbook-search" type="search" placeholder="Voie, falaise ou degré"></label><div class="data-list">${ascents.map(a=>`<article class="data-row" data-ascent-row data-search="${esc(`${a.route_name} ${a.crag||''} ${a.grade||''}`.toLowerCase())}"><div><h3>${esc(a.route_name)}${a.grade?` · ${esc(a.grade)}`:''}</h3><p>${dateText(a.climbed_on)} · ${esc(a.crag||'Lieu non précisé')} · ${statusLabel(a.status)} · ${a.attempt_count} essai(s) · ${a.visibility==='community'?'Partagée avec la communauté':'Privée'}</p>${a.public_comment?`<p><strong>Commentaire communautaire :</strong> ${esc(a.public_comment)}</p>`:''}${a.comments?`<p><strong>Note personnelle :</strong> ${esc(a.comments)}</p>`:''}</div><div class="row-actions"><button class="small-button" data-edit="ascent" data-id="${a.id}">Modifier</button><button class="small-button danger" data-delete="ascent" data-id="${a.id}">Supprimer</button></div></article>`).join('')||empty('Les essais consignés apparaîtront ici.')}</div></div>`);
 }
 async function showGoals() {
@@ -332,6 +364,63 @@ async function showCalendar() {
   const label=new Intl.DateTimeFormat('fr-CH',{month:'long',year:'numeric',timeZone:'Europe/Zurich'}).format(first);
   return shell('Calendrier','Votre agenda personnel · fuseau Europe/Zurich.',`<div class="page-heading"><button class="small-button" id="calendar-prev" aria-label="Mois précédent">←</button><strong>${esc(label)}</strong><button class="small-button" id="calendar-next" aria-label="Mois suivant">→</button><button class="small-button" data-go="activity-new">Planifier</button></div><div class="calendar-grid" role="grid" aria-label="Calendrier du mois"><div class="calendar-cell"><strong>Lun</strong></div><div class="calendar-cell"><strong>Mar</strong></div><div class="calendar-cell"><strong>Mer</strong></div><div class="calendar-cell"><strong>Jeu</strong></div><div class="calendar-cell"><strong>Ven</strong></div><div class="calendar-cell"><strong>Sam</strong></div><div class="calendar-cell"><strong>Dim</strong></div>${cells}</div><section class="panel"><h2>Éléments du mois</h2>${calendarItems.filter(a=>{const d=zurichParts(new Date(a.date));return +d.year===y&&+d.month===m+1;}).map(a=>`<p>${dateText(a.date)} · ${esc(a.title)} · ${statusLabel(a.status)}</p>`).join('')||empty('Aucune activité planifiée ce mois.')}</section>`);
 }
+async function showInvitations() {
+  const { data: isAdmin, error: adminError } = await supabase.rpc('is_climbing_beta_admin');
+  if (adminError) throw adminError;
+  if (!isAdmin) throw new Error('Accès administrateur requis.');
+  const { data: requests, error } = await supabase.from('app_access_requests')
+    .select('id,display_name,email_normalized,purpose,details,status,created_at')
+    .order('created_at', { ascending:false }).limit(100);
+  if (error) throw error;
+  const purposes = {
+    personal_tracking:'Suivi personnel', training:'Entraînement', coaching:'Suivi coaching',
+    community:'Communauté Beta Climbing', guide:'Guide, secteurs et voies', other:'Autre'
+  };
+  const cards = (requests || []).map(item => `<article class="data-row" data-access-request="${esc(item.id)}">
+    <div><h3>${esc(item.display_name)} · ${esc(item.email_normalized)}</h3>
+      <p>${esc(purposes[item.purpose] || item.purpose)} · ${statusLabel(item.status)} · ${dateText(item.created_at)}</p>
+      ${item.details ? `<p>${esc(item.details)}</p>` : ''}
+    </div><div class="row-actions">${item.status==='pending' ? `<button class="small-button" type="button" data-use-invite data-email="${esc(item.email_normalized)}" data-request-id="${esc(item.id)}">Préparer une invitation</button>` : ''}
+    </div></article>`).join('');
+  return shell('Demandes d’invitation','My Progress et Beta Climbing partagent le même accès sur invitation.',`
+    <section class="panel"><h2>Créer une invitation</h2>
+      <p>Une invitation est personnelle, liée à une adresse e-mail, utilisable une fois et valable 14 jours.</p>
+      <form id="access-invite-form" class="app-form"><input type="hidden" name="request_id">
+        <label>Adresse e-mail<input type="email" name="email" required maxlength="254" placeholder="grimpeur@email.com"></label>
+        <button class="button auth-button" type="submit">Créer le lien d’invitation</button>
+        <div class="form-message" id="invite-result" role="status" aria-live="polite" hidden></div>
+      </form>
+    </section>
+    <section class="panel"><h2>Demandes reçues</h2><p><strong>${(requests||[]).filter(item=>item.status==='pending').length}</strong> en attente</p>
+      <div class="data-list">${cards || empty('Aucune demande reçue.')}</div>
+    </section>`);
+}
+
+async function issueAppInvite(email, requestId = '') {
+  const { data: token, error } = await supabase.rpc('create_climbing_beta_invite', { p_email:email.trim() });
+  if (error) throw error;
+  if (requestId) {
+    const { error:updateError } = await supabase.from('app_access_requests').update({
+      status:'invited', reviewed_at:new Date().toISOString(), reviewed_by:currentSession.user.id
+    }).eq('id',requestId);
+    if (updateError) throw updateError;
+  }
+  const link = new URL('register.html', location.href);
+  link.searchParams.set('invite', token);
+  const target = $('#invite-result');
+  if (target) {
+    target.innerHTML = `<strong>Invitation créée · valable 14 jours</strong><p data-no-translate>${esc(link.href)}</p><button class="small-button" type="button" id="copy-app-invite">Copier le lien</button>`;
+    target.hidden = false;
+    $('#copy-app-invite')?.addEventListener('click', () => navigator.clipboard.writeText(link.href));
+  }
+  if (requestId) {
+    const card = app.querySelector(`[data-access-request="${CSS.escape(requestId)}"]`);
+    card?.querySelector('[data-use-invite]')?.remove();
+    const status = document.createElement('span'); status.className='status-pill'; status.textContent='Invitation créée';
+    card?.querySelector('.row-actions')?.append(status);
+  }
+}
+
 async function showProfile() {
   const [{data:profile,error:profileError},{data:access,error:accessError}]=await Promise.all([
     supabase.from('profiles').select('*').eq('id',currentSession.user.id).single(),
@@ -445,7 +534,7 @@ async function render(view=currentView) {
   try {
     if(view==='training-coach') { app.innerHTML=await renderTrainingCoach(currentSession?.user?.id);bindTrainingCoach(app,{userId:currentSession?.user?.id,onSaved:()=>render('training-coach')}); }
     else if(view.startsWith('training')) { app.innerHTML=await renderTraining(view,{userId:currentSession?.user?.id,mode:currentTrainingMode});bindTraining(app,navigate,{userId:currentSession?.user?.id,mode:currentTrainingMode,onModeChange:(mode)=>{currentTrainingMode=mode;render(currentView);},onPlan:(plan)=>showActivityForm(plan)}); }
-    else { const output=({home:showHome,activities:showActivities,logbook:showLogbook,goals:showGoals,calendar:showCalendar,profile:showProfile,coach:showCoach}[view]||showHome);app.innerHTML=await output();bindView(); }
+    else { const output=({home:showHome,activities:showActivities,logbook:showLogbook,goals:showGoals,calendar:showCalendar,profile:showProfile,coach:showCoach,invitations:showInvitations}[view]||showHome);app.innerHTML=await output();bindView(); }
   } catch(error) { app.innerHTML=`<h1>Impossible de charger cette page</h1><p class="form-message error">${esc(friendly(error))}</p><button class="small-button" data-view="home">Retour à l’accueil</button>`;bindView(); }
 }
 function navigate(view) { if(view==='beta'){location.href='climbing/index.html';return;} if(view==='activity-new'){showActivityForm();return;} if(view==='logbook-new'){render('logbook').then(()=>$('#ascent-form')?.scrollIntoView({behavior:'smooth'}));return;} if(view==='goal-new'){showGoalForm();return;} if(view==='project-new'){showGoalForm();return;} render(view); }
@@ -458,8 +547,16 @@ function bindView() {
   $('#activity-search')?.addEventListener('input',filterActivities);$('#activity-filter')?.addEventListener('change',filterActivities);
   $('#coach-search')?.addEventListener('input',()=>{const value=$('#coach-search').value.trim().toLowerCase();$$('[data-coach-student]',app).forEach(row=>{row.hidden=!row.dataset.search.includes(value);});});
   $('#logbook-search')?.addEventListener('input',()=>{const value=$('#logbook-search').value.trim().toLowerCase();$$('[data-ascent-row]',app).forEach(row=>{row.hidden=!row.dataset.search.includes(value);});});
+  const accessInviteForm=$('#access-invite-form');
+  accessInviteForm?.addEventListener('submit',event=>{event.preventDefault();authAction(accessInviteForm,()=>issueAppInvite(new FormData(accessInviteForm).get('email'),new FormData(accessInviteForm).get('request_id')));});
+  $$('[data-use-invite]').forEach(button=>button.addEventListener('click',async()=>{
+    button.disabled=true;
+    try{await issueAppInvite(button.dataset.email,button.dataset.requestId);}
+    catch(error){const target=$('#invite-result');if(target){target.textContent=friendly(error);target.hidden=false;target.classList.add('error');}}
+    finally{button.disabled=false;}
+  }));
   const forms={
-    'ascent-form':async(form)=>{const fd=new FormData(form);const data=Object.fromEntries(fd);for(const k of ['attempt_count'])data[k]=Number(data[k]);for(const k of ['goal_id','map_route_id','style','grade','crag','sector','region','comments','public_comment'])if(!data[k])data[k]=null;data.visibility=data.visibility||'community';const {error}=await supabase.from('ascents').insert(data);if(error)throw error;await render('logbook');},
+    'ascent-form':async(form)=>{const fd=new FormData(form);const data=Object.fromEntries(fd);for(const k of ['attempt_count'])data[k]=Number(data[k]);for(const k of ['goal_id','map_route_id','style','grade','crag','sector','region','comments','public_comment'])if(!data[k])data[k]=null;data.visibility=data.visibility||'private';const {error}=await supabase.from('ascents').insert(data);if(error)throw error;await render('logbook');},
     'profile-form':async(form)=>{const fd=new FormData(form);const data={display_name:fd.get('display_name').trim()||null,preferred_name:fd.get('preferred_name').trim()||null,experience_years:fd.get('experience_years')?Number(fd.get('experience_years')):null,training_frequency:fd.get('training_frequency').trim()||null,current_levels:{rope:fd.get('grade_rope').trim(),boulder:fd.get('grade_boulder').trim()},climbing_experience:fd.get('climbing_experience').trim()||null,preferred_styles:fd.get('preferred_styles').split(',').map(s=>s.trim()).filter(Boolean),objectives:fd.get('objectives').trim()||null,strengths:fd.get('strengths').trim()||null,areas_to_improve:fd.get('areas_to_improve').trim()||null,preferred_sports:fd.get('preferred_sports').split(',').map(s=>s.trim()).filter(Boolean),personal_notes:fd.get('personal_notes').trim()||null};const {error}=await supabase.from('profiles').update(data).eq('id',currentSession.user.id);if(error)throw error;await render('profile');},
     'coach-note-form':async(form)=>{const fd=new FormData(form);const {error}=await supabase.from('coach_notes').insert({student_id:fd.get('student_id'),note:fd.get('note').trim()});if(error)throw error;await render('coach');},
     'coach-session-form':async(form)=>{const fd=new FormData(form),startLocal=fd.get('session_date')+'T'+fd.get('start_time'),endLocal=zurichEndLocal(fd.get('session_date'),fd.get('start_time'),fd.get('duration_minutes')).local;const data={student_id:fd.get('student_id'),coach_id:currentSession.user.id,title:fd.get('title').trim()||'Séance de coaching',starts_at:toZurichIso(startLocal),ends_at:toZurichIso(endLocal),location:fd.get('location')?.trim()||null,student_details:fd.get('student_details')?.trim()||null};const {error}=await supabase.from('coaching_sessions').insert(data);if(error)throw error;await render('coach');},
@@ -511,10 +608,24 @@ async function initApp() {
   try {currentSession=await requireSession();}catch(error){app.innerHTML=`<h1>Connexion requise</h1><p>${esc(friendly(error))}</p><a class="button button-primary" href="login.html">Se connecter</a>`;return;}
   if(!currentSession){location.replace('login.html');return;}
   try{if(await enforceCurrentLegalAcceptance())return;}catch(error){app.innerHTML=`<h1>Vérification requise</h1><p class="form-message error">${esc(friendly(error))}</p>`;return;}
+  const {data:hasAppAccess,error:accessError}=await supabase.rpc('is_climbing_beta_member');
+  if(accessError){app.innerHTML=`<h1>Vérification de l’accès impossible</h1><p class="form-message error">${esc(friendly(accessError))}</p>`;return;}
+  if(!hasAppAccess){
+    const inviteToken=new URLSearchParams(location.search).get('invite')||'';
+    if(inviteToken&&/^[a-f0-9]{64}$/i.test(inviteToken)){
+      const {error:inviteError}=await supabase.rpc('redeem_climbing_beta_invite',{p_token:inviteToken});
+      if(!inviteError){location.replace('app.html');return;}
+    }
+    app.innerHTML=`<section class="auth-box"><p class="eyebrow">MY PROGRESS · ACCÈS SUR INVITATION</p><h1>Votre invitation est nécessaire</h1><p>My Progress et Beta Climbing utilisent le même accès. Une demande ne crée pas automatiquement un compte : attendez votre invitation personnelle pour continuer.</p><div class="row-actions"><a class="button auth-button" href="index.html#request-access-dialog">Demander une invitation</a><button class="small-button" id="access-logout">Se déconnecter</button></div></section>`;
+    $('#access-logout')?.addEventListener('click',async()=>{await supabase.auth.signOut();location.replace('login.html');});
+    return;
+  }
   $$('.private-sidebar [data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
   let coachLookupError=false;try{const {data:isCoach,error}=await supabase.rpc('is_coach');coachLookupError=!!error;if(!error&&isCoach)$('#coach-nav').hidden=false;}catch{coachLookupError=true;}
   $('#logout').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){alert(friendly(error));return;}location.replace('index.html');});
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)location.replace('login.html');else if(session.user?.id!==currentSession?.user?.id)location.reload();});
-  const requestedView=new URLSearchParams(location.search).get('view');const initialView=['home','activities','logbook','goals','calendar','profile','training-library','training-tests','training-technique','training-reflection','training-safety','training-progress'].includes(requestedView)?requestedView:'home';await render(initialView);if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La verification des acces coach est temporairement indisponible.';app.prepend(warning);}
+  const {data:isBetaAdmin,error:betaAdminError}=await supabase.rpc('is_climbing_beta_admin');
+  if(!betaAdminError&&isBetaAdmin)$('#access-nav').hidden=false;
+  const requestedView=new URLSearchParams(location.search).get('view');const initialView=['home','activities','logbook','goals','calendar','profile','training-library','training-tests','training-technique','training-reflection','training-safety','training-progress','invitations'].includes(requestedView)?requestedView:'home';await render(initialView);if(coachLookupError){const warning=document.createElement('p');warning.className='form-message error';warning.setAttribute('role','status');warning.textContent='La verification des acces coach est temporairement indisponible.';app.prepend(warning);}
 }
 initAuthPages();initApp();initDeletionPending();

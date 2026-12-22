@@ -1,10 +1,10 @@
-const CACHE='vh-climbing-shell-v16-unified-logbook-bridge';
-const SHELL=['./','./index.html','./styles.css?v=20261221-unified-logbook-bridge-v1','./assets/app.js?v=20261221-unified-logbook-bridge-v1','./manifest.webmanifest','./icon.svg','../assets/i18n.js?v=20261221-unified-logbook-bridge-v1','../assets/i18n.css','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg'];
+const CACHE='vh-climbing-shell-v17-invite-only';
+const SHELL=['./','./index.html','./styles.css?v=20261222-invite-only','./assets/app.js?v=20261222-invite-only','./manifest.webmanifest','./icon.svg','../assets/i18n.js?v=20261222-invite-only','../assets/i18n.css','../../img/logo.jpg','../../img/moulinette-outdoor.jpg','../../img/aventures.jpg'];
 const LIBRARY_ASSETS=[
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
 ];
-const FRESH_ASSETS=['./assets/app.js?v=20261221-unified-logbook-bridge-v1','../assets/i18n.js?v=20261221-unified-logbook-bridge-v1'].map(path=>new URL(path,self.registration.scope).href);
+const FRESH_ASSETS=['./assets/app.js?v=20261222-invite-only','../assets/i18n.js?v=20261222-invite-only'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(SHELL);

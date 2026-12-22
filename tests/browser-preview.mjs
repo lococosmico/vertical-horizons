@@ -59,8 +59,13 @@ const database = {
   ],
   training_coach_observations: [],
   training_data_consents: [],
+  app_access_requests: [{
+    id:'qa-request-row',display_name:'QA Invitation',email_normalized:'qa-invitation@example.invalid',
+    purpose:'training',details:'Request created by isolated browser QA.',status:'pending',created_at:isoNow
+  }],
 };
 const writes = [];
+let adminMode = false;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -113,8 +118,16 @@ async function handleSupabase(route) {
 
   if (pathname.endsWith('/rpc/get_pending_legal_documents')) return jsonResponse(route, []);
   if (pathname.endsWith('/rpc/is_coach')) return jsonResponse(route, false);
+  if (pathname.endsWith('/rpc/is_climbing_beta_member')) return jsonResponse(route, true);
+  if (pathname.endsWith('/rpc/is_climbing_beta_admin')) return jsonResponse(route, adminMode);
+  if (pathname.endsWith('/rpc/create_climbing_beta_invite')) return jsonResponse(route, 'b'.repeat(64));
   if (pathname.endsWith('/rpc/my_progress_summary')) return jsonResponse(route, [{}]);
   if (pathname === '/auth/v1/user') return jsonResponse(route, fakeUser);
+  if (pathname.endsWith('/functions/v1/request-app-access')) {
+    const body=request.postDataJSON();
+    writes.push({table:'app_access_requests',method:'POST',body});
+    return jsonResponse(route,{received:true,emailSent:true,requestId:'qa-request'},202);
+  }
 
   const table = pathname.split('/').at(-1);
   if (!Object.hasOwn(database, table)) {
@@ -153,6 +166,16 @@ async function handleSupabase(route) {
       return jsonResponse(route, database[table], 201);
     }
     return jsonResponse(route, { id:'test-row' }, 201);
+  }
+
+  if (method === 'PATCH' && table === 'app_access_requests') {
+    const idFilter=url.searchParams.get('id')||'';
+    const id=idFilter.startsWith('eq.')?idFilter.slice(3):'';
+    const existing=database[table].find(item=>item.id===id);
+    const body=request.postDataJSON();
+    writes.push({table,method,body});
+    if(existing)Object.assign(existing,body);
+    return jsonResponse(route,existing?[existing]:[]);
   }
 
   if (method === 'PATCH' && table === 'training_data_consents') {
@@ -324,9 +347,67 @@ try {
   }));
   assert.ok(dimensions.scrollWidth <= dimensions.clientWidth + 2,
     `Training content overflows on mobile: ${JSON.stringify(dimensions)}`);
+
+  // ADMIN: only an invited Beta administrator can review requests and issue a shared app invite.
+  adminMode=true;
+  await page.setViewportSize({width:1440,height:1100});
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator('#access-nav').waitFor({state:'visible'});
+  await page.locator('#access-nav').click();
+  await page.getByRole('heading',{name:/Demandes reçues/}).waitFor();
+  const requestCard=page.locator('[data-access-request="qa-request-row"]');
+  await requestCard.getByRole('button',{name:'Préparer une invitation'}).click();
+  await page.locator('#invite-result').waitFor({state:'visible'});
+  assert.match(await page.locator('#invite-result').innerText(),/register\.html\?invite=/);
+  assert.equal(database.app_access_requests[0].status,'invited');
+
+  // PUBLIC INVITATION REQUEST: the dialog stores a request but never signs up a user.
+  const landingPage=await browser.newPage({viewport:{width:1280,height:900}});
+  landingPage.on('pageerror',error=>pageErrors.push(error.message));
+  await landingPage.route(`${testOrigin}/**`,handleSupabase);
+  await landingPage.addInitScript(()=>sessionStorage.setItem('vh-env','test'));
+  await landingPage.goto(`${origin}/my-progress/index.html`,{waitUntil:'networkidle'});
+  const requestDialog=landingPage.locator('#request-access-dialog');
+  await landingPage.locator('[data-open-invite-request]').first().click();
+  await requestDialog.waitFor({state:'visible'});
+  assert.equal(await requestDialog.locator('h2').innerText(),'Demander une invitation');
+  assert.ok((await requestDialog.innerText()).includes('Préparer et suivre mon entraînement'));
+  await requestDialog.locator('[data-close-invite-request]').click();
+  await landingPage.locator('.language-switch [data-lang="es"]').click();
+  await landingPage.locator('[data-open-invite-request]').first().click();
+  assert.equal(await requestDialog.locator('h2').innerText(),'Solicitar una invitación');
+  assert.ok((await requestDialog.innerText()).includes('Preparar y seguir mi entrenamiento'));
+  await requestDialog.locator('[data-close-invite-request]').click();
+  await landingPage.locator('.language-switch [data-lang="en"]').click();
+  await landingPage.locator('[data-open-invite-request]').first().click();
+  assert.equal(await requestDialog.locator('h2').innerText(),'Request an invitation');
+  assert.ok((await requestDialog.innerText()).includes('Plan and track my training'));
+  await requestDialog.locator('[name="display_name"]').fill('QA Invitation');
+  await requestDialog.locator('[name="email"]').fill('qa-invitation@example.invalid');
+  await requestDialog.locator('[name="purpose"][value="training"]').check();
+  await requestDialog.locator('[name="details"]').fill('Fictional request to verify the flow.');
+  await requestDialog.locator('button[type="submit"]').click();
+  await requestDialog.locator('.form-message').waitFor({state:'visible'});
+  assert.match(await requestDialog.locator('.form-message').innerText(),/Your request has been sent/);
+  const requestWrite=writes.find(item=>item.table==='app_access_requests'&&item.method==='POST');
+  assert.ok(requestWrite,'The public dialog should call the access-request function.');
+  assert.equal(requestWrite.body.purpose,'training');
+  assert.equal(requestWrite.body.email,'qa-invitation@example.invalid');
+
+  // Account creation stays hidden without a valid invitation token.
+  const registerPage=await browser.newPage({viewport:{width:1280,height:900}});
+  registerPage.on('pageerror',error=>pageErrors.push(error.message));
+  await registerPage.addInitScript(()=>sessionStorage.setItem('vh-env','test'));
+  await registerPage.goto(`${origin}/my-progress/register.html`,{waitUntil:'networkidle'});
+  await registerPage.locator('#invite-required').waitFor({state:'visible'});
+  assert.equal(await registerPage.locator('#register-form').isHidden(),true);
+  const inviteToken='a'.repeat(64);
+  await registerPage.goto(`${origin}/my-progress/register.html?invite=${inviteToken}`,{waitUntil:'networkidle'});
+  assert.equal(await registerPage.locator('#register-form').isVisible(),true);
+  assert.ok((await registerPage.locator('#existing-account-link').getAttribute('href')).includes('app.html'));
   assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join('; ')}`);
 
-  console.log('Browser preview checks passed: 15-test catalogue, homepage 16-axis capability map, physical/technical/mental/safety saves, independent sharing and mobile layout.');
+  console.log('Browser preview checks passed: 15-test catalogue, 16-axis capability map, physical/technical/mental/safety saves, independent sharing, mobile layout, multilingual invitation request and invite-only signup.');
 } finally {
   await browser.close();
   await new Promise(resolvePromise => server.close(resolvePromise));
