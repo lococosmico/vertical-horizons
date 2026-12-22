@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { CAPACITY_AXES, buildCapabilityMapModel, renderCapabilityMap } from '../src/my-progress/capability-map.js';
 
 const physicalResults = [
-  { test_id:'doigts-isometriques', result_value:48, result_unit:'kg', bodyweight_kg:70, assessed_on:'2026-12-20', side:'right', conditions:'30 mm open grip' },
-  { test_id:'doigts-isometriques', result_value:44, result_unit:'kg', bodyweight_kg:70, assessed_on:'2026-12-20', side:'left', conditions:'30 mm open grip' },
+  { test_id:'half-crimp-20mm', result_value:48, result_unit:'kg', bodyweight_kg:70, assessed_on:'2026-12-20', side:'right', conditions:'20 mm half-crimp' },
+  { test_id:'half-crimp-20mm', result_value:44, result_unit:'kg', bodyweight_kg:70, assessed_on:'2026-12-20', side:'left', conditions:'20 mm half-crimp' },
   { test_id:'puissance-traction-slap', result_value:38, result_unit:'cm', assessed_on:'2026-12-19', conditions:'dominant arm' }
 ];
 

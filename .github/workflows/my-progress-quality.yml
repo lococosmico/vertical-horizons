@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Start isolated local Supabase stack and apply migrations
         run: npx supabase start
+      - name: Verify public Auth signup is rejected without an invitation
+        run: node scripts/test-invite-signup.mjs
       - name: Run PostgreSQL RLS and pgTAP integration tests
         run: npx supabase test db
       - name: Run JavaScript unit tests

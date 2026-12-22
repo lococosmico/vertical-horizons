@@ -43,15 +43,15 @@ export function getPostLoginDestination(search, currentUrl) {
   if (!next) return fallback;
   try {
     const current = new URL(currentUrl);
-    const beta = new URL('climbing/index.html', current);
+    const allowedPaths = [new URL('app.html', current).pathname, new URL('climbing/index.html', current).pathname];
     const target = new URL(next, current);
-    if (target.origin !== current.origin || target.pathname !== beta.pathname || target.hash ||
+    if (target.origin !== current.origin || !allowedPaths.includes(target.pathname) || target.hash ||
         target.username || target.password) return fallback;
     const invites = target.searchParams.getAll('invite');
     const keys = [...target.searchParams.keys()];
     if (invites.length !== 1 || keys.length !== 1 || keys[0] !== 'invite' ||
         !/^[A-Za-z0-9_-]{32,128}$/.test(invites[0])) return fallback;
-    return beta.pathname + '?invite=' + encodeURIComponent(invites[0]);
+    return target.pathname + '?invite=' + encodeURIComponent(invites[0]);
   } catch {
     return fallback;
   }

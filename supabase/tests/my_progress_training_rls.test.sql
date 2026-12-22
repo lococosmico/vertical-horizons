@@ -1,7 +1,7 @@
 -- Integration checks for `supabase test db`; runs only against the local test DB.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(46);
 
 select is((select count(*) from public.training_test_catalog where published),8::bigint,'eight physical tests are published in the catalog');
 select is((select count(*) from public.training_test_protocol_versions where is_current),8::bigint,'all eight physical tests have a current immutable protocol snapshot');
@@ -11,6 +11,20 @@ values
  ('10000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','mp-a@example.invalid','',now(),'{}','{"legal_accepted":"true","display_name":"A"}',now(),now()),
  ('10000000-0000-4000-8000-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','mp-b@example.invalid','',now(),'{}','{"legal_accepted":"true","display_name":"B"}',now(),now()),
  ('10000000-0000-4000-8000-000000000003','00000000-0000-0000-0000-000000000000','authenticated','authenticated','mp-coach@example.invalid','',now(),'{}','{"legal_accepted":"true","display_name":"Coach"}',now(),now());
+
+-- These two identities are invited app members; B remains uninvited for the cross-account isolation checks.
+insert into public.climb_beta_members(user_id,role) values
+ ('10000000-0000-4000-8000-000000000001','member'),
+ ('10000000-0000-4000-8000-000000000003','member');
+
+-- B has a valid Auth identity and legal acceptance, but no invitation membership.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+select is(public.is_climbing_beta_member(),false,'an uninvited account has no app membership');
+select is((select count(*) from public.training_test_catalog),0::bigint,'an uninvited account cannot read the private training catalogue');
+select is((select count(*) from public.legal_documents),2::bigint,'an uninvited account can still read current legal documents');
+select is((select count(*) from public.legal_acceptances where user_id=auth.uid()),2::bigint,'an uninvited account can read its own legal acceptance events');
+reset role;
 
 insert into public.coach_admins(user_id) values ('10000000-0000-4000-8000-000000000003');
 insert into public.coach_access(student_id,coach_id,status,share_data)
