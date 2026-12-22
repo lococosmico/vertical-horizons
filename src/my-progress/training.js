@@ -435,12 +435,12 @@ export const TESTS = [
     category: 'haut',
     capacity: 'Hauteur maximale atteinte par la main',
     unit: 'cm',
-    status: 'Test spécifique étudié · fiabilité test-retest élevée; relation au niveau variable selon les études',
+    status: 'Test spécifique étudié · fiabilité élevée et différenciation de niveaux rapportées; protocole à standardiser',
     level: 'Mesure de puissance du haut du corps, protocole spécifique et supervision recommandée',
-    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/',
-    sourceLabel: 'Revue systématique des tests de performance en escalade · 2023',
-    secondarySource: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11904605/',
-    secondarySourceLabel: 'Revue systématique des tests fonctionnels en escalade · 2025',
+    source: 'https://pubmed.ncbi.nlm.nih.gov/33652414/',
+    sourceLabel: 'Étude multicentrique IRCRA · 2021',
+    secondarySource: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/',
+    secondarySourceLabel: 'Revue systématique des tests de performance en escalade · 2023',
     equipment: 'Structure stable avec barre/réglette de départ et repères gradués verticaux; tapis et supervision.',
     protocol: [
       'Réservé aux grimpeurs expérimentés capables de réaliser une traction explosive contrôlée, sans douleur à l’épaule, au coude ou au doigt.',
@@ -459,7 +459,7 @@ export const TESTS = [
       'Barre/réglette graduée et tapis',
       'Structure de mesure de hauteur validée'
     ],
-    transfer: 'Langer et al. (2023) rapportent une très bonne fiabilité inter- et intra-session pour plusieurs variantes du power slap. Faggian et al. (2025) incluent ce test dans leur batterie de puissance, mais le lien au niveau n’est pas universel. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle issue de la revue. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
+    transfer: 'Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Langer et al. (2023) rapportent une fiabilité inter- et intra-session très élevée pour plusieurs variantes. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
     caution: 'Test explosif réservé aux grimpeurs expérimentés, avec installation et supervision adaptées. Aucun essai en cas de douleur ou de fatigue résiduelle. Arrêter si l’épaule ou le coude ne contrôle pas le mouvement.'
   },
   {
