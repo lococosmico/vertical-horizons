@@ -109,6 +109,7 @@ test('Corrected grip, intermittent and ROCT protocol copy is translated in all t
     'Fixer une réglette de 20 mm de profondeur. Utiliser une préhension open-hand : articulation PIP presque étendue (environ 160–180°), doigts fléchis naturellement sur le bord et pouce désengagé.',
     'Proposition VH · adaptation lestée d’une mesure de pince',
     'Consigner la charge de pince effectivement soutenue. Le poids corporel peut être noté comme contexte, mais aucune normalisation par le poids corporel n’est validée pour cette variante. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.',
+    'La revue Langer et al. (2023) recense des tests de pince réalisés au dynamomètre chez des grimpeurs. La présente fiche utilise un dispositif lesté différent : les résultats de ces tests ne valident pas cette variante VH. Le maintien cible de 5 secondes et la limite de trois tentatives sont des choix de standardisation VH, pas un protocole publié validé. Fiabilité et transfert non établis; aucune normalisation par poids corporel n’est revendiquée. Utiliser uniquement comme suivi personnel avec un dispositif et une prise constants.',
     'Proposition VH · mesure exploratoire dépendante de la géométrie',
     'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
     'Distance entre la main de départ et la main haute, rapportée à la taille corporelle',
