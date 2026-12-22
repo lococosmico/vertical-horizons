@@ -57,74 +57,70 @@ export const TESTS = [
     "id": "half-crimp-20mm",
     "name": "Half-crimp 20 mm",
     "category": "doigts",
-    "capacity": "Force en half-crimp sur prise 20 mm",
+    "capacity": "Charge totale soutenue 5 secondes en demi-arquée sur réglette de 20 mm",
     "unit": "kg",
-    "status": "Proposition VH · protocole spécifique fingerboarding",
-    "level": "Fiabilité modérée · transfert dépendant du niveau et du volume",
-    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8789833/",
-    "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "status": "Proposition VH · variante spécifique de suivi, non validée séparément",
+    "level": "Fiabilité et transfert non établis pour cette variante VH",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/41103490/",
     "equipment": "Réglette de 20 mm avec repères de main, système de poulie/contrepoids étalonné et chronomètre.",
     "protocol": [
-      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Faire un échauffement progressif complet.",
-      "Fixer une réglette de 20 mm, une préhension half-crimp (doigt moyen et annulaire en crochet, pouce enveloppant). Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé.",
-      "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
-      "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur.",
-      "Noter la géométrie de la main et la position des doigts pour chaque essai."
+      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Réaliser un échauffement progressif complet.",
+      "Fixer une réglette de 20 mm de profondeur. Placer les doigts en demi-arquée (PIP environ 90°, articulation distale neutre ou légèrement étendue); le pouce reste relâché et désengagé, sans venir envelopper l’index.",
+      "Utiliser une poulie pour ajuster la charge et viser un maintien contrôlé de 5 secondes. Consigner le poids corporel et la charge totale soutenue selon la méthode du dispositif.",
+      "Conserver le même montage, la même profondeur, la même main et la même position des doigts lors des évaluations suivantes. Arrêter immédiatement en cas de douleur.",
+      "Cette variante fixe le half-crimp pour le suivi VH; elle ne doit pas être présentée comme un protocole dont la fiabilité propre aurait déjà été démontrée."
     ],
-    "version": "VH battery 1.0",
+    "version": "VH battery 1.1",
     "sideMode": true,
     "trackBodyweight": true,
     "step": "0.1",
-    "maxValue": 100,
     "conditionsOptions": [
-      "Réglette 20 mm · half-crimp · unilatéral · maintien 5 s",
-      "Réglette 20 mm · half-crimp · bilatéral · maintien 5 s",
-      "Autre profondeur ou position (hors protocole de référence, à préciser en remarque)"
+      "Réglette 20 mm · demi-arquée (half-crimp) · pouce désengagé · unilatéral · 5 s",
+      "Autre profondeur ou position · hors protocole VH (préciser en remarque)"
     ],
     "equipmentOptions": [
       "Système de poulie et contrepoids étalonnés",
       "Système de charge / décharge calibré",
       "Autre dispositif (à préciser en remarque)"
     ],
-    "transfer": "Etudes sur le fingerboarding montrent des adaptations de force spécifiques au type de prise. Le transfert au niveau en escalade dépend du volume d'entraînement, de la progression de charge et de la morphologie du grimpeur. Cela valide le protocole d'évaluation, pas un score universel de niveau.",
-    "caution": "Test exigeant pour les doigts, réservé aux grimpeurs expérimentés et sans douleur. Le résultat est une charge selon le montage, pas une force directement comparable entre appareils. Respecter l'échauffement, le maintien de 5 s, la prise et la récupération. Arrêter si douleur. Surveillance nécessaire pour éviter les blessures par surentraînement.",
+    "transfer": "Cette fiche est une proposition VH de suivi en half-crimp. Le protocole MIFS publié par Torr et al. autorisait aussi une position open-hand choisie par le participant; ses résultats ne valident donc pas séparément cette variante VH standardisée en half-crimp. Utiliser uniquement pour un suivi personnel avec matériel, profondeur, position et méthode de calcul constants.",
+    "caution": "Test maximal exigeant, réservé aux grimpeurs expérimentés et sans douleur, avec une poulie sécurisée et un encadrement compétent. Le résultat dépend du montage et n’est pas comparable entre appareils. Arrêter immédiatement en cas de douleur ou de perte de contrôle.",
     "bodyweightRequired": true
   },
   {
     "id": "open-hand-20mm",
     "name": "Open-hand 20 mm",
     "category": "doigts",
-    "capacity": "Force en préhension ouverte sur prise 20 mm",
+    "capacity": "Charge totale soutenue 5 secondes en préhension ouverte sur réglette de 20 mm",
     "unit": "kg",
-    "status": "Proposition VH · protocole spécifique fingerboarding",
-    "level": "Fiabilité modérée · transfert dépendant du niveau et du volume",
-    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8789833/",
-    "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "status": "Proposition VH · variante spécifique de suivi, non validée séparément",
+    "level": "Fiabilité et transfert non établis pour cette variante VH",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/41103490/",
     "equipment": "Réglette de 20 mm avec repères de main, système de poulie/contrepoids étalonné et chronomètre.",
     "protocol": [
-      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Faire un échauffement progressif complet.",
-      "Fixer une réglette de 20 mm, une préhension ouverte (doigts droits, pouce légèrement en externe). Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé.",
-      "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
-      "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur.",
-      "Noter la géométrie de la main et la position des doigts pour chaque essai."
+      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Réaliser un échauffement progressif complet.",
+      "Fixer une réglette de 20 mm de profondeur. Utiliser une préhension open-hand : articulation PIP presque étendue (environ 160–180°), doigts fléchis naturellement sur le bord et pouce désengagé.",
+      "Utiliser une poulie pour ajuster la charge et viser un maintien contrôlé de 5 secondes. Consigner le poids corporel et la charge totale soutenue selon la méthode du dispositif.",
+      "Conserver le même montage, la même profondeur, la même main et la même position des doigts lors des évaluations suivantes. Arrêter immédiatement en cas de douleur.",
+      "Cette variante fixe l’open-hand pour le suivi VH; elle ne doit pas être présentée comme un protocole dont la fiabilité propre aurait déjà été démontrée."
     ],
-    "version": "VH battery 1.0",
+    "version": "VH battery 1.1",
     "sideMode": true,
     "trackBodyweight": true,
     "step": "0.1",
-    "maxValue": 100,
     "conditionsOptions": [
-      "Réglette 20 mm · ouverture · unilatéral · maintien 5 s",
-      "Réglette 20 mm · ouverture · bilatéral · maintien 5 s",
-      "Autre profondeur ou position (hors protocole de référence, à préciser en remarque)"
+      "Réglette 20 mm · préhension open-hand · pouce désengagé · unilatéral · 5 s",
+      "Autre profondeur ou position · hors protocole VH (préciser en remarque)"
     ],
     "equipmentOptions": [
       "Système de poulie et contrepoids étalonnés",
       "Système de charge / décharge calibré",
       "Autre dispositif (à préciser en remarque)"
     ],
-    "transfer": "Etudes sur le fingerboarding montrent des adaptations de force spécifiques au type de prise. Le transfert au niveau en escalade dépend du volume d'entraînement, de la progression de charge et de la morphologie du grimpeur. Cela valide le protocole d'évaluation, pas un score universel de niveau.",
-    "caution": "Test exigeant pour les doigts, réservé aux grimpeurs expérimentés et sans douleur. Le résultat est une charge selon le montage, pas une force directement comparable entre appareils. Respecter l'échauffement, le maintien de 5 s, la prise et la récupération. Arrêter si douleur. Surveillance nécessaire pour éviter les blessures par surentraînement.",
+    "transfer": "Cette fiche est une proposition VH de suivi en open-hand. Torr et al. ont autorisé cette position dans leur protocole MIFS, sans engagement du pouce, mais cela ne valide pas séparément le montage et les règles de mesure VH. Comparer uniquement des mesures réalisées dans des conditions strictement identiques.",
+    "caution": "Test maximal exigeant, réservé aux grimpeurs expérimentés et sans douleur, avec une poulie sécurisée et un encadrement compétent. Le résultat dépend du montage et n’est pas comparable entre appareils. Arrêter immédiatement en cas de douleur ou de perte de contrôle.",
     "bodyweightRequired": true
   },
   {
