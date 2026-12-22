@@ -110,7 +110,7 @@ test('grip protocols use correct positions and never add an unsupported thumb wr
   assert.equal(slap.source, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/');
   assert.equal(slap.secondarySource, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11904605/');
   assert.equal(slap.conditionsOptions.length, 1);
-  assert.match(slap.transfer, /trois tentatives sont un choix de standardisation VH/);
+  assert.match(slap.transfer, /trois tentatives sont un choix VH/);
   const roct = TESTS.find(item => item.id === 'roct-flexibilite-escalade');
   assert.equal(roct.unit, '% taille corporelle');
   assert.match(roct.protocol.join(' '), /distance ÷ taille × 100/);
