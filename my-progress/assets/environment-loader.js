@@ -20,7 +20,7 @@
     script.dataset.vhAppBundle = 'true';
     script.src = useTest
       ? 'assets/app.test.js'
-      : 'assets/app.js?v=20261222-physical-test-photos-1';
+      : 'assets/app.js?v=20261222-library-copy-2';
     script.defer = true;
     document.body.append(script);
   };
