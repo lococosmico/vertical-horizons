@@ -94,6 +94,20 @@ test('grip protocols use correct positions and never add an unsupported thumb wr
   assert.equal(sloper.source, null);
   assert.match(sloper.level, /non établis/);
   assert.equal(pinch.sideMode, true);
+  assert.equal(mifs.sideMode, true);
+  assert.ok(mifs.conditionsOptions.every(option => !/bilatéral/i.test(option)));
+  const intermittent = TESTS.find(item => item.id === 'doigts-endurance-intermittente');
+  assert.match(intermittent.conditionsOptions.join(' '), /panneau 120°.*open crimp.*bilatéral/);
+  assert.doesNotMatch(intermittent.protocol.join(' '), /pouce désengagé|pouce enveloppant/);
+  assert.match(intermittent.status, /variante VH non validée/);
+  const slap = TESTS.find(item => item.id === 'puissance-traction-slap');
+  assert.equal(slap.sideMode, true);
+  assert.equal(slap.conditionsOptions.length, 1);
+  assert.match(slap.transfer, /trois tentatives sont un choix de standardisation VH/);
+  const roct = TESTS.find(item => item.id === 'roct-flexibilite-escalade');
+  assert.equal(roct.unit, '% taille corporelle');
+  assert.match(roct.protocol.join(' '), /distance ÷ taille × 100/);
+  assert.match(roct.transfer, /rapportée à la taille corporelle/);
 });
 
 test('account mode uses the current local 15-test catalogue and ignores legacy remote CMJ rows', async () => {
