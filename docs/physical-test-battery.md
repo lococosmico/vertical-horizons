@@ -111,7 +111,7 @@ La littérature décrit notamment un test bilatéral Medernach sur réglette de 
 
 ### 13. Puissance de traction · Power slap
 
-Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Le protocole IRCRA utilise une réglette de départ de 25 mm, les deux mains au départ, bras tendus, puis une traction explosive et un toucher du repère le plus haut avec la main dominante. La fiche VH standardise trois tentatives; ce nombre est un choix interne, pas une règle universelle. Conserver le même appareil, les mêmes réglages, le même échauffement et le même côté. La hauteur reste une mesure spécifique de puissance, pas un score global ni une prédiction individuelle.
+Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une différenciation des niveaux. La fiabilité élevée est étayée par les études antérieures et par la revue de Langer et al. (2023). Le protocole IRCRA utilise une réglette de départ de 25 mm, les deux mains au départ, bras tendus, puis une traction explosive et un toucher du repère le plus haut avec la main dominante. La fiche VH standardise trois tentatives; ce nombre est un choix interne, pas une règle universelle. Conserver le même appareil, les mêmes réglages, le même échauffement et le même côté. La hauteur reste une mesure spécifique de puissance, pas un score global ni une prédiction individuelle.
 
 ### 14. Endurance spécifique · circuit à cadence constante
 
