@@ -1253,6 +1253,13 @@ const rows=[
   ["Invitation créée","Invitation created","Invitación creada"],
   ["Approuvée","Approved","Aprobada"],
   ["Refusée","Rejected","Rechazada"],
+  ["VERTICAL HORIZONS · ACCÈS SUR INVITATION","VERTICAL HORIZONS · INVITATION-ONLY ACCESS","VERTICAL HORIZONS · ACCESO POR INVITACIÓN"],
+  ["Indiquez comment vous souhaitez utiliser My Progress. La demande ne crée pas de compte et ne donne pas automatiquement accès à l’application.","Tell us how you intend to use My Progress. This request does not create an account or automatically grant access to the app.","Indica cómo quieres utilizar My Progress. La solicitud no crea una cuenta ni concede acceso automáticamente a la aplicación."],
+  ["Adresse e-mail","Email address","Dirección de correo electrónico"],
+  ["Votre expérience, vos attentes ou le projet qui vous amène ici…","Your experience, expectations or the project that brings you here…","Tu experiencia, tus expectativas o el proyecto que te trae aquí…"],
+  ["Fermer","Close","Cerrar"],
+  ["Votre demande a bien été envoyée à Vertical Horizons. Nous reviendrons vers vous après examen.","Your request has been sent to Vertical Horizons. We will get back to you after reviewing it.","Tu solicitud se ha enviado a Vertical Horizons. Nos pondremos en contacto contigo después de revisarla."],
+  ["Votre demande est enregistrée. La notification automatique par e-mail n'est pas encore configurée ; vous pouvez aussi écrire à contact@verticalhorizons.ch.","Your request has been recorded. Automatic email notifications are not configured yet; you can also email contact@verticalhorizons.ch.","Tu solicitud está registrada. Las notificaciones automáticas por correo aún no están configuradas; también puedes escribir a contact@verticalhorizons.ch."],
 ];
 const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 const climbingUiRows = [

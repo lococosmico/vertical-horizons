@@ -29,15 +29,15 @@ test('French is the first-visit default in both My Progress and Climbing, indepe
 });
 
 test('Language resources are cache-busted on the landing page, app loader and Climbing PWA',()=>{
-  assert.ok(app.includes('environment-loader.js?v=20261222-fr-labels'));
+  assert.ok(app.includes('environment-loader.js?v=20261222-invite-dialog'));
   assert.ok(!app.includes('assets/i18n.js'),'My Progress app must load localization only once through environment-loader.');
-  assert.ok(loader.includes('assets/i18n.js?v=20261222-fr-labels'));
-  assert.ok(loader.includes('assets/app.js?v=20261222-fr-labels'));
+  assert.ok(loader.includes('assets/i18n.js?v=20261222-invite-dialog'));
+  assert.ok(loader.includes('assets/app.js?v=20261222-invite-dialog'));
   assert.ok(loader.includes('assets/app.test.js'));
-  assert.ok(landing.includes('assets/environment-loader.js?v=20261222-fr-labels'));
-  assert.ok(climbingHtml.includes('assets/i18n.js?v=20261222-fr-labels'));
+  assert.ok(landing.includes('assets/environment-loader.js?v=20261222-invite-dialog'));
+  assert.ok(climbingHtml.includes('assets/i18n.js?v=20261222-invite-dialog'));
   assert.ok(sw.includes('vh-climbing-shell-v17-invite-only'));
-  assert.ok(sw.includes('../assets/i18n.js?v=20261222-fr-labels'));
+  assert.ok(sw.includes('../assets/i18n.js?v=20261222-invite-dialog'));
 });
 test('Training overview and navigation have complete French, English and Spanish labels',()=>{
   const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
