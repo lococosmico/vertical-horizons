@@ -1,3 +1,4 @@
+// Training card photography: licensed Pexels images; credits and source URLs are documented in docs/TRAINING_LIBRARY_PHOTO_CREDITS.md.
 const PROPOSALS = [
   {
     id: 'aerobic-endurance',
