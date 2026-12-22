@@ -5,7 +5,10 @@ import { execFileSync } from 'node:child_process';
 
 const requests=[];
 const seed={
-  training_test_protocol_versions:[{test_id:'finger',category:'doigts',name:'Finger test',capacity:'Force',unit:'kg',status:'Exploratoire',evidence_level:'Limité',source_url:null,equipment:'Réglette',protocol_steps:['Étape 1'],protocol_version:'1.0',precautions:'Arrêter si douleur',is_current:true}],
+  training_test_protocol_versions:[
+    {test_id:'finger',category:'doigts',name:'Finger test',capacity:'Force',unit:'kg',status:'Exploratoire',evidence_level:'Limité',source_url:null,equipment:'Réglette',protocol_steps:['Étape 1'],protocol_version:'1.0',precautions:'Arrêter si douleur',is_current:true,captured_at:'2026-11-01T10:00:00Z'},
+    {test_id:'finger',category:'doigts',name:'Finger test old',capacity:'Force',unit:'kg',status:'Ancien',evidence_level:'Limité',source_url:null,equipment:'Réglette',protocol_steps:['Étape précédente'],protocol_version:'0.9',precautions:'Arrêter si douleur',is_current:false,captured_at:'2026-10-01T10:00:00Z'}
+  ],
   training_test_results:[{id:'r1',user_id:'user-1',test_id:'finger',protocol_version:'1.0',result_value:42,result_unit:'kg',assessed_on:'2026-11-01',side:'left',attempt_number:2,bodyweight_kg:60,conditions:'edge 20 mm',equipment:'rung',assistance:'Corde',notes:'ok',entered_by:'coach-9',created_at:'2026-11-01T10:00:00Z'}],
   training_self_assessments:[{id:'s1',user_id:'user-1',assessed_on:'2026-11-02',questionnaire_version:'vh-reflection-1.0',scores:{'Mental-0':4},strength_note:'steady',growth_note:null,personal_note:null,entered_by:'user-1',created_at:'2026-11-02T10:00:00Z'}],
   training_coach_observations:[],
@@ -37,8 +40,16 @@ const data=await import('../src/my-progress/training-data.js');
 
 test('loads versioned catalog and account datasets from Supabase without using demo storage',async()=>{
   const account=await data.loadTrainingAccount('user-1');
+  assert.equal(account.catalog.length,2,'all protocol snapshots must remain available for historical results');
   assert.equal(account.catalog[0].version,'1.0');
+  assert.equal(account.catalog[0].isCurrent,true);
+  assert.equal(account.catalog[0].capturedAt,'2026-11-01T10:00:00Z');
+  assert.equal(account.catalog[1].version,'0.9');
+  assert.equal(account.catalog[1].isCurrent,false);
   assert.deepEqual(account.catalog[0].protocol,['Étape 1']);
+  const catalogRequest=requests.find(request=>request.url.pathname.endsWith('/training_test_protocol_versions'));
+  assert.ok(catalogRequest);
+  assert.equal(catalogRequest.url.searchParams.has('is_current'),false);
   assert.equal(account.results[0].value,42);
   assert.equal(account.results[0].side,'Gauche');
   assert.equal(account.results[0].enteredBySelf,false);
