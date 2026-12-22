@@ -75,6 +75,7 @@ test('new climbing logbook entries are private by default in UI and database', (
 
 test('P1 finger strength reads the explicit half-crimp 20 mm protocol', () => {
   assert.match(capability, /code:'P1'[\s\S]*?testId:'half-crimp-20mm'/);
+  assert.match(app, /\['doigts-isometriques','half-crimp-20mm'\]/);
   assert.match(coach, /Nombre d’essais sur le projet/);
   assert.doesNotMatch(coach, /Intentos sobre el proyecto/);
 });

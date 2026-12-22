@@ -451,9 +451,9 @@ function coachResultChart(results,catalog){
  let plotted=chosen;
  let unit=chosen[0].unit||'';
  let label=test?.name||'Test physique';
- if(chosen[0].testId==='doigts-isometriques'){
+ if(['doigts-isometriques','half-crimp-20mm'].includes(chosen[0].testId)){
   plotted=chosen.filter(item=>Number(item.bodyweight)>0).map(item=>({...item,value:Number(item.value)/Number(item.bodyweight)*100}));
-  if(plotted.length<2)return '<div class="coach-chart-empty">Pour afficher la courbe MIFS relative, il faut au moins deux mesures comparables avec le poids corporel renseigné.</div>';
+  if(plotted.length<2)return '<div class="coach-chart-empty">Pour afficher la courbe de force relative, il faut au moins deux mesures comparables avec le poids corporel renseigné.</div>';
   unit='% du poids corporel';label+=' · charge relative';
  }
  const min=Math.min(...plotted.map(item=>Number(item.value))),max=Math.max(...plotted.map(item=>Number(item.value))),range=max-min||1;
