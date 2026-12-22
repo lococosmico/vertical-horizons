@@ -54,6 +54,14 @@ test('Web Push requires server-side VAPID secrets and verifies message sender',(
  assert.match(push,/VAPID_PRIVATE_KEY/);
  assert.match(push,/message\.sender_id !== user\.id/);
  assert.match(push,/webpush\.sendNotification/);
+ assert.match(push,/admin\.auth\.admin\.getUserById/);
+ assert.match(push,/user_metadata\?\.preferred_language/);
+ for(const language of ['fr','en','es'])assert.match(push,new RegExp('\\b'+language+': \\{ title:'));
+ assert.doesNotMatch(push,/Tienes una nueva actividad|Nuevo mensaje de Vertical Horizons|Nueva persona en tu quedada/);
+ assert.match(source,/supabase\.auth\.updateUser\(\{data:\{preferred_language:language\}\}\)/);
+ assert.match(source,/window\.VH_I18N\?\.setLanguage\(savedLanguage\)/);
+ assert.match(source,/Nouvelle inscription à votre sortie/);
+ assert.match(i18n,/New outing participant/);
  assert.match(push,/meetupId/);
  assert.match(source,/body:\{meetupId:id\}/);
  assert.match(source,/function enablePush/);
@@ -116,7 +124,7 @@ test('OpenBeta guide search explicitly performs partial-name matching and preser
 });
 
 test('the refreshed climbing PWA shell caches the bilingual community app without training assets',()=>{
- assert.match(sw,/vh-climbing-shell-v17-invite-only/);
+ assert.match(sw,/vh-climbing-shell-v18-user-language/);
  assert.match(sw,/FRESH_ASSETS/);
  assert.doesNotMatch(sw,/training\.css/);
  assert.match(sw,/\.\.\/assets\/i18n\.js/);
