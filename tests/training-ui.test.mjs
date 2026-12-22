@@ -244,6 +244,7 @@ test('progress chart keeps physical results in separate series when actual equip
   assert.match(html, /Poutre 20 mm instrumentée/);
   assert.doesNotMatch(html, /Assistance : Corde/);
   assert.match(html, /0,60 × poids corporel/);
+  assert.match(html, /ratio descriptif/);
 });
 
 test('privacy controls expose three independent sharing permissions, initially disabled', async () => {
