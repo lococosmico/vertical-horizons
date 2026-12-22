@@ -202,7 +202,7 @@ test('physical test cards use six licensed photos and training library uses six 
   const testAssets = ['half-crimp-20mm','open-hand-20mm','weighted-pinch','inclined-sloper','squat-une-jambe'];
   const photoIds = ['5384637','5383758','3837439','4945275','5384161','5384415'];
   assert.match(training, /const photos =/);
-  assert.match(training, /images\\.pexels\\.com/);
+  assert.match(training, /images\.pexels\.com/);
   assert.match(training, /illustration, pas un protocole/);
   for (const id of ['5916185','5384161','6675620','7591314','8729220','15491992']) assert.ok(training.includes(id), 'Missing physical test photo: ' + id);
   assert.match(library, /const photos =/);
