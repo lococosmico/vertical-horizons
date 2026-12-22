@@ -117,7 +117,14 @@ test('account mode uses the current local 15-test catalogue and ignores legacy r
       name:'Saut vertical avec contre-mouvement', is_current:true, category:'haut',
       capacity:'Hauteur de saut', unit:'cm', protocol_steps:['Ancien protocole']
     }],
-    training_test_results: [],
+    training_test_results: [{
+      id:'legacy-cmj-result', user_id:userId, test_id:'saut-contre-mouvement',
+      protocol_version:'VH battery 1.0', result_value:38, result_unit:'cm',
+      assessed_on:'2026-12-01', side:'not_applicable', attempt_number:1,
+      bodyweight_kg:70, conditions:'Plateforme standard', equipment:'Plateforme de saut',
+      assistance:null, notes:'Mesure historique synthétique', entered_by:userId,
+      created_at:'2026-12-01T12:00:00.000Z'
+    }],
     training_self_assessments: [],
     training_coach_observations: [],
     training_data_consents: [],
@@ -129,6 +136,9 @@ test('account mode uses the current local 15-test catalogue and ignores legacy r
     assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 15);
     assert.doesNotMatch(html, /Saut vertical avec contre-mouvement/);
     assert.match(html, /15 tests/);
+    const progress = await renderTraining('training-progress', { mode:'account', userId });
+    assert.match(progress, /Saut vertical avec contre-mouvement/);
+    assert.match(progress, /Test historique · absent de la batterie active/);
   } finally {
     accountFixture = null;
   }
