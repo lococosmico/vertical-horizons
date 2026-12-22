@@ -126,7 +126,7 @@ async function handleSupabase(route) {
   if (pathname.endsWith('/functions/v1/request-app-access')) {
     const body=request.postDataJSON();
     writes.push({table:'app_access_requests',method:'POST',body});
-    return jsonResponse(route,{received:true,emailSent:true,requestId:'qa-request'},202);
+    return jsonResponse(route,{received:true,emailSent:false,requestId:'qa-request'},202);
   }
 
   const table = pathname.split('/').at(-1);
@@ -374,32 +374,43 @@ try {
   await landingPage.locator('[data-open-invite-request]').first().click();
   await requestDialog.waitFor({state:'visible'});
   assert.equal(await requestDialog.locator('h2').innerText(),'Demander une invitation');
-  assert.ok((await requestDialog.innerText()).includes('Préparer et suivre mon entraînement'));
+  const frenchDialogText=await requestDialog.innerText();
+  assert.ok(frenchDialogText.includes('ACCÈS SUR INVITATION')&&frenchDialogText.includes('Indiquez comment vous souhaitez utiliser My Progress.'));
+  assert.ok(frenchDialogText.includes('Adresse e-mail')&&frenchDialogText.includes('Précisions (facultatif)')&&frenchDialogText.includes('Envoyer ma demande')&&frenchDialogText.includes('Fermer'));
+  assert.ok((await requestDialog.locator('textarea[name="details"]').getAttribute('placeholder')).includes('Votre expérience'));
   await requestDialog.locator('[data-close-invite-request]').click();
   await landingPage.locator('.language-switch [data-lang="es"]').click();
   const spanishLanding=await landingPage.locator('body').innerText();
   assert.ok(spanishLanding.includes('Físico')&&spanishLanding.includes('Técnica y seguridad'));
   await landingPage.locator('[data-open-invite-request]').first().click();
   assert.equal(await requestDialog.locator('h2').innerText(),'Solicitar una invitación');
-  assert.ok((await requestDialog.innerText()).includes('Preparar y seguir mi entrenamiento'));
+  const spanishDialogText=await requestDialog.innerText();
+  assert.ok(spanishDialogText.includes('ACCESO POR INVITACIÓN')&&spanishDialogText.includes('Indica cómo quieres utilizar My Progress.'));
+  assert.ok(spanishDialogText.includes('Dirección de correo electrónico')&&spanishDialogText.includes('Detalles (opcional)')&&spanishDialogText.includes('Enviar mi solicitud')&&spanishDialogText.includes('Cerrar'));
+  assert.ok((await requestDialog.locator('textarea[name="details"]').getAttribute('placeholder')).includes('Tu experiencia'));
   await requestDialog.locator('[data-close-invite-request]').click();
   await landingPage.locator('.language-switch [data-lang="en"]').click();
   const englishLanding=await landingPage.locator('body').innerText();
   assert.ok(englishLanding.includes('Physical')&&englishLanding.includes('Technical & Safety'));
   await landingPage.locator('[data-open-invite-request]').first().click();
   assert.equal(await requestDialog.locator('h2').innerText(),'Request an invitation');
-  assert.ok((await requestDialog.innerText()).includes('Plan and track my training'));
+  const englishDialogText=await requestDialog.innerText();
+  assert.ok(englishDialogText.includes('INVITATION-ONLY ACCESS')&&englishDialogText.includes('Tell us how you intend to use My Progress.'));
+  assert.ok(englishDialogText.includes('Email address')&&englishDialogText.includes('Additional details (optional)')&&englishDialogText.includes('Send my request')&&englishDialogText.includes('Close'));
+  assert.ok((await requestDialog.locator('textarea[name="details"]').getAttribute('placeholder')).includes('Your experience'));
+  assert.ok(englishDialogText.includes('Plan and track my training'));
   await requestDialog.locator('[name="display_name"]').fill('QA Invitation');
   await requestDialog.locator('[name="email"]').fill('qa-invitation@example.invalid');
   await requestDialog.locator('[name="purpose"][value="training"]').check();
   await requestDialog.locator('[name="details"]').fill('Fictional request to verify the flow.');
   await requestDialog.locator('button[type="submit"]').click();
   await requestDialog.locator('.form-message').waitFor({state:'visible'});
-  assert.match(await requestDialog.locator('.form-message').innerText(),/Your request has been sent/);
+  assert.match(await requestDialog.locator('.form-message').innerText(),/Your request has been recorded/);
   const requestWrite=writes.find(item=>item.table==='app_access_requests'&&item.method==='POST');
   assert.ok(requestWrite,'The public dialog should call the access-request function.');
   assert.equal(requestWrite.body.purpose,'training');
   assert.equal(requestWrite.body.email,'qa-invitation@example.invalid');
+
 
   // Account creation stays hidden without a valid invitation token.
   const registerPage=await browser.newPage({viewport:{width:1280,height:900}});

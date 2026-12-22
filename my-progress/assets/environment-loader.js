@@ -20,13 +20,13 @@
     script.dataset.vhAppBundle = 'true';
     script.src = useTest
       ? 'assets/app.test.js'
-      : 'assets/app.js?v=20261222-fr-labels';
+      : 'assets/app.js?v=20261222-invite-dialog';
     script.defer = true;
     document.body.append(script);
   };
 
   const languageScript = document.createElement('script');
-  languageScript.src = 'assets/i18n.js?v=20261222-fr-labels';
+  languageScript.src = 'assets/i18n.js?v=20261222-invite-dialog';
   languageScript.onload = loadApp;
   languageScript.onerror = loadApp;
   document.body.append(languageScript);
