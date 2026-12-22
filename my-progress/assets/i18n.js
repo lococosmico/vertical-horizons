@@ -4454,6 +4454,8 @@ const climbingUiRows = [
   ["Réglette de départ 25 mm · traction explosive · une main dominante · côté enregistré","25 mm starting rung · explosive pull · dominant hand · side recorded","Regleta de salida de 25 mm · tracción explosiva · mano dominante · lado registrado"],
   ["Réglette 25 mm + panneau gradué + tapis","25 mm rung + marked board + mat","Regleta de 25 mm + panel graduado + colchoneta"],
 
+  ["Test spécifique étudié · fiabilité élevée et différenciation de niveaux rapportées; protocole à standardiser","Studied sport-specific test · high reliability and ability-level differentiation reported; protocol must be standardised","Prueba específica estudiada · se informa de alta fiabilidad y diferenciación entre niveles; el protocolo debe estandarizarse"],
+
 ];
 const climbingUiDictionaryRows=[...new Map(climbingUiRows.map(r=>[r[2],r])).values()];
 climbingUiDictionaryRows.forEach(r=>{climbingTranslations.en[r[0]]=r[1];climbingTranslations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
