@@ -3,6 +3,14 @@ import { bindCommunityGuide } from './guide-community.js';
 import { communityMappingView, bindCommunityMapping } from './community-mapping.js';
 
 const root=document.querySelector('#vh-climb-app');
+const SUPPORTED_LANGUAGES=['fr','en','es'];
+async function savePreferredLanguage(language){
+ if(!user||!SUPPORTED_LANGUAGES.includes(language)||user.user_metadata?.preferred_language===language)return;
+ const {data,error}=await supabase.auth.updateUser({data:{preferred_language:language}});
+ if(error){console.warn('Could not sync the climbing language preference:',error);return;}
+ if(data.user)user=data.user;
+}
+window.addEventListener('vh-language-change',event=>{void savePreferredLanguage(event.detail?.language);});
 const esc=(v='')=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtDate=v=>v?new Intl.DateTimeFormat(window.VH_I18N?.locale||'fr-CH',{dateStyle:'medium',timeZone:'Europe/Zurich'}).format(new Date(v)):'—';
 const dateInput=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Zurich'});
@@ -349,7 +357,7 @@ function notificationTypeLabel(type){
 function notificationsView(){
  const unread=notifications.filter(n=>!n.read_at);
  return `<div class="page-title"><div><div class="eyebrow">CENTRO DE ACTIVIDAD</div><h1>Avisos</h1><p>Mensajes, quedadas y actividad de tu comunidad.</p></div><span class="pill lime">${unread.length} sin leer</span></div>
- <section class="panel"><div class="row"><h2>Notificaciones</h2><button class="btn small ghost" id="mark-all-read" ${unread.length?'':'disabled'}>Marcar todas como leídas</button></div><div class="list" style="margin-top:14px">${notifications.map(n=>`<article class="point-row ${n.read_at?'':'notification-unread'}"><div><strong ${n.notification_type==='message'?'data-no-translate':''}>${esc(n.notification_type==='message'&&n.title==='Nuevo mensaje'?(window.VH_I18N?.translate('Nouveau message')||'Nouveau message'):n.title)}</strong><div data-no-translate>${esc(n.body||'')}</div><div class="meta">${fmtDate(n.created_at)} · ${notificationTypeLabel(n.notification_type)}</div></div><div class="card-actions">${!n.read_at?`<button class="btn small ghost" data-read-notification="${n.id}">Leída</button>`:''}${n.notification_type==='message'?`<button class="btn small" data-open-chat="${n.entity_id}">Abrir</button>`:''}</div></article>`).join('')||'<div class="empty">Todavía no tienes avisos.</div>'}</div></section>
+ <section class="panel"><div class="row"><h2>Notificaciones</h2><button class="btn small ghost" id="mark-all-read" ${unread.length?'':'disabled'}>Marcar todas como leídas</button></div><div class="list" style="margin-top:14px">${notifications.map(n=>`<article class="point-row ${n.read_at?'':'notification-unread'}"><div><strong ${n.notification_type==='message'?'data-no-translate':''}>${esc(n.notification_type==='meetup_join'?(window.VH_I18N?.translate('Nouvelle inscription à votre sortie')||'Nouvelle inscription à votre sortie'):n.notification_type==='message'&&n.title==='Nuevo mensaje'?(window.VH_I18N?.translate('Nouveau message')||'Nouveau message'):n.title)}</strong><div data-no-translate>${esc(n.body||'')}</div><div class="meta">${fmtDate(n.created_at)} · ${notificationTypeLabel(n.notification_type)}</div></div><div class="card-actions">${!n.read_at?`<button class="btn small ghost" data-read-notification="${n.id}">Leída</button>`:''}${n.notification_type==='message'?`<button class="btn small" data-open-chat="${n.entity_id}">Abrir</button>`:''}</div></article>`).join('')||'<div class="empty">Todavía no tienes avisos.</div>'}</div></section>
  <section class="panel soft" style="margin-top:16px"><div class="eyebrow">NOTIFICACIONES PUSH</div><h2>Recibe avisos aunque no tengas la app abierta</h2><p class="subtle">Necesitas permitir las notificaciones en el navegador y tener activada la clave push del servidor. Puedes retirar el permiso cuando quieras.</p><div class="card-actions"><button class="btn lime" id="enable-push" ${typeof VAPID_PUBLIC_KEY!=='undefined'&&VAPID_PUBLIC_KEY?'':'disabled'}>Activar notificaciones</button><button class="btn ghost" id="disable-push">Desactivar en este dispositivo</button></div><p class="meta" id="push-status">${typeof VAPID_PUBLIC_KEY!=='undefined'&&VAPID_PUBLIC_KEY?'Configura este dispositivo para recibir notificaciones.':'Pendiente de configurar VAPID en el servidor y en el build público.'}</p></section>`;
 }
 function bindNotificationButtons(){
@@ -489,6 +497,7 @@ function renderDemo(){
 async function start(){
  try{
   const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;user=session?.user||null;if(labels[qs.get('view')])view=qs.get('view');
+  if(user){const savedLanguage=user.user_metadata?.preferred_language;if(SUPPORTED_LANGUAGES.includes(savedLanguage)){if(window.VH_I18N?.language!==savedLanguage)window.VH_I18N?.setLanguage(savedLanguage);}else if(window.VH_I18N?.language)await savePreferredLanguage(window.VH_I18N.language);}
   if(!navigator.onLine){renderOfflineHome();return;}
   if(!user){inviteGate();return;}
   const member=await rpc('is_climbing_beta_member');
