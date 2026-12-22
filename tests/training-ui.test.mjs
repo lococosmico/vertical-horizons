@@ -252,6 +252,33 @@ test('progress chart keeps physical results in separate series when actual equip
   assert.match(html, /ratio descriptif/);
 });
 
+test('progress history does not merge results with different assistance methods', async () => {
+  const original=localStorage.getItem(storageKey);
+  const data=JSON.parse(original);
+  const common={
+    testId:'doigts-endurance-intermittente', unit:'cycles', date:'2026-12-05',
+    side:'', bodyweight:70,
+    conditions:'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
+    equipment:'Réglette 30 mm · panneau 120°',
+    protocolLabel:'VH 8:4 assisté 1.0', enteredBySelf:true
+  };
+  data.results.push(
+    {id:'assist-rope',value:5,assistance:'Corde',...common},
+    {id:'assist-pulley',value:5,assistance:'Poulie / contrepoids',...common}
+  );
+  localStorage.setItem(storageKey,JSON.stringify(data));
+  try {
+    const progress=await renderTraining('training-progress',{mode:'demo',userId});
+    assert.equal((progress.match(/<h3>Endurance intermittente des doigts · Configuration/g)||[]).length,2);
+    assert.match(progress,/Assistance : Corde/);
+    assert.match(progress,/Assistance : Poulie \/ contrepoids/);
+    const overview=await renderTraining('training',{mode:'demo',userId});
+    assert.match(overview,/0 série\(s\) comparable\(s\)/);
+  } finally {
+    localStorage.setItem(storageKey,original);
+  }
+});
+
 test('privacy controls expose three independent sharing permissions, initially disabled', async () => {
   const html = await renderTraining('training-privacy', { mode:'demo', userId });
   assert.match(html, /Partager mes résultats de tests/);
