@@ -12,7 +12,7 @@
   <link rel="icon" href="../img/favicon.png" type="image/png">
   <link rel="stylesheet" href="my-progress.css">
   <link rel="stylesheet" href="polish.css">
-  <link rel="stylesheet" href="auth.css?v=20261222-request-modal">
+  <link rel="stylesheet" href="auth.css?v=20261222-multi-purpose">
   <title>My Progress · Carnet d’escalade & entraînement | Vertical Horizons</title>
   <link rel="stylesheet" href="assets/i18n.css">
 
@@ -205,13 +205,13 @@
     <form id="access-request-form" class="auth-form">
       <label>Nom affiché<input type="text" name="display_name" required maxlength="100" autocomplete="name"></label>
       <label>Adresse e-mail<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
-      <fieldset class="request-purpose"><legend>Quelle est la finalité principale de votre demande ?</legend>
-        <label class="check-label"><input type="radio" name="purpose" value="personal_tracking" required><span>Suivre ma pratique, mes voies et ma progression personnelle</span></label>
-        <label class="check-label"><input type="radio" name="purpose" value="training"><span>Préparer et suivre mon entraînement</span></label>
-        <label class="check-label"><input type="radio" name="purpose" value="coaching"><span>Bénéficier d’un suivi avec un coach Vertical Horizons</span></label>
-        <label class="check-label"><input type="radio" name="purpose" value="community"><span>Participer aux sorties et à la communauté Beta Climbing</span></label>
-        <label class="check-label"><input type="radio" name="purpose" value="guide"><span>Consulter et contribuer au guide, aux secteurs et aux voies</span></label>
-        <label class="check-label"><input type="radio" name="purpose" value="other"><span>Autre utilisation</span></label>
+      <fieldset class="request-purpose"><legend>Quels usages envisagez-vous ? (Plusieurs réponses possibles)</legend>
+        <label class="check-label"><input type="checkbox" name="purpose" value="personal_tracking"><span>Suivre ma pratique, mes voies et ma progression personnelle</span></label>
+        <label class="check-label"><input type="checkbox" name="purpose" value="training"><span>Préparer et suivre mon entraînement</span></label>
+        <label class="check-label"><input type="checkbox" name="purpose" value="coaching"><span>Bénéficier d’un suivi avec un coach Vertical Horizons</span></label>
+        <label class="check-label"><input type="checkbox" name="purpose" value="community"><span>Participer aux sorties et à la communauté Beta Climbing</span></label>
+        <label class="check-label"><input type="checkbox" name="purpose" value="guide"><span>Consulter et contribuer au guide, aux secteurs et aux voies</span></label>
+        <label class="check-label"><input type="checkbox" name="purpose" value="other"><span>Autre utilisation</span></label>
       </fieldset>
       <label>Précisions (facultatif)<textarea name="details" rows="4" maxlength="2000" placeholder="Votre expérience, vos attentes ou le projet qui vous amène ici…"></textarea></label>
       <label class="request-honeypot" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
@@ -220,6 +220,6 @@
     </form>
   </dialog>
   <footer class="site-footer"><a href="../index.html">Vertical Horizons</a><span>© 2026 · <a href="../conditions.html">Conditions</a> · <a href="../confidentialite.html">Confidentialité</a></span></footer>
-  <script src="assets/environment-loader.js?v=20261222-invite-dialog" defer></script>
+  <script src="assets/environment-loader.js?v=20261222-multi-purpose" defer></script>
 </body>
 </html>

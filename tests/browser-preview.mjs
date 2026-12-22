@@ -126,7 +126,7 @@ async function handleSupabase(route) {
   if (pathname.endsWith('/functions/v1/request-app-access')) {
     const body=request.postDataJSON();
     writes.push({table:'app_access_requests',method:'POST',body});
-    return jsonResponse(route,{received:true,emailSent:false,requestId:'qa-request'},202);
+    return jsonResponse(route,{received:true,emailSent:false,emailStatus:'not_configured',requestId:'qa-request'},202);
   }
 
   const table = pathname.split('/').at(-1);
@@ -375,7 +375,8 @@ try {
   await requestDialog.waitFor({state:'visible'});
   assert.equal(await requestDialog.locator('h2').innerText(),'Demander une invitation');
   const frenchDialogText=await requestDialog.innerText();
-  assert.ok(frenchDialogText.includes('ACCÈS SUR INVITATION')&&frenchDialogText.includes('Indiquez comment vous souhaitez utiliser My Progress.'));
+  assert.ok(frenchDialogText.includes('ACCÈS SUR INVITATION')&&frenchDialogText.includes('Plusieurs réponses possibles'));
+  assert.equal(await requestDialog.locator('[name=\"purpose\"][type=\"checkbox\"]').count(),6);
   assert.ok(frenchDialogText.includes('Adresse e-mail')&&frenchDialogText.includes('Précisions (facultatif)')&&frenchDialogText.includes('Envoyer ma demande')&&frenchDialogText.includes('Fermer'));
   assert.ok((await requestDialog.locator('textarea[name="details"]').getAttribute('placeholder')).includes('Votre expérience'));
   await requestDialog.locator('[data-close-invite-request]').click();
@@ -402,13 +403,14 @@ try {
   await requestDialog.locator('[name="display_name"]').fill('QA Invitation');
   await requestDialog.locator('[name="email"]').fill('qa-invitation@example.invalid');
   await requestDialog.locator('[name="purpose"][value="training"]').check();
+  await requestDialog.locator('[name="purpose"][value="community"]').check();
   await requestDialog.locator('[name="details"]').fill('Fictional request to verify the flow.');
   await requestDialog.locator('button[type="submit"]').click();
   await requestDialog.locator('.form-message').waitFor({state:'visible'});
-  assert.match(await requestDialog.locator('.form-message').innerText(),/Your request has been recorded/);
+  assert.match(await requestDialog.locator('.form-message').innerText(),/Your request is recorded/);
   const requestWrite=writes.find(item=>item.table==='app_access_requests'&&item.method==='POST');
   assert.ok(requestWrite,'The public dialog should call the access-request function.');
-  assert.equal(requestWrite.body.purpose,'training');
+  assert.deepEqual(requestWrite.body.purpose,['training','community']);
   assert.equal(requestWrite.body.email,'qa-invitation@example.invalid');
 
 

@@ -76,13 +76,17 @@ function initAuthPages() {
   const accessForm = $('#access-request-form');
   if (accessForm) accessForm.addEventListener('submit', event => { event.preventDefault(); authAction(accessForm, async () => {
     const fd = new FormData(accessForm);
-    const payload = { display_name: fd.get('display_name').trim(), email: fd.get('email').trim(), purpose: fd.get('purpose'), details: fd.get('details').trim(), website: fd.get('website') || '' };
+    const selectedPurposes = fd.getAll('purpose');
+    if (!selectedPurposes.length) throw new Error('Sélectionnez au moins un usage.');
+    const payload = { display_name: fd.get('display_name').trim(), email: fd.get('email').trim(), purpose: selectedPurposes, details: fd.get('details').trim(), website: fd.get('website') || '' };
     const { data, error } = await supabase.functions.invoke('request-app-access', { body: payload });
     if (error) throw error;
     accessForm.reset();
     const notice = data?.emailSent
       ? 'Votre demande a bien été envoyée à Vertical Horizons. Nous reviendrons vers vous après examen.'
-      : 'Votre demande est enregistrée. La notification automatique par e-mail n’est pas encore configurée ; vous pouvez aussi écrire à contact@verticalhorizons.ch.';
+      : data?.emailStatus === 'provider_rejected'
+        ? 'Votre demande est enregistrée, mais le service e-mail a refusé l’envoi. Nous devons vérifier la configuration d’expédition.'
+        : 'Votre demande est enregistrée, mais la notification e-mail n’a pas été envoyée. Vous pouvez aussi écrire à contact@verticalhorizons.ch.';
     message(accessForm, notice);
   }); });
   const request = $('#reset-request-form');
@@ -376,12 +380,12 @@ async function showInvitations() {
     personal_tracking:'Suivi personnel', training:'Entraînement', coaching:'Suivi coaching',
     community:'Communauté Beta Climbing', guide:'Guide, secteurs et voies', other:'Autre'
   };
-  const cards = (requests || []).map(item => `<article class="data-row" data-access-request="${esc(item.id)}">
+  const cards = (requests || []).map(item => { const purposeText=String(item.purpose||'').split(',').map(code=>purposes[code]||code).join(', '); return `<article class="data-row" data-access-request="${esc(item.id)}">
     <div><h3>${esc(item.display_name)} · ${esc(item.email_normalized)}</h3>
-      <p>${esc(purposes[item.purpose] || item.purpose)} · ${statusLabel(item.status)} · ${dateText(item.created_at)}</p>
+      <p>${esc(purposeText)} · ${statusLabel(item.status)} · ${dateText(item.created_at)}</p>
       ${item.details ? `<p>${esc(item.details)}</p>` : ''}
     </div><div class="row-actions">${item.status==='pending' ? `<button class="small-button" type="button" data-use-invite data-email="${esc(item.email_normalized)}" data-request-id="${esc(item.id)}">Préparer une invitation</button>` : ''}
-    </div></article>`).join('');
+    </div></article>`; }).join('');
   return shell('Demandes d’invitation','My Progress et Beta Climbing partagent le même accès sur invitation.',`
     <section class="panel"><h2>Créer une invitation</h2>
       <p>Une invitation est personnelle, liée à une adresse e-mail, utilisable une fois et valable 14 jours.</p>
