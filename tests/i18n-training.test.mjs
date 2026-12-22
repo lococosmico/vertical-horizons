@@ -107,6 +107,7 @@ test('Corrected grip, intermittent and ROCT protocol copy is translated in all t
     'Fixer une réglette de 20 mm de profondeur. Placer les doigts en demi-arquée (PIP environ 90°, articulation distale neutre ou légèrement étendue); le pouce reste relâché et désengagé, sans venir envelopper l’index.',
     'Fixer une réglette de 20 mm de profondeur. Utiliser une préhension open-hand : articulation PIP presque étendue (environ 160–180°), doigts fléchis naturellement sur le bord et pouce désengagé.',
     'Proposition VH · adaptation lestée d’une mesure de pince',
+    'Consigner la charge de pince effectivement soutenue. Le poids corporel peut être noté comme contexte, mais aucune normalisation par le poids corporel n’est validée pour cette variante. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.',
     'Proposition VH · mesure exploratoire dépendante de la géométrie',
     'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
     'Distance entre la main de départ et la main haute, rapportée à la taille corporelle',
