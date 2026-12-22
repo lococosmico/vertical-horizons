@@ -13,6 +13,8 @@ test('training ideas library renders as a read-only educational page', () => {
   assert.match(html, /distincts du carnet personnel et accessibles uniquement sur invitation/);
   assert.match(html, /ÉTAT DES CONNAISSANCES/);
   assert.match(html, /Ces propositions ne remplacent pas une évaluation personnalisée/);
+  assert.equal((html.match(/Illustration, pas une démonstration technique/g)||[]).length, 6);
+  assert.equal((html.match(/href="https:\/\/www\.pexels\.com\/photo\//g)||[]).length, 6);
   assert.doesNotMatch(html, /Connexion Entraînement indisponible/);
   assert.doesNotMatch(html, /data-tr-mode/);
 });
@@ -37,9 +39,17 @@ test('library provides six separate capacity topics with evidence and explicit l
     assert.ok(proposal.evidence.length > 40);
   }
   const fingers = TRAINING_PROPOSALS.find(item => item.id === 'finger-strength');
+  const mobility = TRAINING_PROPOSALS.find(item => item.id === 'mobility-recovery');
   assert.equal(fingers.plan, undefined, 'finger training must not be offered as a one-click beginner workout');
   assert.match(fingers.limits, /Aucune charge personnalisée/);
   assert.match(fingers.limits, /campus/);
+  assert.equal(fingers.source, 'https://pubmed.ncbi.nlm.nih.gov/39560837/');
+  assert.equal(TRAINING_PROPOSALS.find(item => item.id === 'aerobic-endurance').source, 'https://pubmed.ncbi.nlm.nih.gov/39216626/');
+  assert.equal(TRAINING_PROPOSALS.find(item => item.id === 'power-endurance').source, 'https://pubmed.ncbi.nlm.nih.gov/39216626/');
+  assert.equal(TRAINING_PROPOSALS.find(item => item.id === 'general-strength').source, 'https://pubmed.ncbi.nlm.nih.gov/38162697/');
+  assert.equal(mobility.source, 'https://pubmed.ncbi.nlm.nih.gov/38162697/');
+  assert.match(mobility.recovery, /Éviter d’enchaîner deux séances intenses/);
+  assert.doesNotMatch(mobility.recovery, /48 heures/);
 });
 
 test('only introductory, lower-risk session examples can be added as drafts', () => {
@@ -83,7 +93,7 @@ test('My Progress exposes a dedicated link, stylesheet and route for the trainin
   const end = i18n.indexOf('\n];', start);
   const rows = new Function('return (' + i18n.slice(start + 'const rows='.length, end + 2) + ')')();
   const dictionary = new Map(rows.map(row => [row[0], row]));
-  for (const key of ['Idées & séances','Des idées pour progresser, ','Préparer cette séance dans mon agenda ↗','Ouvrir Beta Climbing ↗',"APRÈS L'EFFORT",'Repos et récupération','SÉCURITÉ & LIMITES','ÉTAT DES CONNAISSANCES']) {
+  for (const key of ['Idées & séances','Des idées pour progresser, ','Préparer cette séance dans mon agenda ↗','Ouvrir Beta Climbing ↗',"APRÈS L'EFFORT",'Repos et récupération','SÉCURITÉ & LIMITES','ÉTAT DES CONNAISSANCES','Illustration, pas une démonstration technique.']) {
     const row = dictionary.get(key);
     assert.ok(row, 'missing library translation: ' + key);
     assert.ok(row[1]?.trim() && row[2]?.trim(), 'incomplete library translation: ' + key);

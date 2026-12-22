@@ -1,6 +1,6 @@
 # La carte des capacités du grimpeur — VH
 
-**Actualisé :** 21-12-2026  
+**Actualisé :** 22-12-2026  
 **Périmètre :** My Progress · page d’accueil, tests physiques, auto-évaluations technique/mentale et objectifs personnels.
 
 ## Intention
@@ -23,9 +23,9 @@ Pour les axes techniques et mentaux, l’état actuel et l’objectif sont sur u
 | Code | Domaine | Capacité | Source du repère actuel | Niveau d’appui |
 |---|---|---|---|---|
 | P1 | Physique | Force maximale des doigts | MIFS, avec poids corporel; côtés conservés et côté le plus faible utilisé pour le radar | Mesure spécifique étudiée; fiabilité souvent élevée, mais protocole/matériel déterminants |
-| P2 | Physique | Endurance intermittente des doigts | VH 8 s suspension / 4 s repos sur 30 mm, préhension ouverte | Adaptation de terrain inspirée de protocoles intermittents publiés; ne pas la confondre avec un test instrumenté 7:3 ou force-temps |
+| P2 | Physique | Endurance intermittente des doigts | VH 8 s suspension / 4 s repos sur 30 mm, panneau 120°, open crimp, bilatéral | Adaptation VH avec assistance mesurée; distincte du protocole publié et non validée séparément |
 | P3 | Physique | Endurance de traction | Tractions strictes | Mesure de force-endurance générale du haut du corps; utile, mais moins spécifique que les tests sur mur/doigts |
-| P4 | Physique | Puissance de traction spécifique | Power slap | Test spécifique décrit dans la littérature; fiabilité test-retest élevée dans certaines variantes, lien au niveau variable |
+| P4 | Physique | Puissance de traction spécifique | Power slap · réglette de départ 25 mm | Test IRCRA étudié; fiabilité élevée et différenciation de niveaux rapportées; la fiche VH standardise une variante à une main |
 | P5 | Physique | Endurance spécifique en escalade | Circuit/treadwall à cadence constante | Capacité importante; standardisation et faisabilité des tests de terrain restent limitées |
 | P6 | Physique | Mobilité spécifique · rock-over | ROCT | Fiabilité rapportée élevée, validité modérée; le résultat dépend aussi de la force et de la technique |
 | T1 | Technique | Base de soutien et précision des appuis | Auto-évaluation VH | Domaine inspiré de catégories d’observation vidéo CM-PAT; cette auto-évaluation n’est pas le CM-PAT |
@@ -39,24 +39,27 @@ Pour les axes techniques et mentaux, l’état actuel et l’objectif sont sur u
 | M4 | Mental | Gestion de la pression | Auto-évaluation VH | Repère subjectif; pas un diagnostic |
 | M5 | Mental | Récupération mentale après un essai | Auto-évaluation VH | Repère subjectif; pas un diagnostic |
 
-## Batterie physique : 12 tests
+## Batterie physique active : 15 tests
 
-Les huit tests préexistants sont conservés. Ils n’ont pas tous le même degré de spécificité ou de preuve de transfert vers la performance en escalade.
+Les 15 fiches actives ne possèdent pas le même niveau de preuve. Les propositions VH et les adaptations de terrain sont explicitement séparées des protocoles étudiés.
 
-1. Force isométrique des doigts (MIFS).
-2. Tractions strictes.
-3. Pompes strictes.
-4. Squat unilatéral vers une cible.
-5. Saut vertical avec contre-mouvement (CMJ).
-6. Gainage ventral.
-7. Gainage latéral.
-8. Fente genou-au-mur (mobilité de cheville en charge).
-9. Endurance intermittente des doigts (variante VH 8:4 s).
-10. Puissance de traction · Power slap.
-11. Endurance spécifique · circuit à cadence constante (exploratoire VH).
-12. Rock-over climbing test (ROCT).
+1. Force isométrique des doigts · MIFS de référence (prise half-crimp ou open-hand, pouce désengagé).
+2. Half-crimp sur réglette de 20 mm · variante VH de suivi, non validée séparément.
+3. Open-hand sur réglette de 20 mm · variante VH de suivi, non validée séparément.
+4. Pince lestée · proposition VH exploratoire.
+5. Sloper incliné · proposition VH exploratoire dépendante de la géométrie.
+6. Tractions strictes.
+7. Pompes strictes · proposition VH.
+8. Squat unilatéral vers une cible · proposition VH.
+9. Gainage ventral · proposition VH.
+10. Gainage latéral · proposition VH.
+11. Fente genou-au-mur · mesure générale de mobilité.
+12. Endurance intermittente des doigts · adaptation VH 8:4 s sur 30 mm, open crimp.
+13. Puissance de traction · Power slap.
+14. Endurance spécifique · circuit à cadence constante, proposition VH.
+15. Rock-over climbing test (ROCT).
 
-Les pompes, le squat unilatéral, le CMJ, les deux planches et la fente genou-au-mur sont conservés comme repères physiques complémentaires. Ils ne sont pas transformés artificiellement en prédicteurs du niveau d’escalade. Le CMJ, notamment, ne doit pas être interprété comme un test universel de performance en bloc ou en difficulté; sa pertinence dépend de la discipline et du protocole.
+Le CMJ est documenté dans la littérature, notamment dans une batterie proposée pour l’escalade de vitesse, mais il n’est pas inclus dans la batterie active VH. Les pompes, le squat unilatéral, les deux planches et la fente genou-au-mur restent des repères complémentaires; ils ne sont pas transformés artificiellement en prédicteurs du niveau d’escalade.
 
 ### Étiquettes de preuve
 
@@ -66,7 +69,7 @@ Les fiches distinguent trois cas :
 - **Protocole spécifique prometteur / standardisation limitée :** capacité pertinente, mais protocole de terrain à confirmer.
 - **Proposition VH / adaptation exploratoire :** idée originale de suivi; fiabilité, validité et transfert restent à étudier.
 
-Le test intermittent VH 8:4 s sur 30 mm est une adaptation pratique inspirée de travaux sur l’endurance intermittente des fléchisseurs des doigts. Il n’est pas présenté comme une reproduction exacte d’un protocole instrumenté. Il doit conserver la même réglette, la même préhension, la même assistance/surcharge et le même critère d’arrêt. Les résultats ne doivent pas être comparés à des tests utilisant une autre cadence ou une mesure force-temps.
+La littérature décrit notamment un test bilatéral Medernach sur réglette de 30 mm, en « open crimp », sur un panneau à 120°, avec 8 secondes de suspension et 4 secondes de repos. La fiche VH ajoute une assistance mesurée et constitue donc une adaptation de terrain, non une reproduction exacte. Sa fiabilité propre n’est pas établie; ne pas comparer ses résultats aux données publiées ni à des tests utilisant une autre cadence ou une mesure force-temps.
 
 Le circuit d’endurance à cadence constante est explicitement exploratoire. Pour obtenir des données utiles, la séquence, l’inclinaison, la cadence, la durée, les prises et le matériel doivent être consignés et reproduits.
 
@@ -136,7 +139,7 @@ Validación local completada el 21-12-2026:
 - `npm.cmd test`: 117 tests aprobados, 0 fallidos.
 - `npm.cmd run check:app`: correcto.
 - `npm.cmd run build:production`: CSS, My Progress PRODUCTION y Climbing Beta PRODUCTION compilados correctamente.
-- `npm.cmd run test:browser`: correcto con Playwright, el bundle My Progress recién compilado, Supabase simulado y datos sintéticos. Verifica 12 tests, mapa de 16 ejes con los dos colores, guardados físico/técnico/mental/seguridad, privacidad y móvil. No escribe en la base de datos real.
+- `npm.cmd run test:browser`: comprobación de los flujos de evaluación física, mapa de 16 ejes, guardados físico/técnico/mental/seguridad, privacidad y vista móvil con Playwright, Supabase simulado y datos sintéticos. No escribe en la base de datos real.
 - Esquema de producción comprobado para las columnas de resultados físicos, autoevaluaciones y metas.
 - Migración aditiva de metas de capacidad aplicada en producción; sin alteración de filas existentes ni cambio de políticas de privacidad.
 

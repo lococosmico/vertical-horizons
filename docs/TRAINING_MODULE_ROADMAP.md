@@ -1,12 +1,14 @@
 # My Progress — módulo de entrenamiento
 
-**Actualizado:** 21-12-2026
+**Actualizado:** 22-12-2026
 
 ## 1. Estado de la sección de entrenamiento
 
 La documentación antigua docs/training-module.md se centra en tests, autoevaluaciones, consentimientos y coaching. Eso no equivalía a una biblioteca educativa ni a un planificador completo.
 
-**Actualización 21-12-2026:** la rama `feat/training-ideas-holiday-beta` contiene la biblioteca educativa de seis temas (cuatro borradores de sesión), una batería física ampliada a 12 tests y un mapa de 16 capacidades (6 físicas, 5 técnicas y 5 mentales) en la página de inicio. La seguridad conserva su matriz separada de 26 competencias. Los objetivos personales pueden vincularse a una capacidad y fijar una meta numérica o un nivel 1–5. La suite pasa 117 tests, check:app y build:production correctos en local. Despliegue y verificación con segunda cuenta pendientes. Detalles en `docs/TRAINING_LIBRARY_BETA_2026-12-21.md` y `docs/CLIMBER_CAPABILITY_MAP_2026-12-21.md`.
+**Actualización 22-12-2026:** el código actual contiene una biblioteca educativa de seis temas (cuatro borradores de sesión), una batería activa de 15 tests físicos y un mapa de 16 capacidades (6 físicas, 5 técnicas y 5 mentales). La seguridad conserva su matriz separada de 26 competencias. La batería activa excluye el CMJ y separa el MIFS de las variantes VH de half-crimp/open-hand. La auditoría técnica está en curso en la rama `audit/my-progress-technical-accuracy-2026-12-22`; las correcciones no están desplegadas.
+
+**Écart de données à résoudre avant de considérer l’historique des protocoles comme complet :** Supabase PRODUCTION contient 8 snapshots de protocole courants (11 enregistrements de version au total), dont une ancienne entrée CMJ, alors que le code contient 15 tests actifs. Le code utilise la liste locale pour les tests actifs et conserve les entrées distantes uniquement comme références afin d’afficher les résultats historiques des tests retirés, sans les proposer pour de nouvelles évaluations. Les snapshots immuables des 7 tests ajoutés et des nouvelles versions de protocole restent à synchroniser par une migration séparée; aucune modification de la base de production n’a été effectuée.
 
 Esta entrega cubre la primera experiencia de aprendizaje, no el producto completo: siguen pendientes la biblioteca ampliada de ejercicios, sesiones didácticas, constructor, plantillas, calendario de bloques, analítica de carga y recomendaciones adaptativas.
 
@@ -38,7 +40,7 @@ Esto basta para definir arquitectura y primera propuesta general. No basta para 
 - Ejercicios estructurados asociados a actividades: series, repeticiones, carga, duración, descanso e intensidad.
 - Diario de ascensiones con fecha, vía, grado, estilo, disciplina, intentos y proyecto.
 - Objetivos/proyectos unificados.
-- Ocho tests físicos VH 1.0 con protocolos versionados.
+- Quince tests físicos VH, con etiquetas explícitas para protocolos estudiados, adaptaciones y propuestas no validadas.
 - Autoevaluaciones Mental y Technical & Safety.
 - 26 competencias de seguridad y observaciones de instructor con permisos/consentimientos.
 - Panel de coaching.
@@ -106,7 +108,7 @@ No pedir detalles médicos innecesarios. Si hay dolor/lesión, no prescribir car
 
 ## 8. Próximo trabajo
 
-La primera biblioteca beta ya está implementada en la rama `feat/training-ideas-holiday-beta`. En esta fase se verificaron las páginas oficiales públicas de Crimpd y Lattice y literatura científica accesible; no se ha inspeccionado contenido privado de ninguna cuenta ni descargado programas propietarios. Ver `docs/TRAINING_LIBRARY_BETA_2026-12-21.md`.
+La primera biblioteca beta ya está implementada en el código actual; las correcciones de esta auditoría se mantienen en una rama separada hasta verificar las pruebas. En esta fase se verificaron las páginas oficiales públicas de Crimpd y Lattice y literatura científica accesible; no se ha inspeccionado contenido privado de ninguna cuenta ni descargado programas propietarios. Ver `docs/TRAINING_LIBRARY_BETA_2026-12-21.md`.
 
 Siguientes pasos, en este orden:
 
@@ -121,7 +123,7 @@ No se ha aplicado ninguna migración de Supabase ni despliegue de producción en
 
 ## 9. Evitar rehacer trabajo
 
-- No rehacer los ocho tests físicos.
+- No rehacer los 15 tests físicos ni duplicar la batería.
 - No duplicar objetivos/proyectos.
 - No crear otro logbook.
 - No importar programas propietarios completos.

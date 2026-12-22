@@ -1,5 +1,7 @@
 # Entraînement: Supabase TEST
 
+> **Nota histórica (24-11-2026):** este documento describe la migración inicial del módulo y su catálogo de tres tests; no es la fuente de la batería física activa actual. La batería vigente contiene 15 tests y está documentada en `docs/physical-test-battery.md`. El estado de los snapshots remotos se describe en `docs/TRAINING_MODULE_ROADMAP.md`.
+
 ## Estado
 
 La SPA ofrece dos fuentes seleccionables: **Mon compte Supabase TEST** y **Démonstration locale**. El modo cuenta consulta catálogo versionado, resultados, autoevaluaciones, observaciones y consentimientos con el cliente Supabase existente. Altas, ediciones, eliminaciones y cambios de consentimiento usan tablas protegidas por RLS. No hay fallback silencioso al modo demo y nunca se copian registros locales a Supabase.

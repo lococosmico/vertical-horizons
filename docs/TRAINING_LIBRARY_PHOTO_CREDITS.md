@@ -11,4 +11,4 @@ All six photos are served from the Pexels CDN. Pexels' current license permits u
 | Force des doigts | Allan Mas | https://www.pexels.com/photo/crop-climber-hanging-on-wall-5384161/ |
 | Mobilité & récupération active | Allan Mas | https://www.pexels.com/photo/climber-preparing-for-training-in-gym-5384415/ |
 
-The finger-strength image is illustrative only: it shows contact with climbing holds, not a validated hangboard protocol. It must not be interpreted as an exercise prescription.
+All six photos are illustrative, not technical demonstrations of the exercises described. The finger-strength image shows contact with climbing holds, not a validated hangboard protocol; it must not be interpreted as an exercise prescription.

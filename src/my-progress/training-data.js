@@ -47,7 +47,7 @@ function isRealCalendarDate(value){
 export async function loadTrainingAccount(userId) {
   requireSupportedEnvironment();
   const [catalogResult,resultsResult,reflectionsResult,observationsResult,consentResult,safetyObservationsResult,safetyPermissionsResult] = await Promise.all([
-    supabase.from('training_test_protocol_versions').select('test_id,category,name,capacity,unit,status,evidence_level,source_url,equipment,protocol_steps,protocol_version,precautions').eq('is_current',true).order('category').order('name'),
+    supabase.from('training_test_protocol_versions').select('test_id,category,name,capacity,unit,status,evidence_level,source_url,equipment,protocol_steps,protocol_version,precautions,is_current,captured_at').order('captured_at',{ascending:false}).order('category').order('name'),
     supabase.from('training_test_results').select('*').eq('user_id',userId).order('assessed_on',{ascending:false}).limit(300),
     supabase.from('training_self_assessments').select('*').eq('user_id',userId).order('assessed_on',{ascending:false}).limit(100),
     supabase.from('training_coach_observations').select('*').eq('user_id',userId).order('observed_on',{ascending:false}).limit(100),
@@ -56,7 +56,7 @@ export async function loadTrainingAccount(userId) {
     supabase.from('training_safety_competency_permissions').select('*').eq('user_id',userId).order('context_id').order('competency_id'),
   ]);
   return {
-    catalog:(check(catalogResult)||[]).map(row=>({id:row.test_id,category:row.category,name:row.name,capacity:row.capacity,unit:row.unit,status:row.status,level:row.evidence_level,source:row.source_url,equipment:row.equipment,protocol:row.protocol_steps,version:row.protocol_version,caution:row.precautions,published:true})),
+    catalog:(check(catalogResult)||[]).map(row=>({id:row.test_id,category:row.category,name:row.name,capacity:row.capacity,unit:row.unit,status:row.status,level:row.evidence_level,source:row.source_url,equipment:row.equipment,protocol:row.protocol_steps,version:row.protocol_version,caution:row.precautions,isCurrent:row.is_current===true,capturedAt:row.captured_at,published:true})),
     results:(check(resultsResult)||[]).map(fromResult),
     reflections:(check(reflectionsResult)||[]).map(fromReflection),
     coachNotes:(check(observationsResult)||[]).map(fromObservation),
