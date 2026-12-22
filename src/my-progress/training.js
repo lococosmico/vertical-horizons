@@ -441,10 +441,10 @@ export const TESTS = [
     sourceLabel: 'Étude multicentrique IRCRA · 2021',
     secondarySource: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/',
     secondarySourceLabel: 'Revue systématique des tests de performance en escalade · 2023',
-    equipment: 'Structure stable avec barre/réglette de départ et repères gradués verticaux; tapis et supervision.',
+    equipment: 'Structure stable avec réglette de départ de 25 mm (référence IRCRA), panneau gradué vertical, tapis et supervision.',
     protocol: [
       'Réservé aux grimpeurs expérimentés capables de réaliser une traction explosive contrôlée, sans douleur à l’épaule, au coude ou au doigt.',
-      'Suspendre les deux mains à la réglette de départ, bras tendus. Réaliser une traction explosive sans élan ni balancement.',
+      'Suspendre les deux mains à la réglette de départ de 25 mm, bras tendus. Réaliser une traction explosive sans élan ni balancement.',
       'Libérer la main dominante et toucher le repère le plus haut possible. Mesurer la hauteur atteinte au-dessus du repère de départ.',
       'Réaliser jusqu’à trois tentatives valides avec récupération complète; conserver la meilleure hauteur et le même bras lors des suivis.',
       'Utiliser une installation sécurisée et un encadrant. Ne pas transformer le test en séance de campus ni répéter les tentatives en cas de perte de contrôle.'
@@ -453,10 +453,10 @@ export const TESTS = [
     step: '1',
     sideMode: true,
     conditionsOptions: [
-      'Traction explosive · bras tendus · une main dominante · côté enregistré'
+      'Réglette de départ 25 mm · traction explosive · une main dominante · côté enregistré'
     ],
     equipmentOptions: [
-      'Barre/réglette graduée et tapis',
+      'Réglette 25 mm + panneau gradué + tapis',
       'Structure de mesure de hauteur validée'
     ],
     transfer: 'Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Langer et al. (2023) rapportent une fiabilité inter- et intra-session très élevée pour plusieurs variantes. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
