@@ -91,6 +91,7 @@ test('grip protocols use correct positions and never add an unsupported thumb wr
   assert.equal(open.source, 'https://pubmed.ncbi.nlm.nih.gov/32149883/');
   assert.equal(pinch.source, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/');
   assert.match(pinch.level, /variante VH n’est pas validée/);
+  assert.match(pinch.transfer, /maintien cible de 5 secondes.*trois tentatives.*pas un protocole publié validé/);
   assert.equal(sloper.source, null);
   assert.match(sloper.level, /non établis/);
   assert.equal(pinch.sideMode, true);
