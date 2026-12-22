@@ -27,7 +27,7 @@ Les statuts sont explicités :
 | 10 | Gainage latéral | Durée de maintien, gauche et droite | Proposition VH |
 | 11 | Fente genou-au-mur | Dorsiflexion de cheville en charge, gauche et droite | Mesure générale de mobilité ; transfert à l’escalade non établi |
 | 12 | Endurance intermittente des doigts | Cycles valides sur réglette 30 mm, panneau 120°, open crimp et configuration fixes | Adaptation VH 8:4 bilatérale avec assistance mesurée, non validée et non comparable au protocole publié |
-| 13 | Puissance de traction · Power slap | Hauteur atteinte avec une main dominante, côté enregistré | Test IRCRA étudié; variante VH à trois tentatives standardisée en interne |
+| 13 | Puissance de traction · Power slap | Hauteur atteinte depuis une réglette de départ de 25 mm, une main dominante, côté enregistré | Test IRCRA étudié; variante VH à trois tentatives standardisée en interne |
 | 14 | Endurance spécifique · circuit à cadence constante | Répétitions/cycles valides dans un circuit standardisé | Proposition VH ; standardisation et transfert à établir |
 | 15 | Rock-over climbing test · ROCT | Exécution d’une séquence gestuelle standardisée | Test observé dans la littérature ; validité et transfert restent limités |
 
@@ -111,7 +111,7 @@ La littérature décrit notamment un test bilatéral Medernach sur réglette de 
 
 ### 13. Puissance de traction · Power slap
 
-Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Le test consiste à partir d’une prise de départ standardisée, bras tendus, puis à effectuer une traction explosive et toucher le repère le plus haut avec une main dominante. La fiche VH standardise trois tentatives; ce nombre est un choix interne, pas une règle universelle. Conserver le même appareil, les mêmes réglages, le même échauffement et le même côté. La hauteur reste une mesure spécifique de puissance, pas un score global ni une prédiction individuelle.
+Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Le protocole IRCRA utilise une réglette de départ de 25 mm, les deux mains au départ, bras tendus, puis une traction explosive et un toucher du repère le plus haut avec la main dominante. La fiche VH standardise trois tentatives; ce nombre est un choix interne, pas une règle universelle. Conserver le même appareil, les mêmes réglages, le même échauffement et le même côté. La hauteur reste une mesure spécifique de puissance, pas un score global ni une prédiction individuelle.
 
 ### 14. Endurance spécifique · circuit à cadence constante
 
