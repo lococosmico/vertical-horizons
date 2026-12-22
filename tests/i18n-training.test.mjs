@@ -114,6 +114,7 @@ test('Corrected grip, intermittent and ROCT protocol copy is translated in all t
     'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
     'Distance entre la main de départ et la main haute, rapportée à la taille corporelle',
     '% taille corporelle',
+    'ratio descriptif',
     'Langer et al. (2023) décrit le protocole Medernach comme bilatéral, sur 30 mm, en open crimp, avec un panneau à 120° et un ratio 8:4 s chez des grimpeurs de bloc avancés. La variante VH avec assistance mesurée diffère du protocole publié; sa fiabilité propre n’est pas établie et ses résultats ne sont pas directement comparables.',
     'Revue systématique des tests de performance en escalade · 2023',
     'Revue systématique des tests fonctionnels en escalade · 2025',
