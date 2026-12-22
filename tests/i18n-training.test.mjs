@@ -126,6 +126,7 @@ test('Corrected grip, intermittent and ROCT protocol copy is translated in all t
     'Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une différenciation des niveaux. La fiabilité élevée est étayée par les études antérieures et par la revue de Langer et al. (2023), qui rapporte une fiabilité inter- et intra-session très élevée pour plusieurs variantes. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
     'Mesurer la distance entre la main de départ et la prise haute atteinte en centimètres, puis mesurer la taille corporelle. Calculer distance ÷ taille × 100 et saisir le résultat en pourcentage; noter les deux mesures brutes dans les remarques.',
     'Accorder au corps un temps de récupération adapté après chaque séance. Éviter d’enchaîner deux séances intenses sollicitant fortement les doigts; ajuster l’intervalle à la récupération individuelle et à la charge totale. Accorder une récupération complète entre les tentatives maximales.',
+    'Cette série regroupe uniquement les entrées dont le côté, l’unité, le protocole, les conditions, le matériel et l’assistance consignés sont identiques. Vérifiez que la configuration réelle l’est aussi.',
     'Test historique · absent de la batterie active. Les résultats sont conservés pour consultation; la modification n’est pas disponible.'
   ];
   for(const key of keys){
