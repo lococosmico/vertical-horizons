@@ -54,6 +54,8 @@ test('public access requests are validated, rate limited, stored privately and e
   assert.match(requestFunction, /VH_EMAIL_FROM/);
   assert.match(requestFunction, /origin!=='https:\/\/verticalhorizons\.ch'/);
   assert.match(requestFunction, /to:\['contact@verticalhorizons\.ch'\]/);
+  assert.match(requestFunction, /emailStatus:'not_configured'/);
+  assert.match(requestFunction, /emailStatus:'provider_rejected'/);
   assert.match(requestFunction, /rate limit|recentIp|recentEmail/i);
   assert.match(requestFunction, /app_access_requests/);
   assert.match(config, /\[functions\.request-app-access\][\s\S]*?verify_jwt = false/);
@@ -64,6 +66,10 @@ test('the request dialog offers clear purpose choices and does not create an acc
   assert.match(landing, /data-open-invite-request/);
   for (const purpose of ['personal_tracking','training','coaching','community','guide','other']) assert.match(landing, new RegExp('value="'+purpose+'"'));
   assert.match(landing, /La demande ne crée pas de compte/);
+  assert.match(landing, /Plusieurs réponses possibles/);
+  assert.match(landing, /type=\"checkbox\" name=\"purpose\"/);
+  assert.match(app, /fd\.getAll\('purpose'\)/);
+  assert.match(requestFunction, /uniquePurposes\.join\(','\)/);
   assert.match(app, /request-app-access/);
 });
 
@@ -81,3 +87,9 @@ test('P1 finger strength reads the explicit half-crimp 20 mm protocol', () => {
   assert.doesNotMatch(coach, /Intentos sobre el proyecto/);
 });
 
+
+test('invitation request purposes support multiple validated selections in the database and admin list', async () => {
+  const purposeMigration = await read('supabase/migrations/20261222040000_multi_purpose_access_requests.sql');
+  assert.match(purposeMigration, /personal_tracking\|training\|coaching\|community\|guide\|other/);
+  assert.match(app, /purposeText=String\(item\.purpose\|\|''\)\.split\(','\)/);
+});
