@@ -120,6 +120,7 @@ test('Corrected grip, intermittent and ROCT protocol copy is translated in all t
     'ratio descriptif',
     'Langer et al. (2023) décrit le protocole Medernach comme bilatéral, sur 30 mm, en open crimp, avec un panneau à 120° et un ratio 8:4 s chez des grimpeurs de bloc avancés. La variante VH avec assistance mesurée diffère du protocole publié; sa fiabilité propre n’est pas établie et ses résultats ne sont pas directement comparables.',
     'Étude multicentrique IRCRA · 2021',
+    'Test spécifique étudié · fiabilité élevée et différenciation de niveaux rapportées; protocole à standardiser',
     'Revue systématique des tests de performance en escalade · 2023',
     'Revue systématique des tests fonctionnels en escalade · 2025',
     'Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une différenciation des niveaux. La fiabilité élevée est étayée par les études antérieures et par la revue de Langer et al. (2023), qui rapporte une fiabilité inter- et intra-session très élevée pour plusieurs variantes. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
