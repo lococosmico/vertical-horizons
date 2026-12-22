@@ -184,16 +184,48 @@ function proposalCard(item) {
   const planAction = item.plan
     ? '<button class="tl-primary" type="button" data-training-plan="' + esc(item.id) + '">Préparer cette séance dans mon agenda ↗</button>'
     : '<p class="tl-no-plan">Lecture pédagogique · pas de charge automatique proposée.</p>';
-  const svgMap = {
-    'aerobic-endurance': 'exercise-aerobic-endurance',
-    'power-endurance': 'exercise-power-endurance',
-    'general-strength': 'exercise-general-strength',
-    'core-control': 'exercise-core-control',
-    'finger-strength': 'half-crimp-20mm',
-    'mobility-recovery': 'exercise-mobility-recovery'
+  const photos = {
+    'aerobic-endurance': {
+      url: 'https://images.pexels.com/photos/5384637/pexels-photo-5384637.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      alt: 'Deux grimpeurs évoluent sur un mur intérieur pendant une séance.',
+      photographer: 'Allan Mas',
+      source: 'https://www.pexels.com/photo/climbers-training-on-climbing-wall-5384637/'
+    },
+    'power-endurance': {
+      url: 'https://images.pexels.com/photos/5383758/pexels-photo-5383758.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      alt: 'Grimpeur engagé sur un mur de bloc en salle.',
+      photographer: 'Allan Mas',
+      source: 'https://www.pexels.com/photo/muscular-climber-training-in-modern-gym-5383758/'
+    },
+    'general-strength': {
+      url: 'https://images.pexels.com/photos/3837439/pexels-photo-3837439.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      alt: 'Sportif réalisant des pompes avec kettlebells.',
+      photographer: 'Andrea Piacquadio',
+      source: 'https://www.pexels.com/photo/muscular-sportsman-pushing-up-on-kettlebells-3837439/'
+    },
+    'core-control': {
+      url: 'https://images.pexels.com/photos/4945275/pexels-photo-4945275.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      alt: 'Sportive maintenant une position de planche sur un tapis.',
+      photographer: 'Anastasia Shuraeva',
+      source: 'https://www.pexels.com/photo/woman-planking-on-a-yoga-mat-4945275/'
+    },
+    'finger-strength': {
+      url: 'https://images.pexels.com/photos/5384161/pexels-photo-5384161.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      alt: 'Gros plan des mains d’un grimpeur sur des prises.',
+      photographer: 'Allan Mas',
+      source: 'https://www.pexels.com/photo/crop-climber-hanging-on-wall-5384161/'
+    },
+    'mobility-recovery': {
+      url: 'https://images.pexels.com/photos/5384415/pexels-photo-5384415.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      alt: 'Grimpeuse réalisant un mouvement d’étirement près du mur.',
+      photographer: 'Allan Mas',
+      source: 'https://www.pexels.com/photo/climber-preparing-for-training-in-gym-5384415/'
+    }
   };
-  const svgId = svgMap[item.id] || 'no-image';
-  const svgRef = svgId !== 'no-image' ? '<img src="/my-progress/assets/' + svgId + '.svg" alt="' + esc(item.title) + ' illustration" class="tl-proposal-svg" width="140" height="105" />' : '';
+  const photo = photos[item.id];
+  const svgRef = photo
+    ? '<figure class="tl-proposal-photo"><img src="' + esc(photo.url) + '" alt="' + esc(photo.alt) + '" class="tl-proposal-svg" width="1200" height="800" loading="lazy" decoding="async" /><figcaption>Photo : ' + esc(photo.photographer) + ' · <a href="' + esc(photo.source) + '" target="_blank" rel="noopener noreferrer">Pexels</a></figcaption></figure>'
+    : '';
   return '<article class="tl-card"><div class="tl-card-top"><span class="tl-category">' + esc(item.category) + '</span><span class="tl-level">' + esc(item.level) + '</span></div>' +
     '<h3>' + esc(item.title) + '</h3><p class="tl-objective">' + esc(item.objective) + '</p>' + svgRef +
     '<details class="tl-details"><summary>Voir la proposition et les précautions</summary><div class="tl-detail-body">' +
