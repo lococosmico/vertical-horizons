@@ -77,6 +77,8 @@ test('All climbing test-configuration labels are translated, not just the traini
     'Suspendre les deux mains à la réglette de départ de 25 mm, bras tendus. Réaliser une traction explosive sans élan ni balancement.',
     'Structure stable avec réglette de départ de 25 mm (référence IRCRA), panneau gradué vertical, tapis et supervision.',
     'Poulie / contrepoids',
+    'Assistance / support · méthode et charge, si applicable',
+    'Ex. Poulie / contrepoids : -10 kg',
     'Autre profondeur ou position · hors protocole MIFS (préciser en remarque)',
     'Autre profondeur ou position (hors protocole de référence, à préciser en remarque)',
     'Système de poulie et contrepoids étalonnés','Système de charge / décharge calibré',
