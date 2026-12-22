@@ -41,7 +41,7 @@ Pour chaque mesure, conserver autant que possible :
 - la durée de maintien lorsqu’elle fait partie du protocole ;
 - la dimension de la réglette ou de la prise, et l’angle/géométrie du sloper ;
 - le côté évalué, le matériel et les conditions ;
-- les adaptations ou l’assistance éventuelle.
+- les adaptations ou l’assistance éventuelle, avec la méthode et la charge/délestage exacts (par exemple « poulie : -8 kg »).
 
 My Progress affiche un rapport descriptif charge totale / poids corporel uniquement pour le MIFS et ses variantes VH half-crimp/open-hand. Aucun ratio n’est calculé pour la pince lestée ou le sloper, car cette normalisation n’est pas établie pour ces variantes. Le ratio des suspensions n’est pas un score de niveau et ne doit être comparé qu’avec le même protocole et le même dispositif.
 
