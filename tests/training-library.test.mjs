@@ -8,6 +8,9 @@ test('training ideas library renders as a read-only educational page', () => {
   assert.match(html, /Des idées pour progresser/);
   assert.match(html, /6 thèmes/);
   assert.match(html, /Beta Climbing/);
+  assert.doesNotMatch(html, /JANVIER 2027|13–14|quedada|Salidas, Quedadas/);
+  assert.match(html, /Ouvrir Beta Climbing/);
+  assert.match(html, /distincts du carnet personnel et accessibles uniquement sur invitation/);
   assert.doesNotMatch(html, /Connexion Entraînement indisponible/);
   assert.doesNotMatch(html, /data-tr-mode/);
 });
@@ -78,7 +81,7 @@ test('My Progress exposes a dedicated link, stylesheet and route for the trainin
   const end = i18n.indexOf('\n];', start);
   const rows = new Function('return (' + i18n.slice(start + 'const rows='.length, end + 2) + ')')();
   const dictionary = new Map(rows.map(row => [row[0], row]));
-  for (const key of ['Idées & séances','Des idées pour progresser, ','Préparer cette séance dans mon agenda ↗','ÉTAPE SUIVANTE · JANVIER 2027']) {
+  for (const key of ['Idées & séances','Des idées pour progresser, ','Préparer cette séance dans mon agenda ↗','Ouvrir Beta Climbing ↗']) {
     const row = dictionary.get(key);
     assert.ok(row, 'missing library translation: ' + key);
     assert.ok(row[1]?.trim() && row[2]?.trim(), 'incomplete library translation: ' + key);
