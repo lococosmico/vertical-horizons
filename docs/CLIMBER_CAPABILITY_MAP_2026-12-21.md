@@ -25,7 +25,7 @@ Pour les axes techniques et mentaux, l’état actuel et l’objectif sont sur u
 | P1 | Physique | Force maximale des doigts | MIFS, avec poids corporel; côtés conservés et côté le plus faible utilisé pour le radar | Mesure spécifique étudiée; fiabilité souvent élevée, mais protocole/matériel déterminants |
 | P2 | Physique | Endurance intermittente des doigts | VH 8 s suspension / 4 s repos sur 30 mm, panneau 120°, open crimp, bilatéral | Adaptation VH avec assistance mesurée; distincte du protocole publié et non validée séparément |
 | P3 | Physique | Endurance de traction | Tractions strictes | Mesure de force-endurance générale du haut du corps; utile, mais moins spécifique que les tests sur mur/doigts |
-| P4 | Physique | Puissance de traction spécifique | Power slap | Test spécifique décrit dans la littérature; fiabilité test-retest élevée dans certaines variantes, lien au niveau variable |
+| P4 | Physique | Puissance de traction spécifique | Power slap · réglette de départ 25 mm | Test IRCRA étudié; fiabilité élevée et différenciation de niveaux rapportées; la fiche VH standardise une variante à une main |
 | P5 | Physique | Endurance spécifique en escalade | Circuit/treadwall à cadence constante | Capacité importante; standardisation et faisabilité des tests de terrain restent limitées |
 | P6 | Physique | Mobilité spécifique · rock-over | ROCT | Fiabilité rapportée élevée, validité modérée; le résultat dépend aussi de la force et de la technique |
 | T1 | Technique | Base de soutien et précision des appuis | Auto-évaluation VH | Domaine inspiré de catégories d’observation vidéo CM-PAT; cette auto-évaluation n’est pas le CM-PAT |
