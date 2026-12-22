@@ -403,8 +403,8 @@ export const TESTS = [
     equipment: 'Réglette fixe de 30 mm, assistance/délestage mesurable, chronomètre et système de sécurité.',
     protocol: [
       'Réservé aux grimpeurs expérimentés, sans douleur récente aux doigts, poignets ou coudes. Ne pas réaliser en cas de douleur.',
-      'La littérature décrit notamment un test bilatéral sur réglette de 30 mm, en « open crimp », avec 8 secondes de suspension et 4 secondes de repos. Cette fiche VH est une adaptation de terrain avec assistance mesurée; elle ne reproduit pas à l’identique le protocole publié.',
-      'Pour la variante VH, réaliser une suspension bilatérale, bras tendus. Conserver exactement la même réglette, la même position « open crimp », la même inclinaison et la même assistance/surcharge à chaque suivi. Ne pas assimiler « open crimp » à « open-hand ».',
+      'La littérature décrit notamment un test bilatéral sur une réglette de 30 mm, en « open crimp », sur un panneau incliné à 120° selon la référence de l’étude, avec 8 secondes de suspension et 4 secondes de repos. Cette fiche VH est une adaptation de terrain avec assistance mesurée; elle ne reproduit pas à l’identique le protocole publié.',
+      'Pour la variante VH, réaliser une suspension bilatérale, bras tendus. Si le panneau de référence à 120° est disponible, le conserver; sinon noter précisément son inclinaison. Conserver exactement la même réglette, la même position « open crimp » et la même assistance/surcharge à chaque suivi. Ne pas assimiler « open crimp » à « open-hand ».',
       'Compter uniquement les cycles complets de 8 secondes, sans glissement ni changement de prise. Arrêter dès qu’un cycle complet ne peut plus être tenu, si la technique se dégrade ou en cas de douleur.',
       'Noter le poids corporel et la charge d’assistance/surcharge dans les remarques. Ne pas comparer cette variante VH aux résultats publiés ni à des protocoles instrumentés différents.'
     ],
@@ -413,7 +413,7 @@ export const TESTS = [
     bodyweightRequired: true,
     step: '1',
     conditionsOptions: [
-      'Réglette 30 mm · open crimp · suspension bilatérale · 8 s / 4 s · assistance mesurée (VH)',
+      'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
       'Autre profondeur ou préhension (protocole à préciser)'
     ],
     equipmentOptions: [
@@ -421,7 +421,7 @@ export const TESTS = [
       'Système de poulie et contrepoids mesuré',
       'Autre dispositif (à préciser)'
     ],
-    transfer: 'Langer et al. (2023) rapporte une variante Medernach sur 30 mm, en open crimp, avec un ratio 8:4 s et des grimpeurs de bloc avancés. La variante VH avec assistance mesurée diffère du protocole publié; sa fiabilité propre n’est pas établie et ses résultats ne sont pas directement comparables.',
+    transfer: 'Langer et al. (2023) décrit le protocole Medernach comme bilatéral, sur 30 mm, en open crimp, avec un panneau à 120° et un ratio 8:4 s chez des grimpeurs de bloc avancés. La variante VH avec assistance mesurée diffère du protocole publié; sa fiabilité propre n’est pas établie et ses résultats ne sont pas directement comparables.',
     caution: 'Test spécifique exigeant, réservé aux grimpeurs expérimentés. Comparer uniquement la même réglette, la même préhension, la même assistance et le même critère d’arrêt. Une douleur impose l’arrêt.'
   },
   {
@@ -490,7 +490,7 @@ export const TESTS = [
     id: 'roct-flexibilite-escalade',
     name: 'Rock-over climbing test · ROCT',
     category: 'mobilite',
-    capacity: 'Distance de la main haute rapportée à la taille corporelle',
+    capacity: 'Distance entre la main de départ et la main haute, rapportée à la taille corporelle',
     unit: '% taille corporelle',
     status: 'Test spécifique étudié · fiabilité élevée; validité modérée et mesure influencée par la force',
     level: 'Matériel spécifique et installation standardisée nécessaires',
@@ -804,7 +804,7 @@ export async function renderTraining(view='training',state={}){
  let data;
  try {
    if(activeMode==='demo'){data=load();activeCatalog=TESTS;}
-   else {if(!state.userId)throw new TrainingDataError('TRAINING_ACCESS_DENIED',{code:'TRAINING_ACCESS_DENIED'});activeAccountData=await loadTrainingAccount(state.userId);data=activeAccountData;activeCatalog=TESTS;}
+   else {if(!state.userId)throw new TrainingDataError('TRAINING_ACCESS_DENIED',{code:'TRAINING_ACCESS_DENIED'});activeAccountData=await loadTrainingAccount(state.userId);data=activeAccountData;/* The checked-in list is the active UI catalogue; remote snapshots still contain legacy tests and are not complete. */activeCatalog=TESTS;}
    data.selectedTest=state.selectedTest||null;
    const content=view==='training-library'?renderTrainingLibrary():view==='training-tests'?renderTests(data):view==='training-reflection'?renderReflection(data):view==='training-technique'?renderTechnique(data):view==='training-safety'?renderSafety(data):view==='training-progress'?renderProgress(data):view==='training-privacy'?renderPrivacy(data):renderOverview(data);
    return moduleFrame(view,activeMode,content);
