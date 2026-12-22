@@ -4446,6 +4446,9 @@ const climbingUiRows = [
 
   ["ratio descriptif","descriptive ratio","ratio descriptivo"],
 
+  ["Étude multicentrique IRCRA · 2021","Multicentre IRCRA study · 2021","Estudio multicéntrico IRCRA · 2021"],
+  ["Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Langer et al. (2023) rapportent une fiabilité inter- et intra-session très élevée pour plusieurs variantes. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.","Draper et al. (2021) included the Power Slap in the multicentre IRCRA battery (132 climbers, 7 countries) and reported reliability and ability-level differentiation. Langer et al. (2023) report very high inter- and intra-session reliability for several variants. This card standardises the dominant-hand variant; three attempts are a VH choice, not a universal rule. Interpret height as a specific power measure, not an overall score.","Draper et al. (2021) incluyeron el Power Slap en la batería IRCRA multicéntrica (132 escaladores, 7 países) e informaron de fiabilidad y diferenciación entre niveles. Langer et al. (2023) informan de una fiabilidad inter e intra-sesión muy alta para varias variantes. Esta ficha estandariza la variante con la mano dominante; los tres intentos son una decisión VH, no una regla universal. Interpreta la altura como una medida específica de potencia, no como una puntuación global."],
+
 ];
 const climbingUiDictionaryRows=[...new Map(climbingUiRows.map(r=>[r[2],r])).values()];
 climbingUiDictionaryRows.forEach(r=>{climbingTranslations.en[r[0]]=r[1];climbingTranslations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
