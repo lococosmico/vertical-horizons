@@ -367,6 +367,9 @@ try {
   await landingPage.route(`${testOrigin}/**`,handleSupabase);
   await landingPage.addInitScript(()=>sessionStorage.setItem('vh-env','test'));
   await landingPage.goto(`${origin}/my-progress/index.html`,{waitUntil:'networkidle'});
+  const frenchLanding=await landingPage.locator('body').innerText();
+  assert.ok(frenchLanding.includes('Physique')&&frenchLanding.includes('Technique & sécurité'));
+  assert.ok(!frenchLanding.includes('Physical')&&!frenchLanding.includes('Technical & Safety'));
   const requestDialog=landingPage.locator('#request-access-dialog');
   await landingPage.locator('[data-open-invite-request]').first().click();
   await requestDialog.waitFor({state:'visible'});
@@ -374,11 +377,15 @@ try {
   assert.ok((await requestDialog.innerText()).includes('Préparer et suivre mon entraînement'));
   await requestDialog.locator('[data-close-invite-request]').click();
   await landingPage.locator('.language-switch [data-lang="es"]').click();
+  const spanishLanding=await landingPage.locator('body').innerText();
+  assert.ok(spanishLanding.includes('Físico')&&spanishLanding.includes('Técnica y seguridad'));
   await landingPage.locator('[data-open-invite-request]').first().click();
   assert.equal(await requestDialog.locator('h2').innerText(),'Solicitar una invitación');
   assert.ok((await requestDialog.innerText()).includes('Preparar y seguir mi entrenamiento'));
   await requestDialog.locator('[data-close-invite-request]').click();
   await landingPage.locator('.language-switch [data-lang="en"]').click();
+  const englishLanding=await landingPage.locator('body').innerText();
+  assert.ok(englishLanding.includes('Physical')&&englishLanding.includes('Technical & Safety'));
   await landingPage.locator('[data-open-invite-request]').first().click();
   assert.equal(await requestDialog.locator('h2').innerText(),'Request an invitation');
   assert.ok((await requestDialog.innerText()).includes('Plan and track my training'));

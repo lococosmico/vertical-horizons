@@ -40,6 +40,11 @@ test('Climbing GPS, guidebook and training content have curated translations in 
   const byFrench = new Map(rows.map(row => [row[0], row]));
   for (const key of [
     'Points GPS de cette sortie',
+    'Physique',
+    'Technique & sécurité',
+    'Suivez des repères Physique, Mental et Technique & sécurité. Chaque dimension garde ses propres méthodes : aucun score global ne résume votre niveau.',
+    'Les auto-évaluations de sécurité décrivent votre propre perception ; elles ne constituent pas une certification de sécurité.',
+    'Les repères Physique, Mental et Technique & sécurité sont-ils des tests de certification ?',
     'Utiliser ma position actuelle',
     'Ajouter ce point',
     'Position sélectionnée sur la carte. Ajoutez-la à la sortie lorsqu’elle est bien placée.',
