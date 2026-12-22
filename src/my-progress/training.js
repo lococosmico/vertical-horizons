@@ -52,6 +52,154 @@ export const TESTS = [
     "bodyweightRequired": true
   },
   {
+    "id": "half-crimp-20mm",
+    "name": "Half-crimp 20 mm",
+    "category": "doigts",
+    "capacity": "Force en half-crimp sur prise 20 mm",
+    "unit": "kg",
+    "status": "Proposition VH · protocole spécifique fingerboarding",
+    "level": "Fiabilité modérée · transfert dépendant du niveau et du volume",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8789833/",
+    "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "equipment": "Réglette de 20 mm avec repères de main, système de poulie/contrepoids étalonné et chronomètre.",
+    "protocol": [
+      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Faire un échauffement progressif complet.",
+      "Fixer une réglette de 20 mm, une préhension half-crimp (doigt moyen et annulaire en crochet, pouce enveloppant). Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé.",
+      "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
+      "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur.",
+      "Noter la géométrie de la main et la position des doigts pour chaque essai."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "trackBodyweight": true,
+    "step": "0.1",
+    "maxValue": 100,
+    "conditionsOptions": [
+      "Réglette 20 mm · half-crimp · unilatéral · maintien 5 s",
+      "Réglette 20 mm · half-crimp · bilatéral · maintien 5 s",
+      "Autre profondeur ou position (hors protocole de référence, à préciser en remarque)"
+    ],
+    "equipmentOptions": [
+      "Système de poulie et contrepoids étalonnés",
+      "Système de charge / décharge calibré",
+      "Autre dispositif (à préciser en remarque)"
+    ],
+    "transfer": "Etudes sur le fingerboarding montrent des adaptations de force spécifiques au type de prise. Le transfert au niveau en escalade dépend du volume d'entraînement, de la progression de charge et de la morphologie du grimpeur. Cela valide le protocole d'évaluation, pas un score universel de niveau.",
+    "caution": "Test exigeant pour les doigts, réservé aux grimpeurs expérimentés et sans douleur. Le résultat est une charge selon le montage, pas une force directement comparable entre appareils. Respecter l'échauffement, le maintien de 5 s, la prise et la récupération. Arrêter si douleur. Surveillance nécessaire pour éviter les blessures par surentraînement.",
+    "bodyweightRequired": true
+  },
+  {
+    "id": "open-hand-20mm",
+    "name": "Open-hand 20 mm",
+    "category": "doigts",
+    "capacity": "Force en préhension ouverte sur prise 20 mm",
+    "unit": "kg",
+    "status": "Proposition VH · protocole spécifique fingerboarding",
+    "level": "Fiabilité modérée · transfert dépendant du niveau et du volume",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8789833/",
+    "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
+    "equipment": "Réglette de 20 mm avec repères de main, système de poulie/contrepoids étalonné et chronomètre.",
+    "protocol": [
+      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Faire un échauffement progressif complet.",
+      "Fixer une réglette de 20 mm, une préhension ouverte (doigts droits, pouce légèrement en externe). Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé.",
+      "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
+      "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur.",
+      "Noter la géométrie de la main et la position des doigts pour chaque essai."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": true,
+    "trackBodyweight": true,
+    "step": "0.1",
+    "maxValue": 100,
+    "conditionsOptions": [
+      "Réglette 20 mm · ouverture · unilatéral · maintien 5 s",
+      "Réglette 20 mm · ouverture · bilatéral · maintien 5 s",
+      "Autre profondeur ou position (hors protocole de référence, à préciser en remarque)"
+    ],
+    "equipmentOptions": [
+      "Système de poulie et contrepoids étalonnés",
+      "Système de charge / décharge calibré",
+      "Autre dispositif (à préciser en remarque)"
+    ],
+    "transfer": "Etudes sur le fingerboarding montrent des adaptations de force spécifiques au type de prise. Le transfert au niveau en escalade dépend du volume d'entraînement, de la progression de charge et de la morphologie du grimpeur. Cela valide le protocole d'évaluation, pas un score universel de niveau.",
+    "caution": "Test exigeant pour les doigts, réservé aux grimpeurs expérimentés et sans douleur. Le résultat est une charge selon le montage, pas une force directement comparable entre appareils. Respecter l'échauffement, le maintien de 5 s, la prise et la récupération. Arrêter si douleur. Surveillance nécessaire pour éviter les blessures par surentraînement.",
+    "bodyweightRequired": true
+  },
+  {
+    "id": "weighted-pinch",
+    "name": "Pince lestée",
+    "category": "doigts",
+    "capacity": "Force de pince avec charge ajoutée",
+    "unit": "kg",
+    "status": "Proposition VH · mesure de force de préhension en pince",
+    "level": "Fiabilité limitée · protocole dépendant du dispositif",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7875241/",
+    "secondarySource": null,
+    "equipment": "Dispositif de pince calibré, système de charge progressif, chronomètre.",
+    "protocol": [
+      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, paume ou poignet. Faire un échauffement progressif complet.",
+      "Saisir le dispositif de pince avec le pouce opposé aux doigts (pouce-index ou index-moyen, selon la variante). Maintenir 5 secondes et utiliser le système de charge progressif pour ajouter une résistance contrôlée.",
+      "Consigner le poids corporel et la charge de pince effectivement soutenue. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
+      "Conserver le même dispositif, la même prise et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur.",
+      "Noter la variante de préhension (pouce-index, index-moyen) et la taille du dispositif pour chaque essai."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": false,
+    "trackBodyweight": true,
+    "step": "0.1",
+    "maxValue": 50,
+    "conditionsOptions": [
+      "Pince pouce-index · maintien 5 s",
+      "Pince index-moyen · maintien 5 s",
+      "Autre variante de préhension (préciser)"
+    ],
+    "equipmentOptions": [
+      "Dispositif de pince calibré",
+      "Système de charge progressif",
+      "Autre dispositif (à préciser en remarque)"
+    ],
+    "transfer": "Les données de fiabilité pour les mesures de pince en escalade sont limitées et très dépendantes du dispositif utilisé. Le transfert au niveau en escalade n'est pas établi. Cette proposition vise à suivre le développement de la force de préhension en pince, pas à mesurer le niveau d'escalade.",
+    "caution": "Test réservé aux grimpeurs expérimentés et sans douleur à la paume ou au poignet. Éviter les charges excessives qui pourraient provoquer des lésions des extenseurs. Consigner la variante de préhension à chaque essai.",
+    "bodyweightRequired": true
+  },
+  {
+    "id": "inclined-sloper",
+    "name": "Sloper incliné",
+    "category": "doigts",
+    "capacity": "Préhension sur sloper incliné",
+    "unit": "kg",
+    "status": "Proposition VH · géométrie de préhension ouverte",
+    "level": "Fiabilité limitée · très dépendant de la géométrie",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7875241/",
+    "secondarySource": null,
+    "equipment": "Prise sloper à angle variable, chronomètre, système de charge progressif optionnel.",
+    "protocol": [
+      "Réservé aux grimpeurs expérimentés, sans douleur au poignet ni au doigt. Faire un échauffement progressif complet axé sur l'ouverture de la main.",
+      "Saisir le sloper avec une préhension ouverte, doigts droits, paume partiellement engagée. Utiliser un système de charge progressif si disponible pour ajouter de la résistance contrôlée.",
+      "Consigner l'angle d'inclination, le poids corporel et la charge effectivement soutenue. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
+      "Consigner la géométrie exacte (angle d'inclination, diamètre) et la position de la main pour chaque essai. Arrêter immédiatement en cas de douleur au poignet.",
+      "Répéter la procédure avec la même configuration géométrique lors des évaluations suivantes pour suivre l'évolution."
+    ],
+    "version": "VH battery 1.0",
+    "sideMode": false,
+    "trackBodyweight": true,
+    "step": "0.1",
+    "maxValue": 100,
+    "conditionsOptions": [
+      "Sloper 30° · préhension ouverte · maintien 5 s",
+      "Sloper 45° · préhension ouverte · maintien 5 s",
+      "Sloper 60° · préhension ouverte · maintien 5 s"
+    ],
+    "equipmentOptions": [
+      "Prise sloper à angle réglable",
+      "Prise sloper diamètre moyen",
+      "Autre géométrie (préciser)"
+    ],
+    "transfer": "La préhension sur sloper est très dépendante de la géométrie de la main, de la taille de la prise et de la force du poignet. Le transfert au niveau en escalade est individuel et non standardisé. Cette proposition vise à documenter l'adaptation à différentes géométries de sloper.",
+    "caution": "Attention à la charge sur le poignet lors de la préhension sur sloper. Arrêter immédiatement en cas de douleur. La géométrie doit être consignée à chaque essai pour permettre une comparaison significative. Non recommandé pour les grimpeurs ayant antécédents de problèmes de poignet.",
+    "bodyweightRequired": true
+  },
+  {
     "id": "tractions-strictes",
     "name": "Tractions strictes",
     "category": "haut",
@@ -128,14 +276,17 @@ export const TESTS = [
     "equipment": "Banc ou cible de hauteur constante.",
     "protocol": [
       "Choisir et mesurer une hauteur de cible sans douleur.",
-      "Faire jusqu’à 5 répétitions par jambe, sans aide des mains.",
-      "Valider si la cible est touchée de façon contrôlée, pied stable et équilibre conservé.",
+      "Réaliser jusqu’à 5 répétitions par jambe sans aide des mains.",
+      "Valider chaque répétition si la cible est touchée de façon contrôlée, pied stable et équilibre conservé.",
+      "Consigner le nombre de répétitions valides par jambe (gauche/droite).",
+      "Enregistrer le cas échéant le niveau d’assistance/support utilisé (corde, partenaire, élastique).",
       "Arrêter en cas de douleur ou de perte d’équilibre; consigner gauche et droite séparément."
     ],
     "version": "VH battery 1.0",
     "sideMode": true,
     "step": "1",
     "maxValue": 5,
+    "bodyweightRequired": true,
     "conditionsOptions": [
       "Cible fixe · bras devant · 5 répétitions",
       "Cible fixe · mains sur les hanches",
@@ -147,39 +298,7 @@ export const TESTS = [
       "Autre cible stable"
     ],
     "transfer": "Les tests de membres inférieurs apparaissent dans la littérature d’escalade, mais les données de fiabilité et de validité restent insuffisantes. Ceci est une proposition de suivi, pas un indicateur de niveau.",
-    "caution": "Proposition VH descriptive. Hauteur, équilibre, chaussures et amplitude constants. Aucun diagnostic. Arrêter en cas de douleur."
-  },
-  {
-    "id": "saut-contre-mouvement",
-    "name": "Saut vertical avec contre-mouvement",
-    "category": "bas",
-    "capacity": "Puissance des membres inférieurs",
-    "unit": "cm",
-    "status": "CMJ inclus dans une batterie FSC 2025 pour l’escalade de vitesse · interprétation spécifique",
-    "level": "Étudié pour la puissance en vitesse · ne pas généraliser au bloc ou à la difficulté",
-    "source": "https://pubmed.ncbi.nlm.nih.gov/39216626/",
-    "equipment": "Tapis de saut, plateforme ou méthode de mesure documentée.",
-    "protocol": [
-      "Conserver surface, dispositif et méthode de calcul.",
-      "Standardiser les bras (mains sur les hanches recommandées), réaliser un saut maximal après contre-mouvement.",
-      "Faire jusqu’à 3 essais avec récupération; retenir le meilleur valide.",
-      "Noter la méthode de mesure; arrêter en cas de douleur ou d’instabilité à la réception."
-    ],
-    "version": "VH battery 1.0",
-    "step": "0.1",
-    "maxValue": 100,
-    "conditionsOptions": [
-      "Mains sur les hanches · contre-mouvement",
-      "Mains libres · contre-mouvement",
-      "Autre protocole (préciser)"
-    ],
-    "equipmentOptions": [
-      "Tapis de saut",
-      "Plateforme de force",
-      "Méthode vidéo documentée"
-    ],
-    "transfer": "La revue Faggian et al. (2025) inclut le CMJ dans sa proposition de batterie FSC pour mesurer la puissance musculaire spécifique à la vitesse. Cela ne valide pas le CMJ comme prédicteur de performance en bloc ou en difficulté. Les conditions et le dispositif restent à standardiser.",
-    "caution": "Matériel, technique et bras influencent la mesure. Aucun seuil ni barème VH. Comparer uniquement une méthode identique."
+    "caution": "Proposition VH descriptive. Hauteur, équilibre, chaussures et amplitude constants. Aucun diagnostic. Arrêter en cas de douleur. Consigner toujours le niveau d’assistance/support utilisé."
   },
   {
     "id": "gainage-ventral",
@@ -541,9 +660,11 @@ function resultRow(item){
  const test=activeCatalog.find(candidate=>candidate.id===item.testId);
  const side=item.side?' · '+esc(item.side):'';
  const bodyweight=item.bodyweight?' · '+esc(item.bodyweight)+' kg':'';
+ const relativeLoad=item.bodyweight&&item.unit==='kg'&&Number(item.bodyweight)>0?' · '+(Number(item.value)/Number(item.bodyweight)).toFixed(2).replace('.',',')+' × poids corporel':'';
  const conditions=item.conditions?' · '+esc(item.conditions):'';
  const equipment=item.equipment?' · '+esc(item.equipment):'';
- return '<article class="tr-result-row"><span class="tr-result-icon" aria-hidden="true">⌁</span><div><strong>'+esc(test?.name||'Test physique')+'</strong><small>'+dateLabel(item.date)+' · '+esc(item.protocolLabel||'')+side+bodyweight+'</small><small>'+conditions+equipment+'</small></div><b>'+esc(item.value)+' <small>'+esc(item.unit||'')+'</small></b></article>';
+ const assistance=item.assistance?' · Assistance : '+esc(item.assistance):'';
+ return '<article class="tr-result-row"><span class="tr-result-icon" aria-hidden="true">⌁</span><div><strong>'+esc(test?.name||'Test physique')+'</strong><small>'+dateLabel(item.date)+' · '+esc(item.protocolLabel||'')+side+bodyweight+relativeLoad+'</small><small>'+conditions+equipment+assistance+'</small></div><b>'+esc(item.value)+' <small>'+esc(item.unit||'')+'</small></b></article>';
 }
 function renderPhysicalOverview(data){
  const total=activeCatalog.length||TESTS.length,completed=new Set(data.results.map(item=>item.testId)).size,groups=new Map();
@@ -566,7 +687,26 @@ function renderOverview(data){
 }
 function testCard(test){
  const proposed=/proposition|exploratoire|adaptation VH à valider/i.test(test.status||'');
- return '<article class="tr-test-card '+(proposed?'tr-test-card-proposal':'')+'"><div class="tr-card-top">'+badge(test.level,'sage')+'<span class="tr-card-mark">'+(proposed?'VH':'↗')+'</span></div><p class="tr-overline">'+esc(CATEGORIES.find(x=>x[0]===test.category)?.[1]||'Évaluation')+'</p><h3>'+esc(test.name)+'</h3><p>'+esc(test.capacity)+'</p><span class="tr-evidence-tag '+(proposed?'is-proposal':'')+'">'+(proposed?'PROPOSITION VH':'ÉTAT DES CONNAISSANCES')+'</span><button class="tr-primary tr-test-open" data-tr-action="test-detail" data-id="'+test.id+'">Protocole & résultat →</button></article>';
+ const svgMap = {
+   'doigts-isometriques': 'half-crimp-20mm',
+   'half-crimp-20mm': 'half-crimp-20mm',
+   'open-hand-20mm': 'open-hand-20mm',
+   'weighted-pinch': 'weighted-pinch',
+   'inclined-sloper': 'inclined-sloper',
+   'tractions-strictes': 'no-image',
+   'pompes-strictes': 'no-image',
+   'squat-une-jambe': 'squat-une-jambe',
+   'gainage-ventral': 'no-image',
+   'gainage-lateral': 'no-image',
+   'fente-cheville': 'no-image',
+   'doigts-endurance-intermittente': 'no-image',
+   'puissance-traction-slap': 'no-image',
+   'endurance-escalade-circuit': 'no-image',
+   'roct-flexibilite-escalade': 'no-image'
+ };
+ const svgId = svgMap[test.id] || 'no-image';
+ const svgRef = svgId !== 'no-image' ? `<img src="/my-progress/assets/${svgId}.svg" alt="${esc(test.name)} illustration" class="tr-test-svg" width="120" height="90" />` : '';
+ return '<article class="tr-test-card '+(proposed?'tr-test-card-proposal':'')+'"><div class="tr-card-top">'+badge(test.level,'sage')+'<span class="tr-card-mark">'+(proposed?'VH':'↗')+'</span></div><p class="tr-overline">'+esc(CATEGORIES.find(x=>x[0]===test.category)?.[1]||'Évaluation')+'</p><h3>'+esc(test.name)+'</h3><p>'+esc(test.capacity)+'</p>'+svgRef+'<span class="tr-evidence-tag '+(proposed?'is-proposal':'')+'">'+(proposed?'PROPOSITION VH':'ÉTAT DES CONNAISSANCES')+'</span><button class="tr-primary tr-test-open" data-tr-action="test-detail" data-id="'+test.id+'">Protocole & résultat →</button></article>';
 }
 function renderTests(data){
  const count=activeCatalog.length;
@@ -584,9 +724,10 @@ function resultDialog(id,existing=null){
  const val=key=>esc(existing?.[key]??'');
  const sideOptions=t.sideMode?'<label>Côté évalué<select name="side" required><option value="">Choisir</option><option value="Gauche" '+(existing?.side==='Gauche'?'selected':'')+'>Gauche</option><option value="Droit" '+(existing?.side==='Droit'?'selected':'')+'>Droit</option></select></label>':'';
  const bodyweight=t.trackBodyweight?'<label>Poids corporel (kg)'+(t.bodyweightRequired?' · obligatoire':' · facultatif')+'<input name="bodyweight" type="number" min="20" max="300" step="0.1" value="'+val('bodyweight')+'" '+(t.bodyweightRequired?'required':'')+' inputmode="decimal"></label>':'';
+ const assistance=t.sideMode||t.id=== 'squat-une-jambe'?'<label>Assistance/support<select name="assistance"><option value="" '+(existing?.assistance===''?'selected':'')+'>Aucun</option><option value="Corde" '+(existing?.assistance==='Corde'?'selected':'')+'>Corde</option><option value="Partenaire" '+(existing?.assistance==='Partenaire'?'selected':'')+'>Partenaire</option><option value="Élastique" '+(existing?.assistance==='Élastique'?'selected':'')+'>Élastique</option><option value="Murs de sécurité" '+(existing?.assistance==='Murs de sécurité'?'selected':'')+'>Murs de sécurité</option></select></label>':'';
  const conditions=[...new Set([existing?.conditions,...(t.conditionsOptions||['Protocole standard de la fiche'])].filter(Boolean))];
  const equipment=[...new Set([existing?.equipment,...(t.equipmentOptions||[t.equipment||'Matériel du protocole'])].filter(Boolean))];
- return '<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">NOUVEAU REPÈRE · '+esc(existing?.protocolLabel||t.version)+'</p><h2>'+esc(t.name)+'</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="'+t.id+'"><input type="hidden" name="protocolVersion" value="'+esc(existing?.protocolLabel||t.version)+'"><input type="hidden" name="resultUnit" value="'+esc(existing?.unit||t.unit)+'"><input type="hidden" name="id" value="'+val('id')+'"><input type="hidden" name="attempt" value="'+(existing?.attempt||1)+'"><label class="tr-result-primary">Résultat · '+esc(t.unit)+'<input name="value" type="number" min="0" max="'+(t.maxValue||100000)+'" step="'+(t.step||'any')+'" value="'+val('value')+'" required inputmode="decimal" placeholder="Saisir la mesure"></label><label>Date<input name="date" type="date" value="'+(val('date')||today())+'" required></label>'+sideOptions+bodyweight+'<label class="tr-wide">Configuration réalisée<select name="conditions" required>'+conditions.map(option=>'<option value="'+esc(option)+'" '+(existing?.conditions===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><label class="tr-wide">Matériel utilisé<select name="equipment">'+equipment.map(option=>'<option value="'+esc(option)+'" '+(existing?.equipment===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><details class="tr-advanced-fields"><summary>Ajouter un commentaire ou une précision (facultatif)</summary><label>Remarque<textarea name="notes" maxlength="600" placeholder="Ex. hauteur de cible, assistance, sensations ou incident technique…">'+val('notes')+'</textarea></label></details><p class="tr-form-note">'+(activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte My Progress, protégé par les policies RLS.')+' Pour comparer deux mesures, conservez la même variante, la même configuration et le même matériel.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">'+(existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte My Progress')+'</button></form></dialog>';
+ return '<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">NOUVEAU REPÈRE · '+esc(existing?.protocolLabel||t.version)+'</p><h2>'+esc(t.name)+'</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="'+t.id+'"><input type="hidden" name="protocolVersion" value="'+esc(existing?.protocolLabel||t.version)+'"><input type="hidden" name="resultUnit" value="'+esc(existing?.unit||t.unit)+'"><input type="hidden" name="id" value="'+val('id')+'"><input type="hidden" name="attempt" value="'+(existing?.attempt||1)+'"><label class="tr-result-primary">Résultat · '+esc(t.unit)+'<input name="value" type="number" min="0" max="'+(t.maxValue||100000)+'" step="'+(t.step||'any')+'" value="'+val('value')+'" required inputmode="decimal" placeholder="Saisir la mesure"></label><label>Date<input name="date" type="date" value="'+(val('date')||today())+'" required></label>'+sideOptions+bodyweight+assistance+'<label class="tr-wide">Configuration réalisée<select name="conditions" required>'+conditions.map(option=>'<option value="'+esc(option)+'" '+(existing?.conditions===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><label class="tr-wide">Matériel utilisé<select name="equipment">'+equipment.map(option=>'<option value="'+esc(option)+'" '+(existing?.equipment===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><details class="tr-advanced-fields"><summary>Ajouter un commentaire ou une précision (facultatif)</summary><label>Remarque<textarea name="notes" maxlength="600" placeholder="Ex. hauteur de cible, assistance, sensations ou incident technique…">'+val('notes')+'</textarea></label></details><p class="tr-form-note">'+(activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte My Progress, protégé par les policies RLS.')+' Pour comparer deux mesures, conservez la même variante, la même configuration et le même matériel.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">'+(existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte My Progress')+'</button></form></dialog>';
 }
 function renderReflection(data){
  const ordered=data.reflections.filter(r=>r.questionnaireVersion===MENTAL_VERSION).slice().sort((a,b)=>b.date.localeCompare(a.date));
@@ -806,7 +947,7 @@ function showTrainingError(app,message){let node=app.querySelector('#tr-operatio
 async function persistResult(form,app,navigate,ctx,dialogRoot=form.closest('dialog')){
  const fd=new FormData(form),value=Number(fd.get('value')),err=form.querySelector('#tr-result-error');if(!Number.isFinite(value)||value<0){err.textContent='Saisissez une valeur positive.';return;}
  const test=activeCatalog.find(t=>t.id===fd.get('testId'));if(!test){err.textContent='Ce test n’est plus dans le catalogue. Rechargez la page.';return;}
- const id=fd.get('id')||null,row={id,testId:test.id,value,unit:fd.get('resultUnit')||test.unit,date:fd.get('date'),side:fd.get('side'),attempt:Number(fd.get('attempt')),bodyweight:fd.get('bodyweight')?Number(fd.get('bodyweight')):null,conditions:fd.get('conditions').trim(),equipment:fd.get('equipment').trim(),notes:fd.get('notes').trim(),protocolLabel:fd.get('protocolVersion')||test.version};
+ const id=fd.get('id')||null,row={id,testId:test.id,value,unit:fd.get('resultUnit')||test.unit,date:fd.get('date'),side:fd.get('side'),attempt:Number(fd.get('attempt')),bodyweight:fd.get('bodyweight')?Number(fd.get('bodyweight')):null,conditions:fd.get('conditions').trim(),equipment:fd.get('equipment').trim(),notes:fd.get('notes').trim(),protocolLabel:fd.get('protocolVersion')||test.version,assistance:fd.get('assistance')||null};
  const button=form.querySelector('button[type=submit]');button.disabled=true;
  try{if(ctx.mode==='demo'){const data=load();if(id)data.results=data.results.map(item=>item.id===id?{...item,...row,enteredBy:'client'}:item);else data.results.push({...row,id:crypto.randomUUID(),enteredBy:'client',enteredBySelf:true});save(data);}else if(id)await updateTrainingResult(id,ctx.userId,row);else await insertTrainingResult(ctx.userId,ctx.userId,row);if(dialogRoot){dialogRoot.close();dialogRoot.remove();}activeAccountData=null;navigate('training-progress');}catch(error){err.textContent=trainingErrorMessage(error);}finally{button.disabled=false;}
 }

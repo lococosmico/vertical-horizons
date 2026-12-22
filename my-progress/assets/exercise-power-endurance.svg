@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+<title>Repeated climbing efforts</title><desc>Three climbing positions connected in a loop represent repeated controlled efforts with recovery.</desc>
+<rect width="320" height="200" rx="14" fill="#eef2f4"/><path d="M20 160H300" stroke="#a9b7c2" stroke-width="5"/>
+<g fill="#64748b"><circle cx="55" cy="132" r="7"/><circle cx="105" cy="95" r="7"/><circle cx="165" cy="132" r="7"/><circle cx="215" cy="95" r="7"/><circle cx="270" cy="132" r="7"/></g>
+<g stroke="#334155" stroke-width="8" stroke-linecap="round" fill="none">
+<circle cx="67" cy="65" r="10" fill="#d8a17c" stroke-width="3"/><path d="M67 77L78 103L55 125M75 88L103 93M78 103L91 132"/>
+<circle cx="158" cy="65" r="10" fill="#d8a17c" stroke-width="3"/><path d="M158 77L169 103L145 125M166 88L193 93M169 103L183 132"/>
+<circle cx="249" cy="65" r="10" fill="#d8a17c" stroke-width="3"/><path d="M249 77L260 103L237 125M257 88L284 93M260 103L274 132"/>
+</g>
+<path d="M112 46Q158 18 203 46M194 36L204 46L191 52" fill="none" stroke="#2f855a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M205 150Q158 178 112 150M123 143L111 150L124 158" fill="none" stroke="#2f855a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

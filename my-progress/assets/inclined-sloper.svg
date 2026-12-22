@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+<title>Open-hand grip on an inclined sloper plane</title><desc>A relaxed open hand presses across a broad, flat sloping hold surface; the plane angle and surface geometry are kept constant.</desc>
+<rect width="320" height="200" rx="14" fill="#eef2f4"/>
+<path d="M62 145L250 91L270 143L82 177Z" fill="#64748b" stroke="#334155" stroke-width="4" stroke-linejoin="round"/>
+<path d="M126 182L153 140Q159 130 171 126L198 119" fill="none" stroke="#d8a17c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M173 126L204 115M169 122L194 105M163 120L182 100M157 121L169 102" fill="none" stroke="#334155" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M170 131Q190 133 203 143" fill="none" stroke="#d8a17c" stroke-width="10" stroke-linecap="round"/>
+<path d="M66 57L101 47M91 40L102 47L94 58" fill="none" stroke="#2f855a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74 151L250 101" stroke="#a9b7c2" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="160" y="27" font-family="Arial,sans-serif" font-size="13" fill="#334155" text-anchor="middle">Plan incliné · préhension ouverte</text>
+</svg>

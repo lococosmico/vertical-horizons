@@ -184,10 +184,20 @@ function proposalCard(item) {
   const planAction = item.plan
     ? '<button class="tl-primary" type="button" data-training-plan="' + esc(item.id) + '">Préparer cette séance dans mon agenda ↗</button>'
     : '<p class="tl-no-plan">Lecture pédagogique · pas de charge automatique proposée.</p>';
+  const svgMap = {
+    'aerobic-endurance': 'exercise-aerobic-endurance',
+    'power-endurance': 'exercise-power-endurance',
+    'general-strength': 'exercise-general-strength',
+    'core-control': 'exercise-core-control',
+    'finger-strength': 'half-crimp-20mm',
+    'mobility-recovery': 'exercise-mobility-recovery'
+  };
+  const svgId = svgMap[item.id] || 'no-image';
+  const svgRef = svgId !== 'no-image' ? '<img src="/my-progress/assets/' + svgId + '.svg" alt="' + esc(item.title) + ' illustration" class="tl-proposal-svg" width="140" height="105" />' : '';
   return '<article class="tl-card"><div class="tl-card-top"><span class="tl-category">' + esc(item.category) + '</span><span class="tl-level">' + esc(item.level) + '</span></div>' +
-    '<h3>' + esc(item.title) + '</h3><p class="tl-objective">' + esc(item.objective) + '</p>' +
+    '<h3>' + esc(item.title) + '</h3><p class="tl-objective">' + esc(item.objective) + '</p>' + svgRef +
     '<details class="tl-details"><summary>Voir la proposition et les précautions</summary><div class="tl-detail-body">' +
-    '<p><strong>Matériel :</strong> ' + esc(item.equipment) + '</p><h4>Comment l’aborder</h4><ol>' + item.format.map(line => '<li>' + esc(line) + '</li>').join('') + '</ol>' +
+    '<p><strong>Matériel :</strong> ' + esc(item.equipment) + '</p><h4>Comment l\'aborder</h4><ol>' + item.format.map(line => '<li>' + esc(line) + '</li>').join('') + '</ol>' +
     '<h4>Repères de qualité</h4><p>' + esc(item.cues) + '</p><h4>Récupération</h4><p>' + esc(item.recovery) + '</p>' +
     '<h4>Limites et sécurité</h4><p>' + esc(item.limits) + '</p><div class="tl-evidence"><strong>Ce que montrent les recherches</strong><p>' + esc(item.evidence) + '</p><a href="' + esc(item.source) + '" target="_blank" rel="noopener noreferrer">' + esc(item.sourceLabel) + ' · consulter la source ↗</a></div>' + planAction + '</div></details></article>';
 }
@@ -200,9 +210,12 @@ export function renderTrainingLibrary() {
     '<div class="tl-section-heading"><div><p class="tl-overline">BIBLIOTHÈQUE DE PROPOSITIONS</p><h3>Explorer les capacités</h3></div><span>6 thèmes · contenu original VH</span></div>' +
     '<div class="tl-grid">' + PROPOSALS.map(proposalCard).join('') + '</div>' +
     '<section class="tl-warmup"><div><p class="tl-overline">AVANT DE COMMENCER</p><h3>Préparer la séance sans confondre échauffement et prévention garantie</h3><p>Commencer progressivement, par des mouvements faciles et des prises confortables, puis augmenter graduellement la difficulté. Réduire ou arrêter si une douleur apparaît ou si la technique se dégrade.</p></div><a href="https://www.hopkinsmedicine.org/health/conditions-and-diseases/sports-injuries/rock-climbing-common-injuries-and-prevention-tips" target="_blank" rel="noopener noreferrer">Conseils médicaux de préparation à l’escalade ↗</a></section>' +
+    '<section class="tl-rest"><div><p class="tl-overline">APRÈS L\'EFFORT</p><h3>Repos et récupération</h3><p>Accorder au corps un temps de récupération adapté après chaque séance. Prévoir généralement 48 heures ou davantage entre deux séances intenses de force des doigts, en adaptant ce délai à la récupération individuelle. Accorder une récupération complète entre les tentatives maximales.</p></div></section>' +
+    '<section class="tl-safety"><div><p class="tl-overline">SÉCURITÉ & LIMITES</p><p>Arrêter immédiatement en cas de douleur aiguë ou d\'irritation articulaire. Ne jamais tester une zone douloureuse ou récemment blessée. Respecter les précautions de chaque protocole : échauffement obligatoire avant toute charge, maintien contrôlé sans à-coup, récupération complète entre essais. Les résultats de la batterie ne constituent pas un diagnostic médical ni une classification du niveau d\'escalade. Chaque progression est individuelle et dépend du protocole, du matériel et du contexte.</p></div></section>' +
+    '<section class="tl-evidence"><div><p class="tl-overline">BASE EVIDENTIELLE</p><p>Les protocoles de cette bibliothèque s\'appuient sur la littérature scientifique disponible (revues systématiques 2023-2025) et sur l\'expérience pratique Vertical Horizons. Chaque fiche indique le niveau de preuve (usage documenté, exploratoire, proposition VH) et les limitations connues (dépendance au dispositif, variabilité inter-individuelle, absence de validation clinique). Les formats chiffrés sont des exemples de départ, pas des seuils scientifiques ni des prescriptions individuelles. Elles ne remplacent pas une évaluation personnalisée.</p></div></section>' +
     '<section class="tl-next"><div><p class="tl-overline">ÉTAPE SUIVANTE · JANVIER 2027</p><h3>Des repères avant les tests</h3><p>La phase de découverte se déroule pendant les fêtes. Une séance collective de tests est envisagée à partir des 13–14 janvier 2027. Les modalités seront précisées au groupe ; aucun résultat n’est requis pour explorer cette bibliothèque.</p></div><span class="tl-date">13–14<br><small>JAN</small></span></section>' +
     '<section class="tl-community"><div><p class="tl-overline">LA PROGRESSION SE PARTAGE AUSSI</p><h3>Retrouver la communauté d’escalade</h3><p>Pour proposer une sortie, rejoindre une « quedada » ou échanger avec d’autres grimpeurs, ouvrez Beta Climbing. Les espaces communautaires sont séparés du journal personnel et leur accès reste sur invitation.</p></div><a class="tl-secondary" href="climbing/index.html">Ouvrir Salidas, Quedadas & Chat ↗</a></section>' +
-    '<p class="tl-disclaimer">Contenu pédagogique général, rédigé pour Vertical Horizons. Les formats chiffrés sont des exemples de départ, pas des seuils scientifiques ni des prescriptions individuelles. Ils ne remplacent pas une évaluation, un encadrement adapté ou un avis médical lorsque celui-ci est nécessaire. Une séance planifiée n’est enregistrée qu’après votre confirmation dans le formulaire My Progress.</p>' +
+    '<p class="tl-disclaimer">Contenu pédagogique général, rédigé pour Vertical Horizons. Les formats chiffrés sont des exemples de départ, pas des seuils scientifiques ni des prescriptions individuelles. Ils ne remplacent pas une évaluation, un encadrement adapté ou un avis médical lorsque celui-ci est nécessaire. Une séance planifiée n\'est enregistrée qu\'après votre confirmation dans le formulaire My Progress.</p>' +
     '</section>';
 }
 

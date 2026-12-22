@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+<title>Single-leg squat toward a target</title><desc>A person lowers on one supporting leg toward a low target while the free leg extends forward; a hand may use a rail for light support.</desc>
+<rect width="320" height="200" rx="14" fill="#eef2f4"/>
+<path d="M30 171H292" stroke="#a9b7c2" stroke-width="5"/>
+<rect x="58" y="142" width="68" height="29" rx="5" fill="#2f855a" opacity=".9"/>
+<path d="M270 38V170M270 38H295" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+<circle cx="165" cy="42" r="13" fill="#d8a17c" stroke="#334155" stroke-width="4"/>
+<path d="M161 57Q147 80 148 103" fill="none" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+<path d="M151 75L192 86L232 68L267 68" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M148 103L127 132L130 165" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M148 103L183 127L220 130" fill="none" stroke="#334155" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M130 165L150 165M220 130L238 130" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+<path d="M128 111Q109 119 102 136" fill="none" stroke="#2f855a" stroke-width="3" stroke-dasharray="5 5"/>
+</svg>

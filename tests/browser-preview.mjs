@@ -231,7 +231,7 @@ try {
   // PHYSICAL: create a result with the actual hardware recorded separately.
   await page.locator('[data-tr-view="training-tests"]').click();
   await page.locator('.tr-test-card').first().waitFor();
-  assert.equal(await page.locator('.tr-test-card').count(), 12);
+  assert.equal(await page.locator('.tr-test-card').count(), 15);
   await page.locator('[data-tr-action="test-detail"]').first().click();
   await page.locator('#tr-detail [data-tr-action="record"]').click();
   await page.locator('#tr-result-form [name="value"]').fill('42');
@@ -326,7 +326,7 @@ try {
     `Training content overflows on mobile: ${JSON.stringify(dimensions)}`);
   assert.deepEqual(pageErrors, [], `Browser errors: ${pageErrors.join('; ')}`);
 
-  console.log('Browser preview checks passed: 12-test catalogue, homepage 16-axis capability map, physical/technical/mental/safety saves, independent sharing and mobile layout.');
+  console.log('Browser preview checks passed: 15-test catalogue, homepage 16-axis capability map, physical/technical/mental/safety saves, independent sharing and mobile layout.');
 } finally {
   await browser.close();
   await new Promise(resolvePromise => server.close(resolvePromise));

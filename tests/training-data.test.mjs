@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 const requests=[];
 const seed={
   training_test_protocol_versions:[{test_id:'finger',category:'doigts',name:'Finger test',capacity:'Force',unit:'kg',status:'Exploratoire',evidence_level:'Limité',source_url:null,equipment:'Réglette',protocol_steps:['Étape 1'],protocol_version:'1.0',precautions:'Arrêter si douleur',is_current:true}],
-  training_test_results:[{id:'r1',user_id:'user-1',test_id:'finger',protocol_version:'1.0',result_value:42,result_unit:'kg',assessed_on:'2026-11-01',side:'left',attempt_number:2,bodyweight_kg:60,conditions:'edge 20 mm',equipment:'rung',notes:'ok',entered_by:'coach-9',created_at:'2026-11-01T10:00:00Z'}],
+  training_test_results:[{id:'r1',user_id:'user-1',test_id:'finger',protocol_version:'1.0',result_value:42,result_unit:'kg',assessed_on:'2026-11-01',side:'left',attempt_number:2,bodyweight_kg:60,conditions:'edge 20 mm',equipment:'rung',assistance:'Corde',notes:'ok',entered_by:'coach-9',created_at:'2026-11-01T10:00:00Z'}],
   training_self_assessments:[{id:'s1',user_id:'user-1',assessed_on:'2026-11-02',questionnaire_version:'vh-reflection-1.0',scores:{'Mental-0':4},strength_note:'steady',growth_note:null,personal_note:null,entered_by:'user-1',created_at:'2026-11-02T10:00:00Z'}],
   training_coach_observations:[],
   training_safety_competency_observations:[{id:'so1',user_id:'user-1',coach_id:'coach-1',context_id:'indoor',competency_id:'indoor-belay-second',observed_on:'2026-11-03',evidence_status:'observed',observed_level:2,setting:'Salle',observation:'Contrôle croisé réalisé sans rappel.',next_focus:'Fluidifier la communication',created_at:'2026-11-03T10:00:00Z'}],
@@ -42,6 +42,7 @@ test('loads versioned catalog and account datasets from Supabase without using d
   assert.equal(account.results[0].value,42);
   assert.equal(account.results[0].side,'Gauche');
   assert.equal(account.results[0].enteredBySelf,false);
+  assert.equal(account.results[0].assistance,'Corde');
   assert.deepEqual({date:account.results[0].date,unit:account.results[0].unit,attempt:account.results[0].attempt,bodyweight:account.results[0].bodyweight,conditions:account.results[0].conditions,equipment:account.results[0].equipment,notes:account.results[0].notes,author:account.results[0].enteredBy},{date:'2026-11-01',unit:'kg',attempt:2,bodyweight:60,conditions:'edge 20 mm',equipment:'rung',notes:'ok',author:'coach-9'});
   assert.equal(account.reflections[0].questionnaireVersion,'vh-reflection-1.0');
   assert.deepEqual(account.sharing,{results:false,reflections:false,observations:false});
@@ -115,6 +116,31 @@ test('maps missing migration and RLS failures to non-sensitive error states',()=
   assert.doesNotMatch(migrationMessage,/Supabase TEST/);
   assert.equal(data.trainingErrorMessage({code:'TRAINING_ACCESS_DENIED'}).includes('autorisations'),true);
   assert.equal(data.trainingErrorMessage({code:'OTHER'}).includes('test-project'),false);
+});
+
+test('assistance field is included in training result payload POST',async()=>{
+  requests.length=0;
+  await data.insertTrainingResult('user-1','user-1',{testId:'squat-une-jambe',protocolLabel:'1.0',value:5,unit:'répétitions',date:'2026-12-20',side:'Gauche',attempt:1,bodyweight:70,conditions:'Cible fixe · bras devant · 5 répétitions',equipment:'Banc stable',assistance:'Corde'});
+  const inserted=JSON.parse(requests.at(-1).body);
+  assert.equal(inserted.assistance,'Corde');
+  assert.equal(requests.length,1);
+  assert.match(requests[0].url.pathname,/training_test_results/);
+  assert.equal(requests[0].method,'POST');
+});
+
+test('assistance field is included in training result payload PATCH',async()=>{
+  requests.length=0;
+  await data.updateTrainingResult('r1','user-1',{testId:'squat-une-jambe',protocolLabel:'1.0',value:5,unit:'répétitions',date:'2026-12-20',side:'Gauche',attempt:1,bodyweight:70,conditions:'Cible fixe · bras devant · 5 répétitions',equipment:'Banc stable',assistance:'Élastique'});
+  const updated=JSON.parse(requests.at(-1).body);
+  assert.equal(updated.assistance,'Élastique');
+  assert.equal(requests.at(-1).method,'PATCH');
+});
+
+test('migration adds assistance column safely',async()=>{
+  const sql=await readFile(new URL('../supabase/migrations/202612220000_add_assistance_column.sql',import.meta.url),'utf8');
+  assert.match(sql,/alter table public\.training_test_results\s+add column if not exists assistance text/i);
+  assert.match(sql,/char_length\(assistance\) <= 200/i);
+  assert.match(sql,/comment on column/i);
 });
 
 test('migration defines independent legal-gated RLS policies and no privileged definer functions',async()=>{
