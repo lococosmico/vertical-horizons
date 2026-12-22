@@ -225,7 +225,7 @@ function proposalCard(item) {
   };
   const photo = photos[item.id];
   const svgRef = photo
-    ? '<figure class="tl-proposal-photo"><img src="' + esc(photo.url) + '" alt="' + esc(photo.alt) + '" class="tl-proposal-svg" width="1200" height="800" loading="lazy" decoding="async" /><figcaption>Photo : ' + esc(photo.photographer) + ' · <a href="' + esc(photo.source) + '" target="_blank" rel="noopener noreferrer">Pexels</a></figcaption></figure>'
+    ? '<figure class="tl-proposal-photo"><img src="' + esc(photo.url) + '" alt="' + esc(photo.alt) + '" class="tl-proposal-svg" width="1200" height="800" loading="lazy" decoding="async" /><figcaption>Photo : ' + esc(photo.photographer) + ' · <a href="' + esc(photo.source) + '" target="_blank" rel="noopener noreferrer">Pexels</a> · Illustration, pas une démonstration technique.</figcaption></figure>'
     : '';
   return '<article class="tl-card"><div class="tl-card-top"><span class="tl-category">' + esc(item.category) + '</span><span class="tl-level">' + esc(item.level) + '</span></div>' +
     '<h3>' + esc(item.title) + '</h3><p class="tl-objective">' + esc(item.objective) + '</p>' + svgRef +
