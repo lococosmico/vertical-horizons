@@ -142,7 +142,7 @@ export const TESTS = [
       "Noter la variante de préhension (pouce-index, index-moyen) et la taille du dispositif pour chaque essai."
     ],
     "version": "VH battery 1.1",
-    "sideMode": false,
+    "sideMode": true,
     "trackBodyweight": true,
     "step": "0.1",
     "conditionsOptions": [
@@ -174,7 +174,7 @@ export const TESTS = [
       "Réservé aux grimpeurs expérimentés, sans douleur aux doigts, à la paume ou au poignet. Réaliser un échauffement progressif sans fatigue.",
       "Choisir une prise arrondie et documenter sa géométrie : angle et référence de mesure, diamètre, texture et surface de contact.",
       "Utiliser une préhension ouverte confortable, sans imposer une position de doigts particulière ni fermer volontairement en arquée. Si une charge est ajoutée, la mesurer avec le même dispositif à chaque séance.",
-      "Consigner le poids corporel, la charge totale soutenue, le côté et la configuration exacte. Arrêter immédiatement en cas de douleur.",
+      "Consigner le poids corporel et la charge totale soutenue. Dans les remarques, préciser si le test est unilatéral ou bilatéral, la main utilisée et la configuration exacte. Arrêter immédiatement en cas de douleur.",
       "Cette mesure est une proposition exploratoire VH; aucune fiabilité ou validité de ce montage précis n’est revendiquée."
     ],
     "version": "VH battery 1.1",
@@ -404,7 +404,7 @@ export const TESTS = [
     protocol: [
       'Réservé aux grimpeurs expérimentés, sans douleur récente aux doigts, poignets ou coudes. Ne pas réaliser en cas de douleur.',
       'La littérature décrit notamment un test bilatéral sur réglette de 30 mm, en « open crimp », avec 8 secondes de suspension et 4 secondes de repos. Cette fiche VH est une adaptation de terrain avec assistance mesurée; elle ne reproduit pas à l’identique le protocole publié.',
-      'Garder les bras tendus et le pouce désengagé. Conserver exactement la même réglette, la même position de doigts, la même inclinaison et la même assistance/surcharge à chaque suivi.',
+      'Pour la variante VH, réaliser une suspension bilatérale, bras tendus. Conserver exactement la même réglette, la même position « open crimp », la même inclinaison et la même assistance/surcharge à chaque suivi. Ne pas assimiler « open crimp » à « open-hand ».',
       'Compter uniquement les cycles complets de 8 secondes, sans glissement ni changement de prise. Arrêter dès qu’un cycle complet ne peut plus être tenu, si la technique se dégrade ou en cas de douleur.',
       'Noter le poids corporel et la charge d’assistance/surcharge dans les remarques. Ne pas comparer cette variante VH aux résultats publiés ni à des protocoles instrumentés différents.'
     ],
@@ -413,7 +413,7 @@ export const TESTS = [
     bodyweightRequired: true,
     step: '1',
     conditionsOptions: [
-      'Réglette 30 mm · open crimp · pouce désengagé · 8 s suspension / 4 s repos',
+      'Réglette 30 mm · open crimp · suspension bilatérale · 8 s / 4 s · assistance mesurée (VH)',
       'Autre profondeur ou préhension (protocole à préciser)'
     ],
     equipmentOptions: [
@@ -441,18 +441,17 @@ export const TESTS = [
       'Réaliser jusqu’à trois tentatives valides avec récupération complète; conserver la meilleure hauteur et le même bras lors des suivis.',
       'Utiliser une installation sécurisée et un encadrant. Ne pas transformer le test en séance de campus ni répéter les tentatives en cas de perte de contrôle.'
     ],
-    version: 'VH power slap 1.0',
+    version: 'VH power slap 1.1',
     step: '1',
-    maxValue: 200,
+    sideMode: true,
     conditionsOptions: [
-      'Traction explosive · bras dominant · départ bras tendus',
-      'Variante à deux mains (à consigner séparément)'
+      'Traction explosive · bras tendus · une main dominante · côté enregistré'
     ],
     equipmentOptions: [
       'Barre/réglette graduée et tapis',
       'Structure de mesure de hauteur validée'
     ],
-    transfer: 'Les revues rapportent une très bonne fiabilité pour plusieurs variantes du power slap et des différences entre certains niveaux. Les associations avec le niveau ne sont pas constantes; interpréter la hauteur comme une mesure de puissance spécifique, pas comme un score global.',
+    transfer: 'Les revues rapportent une très bonne fiabilité pour plusieurs variantes du power slap et des différences entre certains niveaux. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix de standardisation VH, pas une règle universelle issue de la revue. Interpréter la hauteur comme une mesure de puissance spécifique, pas comme un score global.',
     caution: 'Test explosif réservé aux grimpeurs expérimentés, avec installation et supervision adaptées. Aucun essai en cas de douleur ou de fatigue résiduelle. Arrêter si l’épaule ou le coude ne contrôle pas le mouvement.'
   },
   {
@@ -491,8 +490,8 @@ export const TESTS = [
     id: 'roct-flexibilite-escalade',
     name: 'Rock-over climbing test · ROCT',
     category: 'mobilite',
-    capacity: 'Amplitude du mouvement de rock-over',
-    unit: 'cm',
+    capacity: 'Distance de la main haute rapportée à la taille corporelle',
+    unit: '% taille corporelle',
     status: 'Test spécifique étudié · fiabilité élevée; validité modérée et mesure influencée par la force',
     level: 'Matériel spécifique et installation standardisée nécessaires',
     source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11904605/',
@@ -501,13 +500,12 @@ export const TESTS = [
       'Régler les prises de départ à la hauteur du participant et à une largeur correspondant à la distance entre les épaules.',
       'Depuis la position mains/pieds sur les prises de départ, lever un pied sur le barreau en bois.',
       'En contrôlant le déplacement, atteindre la prise la plus haute possible avec la main opposée grâce à l’extension de la jambe.',
-      'Mesurer la distance entre la main de départ et la prise haute atteinte. Consigner le côté et la configuration.',
-      'Conserver exactement la même installation pour les suivis. Le test dépend aussi de la force et de la coordination, pas uniquement de la souplesse.'
+      'Mesurer la distance entre la main de départ et la prise haute atteinte en centimètres, puis mesurer la taille corporelle. Calculer distance ÷ taille × 100 et saisir le résultat en pourcentage; noter les deux mesures brutes dans les remarques.',
+      'Conserver exactement la même installation pour les suivis. Le score publié est relatif à la taille corporelle; ne pas saisir la distance brute en centimètres dans ce champ. Le test dépend aussi de la force et de la coordination, pas uniquement de la souplesse.'
     ],
-    version: 'VH ROCT 1.0',
+    version: 'VH ROCT 1.1',
     sideMode: true,
-    step: '0.5',
-    maxValue: 250,
+    step: '0.1',
     conditionsOptions: [
       'Position de départ standard · barreau gradué · côté gauche',
       'Position de départ standard · barreau gradué · côté droit',
@@ -517,7 +515,7 @@ export const TESTS = [
       'Structure ROCT standardisée',
       'Installation équivalente avec distances mesurées'
     ],
-    transfer: 'La revue Langer et al. (2023) rapporte une fiabilité élevée du ROCT et des corrélations modérées à élevées selon les groupes. Faggian et al. (2025) précisent que la flexibilité spécifique peut être fiable, mais sa validité reste modérée; la force influence également le résultat.',
+    transfer: 'Faggian et al. (2025) décrivent le score ROCT comme la distance entre la main de départ et la prise haute, rapportée à la taille corporelle. La revue rapporte une fiabilité élevée mais une validité modérée; la force influence également le résultat. La version VH demande donc de saisir un pourcentage de la taille, avec les distances brutes conservées dans les remarques.',
     caution: 'Ne pas forcer l’amplitude ni provoquer de douleur. Le protocole exige une structure mesurée et une position identique. Ce résultat ne constitue pas un diagnostic de mobilité.'
   }
 ];
