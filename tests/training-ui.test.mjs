@@ -104,7 +104,7 @@ test('grip protocols use correct positions and never add an unsupported thumb wr
   const intermittent = TESTS.find(item => item.id === 'doigts-endurance-intermittente');
   assert.match(intermittent.conditionsOptions.join(' '), /panneau 120°.*open crimp.*bilatéral/);
   assert.doesNotMatch(intermittent.protocol.join(' '), /pouce désengagé|pouce enveloppant/);
-  assert.match(intermittent.status, /variante VH non validée/);
+  assert.match(intermittent.status, /non validée et non comparable au protocole publié/);
   assert.equal(intermittent.assistanceMode, true);
   const slap = TESTS.find(item => item.id === 'puissance-traction-slap');
   assert.equal(slap.sideMode, true);
