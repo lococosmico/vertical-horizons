@@ -116,9 +116,10 @@ test('Corrected grip, intermittent and ROCT protocol copy is translated in all t
     '% taille corporelle',
     'ratio descriptif',
     'Langer et al. (2023) décrit le protocole Medernach comme bilatéral, sur 30 mm, en open crimp, avec un panneau à 120° et un ratio 8:4 s chez des grimpeurs de bloc avancés. La variante VH avec assistance mesurée diffère du protocole publié; sa fiabilité propre n’est pas établie et ses résultats ne sont pas directement comparables.',
+    'Étude multicentrique IRCRA · 2021',
     'Revue systématique des tests de performance en escalade · 2023',
     'Revue systématique des tests fonctionnels en escalade · 2025',
-    'Langer et al. (2023) rapportent une très bonne fiabilité inter- et intra-session pour plusieurs variantes du power slap. Faggian et al. (2025) incluent ce test dans leur batterie de puissance, mais le lien au niveau n’est pas universel. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle issue de la revue. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
+    'Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Langer et al. (2023) rapportent une fiabilité inter- et intra-session très élevée pour plusieurs variantes. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
     'Mesurer la distance entre la main de départ et la prise haute atteinte en centimètres, puis mesurer la taille corporelle. Calculer distance ÷ taille × 100 et saisir le résultat en pourcentage; noter les deux mesures brutes dans les remarques.',
     'Accorder au corps un temps de récupération adapté après chaque séance. Éviter d’enchaîner deux séances intenses sollicitant fortement les doigts; ajuster l’intervalle à la récupération individuelle et à la charge totale. Accorder une récupération complète entre les tentatives maximales.',
     'Test historique · absent de la batterie active. Les résultats sont conservés pour consultation; la modification n’est pas disponible.'
