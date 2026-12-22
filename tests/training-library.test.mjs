@@ -83,7 +83,7 @@ test('My Progress exposes a dedicated link, stylesheet and route for the trainin
   const end = i18n.indexOf('\n];', start);
   const rows = new Function('return (' + i18n.slice(start + 'const rows='.length, end + 2) + ')')();
   const dictionary = new Map(rows.map(row => [row[0], row]));
-  for (const key of ['Idées & séances','Des idées pour progresser, ','Préparer cette séance dans mon agenda ↗','Ouvrir Beta Climbing ↗']) {
+  for (const key of ['Idées & séances','Des idées pour progresser, ','Préparer cette séance dans mon agenda ↗','Ouvrir Beta Climbing ↗',"APRÈS L'EFFORT",'Repos et récupération','SÉCURITÉ & LIMITES','ÉTAT DES CONNAISSANCES']) {
     const row = dictionary.get(key);
     assert.ok(row, 'missing library translation: ' + key);
     assert.ok(row[1]?.trim() && row[2]?.trim(), 'incomplete library translation: ' + key);
