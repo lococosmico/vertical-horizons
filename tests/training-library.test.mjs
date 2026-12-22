@@ -11,6 +11,8 @@ test('training ideas library renders as a read-only educational page', () => {
   assert.doesNotMatch(html, /JANVIER 2027|13–14|quedada|Salidas, Quedadas/);
   assert.match(html, /Ouvrir Beta Climbing/);
   assert.match(html, /distincts du carnet personnel et accessibles uniquement sur invitation/);
+  assert.match(html, /ÉTAT DES CONNAISSANCES/);
+  assert.match(html, /Ces propositions ne remplacent pas une évaluation personnalisée/);
   assert.doesNotMatch(html, /Connexion Entraînement indisponible/);
   assert.doesNotMatch(html, /data-tr-mode/);
 });
