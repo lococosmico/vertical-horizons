@@ -71,6 +71,8 @@ test('All climbing test-configuration labels are translated, not just the traini
     'Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s',
     'Réglette 20 mm · demi-arquée (half-crimp) · pouce désengagé · unilatéral · 5 s',
     'Réglette 20 mm · préhension ouverte (open-hand) · pouce désengagé · unilatéral · 5 s',
+    'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
+    'Traction explosive · bras tendus · une main dominante · côté enregistré',
     'Autre profondeur ou position · hors protocole MIFS (préciser en remarque)',
     'Autre profondeur ou position (hors protocole de référence, à préciser en remarque)',
     'Système de poulie et contrepoids étalonnés','Système de charge / décharge calibré',
@@ -109,6 +111,8 @@ test('Corrected grip, intermittent and ROCT protocol copy is translated in all t
     'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
     'Distance entre la main de départ et la main haute, rapportée à la taille corporelle',
     '% taille corporelle',
+    'Langer et al. (2023) décrit le protocole Medernach comme bilatéral, sur 30 mm, en open crimp, avec un panneau à 120° et un ratio 8:4 s chez des grimpeurs de bloc avancés. La variante VH avec assistance mesurée diffère du protocole publié; sa fiabilité propre n’est pas établie et ses résultats ne sont pas directement comparables.',
+    'Les revues rapportent une très bonne fiabilité pour plusieurs variantes du power slap et des différences entre certains niveaux. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix de standardisation VH, pas une règle universelle issue de la revue. Interpréter la hauteur comme une mesure de puissance spécifique, pas comme un score global.',
     'Mesurer la distance entre la main de départ et la prise haute atteinte en centimètres, puis mesurer la taille corporelle. Calculer distance ÷ taille × 100 et saisir le résultat en pourcentage; noter les deux mesures brutes dans les remarques.',
     'Accorder au corps un temps de récupération adapté après chaque séance. Éviter d’enchaîner deux séances intenses sollicitant fortement les doigts; ajuster l’intervalle à la récupération individuelle et à la charge totale. Accorder une récupération complète entre les tentatives maximales.'
   ];
