@@ -114,7 +114,8 @@ test('Corrected grip, intermittent and ROCT protocol copy is translated in all t
     'Langer et al. (2023) décrit le protocole Medernach comme bilatéral, sur 30 mm, en open crimp, avec un panneau à 120° et un ratio 8:4 s chez des grimpeurs de bloc avancés. La variante VH avec assistance mesurée diffère du protocole publié; sa fiabilité propre n’est pas établie et ses résultats ne sont pas directement comparables.',
     'Les revues rapportent une très bonne fiabilité pour plusieurs variantes du power slap et des différences entre certains niveaux. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix de standardisation VH, pas une règle universelle issue de la revue. Interpréter la hauteur comme une mesure de puissance spécifique, pas comme un score global.',
     'Mesurer la distance entre la main de départ et la prise haute atteinte en centimètres, puis mesurer la taille corporelle. Calculer distance ÷ taille × 100 et saisir le résultat en pourcentage; noter les deux mesures brutes dans les remarques.',
-    'Accorder au corps un temps de récupération adapté après chaque séance. Éviter d’enchaîner deux séances intenses sollicitant fortement les doigts; ajuster l’intervalle à la récupération individuelle et à la charge totale. Accorder une récupération complète entre les tentatives maximales.'
+    'Accorder au corps un temps de récupération adapté après chaque séance. Éviter d’enchaîner deux séances intenses sollicitant fortement les doigts; ajuster l’intervalle à la récupération individuelle et à la charge totale. Accorder une récupération complète entre les tentatives maximales.',
+    'Test historique · absent de la batterie active. Les résultats sont conservés pour consultation; la modification n’est pas disponible.'
   ];
   for(const key of keys){
     const row=map.get(key);
