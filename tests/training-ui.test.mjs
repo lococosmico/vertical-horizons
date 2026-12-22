@@ -25,8 +25,8 @@ const userId = 'ui-render-test';
 const storageKey = `vh.my-progress.training-demo.v1.${userId}`;
 const seed = {
   results: [
-    { id:'r1', testId:'doigts-isometriques', value:42, unit:'kg', date:'2026-12-01', side:'Gauche', attempt:1, bodyweight:70, conditions:'Prise 20 mm, arquée', equipment:'Réglette 20 mm', assistance:'Corde', protocolLabel:'VH exploratoire 1.0', enteredBySelf:true },
-    { id:'r2', testId:'doigts-isometriques', value:44, unit:'kg', date:'2026-12-03', side:'Gauche', attempt:1, bodyweight:70, conditions:'Prise 20 mm, arquée', equipment:'Poutre 20 mm instrumentée', protocolLabel:'VH exploratoire 1.0', enteredBySelf:true },
+    { id:'r1', testId:'doigts-isometriques', value:42, unit:'kg', date:'2026-12-01', side:'Gauche', attempt:1, bodyweight:70, conditions:'Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s', equipment:'Réglette 20 mm', protocolLabel:'VH battery 1.0', enteredBySelf:true },
+    { id:'r2', testId:'doigts-isometriques', value:44, unit:'kg', date:'2026-12-03', side:'Gauche', attempt:1, bodyweight:70, conditions:'Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s', equipment:'Poutre 20 mm instrumentée', protocolLabel:'VH battery 1.0', enteredBySelf:true },
   ],
   reflections: [
     { id:'m1', date:'2026-12-02', questionnaireVersion:'vh-mental-checkin-1.0', scores:{'mental-confidence':4,'mental-focus':3,'mental-apprehension':3,'mental-pressure':4,'mental-recovery':5}, strength:'Récupération après un essai', growth:'Confiance en tête', note:'Après séance', enteredBySelf:true },
@@ -63,13 +63,61 @@ test('Physical catalogue renders the fifteen-test battery, evidence labels and l
   assert.ok(TESTS.every(item => Array.isArray(item.conditionsOptions) && item.conditionsOptions.length > 0));
   assert.ok(TESTS.every(item => Array.isArray(item.equipmentOptions) && item.equipmentOptions.length > 0));
   assert.equal(TESTS.find(item => item.id === 'doigts-isometriques')?.bodyweightRequired, true);
-  assert.match(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.status || '', /protocole.*étudié/i);
+  assert.match(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.status || '', /protocole publié/i);
   assert.equal(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.trackBodyweight, true);
   assert.equal(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.bodyweightRequired, true);
   assert.match(TESTS.find(item => item.id === 'puissance-traction-slap')?.transfer || '', /fiabilité/i);
   assert.match(TESTS.find(item => item.id === 'endurance-escalade-circuit')?.status || '', /standardisation/i);
-  assert.match(TESTS.find(item => item.id === 'roct-flexibilite-escalade')?.transfer || '', /validité reste modérée/i);
+  assert.match(TESTS.find(item => item.id === 'roct-flexibilite-escalade')?.transfer || '', /validité modérée/i);
   assert.match(html, /Arrêtez si douleur, vertige ou perte de contrôle/);
+});
+
+test('grip protocols use correct positions and never add an unsupported thumb wrap', () => {
+  const mifs = TESTS.find(item => item.id === 'doigts-isometriques');
+  const half = TESTS.find(item => item.id === 'half-crimp-20mm');
+  const open = TESTS.find(item => item.id === 'open-hand-20mm');
+  const pinch = TESTS.find(item => item.id === 'weighted-pinch');
+  const sloper = TESTS.find(item => item.id === 'inclined-sloper');
+  assert.match(mifs.protocol.join(' '), /PIP environ 90°.*PIP environ 160–180°.*pouce reste désengagé/);
+  assert.doesNotMatch(mifs.protocol.join(' '), /pouce enveloppant/);
+  assert.match(half.protocol.join(' '), /PIP environ 90°/);
+  assert.match(half.protocol.join(' '), /pouce reste relâché et désengagé/);
+  assert.doesNotMatch(half.protocol.join(' '), /doigt moyen et annulaire en crochet|pouce enveloppant/);
+  assert.match(open.protocol.join(' '), /PIP presque étendue \(environ 160–180°\)/);
+  assert.match(open.protocol.join(' '), /pouce désengagé/);
+  assert.equal(half.version, 'VH battery 1.1');
+  assert.equal(open.version, 'VH battery 1.1');
+  assert.equal(half.source, 'https://pubmed.ncbi.nlm.nih.gov/32149883/');
+  assert.equal(open.source, 'https://pubmed.ncbi.nlm.nih.gov/32149883/');
+  assert.equal(pinch.source, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/');
+  assert.match(pinch.level, /variante VH n’est pas validée/);
+  assert.equal(sloper.source, null);
+  assert.match(sloper.level, /non établis/);
+  assert.equal(pinch.sideMode, true);
+});
+
+test('account mode uses the current local 15-test catalogue and ignores legacy remote CMJ rows', async () => {
+  accountFixture = {
+    training_test_protocol_versions: [{
+      id:'legacy-cmj', test_id:'saut-contre-mouvement', protocol_version:'VH battery 1.0',
+      name:'Saut vertical avec contre-mouvement', is_current:true, category:'haut',
+      capacity:'Hauteur de saut', unit:'cm', protocol_steps:['Ancien protocole']
+    }],
+    training_test_results: [],
+    training_self_assessments: [],
+    training_coach_observations: [],
+    training_data_consents: [],
+    training_safety_competency_permissions: [],
+    training_safety_competency_observations: []
+  };
+  try {
+    const html = await renderTraining('training-tests', { mode:'account', userId });
+    assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 15);
+    assert.doesNotMatch(html, /Saut vertical avec contre-mouvement/);
+    assert.match(html, /15 tests/);
+  } finally {
+    accountFixture = null;
+  }
 });
 
 test('dashboard highlights the fifteen-test battery and only plots comparable real measurements', async () => {
@@ -155,7 +203,7 @@ test('progress chart keeps physical results in separate series when actual equip
   assert.match(html, /Configuration 2/);
   assert.match(html, /Réglette 20 mm/);
   assert.match(html, /Poutre 20 mm instrumentée/);
-  assert.match(html, /Assistance : Corde/);
+  assert.doesNotMatch(html, /Assistance : Corde/);
   assert.match(html, /0,60 × poids corporel/);
 });
 
@@ -168,15 +216,14 @@ test('privacy controls expose three independent sharing permissions, initially d
   assert.equal((html.match(/type="checkbox"[^>]*checked/g)||[]).length, 0);
 });
 
-test('assistance input rendered for squat test and appropriate grip tests', async () => {
+test('assistance input is limited to tests that explicitly require it', async () => {
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
-  // Squat test should have assistance select
-  assert.match(training, /squat-une-jambe/);
-  // Finger tests should have assistance select (sideMode tests)
-  assert.match(training, /doigts-isometriques/);
-  assert.match(training, /half-crimp-20mm/);
-  assert.match(training, /open-hand-20mm/);
-  // Assistance select should exist in the result dialog
+  const squat = TESTS.find(item => item.id === 'squat-une-jambe');
+  assert.equal(squat?.assistanceMode, true);
+  for (const id of ['doigts-isometriques','half-crimp-20mm','open-hand-20mm','weighted-pinch','roct-flexibilite-escalade']) {
+    assert.notEqual(TESTS.find(item => item.id === id)?.assistanceMode, true, id + ' must not show a generic support selector');
+  }
+  assert.match(training, /const assistance=t\.assistanceMode\?/);
   assert.match(training, /name="assistance"/);
 });
 
@@ -184,8 +231,8 @@ test('assistance persisted via persistResult for squat test', async () => {
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
   // persistResult should include assistance in the row
   assert.match(training, /assistance:fd\.get\('assistance'\)/);
-  // Squat test should have assistance select in resultDialog
-  assert.match(training, /t\.id=== .squat-une-jambe./);
+  // Only tests declaring assistanceMode should show the assistance selector.
+  assert.match(training, /t\.assistanceMode/);
 });
 
 test('assistance option has selected state on edit in resultDialog', async () => {
