@@ -459,7 +459,7 @@ export const TESTS = [
       'Réglette 25 mm + panneau gradué + tapis',
       'Structure de mesure de hauteur validée'
     ],
-    transfer: 'Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Langer et al. (2023) rapportent une fiabilité inter- et intra-session très élevée pour plusieurs variantes. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
+    transfer: 'Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une différenciation des niveaux. La fiabilité élevée est étayée par les études antérieures et par la revue de Langer et al. (2023), qui rapporte une fiabilité inter- et intra-session très élevée pour plusieurs variantes. Cette fiche standardise la variante à une main dominante; les trois tentatives sont un choix VH, pas une règle universelle. Interpréter la hauteur comme une mesure spécifique de puissance, pas comme un score global.',
     caution: 'Test explosif réservé aux grimpeurs expérimentés, avec installation et supervision adaptées. Aucun essai en cas de douleur ou de fatigue résiduelle. Arrêter si l’épaule ou le coude ne contrôle pas le mouvement.'
   },
   {
