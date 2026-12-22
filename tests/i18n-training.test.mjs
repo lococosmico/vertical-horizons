@@ -73,6 +73,7 @@ test('All climbing test-configuration labels are translated, not just the traini
     'Réglette 20 mm · préhension ouverte (open-hand) · pouce désengagé · unilatéral · 5 s',
     'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
     'Traction explosive · bras tendus · une main dominante · côté enregistré',
+    'Poulie / contrepoids',
     'Autre profondeur ou position · hors protocole MIFS (préciser en remarque)',
     'Autre profondeur ou position (hors protocole de référence, à préciser en remarque)',
     'Système de poulie et contrepoids étalonnés','Système de charge / décharge calibré',
