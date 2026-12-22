@@ -1,4 +1,4 @@
-# Vertical Horizons · batterie physique VH 1.0
+# Vertical Horizons · batterie physique active
 
 ## Objectif et limites
 
@@ -16,8 +16,8 @@ Les statuts sont explicités :
 | # | Test | Repère principal | Statut |
 |---:|---|---|---|
 | 1 | Force isométrique des doigts · MIFS de référence | Charge effectivement soutenue, maintien 5 s, côté et poids corporel | Protocole MIFS étudié ; la version VH doit rester distincte du montage de recherche |
-| 2 | Half-crimp · réglette 20 mm | Charge effectivement soutenue, maintien 5 s, côté et poids corporel | Proposition VH inspirée des travaux sur les préhensions spécifiques |
-| 3 | Open-hand · réglette 20 mm | Charge effectivement soutenue, maintien 5 s, côté et poids corporel | Proposition VH ; ne pas confondre avec le half-crimp |
+| 2 | Half-crimp · réglette 20 mm | Charge totale soutenue, maintien 5 s, côté et poids corporel | Variante VH non validée séparément ; suivi personnel uniquement |
+| 3 | Open-hand · réglette 20 mm | Charge totale soutenue, maintien 5 s, côté et poids corporel | Variante VH non validée séparément ; suivi personnel uniquement |
 | 4 | Pince lestée | Charge tenue en pince, variante de doigts et poids corporel | Proposition VH exploratoire, dépendante du dispositif |
 | 5 | Sloper incliné | Charge tenue, angle et géométrie de la prise, poids corporel | Proposition VH exploratoire, dépendante de la géométrie |
 | 6 | Tractions strictes | Répétitions valides de tirage | Test documenté dans la littérature escalade ; pas de seuil universel |
@@ -26,7 +26,7 @@ Les statuts sont explicités :
 | 9 | Gainage ventral | Durée de maintien avec alignement contrôlé | Signal limité dans la littérature escalade ; variante VH non validée |
 | 10 | Gainage latéral | Durée de maintien, gauche et droite | Proposition VH |
 | 11 | Fente genou-au-mur | Dorsiflexion de cheville en charge, gauche et droite | Mesure générale de mobilité ; transfert à l’escalade non établi |
-| 12 | Endurance intermittente des doigts | Cycles valides sur réglette et configuration fixes | Protocole spécifique étudié ; respecter exactement sa version |
+| 12 | Endurance intermittente des doigts | Cycles valides sur réglette et configuration fixes | Adaptation VH 8:4 assistée, non validée et non comparable au protocole publié |
 | 13 | Puissance de traction · Power slap | Mesure de puissance selon le dispositif utilisé | Proposition exploratoire ; dépend fortement du matériel et du protocole |
 | 14 | Endurance spécifique · circuit à cadence constante | Répétitions/cycles valides dans un circuit standardisé | Proposition VH ; standardisation et transfert à établir |
 | 15 | Rock-over climbing test · ROCT | Exécution d’une séquence gestuelle standardisée | Test observé dans la littérature ; validité et transfert restent limités |
