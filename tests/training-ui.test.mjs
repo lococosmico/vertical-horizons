@@ -234,7 +234,7 @@ test('assistance input is limited to tests that explicitly require it', async ()
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
   const squat = TESTS.find(item => item.id === 'squat-une-jambe');
   assert.equal(squat?.assistanceMode, true);
-  for (const id of ['doigts-isometriques','half-crimp-20mm','open-hand-20mm','weighted-pinch','roct-flexibilite-escalade']) {
+  for (const id of ['doigts-isometriques','half-crimp-20mm','open-hand-20mm','weighted-pinch','puissance-traction-slap','roct-flexibilite-escalade']) {
     assert.notEqual(TESTS.find(item => item.id === id)?.assistanceMode, true, id + ' must not show a generic support selector');
   }
   assert.match(training, /const assistance=t\.assistanceMode\?/);
