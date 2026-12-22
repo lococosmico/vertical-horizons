@@ -139,7 +139,7 @@ Validación local completada el 21-12-2026:
 - `npm.cmd test`: 117 tests aprobados, 0 fallidos.
 - `npm.cmd run check:app`: correcto.
 - `npm.cmd run build:production`: CSS, My Progress PRODUCTION y Climbing Beta PRODUCTION compilados correctamente.
-- `npm.cmd run test:browser`: correcto con Playwright, el bundle My Progress recién compilado, Supabase simulado y datos sintéticos. Verifica 12 tests, mapa de 16 ejes con los dos colores, guardados físico/técnico/mental/seguridad, privacidad y móvil. No escribe en la base de datos real.
+- `npm.cmd run test:browser`: comprobación de los flujos de evaluación física, mapa de 16 ejes, guardados físico/técnico/mental/seguridad, privacidad y vista móvil con Playwright, Supabase simulado y datos sintéticos. No escribe en la base de datos real.
 - Esquema de producción comprobado para las columnas de resultados físicos, autoevaluaciones y metas.
 - Migración aditiva de metas de capacidad aplicada en producción; sin alteración de filas existentes ni cambio de políticas de privacidad.
 
