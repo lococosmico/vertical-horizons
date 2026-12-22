@@ -408,10 +408,9 @@ export const TESTS = [
       'Compter uniquement les cycles complets de 8 secondes, sans glissement ni changement de prise. Arrêter dès qu’un cycle complet ne peut plus être tenu, si la technique se dégrade ou en cas de douleur.',
       'Noter le poids corporel et la charge d’assistance/surcharge dans les remarques. Ne pas comparer cette variante VH aux résultats publiés ni à des protocoles instrumentés différents.'
     ],
-    version: 'VH intermittent finger hang 1.0',
+    version: 'VH intermittent finger hang 1.1',
     trackBodyweight: true,
     bodyweightRequired: true,
-    step: '1',
     step: '1',
     conditionsOptions: [
       'Réglette 30 mm · open crimp · pouce désengagé · 8 s suspension / 4 s repos',
