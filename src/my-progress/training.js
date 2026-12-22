@@ -21,34 +21,36 @@ export const TESTS = [
     "id": "doigts-isometriques",
     "name": "Force isométrique des doigts",
     "category": "doigts",
-    "capacity": "Charge totale maximale soutenue en prise pendant 5 secondes",
+    "capacity": "Charge totale maximale soutenue pendant 5 secondes",
     "unit": "kg",
-    "status": "Test MIFS étudié chez les grimpeurs · protocole de référence à conserver",
-    "level": "Fiabilité test-retest élevée et association modérée au niveau dans l’étude",
+    "status": "Protocole MIFS étudié · prise choisie parmi deux positions autorisées, sans pouce",
+    "level": "Fiabilité test-retest élevée dans l’étude · association modérée avec la performance autodéclarée",
     "source": "https://pubmed.ncbi.nlm.nih.gov/32149883/",
     "secondarySource": "https://pubmed.ncbi.nlm.nih.gov/41103490/",
     "equipment": "Réglette de 20 mm, système de poulie/contrepoids étalonné et chronomètre.",
     "protocol": [
-      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Faire un échauffement progressif.",
-      "Fixer une réglette de 20 mm, une préhension demi-arquée et une prise unilatérale. Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé de 5 secondes.",
-      "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
-      "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur."
+      "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Réaliser un échauffement progressif et une familiarisation avec la prise.",
+      "Utiliser une réglette fixe de 20 mm de profondeur et une suspension unilatérale, bras au-dessus de la tête, épaules engagées et coude légèrement fléchi. Choisir une position half-crimp (PIP environ 90°) ou open-hand (PIP environ 160–180°); dans les deux cas, le pouce reste désengagé.",
+      "Utiliser une poulie pour ajouter ou retirer la charge. Une tentative valide correspond à 5 secondes de suspension, pieds décollés, sans changement de prise. Augmenter progressivement la charge; l’étude utilisait généralement 1–5 kg puis 0,5–1 kg à l’approche du maximum.",
+      "Accorder au moins 120 secondes de récupération entre les tentatives unilatérales. L’étude rapporte en moyenne cinq tentatives et visait huit tentatives ou moins; retenir la charge totale maximale maintenue 5 secondes.",
+      "Consigner le poids corporel, l’ajustement de charge, la charge totale (poids corporel + ajustement), le côté et la position choisie. Garder la même configuration lors des suivis et arrêter immédiatement en cas de douleur."
     ],
-    "version": "VH battery 1.0",
+    "version": "VH battery 1.1",
     "sideMode": true,
     "trackBodyweight": true,
     "step": "0.1",
     "conditionsOptions": [
-      "Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s",
-      "Autre profondeur ou position (hors protocole de référence, à préciser en remarque)"
+      "Réglette 20 mm · demi-arquée (half-crimp) · pouce désengagé · unilatéral · 5 s",
+      "Réglette 20 mm · préhension ouverte (open-hand) · pouce désengagé · unilatéral · 5 s",
+      "Autre profondeur ou position · hors protocole MIFS (préciser en remarque)"
     ],
     "equipmentOptions": [
       "Système de poulie et contrepoids étalonnés",
       "Système de charge / décharge calibré",
       "Autre dispositif (à préciser en remarque)"
     ],
-    "transfer": "Le protocole MIFS de Torr et al. (prise unilatérale de 20 mm, maintien de 5 s avec charge ajoutée ou assistance par poulie) a présenté une fiabilité test-retest élevée et une association modérée avec le niveau chez des grimpeurs intermédiaires à haut niveau. Cela valide le protocole étudié, pas toutes les variantes ni un score universel.",
-    "caution": "Test exigeant pour les doigts, réservé aux grimpeurs expérimentés et sans douleur. Le résultat est une charge selon le montage, pas une force directement comparable entre appareils. Respecter l'échauffement, le maintien de 5 s, la prise et la récupération. Arrêter si douleur.",
+    "transfer": "Torr et al. ont étudié une suspension unilatérale sur réglette de 20 mm, avec 5 secondes de maintien et une poulie pour ajuster la charge. Les participants choisissaient le half-crimp ou l’open-hand, sans engager le pouce; la position devait rester identique pendant chaque tentative. La fiabilité élevée et l’association modérée avec la performance concernent le protocole étudié et ne créent ni norme universelle ni seuil individuel.",
+    "caution": "Évaluation maximale exigeante, à réaliser uniquement sans douleur et avec un montage de poulie sécurisé et un encadrement compétent. Le résultat est une charge totale propre au protocole, pas une valeur directement comparable entre appareils. Arrêter immédiatement en cas de douleur ou de perte de contrôle.",
     "bodyweightRequired": true
   },
   {
