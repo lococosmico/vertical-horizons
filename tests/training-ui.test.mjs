@@ -196,23 +196,25 @@ test('assistance option has selected state on edit in resultDialog', async () =>
   assert.ok(training.includes("existing?.assistance==='Murs de sécurité'"));
 });
 
-test('physical tests and exercise categories reference real published SVG illustrations', async () => {
+test('physical tests retain SVG diagrams and the training library uses six licensed photos', async () => {
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
   const library = await readFile(new URL('../src/my-progress/training-library.js', import.meta.url), 'utf8');
   const testAssets = ['half-crimp-20mm','open-hand-20mm','weighted-pinch','inclined-sloper','squat-une-jambe'];
-  const exerciseAssets = ['exercise-aerobic-endurance','exercise-power-endurance','exercise-general-strength','exercise-core-control','exercise-mobility-recovery'];
+  const photoIds = ['5384637','5383758','3837439','4945275','5384161','5384415'];
   assert.match(training, /\/my-progress\/assets\/\$\{svgId\}\.svg/);
-  assert.match(library, /\/my-progress\/assets\//);
   for (const id of testAssets) {
     assert.ok(training.includes(id), 'Missing test illustration reference: ' + id);
     const svg = await readFile(new URL('../my-progress/assets/' + id + '.svg', import.meta.url), 'utf8');
     assert.match(svg, /<svg[\s>]/);
     assert.match(svg, /<title>/);
   }
-  for (const id of exerciseAssets) {
-    assert.ok(library.includes(id), 'Missing exercise illustration reference: ' + id);
-    const svg = await readFile(new URL('../my-progress/assets/' + id + '.svg', import.meta.url), 'utf8');
-    assert.match(svg, /<svg[\s>]/);
-    assert.match(svg, /<title>/);
+  assert.match(library, /const photos =/);
+  assert.match(library, /images\.pexels\.com/);
+  assert.match(library, /TRAINING_LIBRARY_PHOTO_CREDITS/);
+  for (const id of photoIds) {
+    assert.ok(library.includes(id), 'Missing licensed training photo: ' + id);
   }
+  const rendered = (await import('../src/my-progress/training-library.js')).renderTrainingLibrary();
+  assert.equal((rendered.match(/class="tl-proposal-photo"/g) || []).length, 6);
+  assert.equal((rendered.match(/Pexels<\/a>/g) || []).length, 6);
 });
