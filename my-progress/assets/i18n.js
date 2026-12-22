@@ -4368,6 +4368,11 @@ const climbingUiRows = [
     "Shared in the beta",
     "Compartida en la beta"
   ],
+  [
+    "Nouvelle inscription à votre sortie",
+    "New outing participant",
+    "Nueva inscripción en tu salida"
+  ],
 ];
 const climbingUiDictionaryRows=[...new Map(climbingUiRows.map(r=>[r[2],r])).values()];
 climbingUiDictionaryRows.forEach(r=>{climbingTranslations.en[r[0]]=r[1];climbingTranslations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
