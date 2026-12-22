@@ -177,5 +177,5 @@ test('Climbing dashboard focuses on outings, route notes and community entry poi
  assert.match(css,/\.home-notes/);
 });
 test('Mobile navigation changes invalidate the cached shell',()=>{
- assert.match(sw,/vh-climbing-shell-v17-invite-only/);
+ assert.match(sw,/vh-climbing-shell-v18-user-language/);
 });
