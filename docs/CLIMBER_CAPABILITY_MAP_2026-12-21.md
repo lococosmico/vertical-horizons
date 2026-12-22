@@ -23,7 +23,7 @@ Pour les axes techniques et mentaux, l’état actuel et l’objectif sont sur u
 | Code | Domaine | Capacité | Source du repère actuel | Niveau d’appui |
 |---|---|---|---|---|
 | P1 | Physique | Force maximale des doigts | MIFS, avec poids corporel; côtés conservés et côté le plus faible utilisé pour le radar | Mesure spécifique étudiée; fiabilité souvent élevée, mais protocole/matériel déterminants |
-| P2 | Physique | Endurance intermittente des doigts | VH 8 s suspension / 4 s repos sur 30 mm, open crimp | Adaptation VH avec assistance mesurée; distincte du protocole bilatéral publié et non validée séparément |
+| P2 | Physique | Endurance intermittente des doigts | VH 8 s suspension / 4 s repos sur 30 mm, panneau 120°, open crimp, bilatéral | Adaptation VH avec assistance mesurée; distincte du protocole publié et non validée séparément |
 | P3 | Physique | Endurance de traction | Tractions strictes | Mesure de force-endurance générale du haut du corps; utile, mais moins spécifique que les tests sur mur/doigts |
 | P4 | Physique | Puissance de traction spécifique | Power slap | Test spécifique décrit dans la littérature; fiabilité test-retest élevée dans certaines variantes, lien au niveau variable |
 | P5 | Physique | Endurance spécifique en escalade | Circuit/treadwall à cadence constante | Capacité importante; standardisation et faisabilité des tests de terrain restent limitées |
@@ -69,7 +69,7 @@ Les fiches distinguent trois cas :
 - **Protocole spécifique prometteur / standardisation limitée :** capacité pertinente, mais protocole de terrain à confirmer.
 - **Proposition VH / adaptation exploratoire :** idée originale de suivi; fiabilité, validité et transfert restent à étudier.
 
-La littérature décrit notamment un test bilatéral Medernach sur réglette de 30 mm, en « open crimp », avec 8 secondes de suspension et 4 secondes de repos. La fiche VH ajoute une assistance mesurée et constitue donc une adaptation de terrain, non une reproduction exacte. Sa fiabilité propre n’est pas établie; ne pas comparer ses résultats aux données publiées ni à des tests utilisant une autre cadence ou une mesure force-temps.
+La littérature décrit notamment un test bilatéral Medernach sur réglette de 30 mm, en « open crimp », sur un panneau à 120°, avec 8 secondes de suspension et 4 secondes de repos. La fiche VH ajoute une assistance mesurée et constitue donc une adaptation de terrain, non une reproduction exacte. Sa fiabilité propre n’est pas établie; ne pas comparer ses résultats aux données publiées ni à des tests utilisant une autre cadence ou une mesure force-temps.
 
 Le circuit d’endurance à cadence constante est explicitement exploratoire. Pour obtenir des données utiles, la séquence, l’inclinaison, la cadence, la durée, les prises et le matériel doivent être consignés et reproduits.
 
