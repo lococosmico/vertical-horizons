@@ -196,18 +196,12 @@ test('assistance option has selected state on edit in resultDialog', async () =>
   assert.ok(training.includes("existing?.assistance==='Murs de sécurité'"));
 });
 
-test('physical tests retain SVG diagrams and the training library uses six licensed photos', async () => {
+test('physical test cards use six licensed photos and training library uses six licensed photos', async () => {
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
   const library = await readFile(new URL('../src/my-progress/training-library.js', import.meta.url), 'utf8');
   const testAssets = ['half-crimp-20mm','open-hand-20mm','weighted-pinch','inclined-sloper','squat-une-jambe'];
   const photoIds = ['5384637','5383758','3837439','4945275','5384161','5384415'];
-  assert.match(training, /\/my-progress\/assets\/\$\{svgId\}\.svg/);
-  for (const id of testAssets) {
-    assert.ok(training.includes(id), 'Missing test illustration reference: ' + id);
-    const svg = await readFile(new URL('../my-progress/assets/' + id + '.svg', import.meta.url), 'utf8');
-    assert.match(svg, /<svg[\s>]/);
-    assert.match(svg, /<title>/);
-  }
+  assert.match(training, /const photos =/);\n  assert.match(training, /images\\.pexels\\.com/);\n  assert.match(training, /illustration, pas un protocole/);\n  for (const id of ['5916185','5384161','6675620','7591314','8729220','15491992']) assert.ok(training.includes(id), 'Missing physical test photo: ' + id);
   assert.match(library, /const photos =/);
   assert.match(library, /images\.pexels\.com/);
   assert.match(library, /TRAINING_LIBRARY_PHOTO_CREDITS/);
