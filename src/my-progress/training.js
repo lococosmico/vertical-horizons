@@ -663,7 +663,7 @@ function resultRow(item){
  const test=historyCatalog.find(candidate=>candidate.id===item.testId);
  const side=item.side?' · '+esc(item.side):'';
  const bodyweight=item.bodyweight?' · '+esc(item.bodyweight)+' kg':'';
- const relativeLoad=test?.relativeLoad&&item.bodyweight&&item.unit==='kg'&&Number(item.bodyweight)>0?' · '+(Number(item.value)/Number(item.bodyweight)).toFixed(2).replace('.',',')+' × poids corporel':'';
+ const relativeLoad=test?.relativeLoad&&item.bodyweight&&item.unit==='kg'&&Number(item.bodyweight)>0?' · '+(Number(item.value)/Number(item.bodyweight)).toFixed(2).replace('.',',')+' × poids corporel <small>(ratio descriptif)</small>':'';
  const conditions=item.conditions?' · '+esc(item.conditions):'';
  const equipment=item.equipment?' · '+esc(item.equipment):'';
  const assistance=item.assistance&&test?.assistanceMode?' · Assistance : '+esc(item.assistance):'';
