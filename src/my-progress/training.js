@@ -159,7 +159,7 @@ export const TESTS = [
       "Système de charge progressif",
       "Autre dispositif (à préciser en remarque)"
     ],
-    "transfer": "La revue Langer et al. (2023) recense des tests de pince réalisés au dynamomètre chez des grimpeurs. La présente fiche utilise un dispositif lesté différent : les résultats de ces tests ne valident pas cette variante VH. Fiabilité et transfert non établis; utiliser uniquement comme suivi personnel avec un dispositif et une prise constants.",
+    "transfer": "La revue Langer et al. (2023) recense des tests de pince réalisés au dynamomètre chez des grimpeurs. La présente fiche utilise un dispositif lesté différent : les résultats de ces tests ne valident pas cette variante VH. Le maintien cible de 5 secondes et la limite de trois tentatives sont des choix de standardisation VH, pas un protocole publié validé. Fiabilité et transfert non établis; aucune normalisation par poids corporel n’est revendiquée. Utiliser uniquement comme suivi personnel avec un dispositif et une prise constants.",
     "caution": "Test réservé aux grimpeurs expérimentés et sans douleur à la paume ou au poignet. Éviter les charges excessives qui pourraient provoquer des lésions des extenseurs. Consigner la variante de préhension à chaque essai.",
     "bodyweightRequired": false
   },
