@@ -252,7 +252,7 @@ test('progress chart keeps physical results in separate series when actual equip
   assert.match(html, /ratio descriptif/);
 });
 
-test('progress history does not merge results with different assistance methods', async () => {
+test('progress history does not merge results with different assistance loads', async () => {
   const original=localStorage.getItem(storageKey);
   const data=JSON.parse(original);
   const common={
@@ -263,15 +263,15 @@ test('progress history does not merge results with different assistance methods'
     protocolLabel:'VH 8:4 assisté 1.0', enteredBySelf:true
   };
   data.results.push(
-    {id:'assist-rope',value:5,assistance:'Corde',...common},
-    {id:'assist-pulley',value:5,assistance:'Poulie / contrepoids',...common}
+    {id:'assist-pulley-8',value:5,assistance:'Poulie / contrepoids : -8 kg',...common},
+    {id:'assist-pulley-12',value:5,assistance:'Poulie / contrepoids : -12 kg',...common}
   );
   localStorage.setItem(storageKey,JSON.stringify(data));
   try {
     const progress=await renderTraining('training-progress',{mode:'demo',userId});
     assert.equal((progress.match(/<h3>Endurance intermittente des doigts · Configuration/g)||[]).length,2);
-    assert.match(progress,/Assistance : Corde/);
-    assert.match(progress,/Assistance : Poulie \/ contrepoids/);
+    assert.match(progress,/Assistance : Poulie \/ contrepoids : -8 kg/);
+    assert.match(progress,/Assistance : Poulie \/ contrepoids : -12 kg/);
     const overview=await renderTraining('training',{mode:'demo',userId});
     assert.match(overview,/0 série\(s\) comparable\(s\)/);
   } finally {
@@ -294,6 +294,10 @@ test('assistance input is limited to tests that explicitly require it', async ()
   assert.equal(squat?.assistanceMode, true);
   assert.equal(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.assistanceMode, true);
   assert.match(training, /value="Poulie \/ contrepoids"/);
+  assert.match(training, /type="text" name="assistance"/);
+  assert.match(training, /list="tr-assistance-options"/);
+  assert.match(training, /placeholder="Ex\. Poulie \/ contrepoids : -10 kg"/);
+  assert.match(training, /datalist id="tr-assistance-options"/);
   for (const id of ['doigts-isometriques','half-crimp-20mm','open-hand-20mm','weighted-pinch','puissance-traction-slap','roct-flexibilite-escalade']) {
     assert.notEqual(TESTS.find(item => item.id === id)?.assistanceMode, true, id + ' must not show a generic support selector');
   }
@@ -309,13 +313,11 @@ test('assistance persisted via persistResult for squat test', async () => {
   assert.match(training, /t\.assistanceMode/);
 });
 
-test('assistance option has selected state on edit in resultDialog', async () => {
+test('assistance method and load remain editable in resultDialog', async () => {
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
-  assert.ok(training.includes("existing?.assistance==='Corde'"));
-  assert.ok(training.includes("existing?.assistance==='Partenaire'"));
-  assert.ok(training.includes("existing?.assistance==='É" + "lastique'"));
-  assert.ok(training.includes("existing?.assistance==='Poulie / contrepoids'"));
-  assert.ok(training.includes("existing?.assistance==='Murs de sécurité'"));
+  assert.match(training, /value="\'+esc\(existing\?\.assistance\|\|\'\'\)\+'"/);
+  assert.match(training, /list="tr-assistance-options"/);
+  assert.match(training, /option value="Poulie \/ contrepoids"/);
 });
 
 test('physical test cards use six licensed photos and training library uses six licensed photos', async () => {
