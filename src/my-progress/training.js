@@ -39,6 +39,7 @@ export const TESTS = [
     "version": "VH battery 1.1",
     "sideMode": true,
     "trackBodyweight": true,
+    "relativeLoad": true,
     "step": "0.1",
     "conditionsOptions": [
       "Réglette 20 mm · demi-arquée (half-crimp) · pouce désengagé · unilatéral · 5 s",
@@ -75,6 +76,7 @@ export const TESTS = [
     "version": "VH battery 1.1",
     "sideMode": true,
     "trackBodyweight": true,
+    "relativeLoad": true,
     "step": "0.1",
     "conditionsOptions": [
       "Réglette 20 mm · demi-arquée (half-crimp) · pouce désengagé · unilatéral · 5 s",
@@ -110,6 +112,7 @@ export const TESTS = [
     "version": "VH battery 1.1",
     "sideMode": true,
     "trackBodyweight": true,
+    "relativeLoad": true,
     "step": "0.1",
     "conditionsOptions": [
       "Réglette 20 mm · préhension open-hand · pouce désengagé · unilatéral · 5 s",
@@ -138,7 +141,7 @@ export const TESTS = [
     "protocol": [
       "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, paume ou poignet. Faire un échauffement progressif complet.",
       "Saisir le dispositif de pince avec le pouce opposé aux doigts (pouce-index ou index-moyen, selon la variante). Maintenir 5 secondes et utiliser le système de charge progressif pour ajouter une résistance contrôlée.",
-      "Consigner le poids corporel et la charge de pince effectivement soutenue. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
+      "Consigner la charge de pince effectivement soutenue. Le poids corporel peut être noté comme contexte, mais aucune normalisation par le poids corporel n’est validée pour cette variante. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
       "Conserver le même dispositif, la même prise et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur.",
       "Noter la variante de préhension (pouce-index, index-moyen) et la taille du dispositif pour chaque essai."
     ],
@@ -158,7 +161,7 @@ export const TESTS = [
     ],
     "transfer": "La revue Langer et al. (2023) recense des tests de pince réalisés au dynamomètre chez des grimpeurs. La présente fiche utilise un dispositif lesté différent : les résultats de ces tests ne valident pas cette variante VH. Fiabilité et transfert non établis; utiliser uniquement comme suivi personnel avec un dispositif et une prise constants.",
     "caution": "Test réservé aux grimpeurs expérimentés et sans douleur à la paume ou au poignet. Éviter les charges excessives qui pourraient provoquer des lésions des extenseurs. Consigner la variante de préhension à chaque essai.",
-    "bodyweightRequired": true
+    "bodyweightRequired": false
   },
   {
     "id": "inclined-sloper",
@@ -656,7 +659,7 @@ function resultRow(item){
  const test=historyCatalog.find(candidate=>candidate.id===item.testId);
  const side=item.side?' · '+esc(item.side):'';
  const bodyweight=item.bodyweight?' · '+esc(item.bodyweight)+' kg':'';
- const relativeLoad=item.bodyweight&&item.unit==='kg'&&Number(item.bodyweight)>0?' · '+(Number(item.value)/Number(item.bodyweight)).toFixed(2).replace('.',',')+' × poids corporel':'';
+ const relativeLoad=test?.relativeLoad&&item.bodyweight&&item.unit==='kg'&&Number(item.bodyweight)>0?' · '+(Number(item.value)/Number(item.bodyweight)).toFixed(2).replace('.',',')+' × poids corporel':'';
  const conditions=item.conditions?' · '+esc(item.conditions):'';
  const equipment=item.equipment?' · '+esc(item.equipment):'';
  const assistance=item.assistance&&test?.assistanceMode?' · Assistance : '+esc(item.assistance):'';
