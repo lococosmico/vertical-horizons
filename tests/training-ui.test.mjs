@@ -105,6 +105,7 @@ test('grip protocols use correct positions and never add an unsupported thumb wr
   assert.match(intermittent.conditionsOptions.join(' '), /panneau 120°.*open crimp.*bilatéral/);
   assert.doesNotMatch(intermittent.protocol.join(' '), /pouce désengagé|pouce enveloppant/);
   assert.match(intermittent.status, /variante VH non validée/);
+  assert.equal(intermittent.assistanceMode, true);
   const slap = TESTS.find(item => item.id === 'puissance-traction-slap');
   assert.equal(slap.sideMode, true);
   assert.equal(slap.source, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/');
@@ -253,6 +254,8 @@ test('assistance input is limited to tests that explicitly require it', async ()
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
   const squat = TESTS.find(item => item.id === 'squat-une-jambe');
   assert.equal(squat?.assistanceMode, true);
+  assert.equal(TESTS.find(item => item.id === 'doigts-endurance-intermittente')?.assistanceMode, true);
+  assert.match(training, /value="Poulie \/ contrepoids"/);
   for (const id of ['doigts-isometriques','half-crimp-20mm','open-hand-20mm','weighted-pinch','puissance-traction-slap','roct-flexibilite-escalade']) {
     assert.notEqual(TESTS.find(item => item.id === id)?.assistanceMode, true, id + ' must not show a generic support selector');
   }
@@ -273,6 +276,7 @@ test('assistance option has selected state on edit in resultDialog', async () =>
   assert.ok(training.includes("existing?.assistance==='Corde'"));
   assert.ok(training.includes("existing?.assistance==='Partenaire'"));
   assert.ok(training.includes("existing?.assistance==='É" + "lastique'"));
+  assert.ok(training.includes("existing?.assistance==='Poulie / contrepoids'"));
   assert.ok(training.includes("existing?.assistance==='Murs de sécurité'"));
 });
 
