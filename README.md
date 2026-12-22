@@ -125,7 +125,7 @@ Debe revisarse legalmente la información de privacidad, finalidades, plazos de 
 
 ## Límites conocidos y pruebas pendientes
 
-- El proyecto PRODUCTION está creado y las 24 migraciones están aplicadas. Tiene 24 tablas públicas con RLS activado, bucket de fotos privado, 8 snapshots históricos del catálogo físico (incluida una entrada CMJ obsoleta) y 26 competencias Safety. La batería activa de 15 tests se define en el código; la sincronización de snapshots de los 15 protocolos queda pendiente. No se ha importado ningún usuario ni dato de TEST.
+- El proyecto PRODUCTION está creado y las 24 migraciones están aplicadas. Tiene 53 tablas públicas, todas con RLS activado, y un bucket de fotos privado. El catálogo físico conserva 8 snapshots de protocolo vigentes (11 registros de versión en total), incluida una entrada CMJ obsoleta; la batería activa de 15 tests se define en el código. Faltan snapshots vigentes para 7 tests y sincronizar las nuevas versiones. No se ha importado ningún usuario ni dato de TEST.
 - Las tres Edge Functions de borrado están desplegadas en PRODUCTION; aún falta verificar invocaciones reales de extremo a extremo desde el dominio web.
 - Auth y SMTP no están todavía configurados para registro público: no abrir los registros hasta completar URL/callbacks y proveedor SMTP.
 - La cuenta de coach debe crearse directamente en PRODUCTION y añadirse a `coach_admins`; el alta de coach en TEST no se traslada.
