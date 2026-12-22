@@ -10,6 +10,20 @@ const corsHeaders = {
 const json = (body: unknown, status=200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
 });
+const preferredLanguage = (value: unknown): "fr" | "en" | "es" =>
+  value === "en" || value === "es" ? value : "fr";
+const notificationCopy = (kind: "message" | "meetup_join", language: "fr" | "en" | "es") => ({
+  message: {
+    fr: { title: "Nouveau message", body: "Vous avez reçu un nouveau message. Ouvrez Vertical Horizons pour le lire." },
+    en: { title: "New message", body: "You have a new message. Open Vertical Horizons to read it." },
+    es: { title: "Nuevo mensaje", body: "Has recibido un mensaje. Abre Vertical Horizons para leerlo." },
+  },
+  meetup_join: {
+    fr: { title: "Nouvelle inscription à votre sortie", body: "Une personne vient de rejoindre votre sortie." },
+    en: { title: "New outing participant", body: "Someone has joined your outing." },
+    es: { title: "Nueva inscripción en tu salida", body: "Alguien se ha unido a tu salida." },
+  },
+}[kind][language]);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -42,8 +56,7 @@ Deno.serve(async (req) => {
     const meetupId = String(body?.meetupId || "");
     const admin = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     let ids: string[] = [];
-    let payloadTitle = "Vertical Horizons";
-    let payloadBody = "Tienes una nueva actividad en Climbing.";
+    let kind: "message" | "meetup_join";
     let payloadUrl = "/my-progress/climbing/index.html";
     let payloadTag = "vh-climbing";
 
@@ -56,8 +69,7 @@ Deno.serve(async (req) => {
         .select("user_id").eq("conversation_id", message.conversation_id).neq("user_id", user.id);
       if (recipientsError) throw recipientsError;
       ids = (recipients || []).map((r: { user_id: string }) => r.user_id);
-      payloadTitle = "Nuevo mensaje de Vertical Horizons";
-      payloadBody = "Tienes un nuevo mensaje. Abre Vertical Horizons para verlo.";
+      kind = "message";
       payloadUrl += "?chat=" + message.conversation_id;
       payloadTag = "climb-message-" + message.conversation_id;
     } else if (meetupId) {
@@ -69,8 +81,7 @@ Deno.serve(async (req) => {
         .select("user_id").eq("meetup_id", meetupId).eq("user_id", user.id).maybeSingle();
       if (attendeeError || !attendee) return json({ error: "attendee_not_found" }, 403);
       if (meetup.user_id !== user.id) ids = [meetup.user_id];
-      payloadTitle = "Nueva persona en tu quedada";
-      payloadBody = "Alguien se ha unido a una de tus quedadas.";
+      kind = "meetup_join";
       payloadUrl += "?view=meetups";
       payloadTag = "climb-meetup-" + meetupId;
     } else {
@@ -82,16 +93,28 @@ Deno.serve(async (req) => {
     if (subscriptionsError) throw subscriptionsError;
     if (!subscriptions?.length) return json({ sent: 0, reason: "no_subscriptions" });
 
+    const languageCache = new Map<string, Promise<"fr" | "en" | "es">>();
+    const languageFor = (userId: string) => {
+      if (!languageCache.has(userId)) {
+        languageCache.set(userId, (async () => {
+          const { data, error } = await admin.auth.admin.getUserById(userId);
+          if (error) {
+            console.warn("Could not read recipient language preference:", error.message);
+            return "fr" as const;
+          }
+          return preferredLanguage(data.user?.user_metadata?.preferred_language);
+        })());
+      }
+      return languageCache.get(userId)!;
+    };
+
     webpush.setVapidDetails(subject, publicKey, privateKey);
-    const payload = JSON.stringify({
-      title: payloadTitle,
-      body: payloadBody,
-      url: payloadUrl,
-      tag: payloadTag,
-    });
     let sent = 0;
-    await Promise.all((subscriptions || []).map(async (sub: any) => {
+    await Promise.all(subscriptions.map(async (sub: any) => {
       try {
+        const language = await languageFor(sub.user_id);
+        const copy = notificationCopy(kind, language);
+        const payload = JSON.stringify({ title: copy.title, body: copy.body, url: payloadUrl, tag: payloadTag });
         await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_secret } }, payload, { TTL: 3600 });
         sent++;
       } catch (error) {
