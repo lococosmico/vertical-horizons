@@ -49,33 +49,35 @@ Pour les tests exprimés en kilogrammes avec poids corporel renseigné, My Progr
 
 ### 1. Force isométrique des doigts · repère MIFS
 
-Torr et al. ont étudié la fiabilité test-retest d’une méthode de force isométrique maximale utilisant une réglette fixe de 20 mm et un système de poulie pour ajouter ou retirer de la charge pendant un maintien de 5 secondes. Une revue systématique de 2025 rapporte une fiabilité élevée pour plusieurs évaluations MIFS sur des arêtes fixes d’environ 20–23 mm. Ces résultats soutiennent la standardisation, mais ne rendent pas interchangeables les capteurs, poulies, prises ou positions et ne valident pas automatiquement le montage VH.
+Torr et al. (2020) ont étudié une suspension unilatérale sur une réglette de 20 mm de profondeur, avec une poulie permettant d’ajouter ou de retirer de la charge et un maintien valide de 5 secondes. La position de la main était choisie entre deux options : half-crimp (PIP autour de 90°) ou open-hand (PIP autour de 160–180°). Dans les deux cas, le pouce restait désengagé. Le bras était au-dessus de la tête, les épaules engagées et le coude légèrement fléchi. La fiabilité test-retest était élevée; l’association avec la performance autodéclarée était modérée. Les résultats ne constituent pas un barème universel.
 
-Réserver ce test à des grimpeurs expérimentés, sans douleur ni blessure récente, après échauffement progressif et dans un cadre maîtrisé. Ne pas improviser un test maximal sur une réglette non sécurisée. Conserver la même prise, la même main, le même montage, la même méthode de calcul et le même maintien de 5 secondes. Arrêter immédiatement en cas de douleur.
+Le protocole publié utilisait une progression de charge, avec généralement cinq tentatives et un objectif de huit tentatives ou moins; la récupération minimale rapportée entre les tentatives unilatérales était de 120 secondes. La charge totale correspond au poids corporel additionné de l’ajustement de charge (positif ou négatif). Pour comparer les suivis, conserver la même réglette, la même position de main, le même côté, la même poulie et la même méthode de calcul.
+
+Réserver ce test maximal à des grimpeurs expérimentés, sans douleur ni blessure récente, avec un montage sécurisé et un encadrement compétent. Arrêter immédiatement en cas de douleur ou de perte de contrôle.
 
 ### 2. Half-crimp · réglette de 20 mm
 
-Proposition VH distincte du protocole MIFS publié. Utiliser la même réglette de 20 mm et une position half-crimp reproductible : articulation proximale fléchie, articulation distale neutre ou légèrement étendue, sans verrouillage du pouce sur l’index. Le maintien cible est de 5 secondes.
+Proposition VH distincte du protocole MIFS publié. Utiliser une réglette de 20 mm de profondeur et une position half-crimp reproductible : articulation PIP autour de 90°, articulation DIP neutre ou légèrement étendue. Le pouce reste relâché et désengagé; il ne vient pas envelopper l’index. Utiliser une poulie pour ajuster la charge et viser un maintien de 5 secondes.
 
-Consigner le poids corporel et la charge effectivement soutenue selon le montage (charge ajoutée, délestage et méthode de calcul). Réaliser jusqu’à trois essais avec une récupération complète entre les tentatives ; retenir la meilleure tentative valide. Conserver le même appareil, la même main, la même profondeur et la même position. Cette variante VH n’est pas présentée comme une norme clinique ni comme un score universel.
+Consigner le poids corporel et la charge totale soutenue selon la méthode du dispositif. Réaliser les tentatives dans des conditions identiques, avec récupération complète, et conserver la meilleure charge tenue 5 secondes. Cette variante VH fixe le half-crimp; sa fiabilité propre n’a pas été établie et elle ne constitue ni une norme clinique ni un score universel.
 
 ### 3. Open-hand · réglette de 20 mm
 
-Utiliser la même réglette de 20 mm que pour le half-crimp, mais avec une préhension ouverte : doigts étendus/relâchés, sans fermeture volontaire en half-crimp. Le maintien cible est de 5 secondes.
+Utiliser une réglette de 20 mm de profondeur avec une position open-hand : articulation PIP presque étendue (environ 160–180°), doigts fléchis naturellement sur le bord, sans fermeture en demi-arquée; le pouce reste désengagé. Le maintien cible est de 5 secondes.
 
-Consigner séparément le poids corporel, la charge effectivement soutenue, le côté et le dispositif. Réaliser jusqu’à trois essais avec une récupération complète. Ne comparer les résultats qu’à d’autres mesures réalisées avec la même position de doigts, le même montage et la même méthode de calcul. Cette variante VH est exploratoire.
+Consigner le poids corporel, la charge totale soutenue, le côté et le dispositif. Cette variante VH fixe l’open-hand pour le suivi, mais sa fiabilité propre n’a pas été établie. Ne comparer que des mesures réalisées avec la même position des doigts, le même montage et la même méthode de calcul.
 
 ### 4. Pince lestée
 
-Saisir le dispositif avec le pouce opposé aux doigts. Choisir et conserver la variante (pouce-index ou autre), l’épaisseur et la géométrie du dispositif. La proposition VH utilise un maintien cible de 5 secondes et jusqu’à trois essais, avec récupération complète entre tentatives.
+Saisir le dispositif avec le pouce opposé aux doigts et consigner la variante (pouce-index ou autre), l’épaisseur et la géométrie. La proposition VH utilise un maintien cible de 5 secondes.
 
-Noter le poids corporel et la charge effectivement tenue. La mesure dépend fortement de la largeur, de la texture et de la forme du dispositif ; elle ne doit pas être comparée entre appareils différents. Le transfert au niveau en escalade n’est pas établi.
+La littérature en escalade décrit notamment des mesures de pince au dynamomètre. Cela ne valide pas le dispositif lesté proposé ici, qui est différent. Sa fiabilité et son transfert à la performance ne sont pas établis. Ne comparer que des mesures réalisées avec le même appareil, la même prise et la même méthode.
 
 ### 5. Sloper incliné
 
-Utiliser une prise arrondie inclinée et documenter précisément son angle, son diamètre/géométrie et la position de la main. Garder une préhension ouverte et reproductible. La proposition VH utilise un maintien cible de 5 secondes et jusqu’à trois essais, avec récupération complète.
+Utiliser une prise arrondie et documenter précisément son angle (avec la référence de mesure), son diamètre, sa texture, sa surface de contact et la position de la main. Garder une préhension ouverte confortable, sans imposer une position articulaire non définie.
 
-Consigner le poids corporel et la charge effectivement soutenue selon le montage. Une petite variation d’inclinaison ou de texture peut modifier fortement la difficulté ; comparer uniquement une configuration identique. Cette mesure est exploratoire et ne constitue pas un indicateur universel de niveau.
+Consigner le poids corporel et la charge totale soutenue selon le montage. Une variation d’inclinaison, de texture ou de surface peut modifier fortement la difficulté. Aucune fiabilité ni validité de ce montage VH précis n’est revendiquée; il s’agit uniquement d’un repère personnel exploratoire.
 
 ## Autres protocoles
 
@@ -105,7 +107,7 @@ Conserver le choix pied nu ou chaussé, le placement du pied et la méthode de m
 
 ### 12. Endurance intermittente des doigts
 
-Suivre exactement la durée de cycle, la réglette, la préhension, le rythme et les critères d’arrêt définis dans la fiche active. Noter le poids corporel, la charge ou l’assistance et le matériel. Ne pas comparer des résultats issus de cycles ou de prises différents.
+La littérature décrit notamment un test bilatéral sur réglette de 30 mm, en « open crimp », avec 8 secondes de suspension et 4 secondes de repos. La fiche VH est une adaptation de terrain avec assistance mesurée; elle ne reproduit pas à l’identique le protocole publié. Noter le poids corporel, l’assistance ou la surcharge, l’inclinaison, la préhension et le matériel. Ne pas comparer les résultats VH aux données publiées ni à des cycles ou prises différents.
 
 ### 13. Puissance de traction · Power slap
 
@@ -125,7 +127,7 @@ La revue de Faggian et al. (2025) inclut le saut vertical avec contre-mouvement 
 
 ## Récupération et sécurité
 
-Prévoir un échauffement progressif avant toute charge maximale. Accorder une récupération complète entre tentatives maximales. Après une séance intense de force des doigts, prévoir généralement 48 heures ou davantage avant une nouvelle séance intense sollicitant fortement les doigts, en adaptant ce délai à la récupération individuelle. Cette indication est une règle de planification prudente, pas une prescription médicale.
+Prévoir un échauffement progressif avant toute charge maximale et une récupération complète entre tentatives. Éviter d’enchaîner deux séances intenses sollicitant fortement les doigts; ajuster l’intervalle à la récupération individuelle, à la charge totale et aux autres séances. Aucune durée fixe universelle n’est revendiquée ici.
 
 Arrêter en cas de douleur. Ne pas réaliser de test maximal sur une zone douloureuse ou récemment blessée. Les résultats servent au suivi individuel et ne remplacent ni un avis médical, ni une évaluation personnalisée.
 
