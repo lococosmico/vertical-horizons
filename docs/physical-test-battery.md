@@ -26,7 +26,7 @@ Les statuts sont explicités :
 | 9 | Gainage ventral | Durée de maintien avec alignement contrôlé | Signal limité dans la littérature escalade ; variante VH non validée |
 | 10 | Gainage latéral | Durée de maintien, gauche et droite | Proposition VH |
 | 11 | Fente genou-au-mur | Dorsiflexion de cheville en charge, gauche et droite | Mesure générale de mobilité ; transfert à l’escalade non établi |
-| 12 | Endurance intermittente des doigts | Cycles valides sur réglette et configuration fixes | Adaptation VH 8:4 assistée, non validée et non comparable au protocole publié |
+| 12 | Endurance intermittente des doigts | Cycles valides sur réglette 30 mm, panneau 120°, open crimp et configuration fixes | Adaptation VH 8:4 bilatérale avec assistance mesurée, non validée et non comparable au protocole publié |
 | 13 | Puissance de traction · Power slap | Mesure de puissance selon le dispositif utilisé | Proposition exploratoire ; dépend fortement du matériel et du protocole |
 | 14 | Endurance spécifique · circuit à cadence constante | Répétitions/cycles valides dans un circuit standardisé | Proposition VH ; standardisation et transfert à établir |
 | 15 | Rock-over climbing test · ROCT | Exécution d’une séquence gestuelle standardisée | Test observé dans la littérature ; validité et transfert restent limités |
@@ -107,7 +107,7 @@ Conserver le choix pied nu ou chaussé, le placement du pied et la méthode de m
 
 ### 12. Endurance intermittente des doigts
 
-La littérature décrit notamment un test bilatéral sur réglette de 30 mm, en « open crimp », avec 8 secondes de suspension et 4 secondes de repos. La fiche VH est une adaptation de terrain avec assistance mesurée; elle ne reproduit pas à l’identique le protocole publié. Noter le poids corporel, l’assistance ou la surcharge, l’inclinaison, la préhension et le matériel. Ne pas comparer les résultats VH aux données publiées ni à des cycles ou prises différents.
+La littérature décrit notamment un test bilatéral Medernach sur réglette de 30 mm, en « open crimp », sur un panneau incliné à 120° selon la référence de l’étude, avec 8 secondes de suspension et 4 secondes de repos. La fiche VH est une adaptation de terrain avec assistance mesurée; elle ne reproduit pas à l’identique le protocole publié. Noter le poids corporel, l’assistance ou la surcharge, l’inclinaison, la préhension et le matériel. Ne pas comparer les résultats VH aux données publiées ni à des cycles ou prises différents.
 
 ### 13. Puissance de traction · Power slap
 
@@ -119,7 +119,7 @@ Conserver le circuit, les prises, la cadence, les règles de répétition et les
 
 ### 15. Rock-over climbing test · ROCT
 
-Respecter la séquence, la hauteur, les appuis et les critères d’exécution du protocole retenu. Noter les adaptations, l’expérience préalable et le matériel. La validité et le transfert à la performance restent limités ; ne pas utiliser ce test comme classement individuel.
+Respecter la séquence et l’installation standardisées. Mesurer la distance entre la main de départ et la main haute atteinte en centimètres, puis la rapporter à la taille corporelle (distance ÷ taille × 100). Saisir le pourcentage dans My Progress et conserver la distance brute et la taille dans les remarques. Le score publié est relatif à la taille; la validité reste modérée et le résultat est aussi influencé par la force.
 
 ## Note de recherche · CMJ non inclus dans la batterie active
 
