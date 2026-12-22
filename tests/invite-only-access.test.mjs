@@ -22,6 +22,7 @@ test('My Progress and Beta Climbing share one invitation membership gate', () =>
   assert.match(app, /redeem_climbing_beta_invite/);
   assert.match(migration, /create or replace function public\.handle_new_user\(\)/);
   assert.match(migration, /app_invite_token/);
+  assert.match(migration, /session_user='postgres' and current_setting\('request\.jwt\.claim\.role',true\) is null/);
   assert.match(migration, /email_normalized=lower\(trim\(new\.email\)\)/);
   assert.match(migration, /accepted_at is null/);
   assert.match(migration, /expires_at>now\(\)/);

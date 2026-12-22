@@ -24,6 +24,10 @@ values
  ('33000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','unified-a@example.invalid','',now(),'{}','{"legal_accepted":"true","display_name":"Unified A"}',now(),now()),
  ('33000000-0000-4000-8000-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','unified-b@example.invalid','',now(),'{}','{"legal_accepted":"true","display_name":"Unified B"}',now(),now());
 
+insert into public.climb_beta_members(user_id,role) values
+ ('33000000-0000-4000-8000-000000000001','member'),
+ ('33000000-0000-4000-8000-000000000002','member');
+
 insert into public.goals(id,user_id,title,category,grade,discipline,location,sector,started_on,status)
 values
  ('33100000-0000-4000-8000-000000000001','33000000-0000-4000-8000-000000000001','Parent climbing objective','climbing','8a','sport','Valais','Sector A','2026-12-18','in_progress'),

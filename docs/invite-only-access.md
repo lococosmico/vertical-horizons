@@ -12,6 +12,8 @@ Both products use the same `public.climb_beta_members` membership. A member can 
 6. A database trigger rejects new Auth users unless a matching, unexpired invitation token is presented. A successful signup consumes the token and adds the account to `climb_beta_members`.
 7. Existing accounts without membership can sign in but cannot access either app until they redeem an invitation.
 
+Trusted direct SQL provisioning (for example, isolated database fixtures or administrator-managed account creation) can create an Auth identity without a membership. That path never grants app access; only a valid invitation or an explicit administrator membership grant does. Public Auth API sign-ups remain invitation-gated.
+
 ## Request notification email
 
 The Edge Function `request-app-access` stores requests even if email delivery is not configured. To send the notification automatically to `contact@verticalhorizons.ch`, configure these Supabase Edge Function secrets:

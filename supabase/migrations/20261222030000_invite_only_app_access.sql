@@ -55,6 +55,19 @@ begin
 
   raw_token := new.raw_user_meta_data ->> 'app_invite_token';
   if new.email is null or raw_token is null or raw_token !~ '^[0-9a-fA-F]{64}$' then
+    -- Trusted direct SQL provisioning (including pgTAP fixtures) may create
+    -- an uninvited Auth identity, but it receives no app membership. Auth API
+    -- requests run under the Auth service role and cannot use this branch.
+    if session_user='postgres' and current_setting('request.jwt.claim.role',true) is null then
+      insert into public.profiles(id,display_name)
+      values(new.id,nullif(left(coalesce(new.raw_user_meta_data ->> 'display_name',''),100),''));
+      insert into public.legal_acceptances(user_id,document_type,document_version,acceptance_type,context)
+      select new.id,d.document_type,d.version,'signup','web_signup' from public.legal_documents d;
+      update auth.users
+      set raw_user_meta_data=coalesce(raw_user_meta_data,'{}'::jsonb)-'app_invite_token'
+      where id=new.id;
+      return new;
+    end if;
     raise exception 'A valid Vertical Horizons invitation is required';
   end if;
 
