@@ -32,7 +32,7 @@ test('Language resources are cache-busted on the landing page, app loader and Cl
   assert.ok(app.includes('environment-loader.js?v=20261222-multi-purpose'));
   assert.ok(!app.includes('assets/i18n.js'),'My Progress app must load localization only once through environment-loader.');
   assert.ok(loader.includes('assets/i18n.js?v=20261222-multi-purpose'));
-  assert.ok(loader.includes('assets/app.js?v=20261222-multi-purpose'));
+  assert.ok(loader.includes('assets/app.js?v=20261222-training-photos-1'));
   assert.ok(loader.includes('assets/app.test.js'));
   assert.ok(landing.includes('assets/environment-loader.js?v=20261222-multi-purpose'));
   assert.ok(climbingHtml.includes('assets/i18n.js?v=20261222-multi-purpose'));
