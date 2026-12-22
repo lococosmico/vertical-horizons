@@ -69,6 +69,9 @@ test('All climbing test-configuration labels are translated, not just the traini
   const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
   const keys=[
     'Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s',
+    'Réglette 20 mm · demi-arquée (half-crimp) · pouce désengagé · unilatéral · 5 s',
+    'Réglette 20 mm · préhension ouverte (open-hand) · pouce désengagé · unilatéral · 5 s',
+    'Autre profondeur ou position · hors protocole MIFS (préciser en remarque)',
     'Autre profondeur ou position (hors protocole de référence, à préciser en remarque)',
     'Système de poulie et contrepoids étalonnés','Système de charge / décharge calibré',
     'Autre dispositif (à préciser en remarque)','Pronation · largeur épaules · amplitude complète',
@@ -90,6 +93,29 @@ test('All climbing test-configuration labels are translated, not just the traini
     const row=map.get(key);
     assert.ok(row,'missing configuration translation: '+key);
     assert.ok(row[1]?.trim()&&row[2]?.trim(),'incomplete configuration translation: '+key);
+  }
+});
+
+test('Corrected grip, intermittent and ROCT protocol copy is translated in all three languages',()=>{
+  const map=new Map(dictionary(i18n).map(row=>[row[0],row]));
+  const keys=[
+    'Charge totale maximale soutenue pendant 5 secondes',
+    'Protocole MIFS étudié · prise choisie parmi deux positions autorisées, sans pouce',
+    'Fiabilité et transfert non établis pour cette variante VH',
+    'Fixer une réglette de 20 mm de profondeur. Placer les doigts en demi-arquée (PIP environ 90°, articulation distale neutre ou légèrement étendue); le pouce reste relâché et désengagé, sans venir envelopper l’index.',
+    'Fixer une réglette de 20 mm de profondeur. Utiliser une préhension open-hand : articulation PIP presque étendue (environ 160–180°), doigts fléchis naturellement sur le bord et pouce désengagé.',
+    'Proposition VH · adaptation lestée d’une mesure de pince',
+    'Proposition VH · mesure exploratoire dépendante de la géométrie',
+    'Réglette 30 mm · panneau 120° · open crimp · bilatéral · 8 s / 4 s · assistance mesurée (VH)',
+    'Distance entre la main de départ et la main haute, rapportée à la taille corporelle',
+    '% taille corporelle',
+    'Mesurer la distance entre la main de départ et la prise haute atteinte en centimètres, puis mesurer la taille corporelle. Calculer distance ÷ taille × 100 et saisir le résultat en pourcentage; noter les deux mesures brutes dans les remarques.',
+    'Accorder au corps un temps de récupération adapté après chaque séance. Éviter d’enchaîner deux séances intenses sollicitant fortement les doigts; ajuster l’intervalle à la récupération individuelle et à la charge totale. Accorder une récupération complète entre les tentatives maximales.'
+  ];
+  for(const key of keys){
+    const row=map.get(key);
+    assert.ok(row,'missing corrected training translation: '+key);
+    assert.ok(row[1]?.trim()&&row[2]?.trim(),'incomplete corrected training translation: '+key);
   }
 });
 
