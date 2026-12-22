@@ -94,6 +94,11 @@ test('grip protocols use correct positions and never add an unsupported thumb wr
   assert.equal(sloper.source, null);
   assert.match(sloper.level, /non établis/);
   assert.equal(pinch.sideMode, true);
+  assert.equal(pinch.bodyweightRequired, false);
+  assert.notEqual(pinch.relativeLoad, true);
+  assert.equal(mifs.relativeLoad, true);
+  assert.equal(half.relativeLoad, true);
+  assert.equal(open.relativeLoad, true);
   assert.equal(mifs.sideMode, true);
   assert.ok(mifs.conditionsOptions.every(option => !/bilatéral/i.test(option)));
   const intermittent = TESTS.find(item => item.id === 'doigts-endurance-intermittente');
