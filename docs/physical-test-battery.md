@@ -111,7 +111,7 @@ La littérature décrit notamment un test bilatéral Medernach sur réglette de 
 
 ### 13. Puissance de traction · Power slap
 
-La valeur dépend du dispositif et de la méthode de calcul. Conserver le même appareil, les mêmes réglages et le même protocole d’échauffement. Noter toute modification de matériel ou de position. Cette mesure est exploratoire et ne doit pas être convertie en prédiction de niveau.
+Draper et al. (2021) ont inclus le Power Slap dans la batterie IRCRA multicentrique (132 grimpeurs, 7 pays) et rapporté une fiabilité ainsi qu’une différenciation des niveaux. Le test consiste à partir d’une prise de départ standardisée, bras tendus, puis à effectuer une traction explosive et toucher le repère le plus haut avec une main dominante. La fiche VH standardise trois tentatives; ce nombre est un choix interne, pas une règle universelle. Conserver le même appareil, les mêmes réglages, le même échauffement et le même côté. La hauteur reste une mesure spécifique de puissance, pas un score global ni une prédiction individuelle.
 
 ### 14. Endurance spécifique · circuit à cadence constante
 
@@ -140,5 +140,6 @@ Arrêter en cas de douleur. Ne pas réaliser de test maximal sur une zone doulou
 5. **Weight-bearing lunge test / ankle dorsiflexion measurement** (référence de mesure générale de mobilité). https://pubmed.ncbi.nlm.nih.gov/23997389/
 6. Cuenca-García M et al. **Reliability of Field-Based Fitness Tests in Adults: A Systematic Review.** *Sports Medicine*. 2022;52:1961–1979. https://pubmed.ncbi.nlm.nih.gov/35064915/
 7. Langer K, Simon C, Wiemeyer J. **Tests and Procedures for Measuring Endurance, Strength, and Power in Climbing—A Mini-Review.** https://pmc.ncbi.nlm.nih.gov/articles/PMC8931302/
+8. Draper N et al. **Performance Assessment for Rock Climbers: The International Rock Climbing Research Association Sport-Specific Test Battery.** *International Journal of Sports Physiology and Performance*. 2021;16(9):1242–1252. https://pubmed.ncbi.nlm.nih.gov/33652414/
 
 Les références sur la mobilité générale ne valident pas un transfert à l’escalade. Les propositions VH doivent être réévaluées si une étude de validation pertinente devient disponible.
