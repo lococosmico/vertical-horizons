@@ -4456,6 +4456,9 @@ const climbingUiRows = [
 
   ["Test spécifique étudié · fiabilité élevée et différenciation de niveaux rapportées; protocole à standardiser","Studied sport-specific test · high reliability and ability-level differentiation reported; protocol must be standardised","Prueba específica estudiada · se informa de alta fiabilidad y diferenciación entre niveles; el protocolo debe estandarizarse"],
 
+  ["Assistance / support · méthode et charge, si applicable","Assistance / support · method and load, if applicable","Asistencia / apoyo · método y carga, si procede"],
+  ["Ex. Poulie / contrepoids : -10 kg","E.g. pulley / counterweight: -10 kg","Ej. polea / contrapeso: -10 kg"],
+
 ];
 const climbingUiDictionaryRows=[...new Map(climbingUiRows.map(r=>[r[2],r])).values()];
 climbingUiDictionaryRows.forEach(r=>{climbingTranslations.en[r[0]]=r[1];climbingTranslations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
