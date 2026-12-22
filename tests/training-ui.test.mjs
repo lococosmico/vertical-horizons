@@ -139,6 +139,8 @@ test('account mode uses the current local 15-test catalogue and ignores legacy r
     const progress = await renderTraining('training-progress', { mode:'account', userId });
     assert.match(progress, /Saut vertical avec contre-mouvement/);
     assert.match(progress, /Test historique · absent de la batterie active/);
+    const overview = await renderTraining('training', { mode:'account', userId });
+    assert.match(overview, /aria-valuenow="0" aria-valuemin="0" aria-valuemax="15"/);
   } finally {
     accountFixture = null;
   }
