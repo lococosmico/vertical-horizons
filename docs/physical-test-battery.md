@@ -18,7 +18,7 @@ Les statuts sont explicités :
 | 1 | Force isométrique des doigts · MIFS de référence | Charge effectivement soutenue, maintien 5 s, côté et poids corporel | Protocole MIFS étudié ; la version VH doit rester distincte du montage de recherche |
 | 2 | Half-crimp · réglette 20 mm | Charge totale soutenue, maintien 5 s, côté et poids corporel | Variante VH non validée séparément ; suivi personnel uniquement |
 | 3 | Open-hand · réglette 20 mm | Charge totale soutenue, maintien 5 s, côté et poids corporel | Variante VH non validée séparément ; suivi personnel uniquement |
-| 4 | Pince lestée | Charge tenue en pince, variante de doigts et poids corporel | Proposition VH exploratoire, dépendante du dispositif |
+| 4 | Pince lestée | Charge absolue tenue en pince et variante de doigts; poids corporel facultatif | Proposition VH exploratoire; aucune normalisation par poids corporel validée |
 | 5 | Sloper incliné | Charge tenue, angle et géométrie de la prise, poids corporel | Proposition VH exploratoire, dépendante de la géométrie |
 | 6 | Tractions strictes | Répétitions valides de tirage | Test documenté dans la littérature escalade ; pas de seuil universel |
 | 7 | Pompes strictes | Répétitions valides de poussée | Proposition VH |
@@ -43,7 +43,7 @@ Pour chaque mesure, conserver autant que possible :
 - le côté évalué, le matériel et les conditions ;
 - les adaptations ou l’assistance éventuelle.
 
-Pour les tests exprimés en kilogrammes avec poids corporel renseigné, My Progress peut afficher un rapport descriptif charge / poids corporel. Ce ratio n’est pas un score de niveau et ne doit être comparé qu’entre mesures réalisées avec le même protocole et le même dispositif.
+My Progress affiche un rapport descriptif charge totale / poids corporel uniquement pour le MIFS et ses variantes VH half-crimp/open-hand. Aucun ratio n’est calculé pour la pince lestée ou le sloper, car cette normalisation n’est pas établie pour ces variantes. Le ratio des suspensions n’est pas un score de niveau et ne doit être comparé qu’avec le même protocole et le même dispositif.
 
 ## Protocoles des préhensions
 
@@ -71,7 +71,7 @@ Consigner le poids corporel, la charge totale soutenue, le côté et le disposit
 
 Saisir le dispositif avec le pouce opposé aux doigts et consigner la variante (pouce-index ou autre), l’épaisseur et la géométrie. La proposition VH utilise un maintien cible de 5 secondes.
 
-La littérature en escalade décrit notamment des mesures de pince au dynamomètre. Cela ne valide pas le dispositif lesté proposé ici, qui est différent. Sa fiabilité et son transfert à la performance ne sont pas établis. Ne comparer que des mesures réalisées avec le même appareil, la même prise et la même méthode.
+La littérature en escalade décrit notamment des mesures de pince au dynamomètre. Cela ne valide pas le dispositif lesté proposé ici, qui est différent. Le maintien cible de 5 secondes et la limite de trois tentatives sont des choix de standardisation VH, pas un protocole publié validé. Sa fiabilité et son transfert à la performance ne sont pas établis. Le poids corporel peut être noté comme contexte, mais aucune normalisation n’est revendiquée. Ne comparer que des mesures réalisées avec le même appareil, la même prise et la même méthode.
 
 ### 5. Sloper incliné
 
