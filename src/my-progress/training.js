@@ -281,6 +281,7 @@ export const TESTS = [
     ],
     "version": "VH battery 1.0",
     "sideMode": true,
+    "assistanceMode": true,
     "step": "1",
     "maxValue": 5,
     "bodyweightRequired": true,
@@ -396,24 +397,24 @@ export const TESTS = [
     category: 'doigts',
     capacity: 'Nombre de cycles intermittents valides avant arrêt',
     unit: 'cycles',
-    status: 'Protocole spécifique étudié · variante de terrain 8:4 s; fiabilité élevée rapportée pour certaines conditions',
-    level: 'Preuves positives mais dépendantes du protocole, du niveau et du dispositif',
+    status: 'Adaptation VH inspirée d’un protocole publié 8:4 s · variante VH non validée',
+    level: 'La fiabilité publiée concerne un protocole précis, pas cette adaptation avec assistance',
     source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10203485/',
     equipment: 'Réglette fixe de 30 mm, assistance/délestage mesurable, chronomètre et système de sécurité.',
     protocol: [
       'Réservé aux grimpeurs expérimentés, sans douleur récente aux doigts, poignets ou coudes. Ne pas réaliser en cas de douleur.',
-      'Version de terrain inspirée des protocoles intermittents publiés : réglette de 30 mm, préhension ouverte, bras tendu, 8 secondes de suspension puis 4 secondes de repos.',
-      'Conserver la même assistance ou surcharge, la même prise et la même position. Compter uniquement les cycles complets de 8 secondes, sans glissement ni changement de prise.',
-      'Arrêter dès qu’un cycle complet ne peut plus être tenu ou si la technique se dégrade. Noter le poids corporel et la charge d’assistance/surcharge dans les remarques.',
-      'Ne pas comparer cette variante de terrain aux protocoles instrumentés force-temps ou 7 s:3 s. Les unités et les conditions ne sont pas interchangeables.'
+      'La littérature décrit notamment un test bilatéral sur réglette de 30 mm, en « open crimp », avec 8 secondes de suspension et 4 secondes de repos. Cette fiche VH est une adaptation de terrain avec assistance mesurée; elle ne reproduit pas à l’identique le protocole publié.',
+      'Garder les bras tendus et le pouce désengagé. Conserver exactement la même réglette, la même position de doigts, la même inclinaison et la même assistance/surcharge à chaque suivi.',
+      'Compter uniquement les cycles complets de 8 secondes, sans glissement ni changement de prise. Arrêter dès qu’un cycle complet ne peut plus être tenu, si la technique se dégrade ou en cas de douleur.',
+      'Noter le poids corporel et la charge d’assistance/surcharge dans les remarques. Ne pas comparer cette variante VH aux résultats publiés ni à des protocoles instrumentés différents.'
     ],
     version: 'VH intermittent finger hang 1.0',
     trackBodyweight: true,
     bodyweightRequired: true,
     step: '1',
-    maxValue: 60,
+    step: '1',
     conditionsOptions: [
-      'Réglette 30 mm · préhension ouverte · 8 s suspension / 4 s repos',
+      'Réglette 30 mm · open crimp · pouce désengagé · 8 s suspension / 4 s repos',
       'Autre profondeur ou préhension (protocole à préciser)'
     ],
     equipmentOptions: [
@@ -421,7 +422,7 @@ export const TESTS = [
       'Système de poulie et contrepoids mesuré',
       'Autre dispositif (à préciser)'
     ],
-    transfer: 'La revue Langer et al. (2023) rapporte une fiabilité élevée pour certaines variantes intermittentes, notamment 8:4 s sur 30 mm en préhension ouverte. Les protocoles publiés varient fortement; la relation au niveau dépend du dispositif et du critère d’arrêt.',
+    transfer: 'Langer et al. (2023) rapporte une variante Medernach sur 30 mm, en open crimp, avec un ratio 8:4 s et des grimpeurs de bloc avancés. La variante VH avec assistance mesurée diffère du protocole publié; sa fiabilité propre n’est pas établie et ses résultats ne sont pas directement comparables.',
     caution: 'Test spécifique exigeant, réservé aux grimpeurs expérimentés. Comparer uniquement la même réglette, la même préhension, la même assistance et le même critère d’arrêt. Une douleur impose l’arrêt.'
   },
   {
