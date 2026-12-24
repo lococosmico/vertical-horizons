@@ -16,7 +16,7 @@ test('training ideas library renders as a read-only educational page', () => {
   assert.match(html, /Profil standard/);
   assert.match(html, /Après les tests physiques de My Progress/);
   assert.match(html, /Exemples pour un profil standard/);
-  assert.doesNotMatch(html, /images\\.pexels\\.com|pexels\\.com|tl-proposal-photo|<figcaption/i);
+  assert.doesNotMatch(html, /images\.pexels\.com|pexels\.com|tl-proposal-photo|<figcaption/i);
   assert.doesNotMatch(html, /Connexion Entraînement indisponible/);
   assert.doesNotMatch(html, /data-tr-mode/);
 });
