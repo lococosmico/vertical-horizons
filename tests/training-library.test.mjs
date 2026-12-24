@@ -46,7 +46,7 @@ test('library provides six separate capacity topics with evidence and explicit l
   assert.equal(fingers.plan, undefined, 'finger training must not be offered as a one-click beginner workout');
   assert.match(fingers.limits, /aucune séance automatique/);
   assert.match(fingers.limits, /charge maximale/);
-  assert.match(fingers.limits, /campus/);
+  assert.match(fingers.format.join(' '), /campus/);
 });
 
 test('only introductory, lower-risk session examples can be added as drafts', () => {
