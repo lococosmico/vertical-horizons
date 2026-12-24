@@ -25,7 +25,9 @@ export function defaultAscentDiscipline(activityType) {
 export function buildActivityAscentPayload(entries, { climbedOn, crag = null } = {}) {
   if (!Array.isArray(entries)) throw new TypeError('La liste des voies est invalide.');
   const date = String(climbedOn || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date + 'T00:00:00Z'))) {
+  const dateParts = date.split('-').map(Number);
+  const dateCheck = dateParts.length === 3 ? new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2])) : null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !dateCheck || dateCheck.toISOString().slice(0,10) !== date) {
     throw new TypeError('Vérifiez la date de l’activité avant d’enregistrer les voies.');
   }
 
