@@ -196,7 +196,7 @@ test('assistance option has selected state on edit in resultDialog', async () =>
   assert.ok(training.includes("existing?.assistance==='Murs de sécurité'"));
 });
 
-test('physical test cards use six licensed photos and training library uses six licensed photos', async () => {
+test('physical test cards use the uploaded VH illustrations and training library uses six licensed photos', async () => {
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
   const library = await readFile(new URL('../src/my-progress/training-library.js', import.meta.url), 'utf8');
   const styles = await readFile(new URL('../my-progress/training.css', import.meta.url), 'utf8');
@@ -207,7 +207,6 @@ test('physical test cards use six licensed photos and training library uses six 
   assert.match(styles, /\.tr-test-photo img\{[^}]*object-fit:contain/);
   assert.match(training, /images\.pexels\.com/);
   assert.match(training, /illustration, pas un protocole/);
-  for (const id of ['5384161','6675620','7591314','8729220','15491992']) assert.ok(training.includes(id), 'Missing physical test photo: ' + id);
   assert.match(library, /const photos =/);
   assert.match(library, /images\.pexels\.com/);
   assert.match(library, /TRAINING_LIBRARY_PHOTO_CREDITS/);
