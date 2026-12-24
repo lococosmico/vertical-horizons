@@ -35,6 +35,10 @@ begin
   if jsonb_typeof(coalesce(p_ascents, '[]'::jsonb)) <> 'array' then
     raise exception 'Invalid ascent list';
   end if;
+  if coalesce(p_activity->>'status','') = 'planned'
+    and jsonb_array_length(coalesce(p_ascents, '[]'::jsonb)) > 0 then
+    raise exception 'A planned activity cannot contain completed logbook entries';
+  end if;
 
   -- Reuse the established activity, objective and exercise transaction.
   saved_id := public.save_activity(p_activity_id, p_activity, p_goal_ids, p_exercises);
