@@ -196,24 +196,21 @@ test('assistance option has selected state on edit in resultDialog', async () =>
   assert.ok(training.includes("existing?.assistance==='Murs de sécurité'"));
 });
 
-test('physical test cards use the uploaded VH illustrations and training library uses six licensed photos', async () => {
+test('physical test cards use the uploaded VH illustrations and training proposals contain no third-party photos', async () => {
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
   const library = await readFile(new URL('../src/my-progress/training-library.js', import.meta.url), 'utf8');
   const styles = await readFile(new URL('../my-progress/training.css', import.meta.url), 'utf8');
-  const testAssets = ['half-crimp-20mm','open-hand-20mm','weighted-pinch','inclined-sloper','squat-une-jambe'];
-  const photoIds = ['5384637','5383758','3837439','4945275','5384161','5384415'];
+  const libraryStyles = await readFile(new URL('../my-progress/training-library.css', import.meta.url), 'utf8');
   assert.match(training, /const photos =/);
   for (const asset of ['/my-progress/assets/plank.jpg','/my-progress/assets/side%20plank.jpg','/my-progress/assets/fente.jpg']) assert.ok(training.includes(asset), 'Missing VH illustration: ' + asset);
-  assert.match(styles, /\.tr-test-photo img\{[^}]*object-fit:contain/);
-  assert.match(training, /images\.pexels\.com/);
+  assert.match(styles, /\.tr-test-photo img\\{[^}]*object-fit:contain/);
+  assert.match(training, /images\\.pexels\\.com/);
   assert.match(training, /illustration, pas un protocole/);
-  assert.match(library, /const photos =/);
-  assert.match(library, /images\.pexels\.com/);
-  assert.match(library, /TRAINING_LIBRARY_PHOTO_CREDITS/);
-  for (const id of photoIds) {
-    assert.ok(library.includes(id), 'Missing licensed training photo: ' + id);
-  }
+  assert.doesNotMatch(library, /images\\.pexels\\.com|pexels\\.com|tl-proposal-photo|figcaption/i);
+  assert.doesNotMatch(libraryStyles, /tl-proposal-photo|tl-proposal-svg|figcaption/i);
+  assert.match(library, /class="tl-profile-note"/);
+  assert.match(library, /class="tl-session-meta"/);
   const rendered = (await import('../src/my-progress/training-library.js')).renderTrainingLibrary();
-  assert.equal((rendered.match(/class="tl-proposal-photo"/g) || []).length, 6);
-  assert.equal((rendered.match(/Pexels<\/a>/g) || []).length, 6);
+  assert.equal((rendered.match(/class="tl-proposal-photo"/g) || []).length, 0);
+  assert.equal((rendered.match(/data-training-plan=/g) || []).length, 5);
 });
