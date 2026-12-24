@@ -208,7 +208,7 @@ async function storeActivity(form) {
   const goalIds = [...$('[name="goal_ids"]',form).selectedOptions].map(option=>option.value);
   const exercises = ['climbing_training','strength_training'].includes(payload.activity_type)
     ? $$('.exercise-line',form).map((line,index)=>({exercise_name:$('[data-ex-name]',line).value.trim(),category:$('[data-ex-category]',line).value,sets:$('[data-ex-sets]',line).value,repetitions:$('[data-ex-reps]',line).value,load_kg:$('[data-ex-load]',line).value,duration_seconds:$('[data-ex-duration]',line).value,rest_seconds:$('[data-ex-rest]',line).value,intensity:$('[data-ex-intensity]',line).value,notes:$('[data-ex-notes]',line).value.trim(),sort_order:index})).filter(x=>x.exercise_name).map(x=>({exercise_name:x.exercise_name,category:x.category,sets:x.sets===''?null:Number(x.sets),repetitions:x.repetitions===''?null:Number(x.repetitions),load_kg:x.load_kg===''?null:Number(x.load_kg),duration_seconds:x.duration_seconds===''?null:Number(x.duration_seconds),rest_seconds:x.rest_seconds===''?null:Number(x.rest_seconds),intensity:x.intensity===''?null:Number(x.intensity),notes:x.notes||null})) : [];
-  const ascentRows = $('.ascent-line',form).map(line => ({
+  const ascentRows = Array.from(form.querySelectorAll('.ascent-line')).map(line => ({
     id: $('[data-route-id]',line).value || null,
     route_name: $('[data-route-name]',line).value,
     grade: $('[data-route-grade]',line).value,
