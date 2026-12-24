@@ -53,7 +53,7 @@ test('Physical catalogue renders the fifteen-test battery, evidence labels and l
   const html = await renderTraining('training-tests', { mode:'demo', userId });
   assert.equal(TESTS.length, 15);
   assert.equal(new Set(TESTS.map(item => item.id)).size, 15);
-  for (const name of ['Force isométrique des doigts','Half-crimp 20 mm','Open-hand 20 mm','Pince lestée','Sloper incliné','Tractions strictes','Pompes strictes','Squat unilatéral vers une cible','Gainage ventral','Gainage latéral','Fente genou-au-mur','Endurance intermittente des doigts','Puissance de traction · Power slap','Endurance spécifique · circuit à cadence constante','Rock-over climbing test · ROCT']) {
+  for (const name of ['Force isométrique des doigts','Half-crimp 20 mm','Open-hand 20 mm','Pince lestée','Sloper incliné','Tractions strictes','Pompes strictes','Squat unilatéral avec repère de profondeur','Gainage ventral','Gainage latéral','Fente genou-au-mur','Endurance intermittente des doigts','Puissance de traction · Power slap','Endurance spécifique · circuit à cadence constante','Rock-over climbing test · ROCT']) {
     assert.ok(html.includes(name), `Missing physical test: ${name}`);
   }
   assert.equal((html.match(/data-tr-action="test-detail"/g)||[]).length, 15);
