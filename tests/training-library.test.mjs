@@ -44,7 +44,8 @@ test('library provides six separate capacity topics with evidence and explicit l
   }
   const fingers = TRAINING_PROPOSALS.find(item => item.id === 'finger-strength');
   assert.equal(fingers.plan, undefined, 'finger training must not be offered as a one-click beginner workout');
-  assert.match(fingers.limits, /Aucune charge personnalisée/);
+  assert.match(fingers.limits, /aucune séance automatique/);
+  assert.match(fingers.limits, /charge maximale/);
   assert.match(fingers.limits, /campus/);
 });
 
