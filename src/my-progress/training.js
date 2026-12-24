@@ -266,18 +266,18 @@ export const TESTS = [
   },
   {
     "id": "squat-une-jambe",
-    "name": "Squat unilatéral vers une cible",
+    "name": "Squat unilatéral avec repère de profondeur",
     "category": "bas",
     "capacity": "Contrôle et endurance de force unilatérale des jambes",
-    "unit": "répétitions valides / 5",
+    "unit": "répétitions valides / 10",
     "status": "Proposition VH · transfert à l’escalade non établi",
     "level": "Standardisation proposée · pas de score clinique",
     "source": null,
-    "equipment": "Banc ou cible de hauteur constante.",
+    "equipment": "Banc, chaise ou sol; conserver le même repère et la même configuration.",
     "protocol": [
-      "Choisir et mesurer une hauteur de cible sans douleur.",
-      "Réaliser jusqu’à 5 répétitions par jambe sans aide des mains.",
-      "Valider chaque répétition si la cible est touchée de façon contrôlée, pied stable et équilibre conservé.",
+      "Choisir un repère de profondeur sans douleur (banc, chaise ou sol) et consigner la configuration utilisée.",
+      "Réaliser jusqu’à 10 répétitions par jambe sans aide des mains.",
+      "Valider chaque répétition si le repère choisi est atteint de façon contrôlée, le pied reste stable et l’équilibre est conservé.",
       "Consigner le nombre de répétitions valides par jambe (gauche/droite).",
       "Enregistrer le cas échéant le niveau d’assistance/support utilisé (corde, partenaire, élastique).",
       "Arrêter en cas de douleur ou de perte d’équilibre; consigner gauche et droite séparément."
@@ -285,20 +285,20 @@ export const TESTS = [
     "version": "VH battery 1.0",
     "sideMode": true,
     "step": "1",
-    "maxValue": 5,
+    "maxValue": 10,
     "bodyweightRequired": true,
     "conditionsOptions": [
-      "Cible fixe · bras devant · 5 répétitions",
-      "Cible fixe · mains sur les hanches",
+      "Repère fixe · bras devant · jusqu’à 10 répétitions",
+      "Repère fixe · mains sur les hanches",
       "Variante adaptée (préciser)"
     ],
     "equipmentOptions": [
-      "Banc / box stable",
-      "Chaise stable avec hauteur mesurée",
-      "Autre cible stable"
+      "Banc",
+      "Chaise",
+      "Sol"
     ],
     "transfer": "Les tests de membres inférieurs apparaissent dans la littérature d’escalade, mais les données de fiabilité et de validité restent insuffisantes. Ceci est une proposition de suivi, pas un indicateur de niveau.",
-    "caution": "Proposition VH descriptive. Hauteur, équilibre, chaussures et amplitude constants. Aucun diagnostic. Arrêter en cas de douleur. Consigner toujours le niveau d’assistance/support utilisé."
+    "caution": "Proposition VH descriptive. Repère de profondeur, équilibre, chaussures et amplitude constants. Aucun diagnostic. Arrêter en cas de douleur. Consigner toujours le niveau d’assistance/support utilisé."
   },
   {
     "id": "gainage-ventral",
@@ -728,7 +728,7 @@ function resultDialog(id,existing=null){
  const assistance=t.sideMode||t.id=== 'squat-une-jambe'?'<label>Assistance/support<select name="assistance"><option value="" '+(existing?.assistance===''?'selected':'')+'>Aucun</option><option value="Corde" '+(existing?.assistance==='Corde'?'selected':'')+'>Corde</option><option value="Partenaire" '+(existing?.assistance==='Partenaire'?'selected':'')+'>Partenaire</option><option value="Élastique" '+(existing?.assistance==='Élastique'?'selected':'')+'>Élastique</option><option value="Murs de sécurité" '+(existing?.assistance==='Murs de sécurité'?'selected':'')+'>Murs de sécurité</option></select></label>':'';
  const conditions=[...new Set([existing?.conditions,...(t.conditionsOptions||['Protocole standard de la fiche'])].filter(Boolean))];
  const equipment=[...new Set([existing?.equipment,...(t.equipmentOptions||[t.equipment||'Matériel du protocole'])].filter(Boolean))];
- return '<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">NOUVEAU REPÈRE · '+esc(existing?.protocolLabel||t.version)+'</p><h2>'+esc(t.name)+'</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="'+t.id+'"><input type="hidden" name="protocolVersion" value="'+esc(existing?.protocolLabel||t.version)+'"><input type="hidden" name="resultUnit" value="'+esc(existing?.unit||t.unit)+'"><input type="hidden" name="id" value="'+val('id')+'"><input type="hidden" name="attempt" value="'+(existing?.attempt||1)+'"><label class="tr-result-primary">Résultat · '+esc(t.unit)+'<input name="value" type="number" min="0" max="'+(t.maxValue||100000)+'" step="'+(t.step||'any')+'" value="'+val('value')+'" required inputmode="decimal" placeholder="Saisir la mesure"></label><label>Date<input name="date" type="date" value="'+(val('date')||today())+'" required></label>'+sideOptions+bodyweight+assistance+'<label class="tr-wide">Configuration réalisée<select name="conditions" required>'+conditions.map(option=>'<option value="'+esc(option)+'" '+(existing?.conditions===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><label class="tr-wide">Matériel utilisé<select name="equipment">'+equipment.map(option=>'<option value="'+esc(option)+'" '+(existing?.equipment===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><details class="tr-advanced-fields"><summary>Ajouter un commentaire ou une précision (facultatif)</summary><label>Remarque<textarea name="notes" maxlength="600" placeholder="Ex. hauteur de cible, assistance, sensations ou incident technique…">'+val('notes')+'</textarea></label></details><p class="tr-form-note">'+(activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte My Progress, protégé par les policies RLS.')+' Pour comparer deux mesures, conservez la même variante, la même configuration et le même matériel.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">'+(existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte My Progress')+'</button></form></dialog>';
+ return '<dialog class="tr-dialog tr-form-dialog" id="tr-record"><button class="tr-dialog-close" data-tr-action="close-dialog" aria-label="Fermer">×</button><p class="tr-overline">NOUVEAU REPÈRE · '+esc(existing?.protocolLabel||t.version)+'</p><h2>'+esc(t.name)+'</h2><form id="tr-result-form" class="tr-form"><input type="hidden" name="testId" value="'+t.id+'"><input type="hidden" name="protocolVersion" value="'+esc(existing?.protocolLabel||t.version)+'"><input type="hidden" name="resultUnit" value="'+esc(existing?.unit||t.unit)+'"><input type="hidden" name="id" value="'+val('id')+'"><input type="hidden" name="attempt" value="'+(existing?.attempt||1)+'"><label class="tr-result-primary">Résultat · '+esc(t.unit)+'<input name="value" type="number" min="0" max="'+(t.maxValue||100000)+'" step="'+(t.step||'any')+'" value="'+val('value')+'" required inputmode="decimal" placeholder="Saisir la mesure"></label><label>Date<input name="date" type="date" value="'+(val('date')||today())+'" required></label>'+sideOptions+bodyweight+assistance+'<label class="tr-wide">Configuration réalisée<select name="conditions" required>'+conditions.map(option=>'<option value="'+esc(option)+'" '+(existing?.conditions===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><label class="tr-wide">Matériel utilisé<select name="equipment">'+equipment.map(option=>'<option value="'+esc(option)+'" '+(existing?.equipment===option?'selected':'')+'>'+esc(option)+'</option>').join('')+'</select></label><details class="tr-advanced-fields"><summary>Ajouter un commentaire ou une précision (facultatif)</summary><label>Remarque<textarea name="notes" maxlength="600" placeholder="Ex. hauteur du repère, assistance, sensations ou incident technique…">'+val('notes')+'</textarea></label></details><p class="tr-form-note">'+(activeMode==='demo'?'Mode local : rien n’est envoyé à Supabase.':'Enregistrement privé dans votre compte My Progress, protégé par les policies RLS.')+' Pour comparer deux mesures, conservez la même variante, la même configuration et le même matériel.</p><div class="tr-form-error" id="tr-result-error" role="alert"></div><button class="tr-primary" type="submit">'+(existing?'Enregistrer les modifications':activeMode==='demo'?'Enregistrer dans ce navigateur':'Enregistrer dans mon compte My Progress')+'</button></form></dialog>';
 }
 function renderReflection(data){
  const ordered=data.reflections.filter(r=>r.questionnaireVersion===MENTAL_VERSION).slice().sort((a,b)=>b.date.localeCompare(a.date));
