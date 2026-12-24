@@ -701,7 +701,9 @@ function testCard(test){
    'gainage-lateral': { url:'/my-progress/assets/side%20plank.jpg', alt:'Illustration VH : gainage latéral en appui sur un avant-bras.', vh:true },
    'fente-cheville': { url:'/my-progress/assets/fente.jpg', alt:'Illustration VH : test de dorsiflexion de cheville genou-au-mur.', vh:true },
    'endurance-escalade-circuit': { url:'/my-progress/assets/endurece.jpg', alt:'Illustration VH : escalade continue sur un mur avec prises variées.', vh:true },
-   'roct-flexibilite-escalade': { url:'/my-progress/assets/rock%20over.jpg', alt:'Illustration VH : test de mobilité et transfert d’appui en rock-over.', vh:true }
+   'roct-flexibilite-escalade': { url:'/my-progress/assets/rock%20over.jpg', alt:'Illustration VH : test de mobilité et transfert d’appui en rock-over.', vh:true },
+   'doigts-endurance-intermittente': { url:'/my-progress/assets/30%20cm.jpg', alt:'Illustration VH : suspension intermittente en préhension ouverte sur réglette de 30 mm.', vh:true },
+   'puissance-traction-slap': { url:'/my-progress/assets/slap.jpg', alt:'Illustration VH : test explosif de puissance de traction Power Slap.', vh:true }
  };;
  const photo = photos[test.id];
  const svgRef = photo ? `<figure class="tr-test-photo"><img src="${photo.url || `https://images.pexels.com/photos/${photo.id}/pexels-photo-${photo.id}.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900`}" alt="${esc(photo.alt)}" class="tr-test-svg" width="900" height="600" loading="lazy" decoding="async" /><figcaption>${photo.vh ? 'Illustration VH · représentation du geste, pas un protocole' : `Photo : ${esc(photo.photographer)} · <a href="${esc(photo.source)}" target="_blank" rel="noopener noreferrer">Pexels</a> · illustration, pas un protocole`}</figcaption></figure>` : '';
