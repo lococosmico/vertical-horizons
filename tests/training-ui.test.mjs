@@ -203,10 +203,10 @@ test('physical test cards use the uploaded VH illustrations and training proposa
   const libraryStyles = await readFile(new URL('../my-progress/training-library.css', import.meta.url), 'utf8');
   assert.match(training, /const photos =/);
   for (const asset of ['/my-progress/assets/plank.jpg','/my-progress/assets/side%20plank.jpg','/my-progress/assets/fente.jpg']) assert.ok(training.includes(asset), 'Missing VH illustration: ' + asset);
-  assert.match(styles, /\.tr-test-photo img\\{[^}]*object-fit:contain/);
-  assert.match(training, /images\\.pexels\\.com/);
+  assert.match(styles, /\.tr-test-photo img\{[^}]*object-fit:contain/);
+  assert.match(training, /images\.pexels\.com/);
   assert.match(training, /illustration, pas un protocole/);
-  assert.doesNotMatch(library, /images\\.pexels\\.com|pexels\\.com|tl-proposal-photo|figcaption/i);
+  assert.doesNotMatch(library, /images\.pexels\.com|pexels\.com|tl-proposal-photo|figcaption/i);
   assert.doesNotMatch(libraryStyles, /tl-proposal-photo|tl-proposal-svg|figcaption/i);
   assert.match(library, /class="tl-profile-note"/);
   assert.match(library, /class="tl-session-meta"/);
