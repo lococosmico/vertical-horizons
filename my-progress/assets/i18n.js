@@ -1383,8 +1383,8 @@ const rows=[
   ["3 min de cercles et de mouvements contrôlés, sans douleur.","3 min of circles and controlled movements, without pain.","3 min de círculos y movimientos controlados, sin dolor."],
   ["2 × 8 de chaque côté, amplitude confortable.","2 × 8 per side, comfortable range of motion.","2 × 8 por lado, con amplitud cómoda."],
   ["2 × 8 de chaque côté, sans rebond ni compensation.","2 × 8 per side, without bouncing or compensating.","2 × 8 por lado, sin rebotes ni compensaciones."],
-  ["3 min de respiration calme; noter les sensations.","3 min of calm breathing; record how it feels.","3 min de respiración tranquila; anota las sensaciones."]
-    ["Voies et blocs réalisés","Routes and boulders climbed","Vías y bloques realizados"],
+  ["3 min de respiration calme; noter les sensations.","3 min of calm breathing; record how it feels.","3 min de respiración tranquila; anota las sensaciones."],
+  ["Voies et blocs réalisés","Routes and boulders climbed","Vías y bloques realizados"],
   ["Ajoutez les voies ou blocs de cette séance. Chaque ligne sera enregistrée automatiquement dans votre carnet d’escalade et restera privée par défaut.","Add the routes or boulder problems from this session. Each entry will be saved automatically to your climbing logbook and will remain private by default.","Añade las vías o bloques de esta sesión. Cada entrada se guardará automáticamente en tu carnet de escalada y será privada por defecto."],
   ["Retirer une voie de l’activité ne la supprime pas du carnet : elle y reste enregistrée.","Removing a route from the activity does not delete it from your logbook; it remains saved there.","Quitar una vía de la actividad no la elimina del carnet: seguirá guardada allí."],
   ["Ajouter une voie ou un bloc","Add a route or boulder problem","Añadir una vía o un bloque"],
