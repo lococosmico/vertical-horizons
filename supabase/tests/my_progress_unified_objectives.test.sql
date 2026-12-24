@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(33);
 
 select ok(to_regclass('public.projects') is null,'the separate projects table has been removed');
 select has_column('public','goals','location','unified objectives store a location');
