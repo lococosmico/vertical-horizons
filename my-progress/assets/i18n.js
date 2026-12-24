@@ -1402,6 +1402,8 @@ const rows=[
   ["Une même voie apparaît plusieurs fois dans cette activité.","The same route appears more than once in this activity.","La misma vía aparece más de una vez en esta actividad."],
   ["Une voie absente de la liste ?","A route missing from the list?","¿Falta una vía en la lista?"]
 
+  ["Une activité planifiée ne peut pas contenir de voies déjà réalisées. Enregistrez-la comme réalisée ou retirez les voies.","A planned activity cannot contain routes that have already been climbed. Mark the activity as completed or remove the routes.","Una actividad planificada no puede contener vías ya realizadas. Márcala como realizada o retira las vías."],
+
 ];
 const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 const climbingUiRows = [
