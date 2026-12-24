@@ -1400,8 +1400,7 @@ const rows=[
   ["Choisissez un style d’ascension valide.","Choose a valid climbing style.","Elige un estilo de ascensión válido."],
   ["Le nombre d’essais doit être compris entre 1 et 999.","The number of attempts must be between 1 and 999.","El número de intentos debe estar entre 1 y 999."],
   ["Une même voie apparaît plusieurs fois dans cette activité.","The same route appears more than once in this activity.","La misma vía aparece más de una vez en esta actividad."],
-  ["Une voie absente de la liste ?","A route missing from the list?","¿Falta una vía en la lista?"]
-
+  ["Une voie absente de la liste ?","A route missing from the list?","¿Falta una vía en la lista?"],
   ["Une activité planifiée ne peut pas contenir de voies déjà réalisées. Enregistrez-la comme réalisée ou retirez les voies.","A planned activity cannot contain routes that have already been climbed. Mark the activity as completed or remove the routes.","Una actividad planificada no puede contener vías ya realizadas. Márcala como realizada o retira las vías."],
 
 ];
