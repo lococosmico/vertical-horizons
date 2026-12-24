@@ -13,6 +13,10 @@ test('training ideas library renders as a read-only educational page', () => {
   assert.match(html, /distincts du carnet personnel et accessibles uniquement sur invitation/);
   assert.match(html, /ÉTAT DES CONNAISSANCES/);
   assert.match(html, /Ces propositions ne remplacent pas une évaluation personnalisée/);
+  assert.match(html, /Profil standard/);
+  assert.match(html, /Après les tests physiques de My Progress/);
+  assert.match(html, /Exemples pour un profil standard/);
+  assert.doesNotMatch(html, /images\\.pexels\\.com|pexels\\.com|tl-proposal-photo|<figcaption/i);
   assert.doesNotMatch(html, /Connexion Entraînement indisponible/);
   assert.doesNotMatch(html, /data-tr-mode/);
 });
@@ -35,6 +39,8 @@ test('library provides six separate capacity topics with evidence and explicit l
     assert.ok(proposal.limits.length > 30);
     assert.match(proposal.source, /^https:\/\//);
     assert.ok(proposal.evidence.length > 40);
+    assert.ok(proposal.sessionDuration.length > 0);
+    assert.ok(proposal.sessionIntensity.length > 0);
   }
   const fingers = TRAINING_PROPOSALS.find(item => item.id === 'finger-strength');
   assert.equal(fingers.plan, undefined, 'finger training must not be offered as a one-click beginner workout');
@@ -44,7 +50,7 @@ test('library provides six separate capacity topics with evidence and explicit l
 
 test('only introductory, lower-risk session examples can be added as drafts', () => {
   const planned = TRAINING_PROPOSALS.filter(item => item.plan);
-  assert.equal(planned.length, 4);
+  assert.equal(planned.length, 5);
   for (const item of planned) {
     const draft = trainingPlanDraft(item.id);
     assert.equal(draft.status, 'planned');
@@ -55,6 +61,7 @@ test('only introductory, lower-risk session examples can be added as drafts', ()
     assert.equal(draft._exercises.some(exercise => !exercise.exercise_name), false);
   }
   assert.equal(trainingPlanDraft('finger-strength'), null);
+  assert.ok(trainingPlanDraft('mobility-recovery'), 'mobility should have a concrete low-intensity example');
   assert.equal(trainingPlanDraft('unknown'), null);
 });
 
