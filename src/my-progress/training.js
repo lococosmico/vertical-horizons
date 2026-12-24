@@ -689,13 +689,17 @@ function renderOverview(data){
 function testCard(test){
  const proposed=/proposition|exploratoire|adaptation VH à valider/i.test(test.status||'');
  const photos = {
-   'doigts-isometriques': { url:'/my-progress/assets/open-hand.jpg', alt:'Illustration VH : prise en préhension ouverte sur réglette.' , vh:true },
+   'doigts-isometriques': { url:'/my-progress/assets/half-crimp.jpg', alt:'Illustration VH : maintien isométrique en demi-arquée sur réglette.', vh:true },
    'half-crimp-20mm': { url:'/my-progress/assets/half-crimp.jpg', alt:'Illustration VH : prise en half-crimp sur réglette de 20 mm.', vh:true },
    'open-hand-20mm': { url:'/my-progress/assets/open-hand.jpg', alt:'Illustration VH : prise en préhension ouverte sur réglette de 20 mm.', vh:true },
    'weighted-pinch': { url:'/my-progress/assets/weighted-pinch.png', alt:'Illustration VH : exercice de pince lestée avec charge ajoutée.', vh:true },
-   'inclined-sloper': { id:'8729220', photographer:'Katya Wolf', source:'https://www.pexels.com/photo/climber-holding-on-a-rock-8729220/', alt:'Main de grimpeur en préhension ouverte sur une prise arrondie.' },
-   'squat-une-jambe': { id:'15491992', photographer:'Jonathan Borba', source:'https://www.pexels.com/photo/a-woman-doing-squats-in-a-park-15491992/', alt:'Sportive réalisant un squat sur une jambe.' }
- };
+   'inclined-sloper': { url:'/my-progress/assets/flat.jpg', alt:'Illustration VH : test Flat sur multipresa inclinée.', vh:true },
+   'tractions-strictes': { url:'/my-progress/assets/tractions.jpg', alt:'Illustration VH : traction stricte à la barre fixe.', vh:true },
+   'pompes-strictes': { url:'/my-progress/assets/pushup.jpg', alt:'Illustration VH : position de pompe stricte au sol.', vh:true },
+   'squat-une-jambe': { url:'/my-progress/assets/squat-une-jambe.svg', alt:'Illustration VH : squat unilatéral vers une cible.', vh:true },
+   'gainage-ventral': { url:'/my-progress/assets/exercise-core-control.svg', alt:'Illustration VH : gainage ventral en alignement.', vh:true },
+   'endurance-escalade-circuit': { url:'/my-progress/assets/endurece.jpg', alt:'Illustration VH : escalade continue sur un mur avec prises variées.', vh:true }
+ };;
  const photo = photos[test.id];
  const svgRef = photo ? `<figure class="tr-test-photo"><img src="${photo.url || `https://images.pexels.com/photos/${photo.id}/pexels-photo-${photo.id}.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900`}" alt="${esc(photo.alt)}" class="tr-test-svg" width="900" height="600" loading="lazy" decoding="async" /><figcaption>${photo.vh ? 'Illustration VH · représentation du geste, pas un protocole' : `Photo : ${esc(photo.photographer)} · <a href="${esc(photo.source)}" target="_blank" rel="noopener noreferrer">Pexels</a> · illustration, pas un protocole`}</figcaption></figure>` : '';
  return '<article class="tr-test-card '+(proposed?'tr-test-card-proposal':'')+'"><div class="tr-card-top">'+badge(test.level,'sage')+'<span class="tr-card-mark">'+(proposed?'VH':'↗')+'</span></div><p class="tr-overline">'+esc(CATEGORIES.find(x=>x[0]===test.category)?.[1]||'Évaluation')+'</p><h3>'+esc(test.name)+'</h3><p>'+esc(test.capacity)+'</p>'+svgRef+'<span class="tr-evidence-tag '+(proposed?'is-proposal':'')+'">'+(proposed?'PROPOSITION VH':'ÉTAT DES CONNAISSANCES')+'</span><button class="tr-primary tr-test-open" data-tr-action="test-detail" data-id="'+test.id+'">Protocole & résultat →</button></article>';
