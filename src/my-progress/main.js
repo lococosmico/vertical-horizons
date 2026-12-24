@@ -222,6 +222,7 @@ async function storeActivity(form) {
     climbedOn: String(fd.get('activity_date') || '').slice(0,10),
     crag: payload.location
   });
+  if(payload.status==='planned'&&ascents.length)throw new Error('Une activité planifiée ne peut pas contenir de voies déjà réalisées. Enregistrez-la comme réalisée ou retirez les voies.');
   const saveId=id||crypto.randomUUID();$('[name="id"]',form).value=saveId;
   const {data:activityId,error}=await supabase.rpc('save_activity_with_ascents',{p_activity_id:saveId,p_activity:payload,p_goal_ids:goalIds,p_exercises:exercises,p_ascents:ascents});
   if(error)throw error;
