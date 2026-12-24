@@ -1384,6 +1384,24 @@ const rows=[
   ["2 × 8 de chaque côté, amplitude confortable.","2 × 8 per side, comfortable range of motion.","2 × 8 por lado, con amplitud cómoda."],
   ["2 × 8 de chaque côté, sans rebond ni compensation.","2 × 8 per side, without bouncing or compensating.","2 × 8 por lado, sin rebotes ni compensaciones."],
   ["3 min de respiration calme; noter les sensations.","3 min of calm breathing; record how it feels.","3 min de respiración tranquila; anota las sensaciones."]
+    ["Voies et blocs réalisés","Routes and boulders climbed","Vías y bloques realizados"],
+  ["Ajoutez les voies ou blocs de cette séance. Chaque ligne sera enregistrée automatiquement dans votre carnet d’escalade et restera privée par défaut.","Add the routes or boulder problems from this session. Each entry will be saved automatically to your climbing logbook and will remain private by default.","Añade las vías o bloques de esta sesión. Cada entrada se guardará automáticamente en tu carnet de escalada y será privada por defecto."],
+  ["Retirer une voie de l’activité ne la supprime pas du carnet : elle y reste enregistrée.","Removing a route from the activity does not delete it from your logbook; it remains saved there.","Quitar una vía de la actividad no la elimina del carnet: seguirá guardada allí."],
+  ["Ajouter une voie ou un bloc","Add a route or boulder problem","Añadir una vía o un bloque"],
+  ["Voie ou bloc","Route or boulder problem","Vía o bloque"],
+  ["Ajoutez le nom de la voie ou du bloc à la ligne","Enter the route or boulder name on row","Introduce el nombre de la vía o bloque en la fila"],
+  ["Vérifiez la date de l’activité avant d’enregistrer les voies.","Check the activity date before saving routes.","Comprueba la fecha de la actividad antes de guardar las vías."],
+  ["Le lieu de l’activité dépasse 200 caractères et ne peut pas être copié dans le carnet.","The activity location exceeds 200 characters and cannot be copied to the logbook.","El lugar de la actividad supera los 200 caracteres y no se puede copiar al carnet."],
+  ["Le nom d’une voie ne peut pas dépasser 200 caractères.","A route name cannot exceed 200 characters.","El nombre de una vía no puede superar los 200 caracteres."],
+  ["Le degré ne peut pas dépasser 40 caractères.","A grade cannot exceed 40 characters.","El grado no puede superar los 40 caracteres."],
+  ["Le secteur ne peut pas dépasser 160 caractères.","A sector cannot exceed 160 characters.","El sector no puede superar los 160 caracteres."],
+  ["Choisissez une discipline valide pour chaque voie.","Choose a valid discipline for each route.","Elige una disciplina válida para cada vía."],
+  ["Choisissez un résultat valide pour chaque voie.","Choose a valid result for each route.","Elige un resultado válido para cada vía."],
+  ["Choisissez un style d’ascension valide.","Choose a valid climbing style.","Elige un estilo de ascensión válido."],
+  ["Le nombre d’essais doit être compris entre 1 et 999.","The number of attempts must be between 1 and 999.","El número de intentos debe estar entre 1 y 999."],
+  ["Une même voie apparaît plusieurs fois dans cette activité.","The same route appears more than once in this activity.","La misma vía aparece más de una vez en esta actividad."],
+  ["Une voie absente de la liste ?","A route missing from the list?","¿Falta una vía en la lista?"]
+
 ];
 const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 const climbingUiRows = [
