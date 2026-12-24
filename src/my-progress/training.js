@@ -30,7 +30,7 @@ export const TESTS = [
     "equipment": "Réglette de 20 mm, système de poulie/contrepoids étalonné et chronomètre.",
     "protocol": [
       "Réservé aux grimpeurs expérimentés, sans douleur ni blessure récente aux doigts, poignets ou coudes. Faire un échauffement progressif.",
-      "Fixer une réglette de 20 mm, une préhension demi-arquée et une prise unilatérale. Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé de 5 secondes.",
+      "Fixer une réglette de 20 mm, une préhension ouverte et une prise unilatérale. Utiliser une poulie pour ajouter ou retirer de la charge afin de permettre un maintien contrôlé de 5 secondes.",
       "Consigner le poids corporel et la charge totale effectivement soutenue selon la méthode du dispositif. Réaliser jusqu'à 3 essais avec une récupération complète; retenir la meilleure tentative valide.",
       "Conserver le même montage, la même profondeur, la même main et la même méthode de calcul lors des évaluations suivantes. Arrêter immédiatement en cas de douleur."
     ],
@@ -39,7 +39,7 @@ export const TESTS = [
     "trackBodyweight": true,
     "step": "0.1",
     "conditionsOptions": [
-      "Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s",
+      "Réglette 20 mm · ouverte · unilatéral · maintien 5 s",
       "Autre profondeur ou position (hors protocole de référence, à préciser en remarque)"
     ],
     "equipmentOptions": [
