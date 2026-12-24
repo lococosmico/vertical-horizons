@@ -168,6 +168,20 @@ test('privacy controls expose three independent sharing permissions, initially d
   assert.equal((html.match(/type="checkbox"[^>]*checked/g)||[]).length, 0);
 });
 
+test('unilateral squat uses up to 10 reps and bench, chair or floor as the depth reference', async () => {
+  const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
+  const docs = await readFile(new URL('../docs/physical-test-battery.md', import.meta.url), 'utf8');
+  const migration = await readFile(new URL('../supabase/migrations/202612240002_update_unilateral_squat_protocol.sql', import.meta.url), 'utf8');
+  assert.match(training, /"unit": "répétitions valides \/ 10"/);
+  assert.match(training, /"maxValue": 10/);
+  assert.match(training, /"Réaliser jusqu’à 10 répétitions par jambe/);
+  for (const option of ['"Banc"', '"Chaise"', '"Sol"']) assert.ok(training.includes(option));
+  assert.doesNotMatch(training, /Squat unilatéral vers une cible|hauteur de cible/);
+  assert.match(docs, /jusqu’à 10 répétitions par jambe/);
+  assert.match(migration, /unit = 'répétitions valides \/ 10'/);
+  assert.match(migration, /where id = 'squat-une-jambe'/);
+});
+
 test('assistance input rendered for squat test and appropriate grip tests', async () => {
   const training = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
   // Squat test should have assistance select
