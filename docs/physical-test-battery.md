@@ -22,7 +22,7 @@ Les statuts sont explicités :
 | 5 | Sloper incliné | Charge tenue, angle et géométrie de la prise, poids corporel | Proposition VH exploratoire, dépendante de la géométrie |
 | 6 | Tractions strictes | Répétitions valides de tirage | Test documenté dans la littérature escalade ; pas de seuil universel |
 | 7 | Pompes strictes | Répétitions valides de poussée | Proposition VH |
-| 8 | Squat unilatéral vers une cible | Répétitions valides par jambe et assistance éventuelle | Proposition VH |
+| 8 | Squat unilatéral avec repère de profondeur | Jusqu’à 10 répétitions valides par jambe, repère utilisé et assistance éventuelle | Proposition VH |
 | 9 | Gainage ventral | Durée de maintien avec alignement contrôlé | Signal limité dans la littérature escalade ; variante VH non validée |
 | 10 | Gainage latéral | Durée de maintien, gauche et droite | Proposition VH |
 | 11 | Fente genou-au-mur | Dorsiflexion de cheville en charge, gauche et droite | Mesure générale de mobilité ; transfert à l’escalade non établi |
@@ -87,9 +87,9 @@ La revue systématique de Faggian et al. (2025) rapporte que le nombre de tracti
 
 Définir une largeur de mains et un repère de profondeur fixes. Maintenir l’alignement tête-tronc-bassin. Compter seulement les répétitions propres respectant le repère. Utiliser la même inclinaison et le même matériel. Cette mesure est un suivi descriptif de poussée ; elle n’est pas présentée comme un test validé pour l’escalade.
 
-### 8. Squat unilatéral vers une cible — proposition VH
+### 8. Squat unilatéral avec repère de profondeur — proposition VH
 
-Mesurer et conserver la hauteur de la cible. Compter uniquement les répétitions contrôlées, pied stable et équilibre conservé. Enregistrer séparément gauche et droite. Consigner systématiquement si un support ou une assistance est utilisé (corde, partenaire, élastique ou autre) ; ne pas comparer directement des séries avec des niveaux d’assistance différents. Ce repère ne constitue pas un indicateur de niveau en escalade.
+Choisir un repère de profondeur stable : banc, chaise ou sol. Consigner le repère utilisé et conserver la même configuration (hauteur/profondeur, position des pieds, chaussures et amplitude) lors des mesures suivantes. Réaliser jusqu’à 10 répétitions par jambe, sans aide des mains. Compter uniquement les répétitions où le repère est atteint de façon contrôlée, avec le pied stable et l’équilibre conservé. Enregistrer séparément gauche et droite. Consigner systématiquement si une assistance est utilisée (corde, partenaire, élastique ou autre) ; ne pas comparer directement des séries avec des niveaux d’assistance différents. Ce repère ne constitue pas un indicateur de niveau en escalade.
 
 ### 9. Gainage ventral — proposition VH, appuyée par un signal limité
 
