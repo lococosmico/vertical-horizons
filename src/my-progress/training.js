@@ -696,7 +696,7 @@ function testCard(test){
    'inclined-sloper': { url:'/my-progress/assets/flat.jpg', alt:'Illustration VH : test Flat sur multipresa inclinée.', vh:true },
    'tractions-strictes': { url:'/my-progress/assets/tractions.jpg', alt:'Illustration VH : traction stricte à la barre fixe.', vh:true },
    'pompes-strictes': { url:'/my-progress/assets/pushup.jpg', alt:'Illustration VH : position de pompe stricte au sol.', vh:true },
-   'squat-une-jambe': { url:'/my-progress/assets/squat.jpg', alt:'Illustration VH : squat unilatéral vers une cible.', vh:true },
+   'squat-une-jambe': { url:'/my-progress/assets/squat.jpg', alt:'Illustration VH : squat unilatéral avec repère de profondeur.', vh:true },
    'gainage-ventral': { url:'/my-progress/assets/plank.jpg', alt:'Illustration VH : gainage ventral en planche sur les avant-bras.', vh:true },
    'gainage-lateral': { url:'/my-progress/assets/side%20plank.jpg', alt:'Illustration VH : gainage latéral en appui sur un avant-bras.', vh:true },
    'fente-cheville': { url:'/my-progress/assets/fente.jpg', alt:'Illustration VH : test de dorsiflexion de cheville genou-au-mur.', vh:true },
