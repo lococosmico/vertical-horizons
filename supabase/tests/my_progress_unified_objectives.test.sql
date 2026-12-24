@@ -69,7 +69,7 @@ $$,'P0001','Objective must belong to the same user','an ascent cannot link to an
 
 select has_function('public','save_activity_with_ascents',ARRAY['uuid','jsonb','uuid[]','jsonb','jsonb'],'activity save can atomically include linked logbook entries');
 
-select lives_ok($
+select lives_ok($route_save$
   select public.save_activity_with_ascents(
     '33200000-0000-4000-8000-000000000001',
     jsonb_build_object('title','Climbing activity','activity_type','sport_climbing','activity_date','2026-12-24T10:00:00+01:00','status','completed'),
@@ -77,12 +77,12 @@ select lives_ok($
     '[]'::jsonb,
     jsonb_build_array(jsonb_build_object('route_name','Route linked from activity','climbed_on','2026-12-24','crag','Crag A','sector','Main','discipline','sport','grade','6a','attempt_count',1,'status','completed','style','onsight'))
   )
-$,'saving a climbing activity creates its logbook route in the same transaction');
+$route_save$,'saving a climbing activity creates its logbook route in the same transaction');
 
 select is((select count(*) from public.ascents where activity_id='33200000-0000-4000-8000-000000000001'),1::bigint,'the new route is linked to its activity');
 select is((select visibility from public.ascents where activity_id='33200000-0000-4000-8000-000000000001' limit 1),'private','routes created from an activity remain private by default');
 
-select lives_ok($
+select lives_ok($route_save$
   select public.save_activity_with_ascents(
     '33200000-0000-4000-8000-000000000001',
     jsonb_build_object('title','Climbing activity edited','activity_type','sport_climbing','activity_date','2026-12-25T10:00:00+01:00','status','completed'),
@@ -90,13 +90,13 @@ select lives_ok($
     '[]'::jsonb,
     jsonb_build_array(jsonb_build_object('id',(select id from public.ascents where activity_id='33200000-0000-4000-8000-000000000001' limit 1),'route_name','Route updated from activity','climbed_on','2026-12-25','crag','Crag A','sector','Main','discipline','sport','grade','6b','attempt_count',3,'status','completed','style','redpoint'))
   )
-$,'editing an activity updates its existing logbook route instead of duplicating it');
+$route_save$,'editing an activity updates its existing logbook route instead of duplicating it');
 
 select is((select count(*) from public.ascents where activity_id='33200000-0000-4000-8000-000000000001'),1::bigint,'editing does not duplicate the linked route');
 select is((select route_name from public.ascents where activity_id='33200000-0000-4000-8000-000000000001' limit 1),'Route updated from activity','editing updates the route details');
 select is((select attempt_count from public.ascents where activity_id='33200000-0000-4000-8000-000000000001' limit 1),3::smallint,'editing updates the attempt count');
 
-select lives_ok($
+select lives_ok($route_save$
   select public.save_activity_with_ascents(
     '33200000-0000-4000-8000-000000000001',
     jsonb_build_object('title','Climbing activity edited','activity_type','sport_climbing','activity_date','2026-12-25T10:00:00+01:00','status','completed'),
@@ -104,7 +104,7 @@ select lives_ok($
     '[]'::jsonb,
     '[]'::jsonb
   )
-$,'removing a route from an activity unlinks it without deleting the logbook entry');
+$route_save$,'removing a route from an activity unlinks it without deleting the logbook entry');
 
 select is((select count(*) from public.ascents where activity_id='33200000-0000-4000-8000-000000000001'),0::bigint,'removed route no longer appears as linked to the activity');
 select is((select count(*) from public.ascents where route_name='Route updated from activity' and user_id='33000000-0000-4000-8000-000000000001'),1::bigint,'unlinked route is retained in the personal logbook');
