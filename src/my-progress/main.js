@@ -6,6 +6,7 @@ import { loadCoachTraining, loadTrainingCatalog, insertCoachObservation, insertS
 import { zurichDateInput, zurichDateTimeInput, zurichDateParts, zurichCalendarMonth, toZurichIso, zurichEndLocal } from './date-time.js';
 import { exportPhotoFiles } from './export-photos.js';
 import { renderTrainingCoach, bindTrainingCoach } from './training-coach.js';
+import { CLIMBING_ACTIVITY_TYPES, defaultAscentDiscipline, buildActivityAscentPayload } from './activity-routes.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -133,7 +134,7 @@ async function rows(table, opts = {}) {
 }
 function empty(text) { return `<p class="empty-state">${esc(text)}</p>`; }
 function rowActions(id, kind) { return `<div class="row-actions"><button class="small-button" data-edit="${kind}" data-id="${esc(id)}">Modifier</button><button class="small-button danger" data-delete="${kind}" data-id="${esc(id)}">Supprimer</button></div>`; }
-function activityForm(item = {}, goals = [], selectedGoals = []) {
+function activityForm(item = {}, goals = [], selectedGoals = [], linkedAscents = []) {
   const val = (key) => esc(item[key] ?? '');
   const dateValue = item.activity_date ? zurichDateTimeInput(new Date(item.activity_date)) : zurichDateTimeInput(new Date());
   const options = activityTypes.map((t) => `<option value="${t}" ${item.activity_type===t?'selected':''}>${humanType(t)}</option>`).join('');
@@ -151,6 +152,7 @@ function activityForm(item = {}, goals = [], selectedGoals = []) {
     <details class="wide form-optional"><summary>Ajouter des détails (facultatif)</summary><label>Description<textarea name="description" maxlength="8000">${val('description')}</textarea></label><label>Notes personnelles<textarea name="personal_notes" maxlength="8000">${val('personal_notes')}</textarea></label></details>
     <label class="wide">Photo facultative (JPEG, PNG ou WebP, max. 5 Mo)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
     <fieldset class="wide" id="exercise-fieldset" hidden><legend>Exercices de cette séance</legend><div class="exercise-fields" id="exercise-list"></div><button type="button" class="small-button" id="add-exercise">Ajouter un exercice</button></fieldset>
+    <fieldset class="wide activity-ascents" id="ascent-fieldset" ${CLIMBING_ACTIVITY_TYPES.has(item.activity_type) || linkedAscents.length ? '' : 'hidden'}><legend>Voies et blocs réalisés</legend><p class="activity-ascent-note">Ajoutez les voies ou blocs de cette séance. Chaque ligne sera enregistrée automatiquement dans votre carnet d’escalade et restera privée par défaut.</p><div class="ascent-fields" id="ascent-list">${linkedAscents.map(row => ascentFormRow(row,{discipline:defaultAscentDiscipline(item.activity_type)})).join('')}</div><button type="button" class="small-button" id="add-ascent">Ajouter une voie ou un bloc</button></fieldset>
   </div><button class="button auth-button" type="submit">${item.id?'Enregistrer les modifications':'Enregistrer la séance'}</button><div class="form-message" role="status" aria-live="polite" hidden></div></form>`;
 }
 function addExercise(data = {}) {
@@ -158,6 +160,27 @@ function addExercise(data = {}) {
   const line = document.createElement('div'); line.className='exercise-line';
   line.innerHTML = `<label>Exercice<input data-ex-name maxlength="160" value="${esc(data.exercise_name||'')}" placeholder="Suspensions"></label><label>Catégorie<select data-ex-category>${['hangboard','campus','strength','core','endurance','intervals','technique','footwork','mobility','recovery','other'].map(v=>`<option value="${v}" ${data.category===v?'selected':''}>${v}</option>`).join('')}</select></label><label>Séries<input data-ex-sets type="number" min="0" max="1000" value="${esc(data.sets??'')}"></label><label>Répétitions<input data-ex-reps type="number" min="0" max="10000" value="${esc(data.repetitions??'')}"></label><label>Charge kg<input data-ex-load type="number" min="0" max="1000" step="0.1" value="${esc(data.load_kg??'')}"></label><label>Durée sec<input data-ex-duration type="number" min="0" max="86400" value="${esc(data.duration_seconds??'')}"></label><label>Repos sec<input data-ex-rest type="number" min="0" max="86400" value="${esc(data.rest_seconds??'')}"></label><label>Intensité<input data-ex-intensity type="number" min="1" max="10" value="${esc(data.intensity??'')}"></label><label>Notes<input data-ex-notes maxlength="2000" value="${esc(data.notes||'')}"></label><button type="button" class="small-button danger" data-remove-ex>Retirer</button>`;
   list.append(line); $('[data-remove-ex]',line).addEventListener('click',()=>line.remove());
+}
+function ascentFormRow(data = {}, defaults = {}) {
+  const value = (key, fallback = '') => esc(data[key] ?? fallback);
+  const discipline = data.discipline || defaults.discipline || 'sport';
+  const disciplines = [['sport','Escalade sportive'],['boulder','Bloc'],['trad','Trad'],['multipitch','Grande voie'],['indoor','Salle'],['other','Autre']];
+  const statuses = [['attempted','Tentée'],['completed','Enchaînée'],['repeated','Répétée'],['project','Projet']];
+  const styles = [['','—'],['onsight','À vue'],['flash','Flash'],['redpoint','Après travail'],['top_rope','Moulinette'],['lead','En tête'],['boulder','Bloc'],['other','Autre']];
+  const options = (items, selected) => items.map(([id,label]) => `<option value="${id}" ${id===selected?'selected':''}>${label}</option>`).join('');
+  return `<article class="ascent-line">
+    <input type="hidden" data-route-id value="${value('id')}">
+    <div class="ascent-line-heading"><strong>Voie ou bloc</strong><button type="button" class="small-button danger" data-remove-ascent>Retirer</button></div>
+    <div class="ascent-form-grid">
+      <label class="ascent-route-name">Nom de la voie ou du bloc<input data-route-name maxlength="200" value="${value('route_name')}" placeholder="Ex. La voie du toit"></label>
+      <label>Degré<input data-route-grade maxlength="40" value="${value('grade')}" placeholder="6a, 7A…"></label>
+      <label>Secteur<input data-route-sector maxlength="160" value="${value('sector')}" placeholder="Secteur"></label>
+      <label>Discipline<select data-route-discipline>${options(disciplines,discipline)}</select></label>
+      <label>Nombre d’essais<input data-route-attempts type="number" min="1" max="999" value="${value('attempt_count',1)}"></label>
+      <label>Résultat<select data-route-status>${options(statuses,data.status||'completed')}</select></label>
+      <label>Style<select data-route-style>${options(styles,data.style||'')}</select></label>
+    </div>
+  </article>`;
 }
 async function uploadPhoto(file, activityId) {
   if (!file || !file.size) return null;
@@ -185,8 +208,22 @@ async function storeActivity(form) {
   const goalIds = [...$('[name="goal_ids"]',form).selectedOptions].map(option=>option.value);
   const exercises = ['climbing_training','strength_training'].includes(payload.activity_type)
     ? $$('.exercise-line',form).map((line,index)=>({exercise_name:$('[data-ex-name]',line).value.trim(),category:$('[data-ex-category]',line).value,sets:$('[data-ex-sets]',line).value,repetitions:$('[data-ex-reps]',line).value,load_kg:$('[data-ex-load]',line).value,duration_seconds:$('[data-ex-duration]',line).value,rest_seconds:$('[data-ex-rest]',line).value,intensity:$('[data-ex-intensity]',line).value,notes:$('[data-ex-notes]',line).value.trim(),sort_order:index})).filter(x=>x.exercise_name).map(x=>({exercise_name:x.exercise_name,category:x.category,sets:x.sets===''?null:Number(x.sets),repetitions:x.repetitions===''?null:Number(x.repetitions),load_kg:x.load_kg===''?null:Number(x.load_kg),duration_seconds:x.duration_seconds===''?null:Number(x.duration_seconds),rest_seconds:x.rest_seconds===''?null:Number(x.rest_seconds),intensity:x.intensity===''?null:Number(x.intensity),notes:x.notes||null})) : [];
+  const ascentRows = $('.ascent-line',form).map(line => ({
+    id: $('[data-route-id]',line).value || null,
+    route_name: $('[data-route-name]',line).value,
+    grade: $('[data-route-grade]',line).value,
+    sector: $('[data-route-sector]',line).value,
+    discipline: $('[data-route-discipline]',line).value,
+    attempt_count: $('[data-route-attempts]',line).value,
+    status: $('[data-route-status]',line).value,
+    style: $('[data-route-style]',line).value
+  }));
+  const ascents = buildActivityAscentPayload(ascentRows,{
+    climbedOn: String(fd.get('activity_date') || '').slice(0,10),
+    crag: payload.location
+  });
   const saveId=id||crypto.randomUUID();$('[name="id"]',form).value=saveId;
-  const {data:activityId,error}=await supabase.rpc('save_activity',{p_activity_id:saveId,p_activity:payload,p_goal_ids:goalIds,p_exercises:exercises});
+  const {data:activityId,error}=await supabase.rpc('save_activity_with_ascents',{p_activity_id:saveId,p_activity:payload,p_goal_ids:goalIds,p_exercises:exercises,p_ascents:ascents});
   if(error)throw error;
   if(photo?.size){
     $('[name="id"]',form).value=activityId;
@@ -235,13 +272,41 @@ async function showActivities() {
 }
 async function showActivityForm(item = null) {
   const goals=await rows('goals',{order:'title',ascending:true});let selectedGoals=[];
-  if(item?.id){const {data,error}=await supabase.from('activity_goals').select('goal_id').eq('activity_id',item.id);if(error)throw error;selectedGoals=(data||[]).map(x=>x.goal_id);}
+  let linkedAscents=[];
+  if(item?.id){
+    const [goalResult,ascentResult]=await Promise.all([
+      supabase.from('activity_goals').select('goal_id').eq('activity_id',item.id),
+      supabase.from('ascents').select('id,route_name,grade,sector,discipline,attempt_count,status,style,climbed_on').eq('activity_id',item.id).order('climbed_on',{ascending:true})
+    ]);
+    if(goalResult.error)throw goalResult.error;
+    if(ascentResult.error)throw ascentResult.error;
+    selectedGoals=(goalResult.data||[]).map(x=>x.goal_id);
+    linkedAscents=ascentResult.data||[];
+  }
   const heading=item?.id?'Modifier une activité':item?'Planifier une séance':'Ajouter une activité';
-  const view=shell(heading,'Une séance simple se renseigne en moins d’une minute.',activityForm(item||{},goals,selectedGoals));
+  const view=shell(heading,'Une séance simple se renseigne en moins d’une minute.',activityForm(item||{},goals,selectedGoals,linkedAscents));
   const target=$('#app');target.innerHTML=view;
-  const form=$('#activity-form');const type=$('[name="activity_type"]',form);const setType=()=>{$('#exercise-fieldset',form).hidden=!['climbing_training','strength_training'].includes(type.value);};
+  const form=$('#activity-form');
+  const type=$('[name="activity_type"]',form);
+  const exerciseFieldset=$('#exercise-fieldset',form);
+  const ascentFieldset=$('#ascent-fieldset',form);
+  const ascentList=$('#ascent-list',form);
+  const setType=()=>{
+    exerciseFieldset.hidden=!['climbing_training','strength_training'].includes(type.value);
+    ascentFieldset.hidden=!CLIMBING_ACTIVITY_TYPES.has(type.value)&&!$('.ascent-line',ascentList);
+  };
   type.addEventListener('change',setType);setType();
   $('#add-exercise',form).addEventListener('click',()=>addExercise());
+  $('#add-ascent',form).addEventListener('click',()=>{
+    ascentList.insertAdjacentHTML('beforeend',ascentFormRow({}, {discipline:defaultAscentDiscipline(type.value)}));
+    setType();
+  });
+  ascentList.addEventListener('click',event=>{
+    const button=event.target.closest('[data-remove-ascent]');
+    if(!button)return;
+    button.closest('.ascent-line')?.remove();
+    setType();
+  });
   if(item?.id&&['climbing_training','strength_training'].includes(item.activity_type)) {const ex=await rows('training_exercises',{eq:{activity_id:item.id},order:'sort_order',ascending:true});ex.forEach(addExercise);}
   else if(item?._exercises?.length){item._exercises.forEach(addExercise);}
   form.addEventListener('submit',(e)=>{e.preventDefault();authAction(form,async()=>{await storeActivity(form);await render('activities');});});
