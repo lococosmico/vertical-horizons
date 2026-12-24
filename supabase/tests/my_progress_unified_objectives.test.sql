@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(32);
 
 select ok(to_regclass('public.projects') is null,'the separate projects table has been removed');
 select has_column('public','goals','location','unified objectives store a location');
@@ -65,6 +65,50 @@ select throws_ok($$
   insert into public.ascents(user_id,goal_id,climbed_on,route_name,discipline,status,style,attempt_count)
   values ('33000000-0000-4000-8000-000000000001','33100000-0000-4000-8000-000000000002','2026-12-18','Cross-account route','sport','completed','flash',1)
 $$,'P0001','Objective must belong to the same user','an ascent cannot link to another user’s objective');
+
+
+select has_function('public','save_activity_with_ascents',ARRAY['uuid','jsonb','uuid[]','jsonb','jsonb'],'activity save can atomically include linked logbook entries');
+
+select lives_ok($
+  select public.save_activity_with_ascents(
+    '33200000-0000-4000-8000-000000000001',
+    jsonb_build_object('title','Climbing activity','activity_type','sport_climbing','activity_date','2026-12-24T10:00:00+01:00','status','completed'),
+    ARRAY[]::uuid[],
+    '[]'::jsonb,
+    jsonb_build_array(jsonb_build_object('route_name','Route linked from activity','climbed_on','2026-12-24','crag','Crag A','sector','Main','discipline','sport','grade','6a','attempt_count',1,'status','completed','style','onsight'))
+  )
+$,'saving a climbing activity creates its logbook route in the same transaction');
+
+select is((select count(*) from public.ascents where activity_id='33200000-0000-4000-8000-000000000001'),1::bigint,'the new route is linked to its activity');
+select is((select visibility from public.ascents where activity_id='33200000-0000-4000-8000-000000000001' limit 1),'private','routes created from an activity remain private by default');
+
+select lives_ok($
+  select public.save_activity_with_ascents(
+    '33200000-0000-4000-8000-000000000001',
+    jsonb_build_object('title','Climbing activity edited','activity_type','sport_climbing','activity_date','2026-12-25T10:00:00+01:00','status','completed'),
+    ARRAY[]::uuid[],
+    '[]'::jsonb,
+    jsonb_build_array(jsonb_build_object('id',(select id from public.ascents where activity_id='33200000-0000-4000-8000-000000000001' limit 1),'route_name','Route updated from activity','climbed_on','2026-12-25','crag','Crag A','sector','Main','discipline','sport','grade','6b','attempt_count',3,'status','completed','style','redpoint'))
+  )
+$,'editing an activity updates its existing logbook route instead of duplicating it');
+
+select is((select count(*) from public.ascents where activity_id='33200000-0000-4000-8000-000000000001'),1::bigint,'editing does not duplicate the linked route');
+select is((select route_name from public.ascents where activity_id='33200000-0000-4000-8000-000000000001' limit 1),'Route updated from activity','editing updates the route details');
+select is((select attempt_count from public.ascents where activity_id='33200000-0000-4000-8000-000000000001' limit 1),3::smallint,'editing updates the attempt count');
+
+select lives_ok($
+  select public.save_activity_with_ascents(
+    '33200000-0000-4000-8000-000000000001',
+    jsonb_build_object('title','Climbing activity edited','activity_type','sport_climbing','activity_date','2026-12-25T10:00:00+01:00','status','completed'),
+    ARRAY[]::uuid[],
+    '[]'::jsonb,
+    '[]'::jsonb
+  )
+$,'removing a route from an activity unlinks it without deleting the logbook entry');
+
+select is((select count(*) from public.ascents where activity_id='33200000-0000-4000-8000-000000000001'),0::bigint,'removed route no longer appears as linked to the activity');
+select is((select count(*) from public.ascents where route_name='Route updated from activity' and user_id='33000000-0000-4000-8000-000000000001'),1::bigint,'unlinked route is retained in the personal logbook');
+select is((select activity_id is null from public.ascents where route_name='Route updated from activity' and user_id='33000000-0000-4000-8000-000000000001' limit 1),true,'retained logbook entry has no activity link');
 
 select ok(pg_get_function_result('public.my_progress_summary()'::regprocedure) like '%active_projects bigint%','the summary RPC keeps its legacy return shape for cached clients');
 
