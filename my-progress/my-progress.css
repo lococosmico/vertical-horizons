@@ -84,3 +84,27 @@
 .coach-timeline-row strong{color:#30473b;font-size:.8rem}
 .coach-timeline-row p{margin:.18rem 0 0;color:#748077;font-size:.68rem}
 @media(max-width:680px){.coach-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Route entries embedded in an activity and linked to the personal climbing logbook. */
+.activity-ascents{margin-top:.25rem;padding:1rem 1.05rem;border:1px solid #dfe6dc;border-radius:10px;background:#f8faf6}
+.activity-ascents legend{padding:0 .25rem;color:#2f4f4f;font-weight:750;font-size:.88rem}
+.activity-ascent-note{margin:.1rem 0 .85rem;color:#68756d;font-size:.74rem;line-height:1.55}
+.ascent-fields{display:grid;gap:.7rem}
+.ascent-line{min-width:0;padding:.85rem;border:1px solid #e0e6df;border-radius:8px;background:#fff}
+.ascent-line-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.65rem;color:#2f4f4f;font-size:.78rem}
+.ascent-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.ascent-form-grid label{display:grid;align-content:start;gap:.28rem;min-width:0;color:#58665d;font-size:.7rem;font-weight:650}
+.ascent-form-grid .ascent-route-name{grid-column:span 2}
+.ascent-form-grid input,.ascent-form-grid select{width:100%;min-width:0;min-height:40px;padding:.55rem .65rem;border:1px solid #d8dfd7;border-radius:6px;background:#fff;color:#2d3e34;font:inherit;font-weight:450}
+.ascent-form-grid input:focus,.ascent-form-grid select:focus{outline:2px solid #c5d6bd;outline-offset:1px;border-color:#789279}
+@media(max-width:680px){
+  .activity-ascents{padding:.8rem}
+  .ascent-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+  .ascent-form-grid .ascent-route-name{grid-column:1/-1}
+  .ascent-line{padding:.7rem}
+}
+@media(max-width:380px){
+  .ascent-form-grid{grid-template-columns:1fr}
+  .ascent-form-grid .ascent-route-name{grid-column:auto}
+}
