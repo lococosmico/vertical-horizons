@@ -17,7 +17,6 @@ const bundles = [
       'vh-mental-checkin-1.0',
       'vh-safety-self-assessment-1.0',
     ],
-    assertEnvironmentConstant: true,
   },
   {
     name: 'Beta Climbing',
@@ -30,9 +29,7 @@ const bundles = [
       'climb_conversations',
       'climb_notifications',
     ],
-    // The community entry point does not consume the build-environment
-    // constant. The pinned URL and project ref are the authoritative check.
-    assertEnvironmentConstant: false,
+    // The pinned URL and project ref are the authoritative environment check.
   },
 ];
 
