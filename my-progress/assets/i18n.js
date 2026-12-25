@@ -134,7 +134,7 @@ const rows=[
 ['Tous les sports','All activities','Todos los deportes'],
 ['Consultez, recherchez et gérez vos séances.','Review, search and manage your sessions.','Consulta, busca y gestiona tus sesiones.'],
 ['Chaque date et chaque essai reste dans votre historique.','Every date and attempt stays in your history.','Cada fecha e intento queda guardado en tu historial.'],
-['Ajouter un essai ou un encadrement','Log an attempt or coaching session','Registrar un intento o una sesión guiada'],
+['Ajouter un essai ou un enchaînement','Log an attempt or a send','Registrar un intento o una vía encadenada'],
 ['Nom de la voie ou du bloc','Route or boulder name','Nombre de la vía o del bloque'],
 ['Lieu / falaise','Location / crag','Lugar / escuela'],
 ['Secteur','Sector','Sector'],
