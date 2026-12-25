@@ -79,7 +79,7 @@ test('activity form loads linked routes and saves them through the atomic logboo
   assert.match(migration,/visibility\s*\)\s*values/i);
   assert.match(migration,/set activity_id = null/i);
   assert.doesNotMatch(migration,/delete from public\.ascents/i);
-  assert.match(html,/my-progress\.css\?v=20261224-activity-routes/);
+  assert.match(html,/my-progress\.css\?v=20261225-logbook-import/);
   assert.match(styles,/\.activity-ascents/);
   assert.match(styles,/\.ascent-form-grid/);
   assert.match(i18n,/Add a route or boulder problem/);

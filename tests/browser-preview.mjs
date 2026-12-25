@@ -46,7 +46,7 @@ const catalog = [
 const database = {
   training_test_protocol_versions: catalog,
   training_test_results: [
-    { id:'seed-physical', user_id:userId, test_id:'doigts-isometriques', result_value:44, result_unit:'kg', assessed_on:'2026-12-20', side:'Gauche', bodyweight_kg:70, conditions:'Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s', equipment:'Poutre calibrée' }
+    { id:'seed-physical', user_id:userId, test_id:'doigts-isometriques', result_value:44, result_unit:'kg', assessed_on:'2026-12-20', side:'Gauche', bodyweight_kg:70, conditions:'Réglette 20 mm · ouverte · unilatéral · maintien 5 s', equipment:'Poutre calibrée' }
   ],
   training_self_assessments: [
     { id:'seed-mental', user_id:userId, questionnaire_version:'vh-mental-checkin-1.0', assessed_on:'2026-12-20', scores:{'mental-confidence':3,'mental-focus':4,'mental-apprehension':2,'mental-pressure':3,'mental-recovery':4} },
@@ -261,7 +261,7 @@ try {
   await page.locator('#tr-result-form [name="date"]').fill('2026-12-06');
   await page.locator('#tr-result-form [name="side"]').selectOption('Gauche');
   await page.locator('#tr-result-form [name="bodyweight"]').fill('70');
-  await page.locator('#tr-result-form [name="conditions"]').selectOption('Réglette 20 mm · demi-arquée · unilatéral · maintien 5 s');
+  await page.locator('#tr-result-form [name="conditions"]').selectOption('Réglette 20 mm · ouverte · unilatéral · maintien 5 s');
   await page.locator('#tr-result-form [name="equipment"]').selectOption('Système de poulie et contrepoids étalonnés');
   await page.locator('#tr-result-form .tr-advanced-fields summary').click();
   await page.locator('#tr-result-form [name="notes"]').fill('Essai QA browser');
