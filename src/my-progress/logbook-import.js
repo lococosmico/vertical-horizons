@@ -73,7 +73,7 @@ function parseDate(value) {
 }
 
 function gradeFromText(value) {
-  const match = String(value ?? '').match(/(?:^|[\s,;|(])((?:[1-9](?:[0-9])?[abc](?:\+|-)?|[1-9](?:[0-9])?[ABC](?:\+|-)?|V(?:B|[0-9]{1,2}))(?=$|[\s,;|)\]])/i);
+  const match = String(value ?? '').match(/(?:^|[^A-Za-z0-9])((?:[1-9][0-9]?[abc][+-]?|[VB][0-9]{1,2}))(?=$|[^A-Za-z0-9])/i);
   return match ? match[1].replace(/\s/g,'') : '';
 }
 
