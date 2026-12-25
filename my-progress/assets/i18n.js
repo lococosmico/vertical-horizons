@@ -2050,6 +2050,7 @@ const rows=[
 ['Format non tabulaire : vérifier les champs détectés.','Non-tabular format: check the detected fields.','Formato no tabular: revisa los campos detectados.'],
 ['Secteur identifié dans un carnet importé. Coordonnées, accès et informations à vérifier.','Sector identified in an imported logbook. Coordinates, access and details need review.','Sector identificado en un diario importado. Hay que revisar coordenadas, acceso e información.'],
 ['Entrée proposée depuis un carnet importé','Entry proposed from an imported logbook','Entrada propuesta desde un diario importado']
+['Pays','Country','País'],
 ];;
 const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 const climbingUiRows = [
