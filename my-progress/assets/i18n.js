@@ -2004,7 +2004,7 @@ const rows=[
 ["Le nombre d’essais doit être compris entre 1 et 999.","The number of attempts must be between 1 and 999.","El número de intentos debe estar entre 1 y 999."],
 ["Une même voie apparaît plusieurs fois dans cette activité.","The same route appears more than once in this activity.","La misma vía aparece más de una vez en esta actividad."],
 ["Une voie absente de la liste ?","A route missing from the list?","¿Falta una vía en la lista?"],
-["Une activité planifiée ne peut pas contenir de voies déjà réalisées. Enregistrez-la comme réalisée ou retirez les voies.","A planned activity cannot contain routes that have already been climbed. Mark the activity as completed or remove the routes.","Una actividad planificada no puede contener vías ya realizadas. Márcala como realizada o retira las vías."]
+["Une activité planifiée ne peut pas contenir de voies déjà réalisées. Enregistrez-la comme réalisée ou retirez les voies.","A planned activity cannot contain routes that have already been climbed. Mark the activity as completed or remove the routes.","Una actividad planificada no puede contener vías ya realizadas. Márcala como realizada o retira las vías."],
 
 ['Importer un carnet','Import a logbook','Importar un diario'],
 ['Ajoutez un export Vertical Life ou un autre carnet : PDF texte, CSV, TSV, Excel ou texte copié depuis un site / Bloc-notes.','Add a Vertical Life export or another logbook: text PDF, CSV, TSV, Excel, or text copied from a website or Notepad.','Añade una exportación de Vertical Life u otro diario: PDF de texto, CSV, TSV, Excel o texto copiado de una web o Bloc de notas.'],
