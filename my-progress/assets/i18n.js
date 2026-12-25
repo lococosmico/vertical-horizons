@@ -2031,7 +2031,7 @@ const rows=[
 ['Style','Style','Estilo'],
 ['Contrôle','Review','Revisión'],
 ['Doublon déjà présent','Duplicate already exists','Duplicado ya existente'],
-['À vérifier','Needs review','Pendiente de revisión'],
+["À vérifier","Needs checking","Pendiente de comprobar"],
 ['Importer les ascensions sélectionnées','Import selected ascents','Importar las ascensiones seleccionadas'],
 ['prête(s)','ready','preparada(s)'],
 ['à corriger','to correct','por corregir'],
