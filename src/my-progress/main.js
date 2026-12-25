@@ -7,6 +7,7 @@ import { zurichDateInput, zurichDateTimeInput, zurichDateParts, zurichCalendarMo
 import { exportPhotoFiles } from './export-photos.js';
 import { renderTrainingCoach, bindTrainingCoach } from './training-coach.js';
 import { CLIMBING_ACTIVITY_TYPES, defaultAscentDiscipline, buildActivityAscentPayload } from './activity-routes.js';
+import { parseClimbingLogbookText, readClimbingLogbookFile } from './logbook-import.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -117,6 +118,8 @@ function initAuthPages() {
 }
 
 let currentSession;
+let pendingLogbookImport = [];
+let pendingLogbookImportSource = 'texte';
 let currentView = 'home';
 let currentTrainingMode = 'account';
 let calendarMonth = zurichCalendarMonth();
@@ -312,6 +315,97 @@ async function showActivityForm(item = null) {
   else if(item?._exercises?.length){item._exercises.forEach(addExercise);}
   form.addEventListener('submit',(e)=>{e.preventDefault();authAction(form,async()=>{await storeActivity(form);await render('activities');});});
 }
+
+function importKey(row) {
+  const norm=value=>String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');
+  return [row.climbed_on,norm(row.route_name),norm(row.crag),norm(row.sector),row.discipline||'sport'].join('|');
+}
+function renderLogbookImportPreview(parsed, existing) {
+  const preview=$('#logbook-import-preview');
+  if(!preview)return;
+  if(parsed.entries.length>1000){
+    preview.hidden=false;
+    preview.innerHTML='<p class="form-message error">Ce carnet contient plus de 1 000 lignes. Séparez-le en plusieurs fichiers ou importations.</p>';
+    return;
+  }
+  const existingKeys=new Set(existing.map(importKey));
+  pendingLogbookImport=parsed.entries.map(row=>({...row,duplicate:!!row.climbed_on&&existingKeys.has(importKey(row)),include:!!row.climbed_on&&!existingKeys.has(importKey(row))}));
+  const field=(row,index,name,type='text',maxLength=200)=>'<input data-import-field="'+name+'" data-import-index="'+index+'" type="'+type+'" maxlength="'+maxLength+'" value="'+esc(row[name]??'')+'" aria-label="'+name+' ligne '+(index+1)+'">';
+  const select=(row,index,name,options)=>'<select data-import-field="'+name+'" data-import-index="'+index+'" aria-label="'+name+' ligne '+(index+1)+'">'+options.map(([value,label])=>'<option value="'+value+'" '+(row[name]===value?'selected':'')+'>'+label+'</option>').join('')+'</select>';
+  const disciplineOptions=[['sport','Voie'],['boulder','Bloc'],['trad','Trad'],['multipitch','Grande voie'],['indoor','Salle'],['other','Autre']];
+  const statusOptions=[['attempted','Tentée'],['project','Projet'],['completed','Enchaînée'],['repeated','Répétée']];
+  const styleOptions=[['','—'],['onsight','À vue'],['flash','Flash'],['redpoint','Après travail'],['top_rope','Moulinette'],['lead','En tête'],['boulder','Bloc'],['other','Autre']];
+  const rowsHtml=pendingLogbookImport.map((row,index)=>'<tr data-import-row="'+index+'"><td><input type="checkbox" data-import-include="'+index+'" '+(row.include?'checked':'')+' aria-label="Inclure la ligne '+(index+1)+'"></td><td>'+field(row,index,'route_name','text',200)+'</td><td>'+field(row,index,'grade','text',40)+'</td><td>'+field(row,index,'climbed_on','date')+'</td><td>'+field(row,index,'crag','text',200)+'</td><td>'+field(row,index,'sector','text',160)+'</td><td>'+field(row,index,'region','text',160)+'</td><td>'+field(row,index,'attempt_count','number',3)+'</td><td>'+select(row,index,'discipline',disciplineOptions)+'</td><td>'+select(row,index,'status',statusOptions)+'</td><td>'+select(row,index,'style',styleOptions)+'</td><td><span class="import-row-status">'+(row.duplicate?'Doublon déjà présent':row.warnings.length?row.warnings.join(' '):'À vérifier')+'</span></td></tr>').join('');
+  preview.hidden=false;
+  preview.innerHTML='<div class="logbook-import-summary"><strong>'+pendingLogbookImport.length+' ligne(s) reconnue(s)</strong><span>'+parsed.skipped+' ligne(s) ignorée(s)</span><span>'+pendingLogbookImport.filter(row=>row.duplicate).length+' doublon(s) déjà présents, décochés par défaut</span></div><p class="form-note">Vérifiez les champs avant de confirmer. Les dates manquantes doivent être complétées. Les cotations et lieux non détectés restent vides. Les nouvelles fiches cartographiques seront signalées comme « à vérifier ».</p><div class="logbook-import-table-wrap"><table class="logbook-import-table"><thead><tr><th>Importer</th><th>Voie / bloc</th><th>Degré</th><th>Date</th><th>Falaise</th><th>Secteur</th><th>Région</th><th>Essais</th><th>Discipline</th><th>Résultat</th><th>Style</th><th>Contrôle</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div><div class="row-actions logbook-import-actions"><span id="logbook-import-count"></span><button type="button" class="button button-primary" id="logbook-import-confirm">Importer les ascensions sélectionnées</button></div><p class="form-message logbook-import-feedback" id="logbook-import-feedback" role="status" aria-live="polite" hidden></p>';
+  const refreshCount=()=>{
+    const selected=pendingLogbookImport.filter(row=>row.include);
+    const valid=selected.filter(row=>row.route_name?.trim()&&/^\\d{4}-\\d{2}-\\d{2}$/.test(row.climbed_on||''));
+    const count=$('#logbook-import-count');
+    if(count)count.textContent=valid.length+' prête(s) · '+(selected.length-valid.length)+' à corriger';
+  };
+  $('[data-import-field]',preview).forEach(input=>input.addEventListener('change',()=>{
+    const row=pendingLogbookImport[Number(input.dataset.importIndex)];
+    if(row)row[input.dataset.importField]=input.value;
+    refreshCount();
+  }));
+  $('[data-import-field]',preview).forEach(input=>input.addEventListener('input',()=>{
+    const row=pendingLogbookImport[Number(input.dataset.importIndex)];
+    if(row)row[input.dataset.importField]=input.value;
+    refreshCount();
+  }));
+  $('[data-import-include]',preview).forEach(input=>input.addEventListener('change',()=>{
+    const row=pendingLogbookImport[Number(input.dataset.importInclude)];
+    if(row)row.include=input.checked;
+    refreshCount();
+  }));
+  refreshCount();
+  $('#logbook-import-confirm')?.addEventListener('click',async event=>{
+    const button=event.currentTarget;
+    const selected=pendingLogbookImport.filter(row=>row.include);
+    const invalid=selected.filter(row=>!row.route_name?.trim()||!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.climbed_on||'')||new Date(row.climbed_on+'T00:00:00Z').toISOString?.().slice(0,10)!==row.climbed_on);
+    const feedback=$('#logbook-import-feedback');
+    if(!selected.length){if(feedback){feedback.textContent='Sélectionnez au moins une ascension.';feedback.hidden=false;feedback.classList.add('error');}return;}
+    if(invalid.length){if(feedback){feedback.textContent=invalid.length+' ligne(s) sélectionnée(s) ont un nom ou une date invalide. Corrigez-les ou décochez-les.';feedback.hidden=false;feedback.classList.add('error');}return;}
+    button.disabled=true;
+    if(feedback){feedback.hidden=true;feedback.classList.remove('error');}
+    try{
+      const payload=selected.map(row=>({
+        route_name:row.route_name.trim(),grade:row.grade?.trim()||null,climbed_on:row.climbed_on,
+        crag:row.crag?.trim()||null,sector:row.sector?.trim()||null,region:row.region?.trim()||null,
+        country:row.country||null,discipline:row.discipline||'sport',attempt_count:Number(row.attempt_count||1),
+        status:row.status||'completed',style:row.style||null
+      }));
+      const {data,error}=await supabase.rpc('import_climbing_logbook',{p_entries:payload,p_source:pendingLogbookImportSource});
+      if(error)throw error;
+      const result=data||{};
+      const notice='Import terminé : '+Number(result.inserted||0)+' ascension(s) ajoutée(s), '+Number(result.duplicates_skipped||0)+' doublon(s) ignoré(s), '+Number(result.routes_created||0)+' nouvelle(s) voie(s) proposée(s) à la cartographie. Les entrées cartographiques sans GPS restent à localiser.';
+      pendingLogbookImport=[];
+      await render('logbook');
+      message($('#logbook-import-form'),notice,false);
+    }catch(error){
+      if(feedback){feedback.textContent=friendly(error);feedback.hidden=false;feedback.classList.add('error');}
+      button.disabled=false;
+    }
+  });
+}
+function logbookImportPanel() {
+  return '<section class="panel logbook-import-panel"><div class="home-panel-heading"><div><h2>Importer un carnet</h2><p class="form-note">Ajoutez un export Vertical Life ou un autre carnet : PDF texte, CSV, TSV, Excel ou texte copié depuis un site / Bloc-notes.</p></div></div><form id="logbook-import-form" class="logbook-import-form"><div class="form-grid"><label>Choisir un fichier (15 Mo maximum)<input type="file" name="import_file" accept=".pdf,.csv,.tsv,.txt,.text,.xlsx,.xls"></label><label class="wide">Ou coller le texte du carnet<textarea name="import_text" rows="5" placeholder="Collez ici votre historique de voies et de blocs…"></textarea></label></div><p class="form-note">Le document est lu dans votre navigateur et n’est pas envoyé au serveur. Les PDF scannés / photographiés ne sont pas encore lus par OCR.</p><button type="submit" class="button button-primary">Analyser le carnet</button><div class="form-message" role="status" aria-live="polite" hidden></div></form><div id="logbook-import-preview" hidden></div></section>';
+}
+async function analyseLogbookImport(form) {
+  const file=form.elements.import_file.files?.[0]||null;
+  const pasted=form.elements.import_text.value.trim();
+  if(!file&&!pasted)throw new Error('Choisissez un fichier ou collez le texte de votre carnet.');
+  let text=pasted;
+  pendingLogbookImportSource='texte collé';
+  if(file){const extracted=await readClimbingLogbookFile(file);if(!pasted)text=extracted.text;pendingLogbookImportSource=extracted.source;}
+  const parsed=parseClimbingLogbookText(text);
+  if(!parsed.entries.length)throw new Error('Aucune ascension exploitable n’a été détectée. Utilisez un tableau avec au moins les colonnes voie et date, puis réessayez.');
+  const {data,error}=await supabase.from('ascents').select('climbed_on,route_name,crag,sector,discipline').eq('user_id',currentSession.user.id).limit(5000);
+  if(error)throw error;
+  renderLogbookImportPreview(parsed,data||[]);
+}
+
 async function showLogbook() {
   const [ascents,goals]=await Promise.all([rows('ascents',{order:'climbed_on'}),rows('goals',{order:'title',ascending:true})]);
   const routeResult=await supabase.from('climb_map_routes').select('id,route_name,grade,sector_id,climb_map_sectors(sector_name,site_id,climb_map_sites(site_name,region))').order('route_name').limit(3000);
@@ -322,7 +416,7 @@ async function showLogbook() {
   const routeLabel=r=>[r.route_name,r.grade,r.climb_map_sectors?.sector_name,r.climb_map_sectors?.climb_map_sites?.site_name].filter(Boolean).join(' · ');
   const routeOptions=mapRoutes.map(r=>`<option value="${r.id}" ${r.id===requestedRouteId?'selected':''}>${esc(routeLabel(r))}</option>`).join('');
   const goalOptions=goals.map(g=>`<option value="${g.id}">${esc(g.title)}${g.grade?` · ${esc(g.grade)}`:''}</option>`).join('');
-  return shell('Carnet d’escalade','Chaque date et chaque essai reste dans votre historique.',`<form class="app-form panel" id="ascent-form"><h2>Ajouter un essai ou un enchaînement</h2><div class="form-grid">
+  return shell('Carnet d’escalade','Chaque date et chaque essai reste dans votre historique.',`${logbookImportPanel()}<form class="app-form panel" id="ascent-form"><h2>Ajouter un essai ou un enchaînement</h2><div class="form-grid">
     <label>Nom de la voie ou du bloc<input required name="route_name" maxlength="200" value="${esc(requestedRoute?.route_name||'')}"></label><label>Date<input type="date" name="climbed_on" required value="${zurichDateInput()}"></label>
     <label>Lieu / falaise<input name="crag" maxlength="200" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.site_name||'')}"></label><label>Secteur<input name="sector" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.sector_name||'')}"></label><label>Région<input name="region" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.region||'')}"></label>
     <label>Discipline<select name="discipline"><option value="sport">Sport</option><option value="boulder">Bloc</option><option value="trad">Trad</option><option value="multipitch">Grande voie</option><option value="indoor">Salle</option><option value="other">Autre</option></select></label>
@@ -616,7 +710,16 @@ function bindView() {
   const af=$('#activity-form');if(af){const type=$('[name="activity_type"]',af);type.addEventListener('change',()=>{$('#exercise-fieldset',af).hidden=!['climbing_training','strength_training'].includes(type.value);});$('#add-exercise',af)?.addEventListener('click',()=>addExercise());}
   $('#activity-search')?.addEventListener('input',filterActivities);$('#activity-filter')?.addEventListener('change',filterActivities);
   $('#coach-search')?.addEventListener('input',()=>{const value=$('#coach-search').value.trim().toLowerCase();$$('[data-coach-student]',app).forEach(row=>{row.hidden=!row.dataset.search.includes(value);});});
-  $('#logbook-search')?.addEventListener('input',()=>{const value=$('#logbook-search').value.trim().toLowerCase();$$('[data-ascent-row]',app).forEach(row=>{row.hidden=!row.dataset.search.includes(value);});});
+  $('#logbook-search')?.addEventListener('input',()=>{const value=$('#logbook-search').value.trim().toLowerCase();$('[data-ascent-row]',app).forEach(row=>{row.hidden=!row.dataset.search.includes(value);});});
+  const importForm=$('#logbook-import-form');
+  importForm?.addEventListener('submit',event=>{
+    event.preventDefault();
+    authAction(importForm,async()=>{
+      $('#logbook-import-preview').hidden=true;
+      await analyseLogbookImport(importForm);
+      message(importForm,'Vérifiez les lignes détectées et confirmez uniquement les ascensions à importer.',false);
+    });
+  });
   const accessInviteForm=$('#access-invite-form');
   accessInviteForm?.addEventListener('submit',event=>{event.preventDefault();authAction(accessInviteForm,()=>issueAppInvite(new FormData(accessInviteForm).get('email'),new FormData(accessInviteForm).get('request_id')));});
   $$('[data-use-invite]').forEach(button=>button.addEventListener('click',async()=>{
