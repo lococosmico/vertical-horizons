@@ -151,7 +151,8 @@ function fromColumns(rows) {
         !dateRaw?'Date absente : à compléter.':!parseDate(dateRaw)?'Date non reconnue : à corriger.':'',
         !value('grade')&&!gradeFromText(route_name)?'Cotation absente.':'',
         !disciplineRaw?'Discipline par défaut : voie sportive.':'',
-        !value('status')?'Résultat par défaut : enchaînée.':''
+        !value('status')?'Résultat par défaut : enchaînée.':'',
+        !value('attempt_count')?'Nombre d’essais non précisé : 1 par défaut.':''
       ].filter(Boolean)
     });
   }
