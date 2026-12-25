@@ -36,6 +36,7 @@ declare
   skipped_duplicates integer := 0;
   row_number integer := 0;
   inserted_id uuid;
+  source_label text;
 begin
   if uid is null then raise exception 'Authentication required'; end if;
   if not public.is_climbing_beta_member() then raise exception 'Invited app access required'; end if;
@@ -46,8 +47,11 @@ begin
     raise exception 'An import must contain between 1 and 1000 rows';
   end if;
 
+  -- Only store a known source label in the community-facing map note.
+  source_label := case when p_source in ('PDF','Excel','CSV','TSV','TXT','texte collé') then p_source else 'fichier ou texte' end;
+
   -- Serialise imports for the same account to minimise duplicate races.
-  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext(uid::text));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(uid::text, 0));
 
   for entry in select value from jsonb_array_elements(p_entries)
   loop
@@ -174,7 +178,7 @@ begin
         insert into public.climb_map_routes(sector_id,route_name,grade,grade_system,discipline,route_notes,verification_status)
         values(
           sector_id,route_name_value,grade_value,'French',discipline_value,
-          'Entrée proposée depuis un carnet importé (' || left(coalesce(p_source,'texte'),40) || '). Cotation et informations à vérifier.',
+          'Entrée proposée depuis un carnet importé (' || source_label || '). Cotation et informations à vérifier.',
           'needs_review'
         )
         on conflict (sector_id,route_name) do nothing
