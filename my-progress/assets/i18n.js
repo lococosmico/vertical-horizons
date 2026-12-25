@@ -2027,7 +2027,7 @@ const rows=[
 ['Région','Region','Región'],
 ['Essais','Attempts','Intentos'],
 ['Discipline','Discipline','Disciplina'],
-['Résultat','Result','Resultado'],
+['Résultat','Outcome','Resultado'],
 ['Style','Style','Estilo'],
 ['Contrôle','Review','Revisión'],
 ['Doublon déjà présent','Duplicate already exists','Duplicado ya existente'],
