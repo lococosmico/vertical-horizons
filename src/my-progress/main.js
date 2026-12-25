@@ -32,6 +32,7 @@ function submitState(form, busy, label = '') {
   if (button) { button.disabled = busy; if (label) button.textContent = busy ? 'Patientez…' : label; }
 }
 function friendly(error) {
+  if(error?.code==='LOGBOOK_IMPORT')return error.message;
   if(error?.code==='ZURICH_NONEXISTENT_TIME'||error?.code==='ZURICH_AMBIGUOUS_TIME')return error.message;
   if (error?.message?.includes('Failed to fetch')) return 'Connexion au service impossible. Vérifiez votre réseau ou la configuration Supabase.';
   return safeMessage(error);
@@ -398,9 +399,13 @@ async function analyseLogbookImport(form) {
   if(!file&&!pasted)throw new Error('Choisissez un fichier ou collez le texte de votre carnet.');
   let text=pasted;
   pendingLogbookImportSource='texte collé';
-  if(file&&!pasted){const extracted=await readClimbingLogbookFile(file);text=extracted.text;pendingLogbookImportSource=extracted.source;}
-  const parsed=parseClimbingLogbookText(text);
-  if(!parsed.entries.length)throw new Error('Aucune ascension exploitable n’a été détectée. Utilisez un tableau avec au moins les colonnes voie et date, puis réessayez.');
+  let parsed;
+  try {
+    if(file&&!pasted){const extracted=await readClimbingLogbookFile(file);text=extracted.text;pendingLogbookImportSource=extracted.source;}
+    parsed=parseClimbingLogbookText(text);
+  } catch(error) { error.code='LOGBOOK_IMPORT'; throw error; }
+  if(!parsed.entries.length){const error=new Error('Aucune ascension exploitable n’a été détectée. Utilisez un tableau avec au moins les colonnes voie et date, puis réessayez.');error.code='LOGBOOK_IMPORT';throw error;}
+  if(parsed.entries.length>1000){const error=new Error('Ce carnet contient plus de 1 000 lignes. Séparez-le en plusieurs fichiers ou importations.');error.code='LOGBOOK_IMPORT';throw error;}
   const {data,error}=await supabase.from('ascents').select('climbed_on,route_name,crag,sector,discipline').eq('user_id',currentSession.user.id).limit(5000);
   if(error)throw error;
   renderLogbookImportPreview(parsed,data||[]);
