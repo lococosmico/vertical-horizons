@@ -363,7 +363,7 @@ function renderLogbookImportPreview(parsed, existing) {
   $('#logbook-import-confirm')?.addEventListener('click',async event=>{
     const button=event.currentTarget;
     const selected=pendingLogbookImport.filter(row=>row.include);
-    const invalid=selected.filter(row=>{const date=new Date((row.climbed_on||'')+'T00:00:00Z');return !row.route_name?.trim()||!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.climbed_on||'')||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==row.climbed_on;});
+    const invalid=selected.filter(row=>{const date=new Date((row.climbed_on||'')+'T00:00:00Z');const attempts=Number(row.attempt_count);return !row.route_name?.trim()||!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.climbed_on||'')||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==row.climbed_on||!Number.isInteger(attempts)||attempts<1||attempts>999;});
     const feedback=$('#logbook-import-feedback');
     if(!selected.length){if(feedback){feedback.textContent='Sélectionnez au moins une ascension.';feedback.hidden=false;feedback.classList.add('error');}return;}
     if(invalid.length){if(feedback){feedback.textContent=invalid.length+' ligne(s) sélectionnée(s) ont un nom ou une date invalide. Corrigez-les ou décochez-les.';feedback.hidden=false;feedback.classList.add('error');}return;}
