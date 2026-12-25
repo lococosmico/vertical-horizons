@@ -329,7 +329,7 @@ function renderLogbookImportPreview(parsed, existing) {
     return;
   }
   const existingKeys=new Set(existing.map(importKey));
-  pendingLogbookImport=parsed.entries.map(row=>({...row,duplicate:!!row.climbed_on&&existingKeys.has(importKey(row)),include:!!row.climbed_on&&!existingKeys.has(importKey(row))}));
+  pendingLogbookImport=parsed.entries.map(row=>({...row,duplicate:!!row.climbed_on&&existingKeys.has(importKey(row)),include:!existingKeys.has(importKey(row))}));
   const field=(row,index,name,type='text',maxLength=200)=>'<input data-import-field="'+name+'" data-import-index="'+index+'" type="'+type+'" maxlength="'+maxLength+'" value="'+esc(row[name]??'')+'" aria-label="'+name+' ligne '+(index+1)+'">';
   const select=(row,index,name,options)=>'<select data-import-field="'+name+'" data-import-index="'+index+'" aria-label="'+name+' ligne '+(index+1)+'">'+options.map(([value,label])=>'<option value="'+value+'" '+(row[name]===value?'selected':'')+'>'+label+'</option>').join('')+'</select>';
   const disciplineOptions=[['sport','Voie'],['boulder','Bloc'],['trad','Trad'],['multipitch','Grande voie'],['indoor','Salle'],['other','Autre']];
@@ -363,7 +363,7 @@ function renderLogbookImportPreview(parsed, existing) {
   $('#logbook-import-confirm')?.addEventListener('click',async event=>{
     const button=event.currentTarget;
     const selected=pendingLogbookImport.filter(row=>row.include);
-    const invalid=selected.filter(row=>!row.route_name?.trim()||!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.climbed_on||'')||new Date(row.climbed_on+'T00:00:00Z').toISOString?.().slice(0,10)!==row.climbed_on);
+    const invalid=selected.filter(row=>{const date=new Date((row.climbed_on||'')+'T00:00:00Z');return !row.route_name?.trim()||!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.climbed_on||'')||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==row.climbed_on;});
     const feedback=$('#logbook-import-feedback');
     if(!selected.length){if(feedback){feedback.textContent='Sélectionnez au moins une ascension.';feedback.hidden=false;feedback.classList.add('error');}return;}
     if(invalid.length){if(feedback){feedback.textContent=invalid.length+' ligne(s) sélectionnée(s) ont un nom ou une date invalide. Corrigez-les ou décochez-les.';feedback.hidden=false;feedback.classList.add('error');}return;}
@@ -398,7 +398,7 @@ async function analyseLogbookImport(form) {
   if(!file&&!pasted)throw new Error('Choisissez un fichier ou collez le texte de votre carnet.');
   let text=pasted;
   pendingLogbookImportSource='texte collé';
-  if(file){const extracted=await readClimbingLogbookFile(file);if(!pasted)text=extracted.text;pendingLogbookImportSource=extracted.source;}
+  if(file&&!pasted){const extracted=await readClimbingLogbookFile(file);text=extracted.text;pendingLogbookImportSource=extracted.source;}
   const parsed=parseClimbingLogbookText(text);
   if(!parsed.entries.length)throw new Error('Aucune ascension exploitable n’a été détectée. Utilisez un tableau avec au moins les colonnes voie et date, puis réessayez.');
   const {data,error}=await supabase.from('ascents').select('climbed_on,route_name,crag,sector,discipline').eq('user_id',currentSession.user.id).limit(5000);
