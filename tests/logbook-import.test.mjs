@@ -53,9 +53,10 @@ test('unstructured lines without a date are skipped instead of assigned an inven
 
 test('the import UI is review-first, personal ascents remain private, and map records require review',async()=>{
   const {readFile}=await import('node:fs/promises');
-  const [main,migration,app,styles]=await Promise.all([
+  const [main,migration,gpsMigration,app,styles]=await Promise.all([
     readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8'),
     readFile(new URL('../supabase/migrations/20261225000100_logbook_import.sql',import.meta.url),'utf8'),
+    readFile(new URL('../supabase/migrations/20261225000200_logbook_import_sector_gps_fallback.sql',import.meta.url),'utf8'),
     readFile(new URL('../my-progress/app.html',import.meta.url),'utf8'),
     readFile(new URL('../my-progress/my-progress.css',import.meta.url),'utf8')
   ]);
@@ -68,6 +69,8 @@ test('the import UI is review-first, personal ascents remain private, and map re
   assert.match(migration,/on conflict \(site_name,region\) do nothing/i);
   assert.match(migration,/on conflict \(site_id,sector_name\) do nothing/i);
   assert.match(migration,/on conflict \(sector_id,route_name\) do nothing/i);
+  assert.match(gpsMigration,/Coordonnées approximatives reprises du point de la falaise/i);
+  assert.match(gpsMigration,/s\.latitude/);
   assert.doesNotMatch(migration,/visibility[^;]*'community'/i);
   assert.match(app,/logbook-import/);
   assert.match(styles,/\.logbook-import-table/);
