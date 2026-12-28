@@ -7,6 +7,7 @@ const sourceType = url => {
   if (!(url.startsWith('https://') || url.startsWith('http://'))) throw new Error('Le lien source doit commencer par https:// ou http://.');
   return 'climbing_guide';
 };
+const disciplineLabels = { sport:'Sportive', trad:'Trad', boulder:'Bloc', multipitch:'Grande voie', other:'Autre' };
 const fieldLabels = {
   parking_description:'Parking', access_description:'Accès', access_restrictions:'Restrictions',
   recommendations:'Conseils', orientation:'Orientation', sun_hours_summer:'Ensoleillement en été',
