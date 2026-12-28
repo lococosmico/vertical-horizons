@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const source = await readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8');
 const mainSource = await readFile(new URL('../src/my-progress/main.js', import.meta.url), 'utf8');
+const climbingMainSource = await readFile(new URL('../src/climbing/main.js', import.meta.url), 'utf8');
 const trainingSource = await readFile(new URL('../src/my-progress/training.js', import.meta.url), 'utf8');
 const rowsStart = source.indexOf('const rows=') + 'const rows='.length;
 const rowsEnd = source.indexOf('\n];', rowsStart);
@@ -220,4 +221,10 @@ test('user-authored text and attributes are excluded from localization', () => {
   assert.ok(mainSource.includes('const userText = (value ='));
   assert.ok(mainSource.includes('<option data-no-translate'));
   assert.ok(trainingSource.includes('data-no-translate'));
+});
+
+test('Climbing profile localizes its empty home-area fallback without translating member-entered text', () => {
+  assert.ok(climbingMainSource.includes("<p>${profile?.home_area ? '<span data-no-translate>'+esc(profile.home_area)+'</span>' : 'Zone habituelle non renseignée'}</p>"));
+  const row = climbingRows.find(entry => entry[0] === 'Zone habituelle non renseignée');
+  assert.deepEqual(row, ['Zone habituelle non renseignée', 'Usual area not specified', 'Zona habitual no indicada']);
 });
