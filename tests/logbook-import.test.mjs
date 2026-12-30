@@ -88,7 +88,7 @@ test('logbook history groups by date, grade or sector, caps the initial list at 
   assert.match(main,/visibleIndex\+\+>=20/);
   assert.match(main,/id="logbook-show-all"/);
   assert.match(main,/data-logbook-extra/);
-  assert.match(main,/return 'climbing\/index\.html\?'+params\.toString\(\)/);
+  assert.match(main,/return 'climbing\/index\.html\?'\+params\.toString\(\)/);
   assert.match(main,/route_id/);
 });
 
