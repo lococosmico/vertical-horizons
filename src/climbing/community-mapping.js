@@ -710,7 +710,10 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
       setTimeout(()=>leafletMap?.invalidateSize(),120);
     }
   }
-  refresh(false);
+  refresh(false).then(()=>{
+    const params=new URLSearchParams(location.search),sectorId=params.get('sector_id');
+    if(params.get('new_route')==='1'&&sectorId){const button=root.querySelector('[data-map-action="add-route"][data-sector-id="'+CSS.escape(sectorId)+'"]');if(button)button.click();}
+  }).catch(error=>tell(error?.message||'Impossible de charger la cartographie.',true));
   return () => {
     destroyed = true;
     if (leafletMap) { leafletMap.remove();leafletMap=null; }
