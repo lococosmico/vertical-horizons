@@ -486,7 +486,7 @@ async function showLogbook() {
  const routeLabel=r=>[r.route_name,r.grade,r.climb_map_sectors?.sector_name,r.climb_map_sectors?.climb_map_sites?.site_name].filter(Boolean).join(' · ');
  const routeOptions=mapRoutes.map(r=>`<option value="${r.id}" ${r.id===requestedRouteId?'selected':''}>${esc(routeLabel(r))}</option>`).join('');
  const goalOptions=goals.map(g=>`<option value="${g.id}">${esc(g.title)}${g.grade?` · ${esc(g.grade)}`:''}</option>`).join('');
- const norm=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLocaleLowerCase('fr');
+ const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('fr');
  const mapRouteFor=ascent=>{
   if(ascent.map_route_id)return mapRoutes.find(route=>route.id===ascent.map_route_id)||null;
   const name=norm(ascent.route_name),sector=norm(ascent.sector),crag=norm(ascent.crag),grade=norm(ascent.grade);
