@@ -43,6 +43,7 @@ function sessionFocusForm(item = {}) {
     '<legend>Objectif principal de la séance</legend>' +
     '<p class="session-focus-intro">Choisissez la qualité physique dominante de cette séance. Vous pouvez laisser la séance sans classification.</p>' +
     '<div class="session-focus-options">' + choices + '</div>' +
+    '<button type="button" class="small-button session-focus-clear" id="clear-session-focus">Retirer la classification</button>' +
     '<details class="session-focus-guide"><summary>Comment distinguer les quatre types ?</summary><div class="session-focus-guide-grid">' + guidance + '</div></details>' +
     '<p class="session-focus-disclaimer">Ces repères sont indicatifs, pas des seuils fixes. Une séance peut solliciter plusieurs qualités : choisissez l’objectif dominant. Pour une planification adaptée à votre niveau et à vos objectifs, contactez <a href="mailto:contact@verticalhorizons.ch">Vertical Horizons</a>.</p>' +
   '</fieldset>';
@@ -363,6 +364,7 @@ async function showActivityForm(item = null) {
     ascentFieldset.hidden=!CLIMBING_ACTIVITY_TYPES.has(type.value)&&!$('.ascent-line',ascentList);
   };
   type.addEventListener('change',setType);setType();
+  $('#clear-session-focus',form)?.addEventListener('click',()=>$('input[name="training_focus"]',focusFieldset).forEach(input=>{input.checked=false;}));
   $('#add-exercise',form).addEventListener('click',()=>addExercise());
   $('#add-ascent',form).addEventListener('click',()=>{
     ascentList.insertAdjacentHTML('beforeend',ascentFormRow({}, {discipline:defaultAscentDiscipline(type.value)}));
