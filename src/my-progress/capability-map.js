@@ -156,7 +156,7 @@ function historyPolygon(axes, color, opacity, cx, cy, radius) {
     const p=point(item.index,item.value,axes.length,cx,cy,radius);
     return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.2" fill="'+color+'" opacity="'+opacity+'"/>';
   }).join('');
-  return '<polygon points="'+points+'" fill="'+color+'" fill-opacity="'+(opacity*.09)+'" stroke="'+color+'" stroke-width="2.2" stroke-opacity="'+opacity+'" stroke-linejoin="round"/>'+dots;
+  return '<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round"/>'+dots;
 }
 export function renderCapabilityMap({ results=[], reflections=[], goals=[] } = {}) {
   const axes = buildCapabilityMapModel({results,reflections,goals});
