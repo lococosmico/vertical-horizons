@@ -67,10 +67,10 @@ function ascentResultGuide() {
     '<span class="ascent-result-badge ascent-result--sent">Enchaînée</span>' +
     '<span class="ascent-result-badge ascent-result--working">Essai de travail</span>' +
     '</div><div class="ascent-result-definitions">' +
-    '<p><strong>À vue :</strong> réussite au premier essai, sans information préalable sur les mouvements.</p>' +
-    '<p><strong>Flash :</strong> réussite au premier essai, avec des informations ou de l’observation préalable.</p>' +
-    '<p><strong>Enchaînée :</strong> réussite après un ou plusieurs essais de travail.</p>' +
-    '<p><strong>Essai de travail :</strong> tentative non réussie ; la voie ou le bloc reste à travailler.</p>' +
+    '<p>À vue : réussite au premier essai, sans information préalable sur les mouvements.</p>' +
+    '<p>Flash : réussite au premier essai, avec des informations ou de l’observation préalable.</p>' +
+    '<p>Enchaînée : réussite après un ou plusieurs essais de travail.</p>' +
+    '<p>Essai de travail : tentative non réussie ; la voie ou le bloc reste à travailler.</p>' +
     '</div></section>';
 }
 
