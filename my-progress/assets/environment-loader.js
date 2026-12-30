@@ -26,7 +26,7 @@
   };
 
   const languageScript = document.createElement('script');
-  languageScript.src = 'assets/i18n.js?v=20261222-multi-purpose';
+  languageScript.src = 'assets/i18n.js?v=20261230-session-focus';
   languageScript.onload = loadApp;
   languageScript.onerror = loadApp;
   document.body.append(languageScript);
