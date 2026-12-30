@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest checks for each PR/branch; older commits are superseded.
+concurrency:
+  group: my-progress-quality-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-latest

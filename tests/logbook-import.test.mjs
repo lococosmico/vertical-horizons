@@ -72,7 +72,7 @@ test('the import UI is review-first, personal ascents remain private, and map re
   assert.match(gpsMigration,/Coordonnées approximatives reprises du point de la falaise/i);
   assert.match(gpsMigration,/s\.latitude/);
   assert.doesNotMatch(migration,/visibility[^;]*'community'/i);
-  assert.match(app,/logbook-import/);
+  assert.match(app,/environment-loader\.js\?v=20261230-logbook-map-proposals/);
   assert.match(styles,/\.logbook-import-table/);
 });
 
@@ -88,7 +88,7 @@ test('logbook history groups by date, grade or sector, caps the initial list at 
   assert.match(main,/visibleIndex\+\+>=20/);
   assert.match(main,/id="logbook-show-all"/);
   assert.match(main,/data-logbook-extra/);
-  assert.match(main,/climbing\/index\.html\?\+params\.toString\(\)/);
+  assert.match(main,/return 'climbing\/index\.html\?'+params\.toString\(\)/);
   assert.match(main,/route_id/);
 });
 
