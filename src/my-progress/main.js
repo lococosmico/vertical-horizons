@@ -478,7 +478,7 @@ async function analyseLogbookImport(form) {
 let logbookGroupBy='date';
 let logbookShowAll=false;
 async function showLogbook() {
- const [ascents,goals]=await Promise.all([rows('ascents',{order:'climbed_on'}),rows('goals',{order:'title',ascending:true})]);
+ const [ascents,goals]=await Promise.all([rows('ascents',{order:'climbed_on',limit:5000}),rows('goals',{order:'title',ascending:true})]);
  const routeResult=await supabase.from('climb_map_routes').select('id,route_name,grade,sector_id,climb_map_sectors(id,sector_name,site_id,climb_map_sites(site_name,region))').order('route_name').limit(3000);
  const mapRoutes=routeResult.error?[]:(routeResult.data||[]);
  const requestedRouteId=new URLSearchParams(location.search).get('map_route_id')||'';
