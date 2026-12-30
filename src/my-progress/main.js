@@ -507,7 +507,7 @@ async function showLogbook() {
  const routeLabel=r=>[r.route_name,r.grade,r.climb_map_sectors?.sector_name,r.climb_map_sectors?.climb_map_sites?.site_name].filter(Boolean).join(' · ');
  const requestedSectorId=requestedRoute?.sector_id||'';
  const requestedSite=mapSites.find(site=>site.id===(requestedRoute?.climb_map_sectors?.site_id||''))||null;
- const countryLabel=value=>{const key=String(value||'Suisse').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase();const labels={suisse:'Suisse',suiza:'Suisse',switzerland:'Suisse',ch:'Suisse',espana:'Espagne',spain:'Espagne',es:'Espagne',francia:'France',france:'France',fr:'France',italia:'Italie',italy:'Italie',it:'Italie',portugal:'Portugal',pt:'Portugal'};return labels[key]||String(value||'Suisse').trim();};
+ const countryLabel=value=>{const key=String(value||'Suisse').trim().toLowerCase();const labels={suisse:'Suisse',suiza:'Suisse',switzerland:'Suisse',ch:'Suisse','españa':'Espagne',espana:'Espagne',spain:'Espagne',es:'Espagne',francia:'France',france:'France',fr:'France',italia:'Italie',italy:'Italie',it:'Italie',portugal:'Portugal',pt:'Portugal'};return labels[key]||String(value||'Suisse').trim();};
  const sitesForCountry=country=>mapSites.filter(site=>countryLabel(site.country||'Suisse')===country);
  const zoneForSite=site=>{const region=String(site.region||'').trim(),key=countryLabel(site.country||'Suisse'),iso={Suisse:'CH',Espagne:'ES',France:'FR',Italie:'IT',Portugal:'PT'}[key];return region&&region.toUpperCase()!==iso?region:site.canton||site.municipality||'Autre zone';};
  const selectedCountry=requestedSite?countryLabel(requestedSite.country||'Suisse'):'';
