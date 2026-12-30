@@ -359,7 +359,7 @@ async function showActivityForm(item = null) {
     exerciseFieldset.hidden=!['climbing_training','strength_training'].includes(type.value);
     const focusApplicable=isSessionFocusApplicable(type.value);
     focusFieldset.hidden=!focusApplicable;
-    $('input[name="training_focus"]',focusFieldset).forEach(input=>{input.disabled=!focusApplicable;});
+    $$('input[name="training_focus"]',focusFieldset).forEach(input=>{input.disabled=!focusApplicable;});
     ascentFieldset.hidden=!CLIMBING_ACTIVITY_TYPES.has(type.value)&&!$('.ascent-line',ascentList);
   };
   type.addEventListener('change',setType);setType();
