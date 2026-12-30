@@ -60,10 +60,10 @@ declare
   v_sector public.climb_map_sectors%rowtype;
   v_route public.climb_map_routes%rowtype;
 begin
-  if (select auth.uid()) is null or not public.is_climbing_beta_admin() then
+  if (select auth.uid()) is null or not coalesce(public.is_climbing_beta_admin(), false) then
     raise exception 'Administrator access required';
   end if;
-  if p_action not in ('approve','reject') then
+  if p_action is null or p_action not in ('approve','reject') then
     raise exception 'Invalid proposal action';
   end if;
 

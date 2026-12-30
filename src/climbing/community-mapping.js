@@ -340,8 +340,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
       }
       render();
       if(!keepSelection){
-        const params=new URLSearchParams(location.search),route=data.routes.find(row=>row.id===params.get('route_id'))||
-          data.routes.find(row=>row.id===params.get('route_name')&&row.route_name===params.get('route_name'));
+        const params=new URLSearchParams(location.search),route=data.routes.find(row=>row.id===params.get('route_id'));
         const sectorId=params.get('sector_id'),routeName=params.get('route_name');
         let routeTarget=route;
         if(!routeTarget&&routeName){const matches=data.routes.filter(row=>row.route_name.toLocaleLowerCase('fr')===routeName.toLocaleLowerCase('fr')&&(!params.get('sector_name')||sectorById(row.sector_id)?.sector_name===params.get('sector_name'))&&(!params.get('site_name')||siteById(sectorById(row.sector_id)?.site_id)?.site_name===params.get('site_name')));if(matches.length===1)routeTarget=matches[0];}

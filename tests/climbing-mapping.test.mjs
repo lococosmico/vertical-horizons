@@ -187,6 +187,6 @@ test('community members can suggest record edits, while publication is reserved 
   assert.match(migrationText,/is_climbing_beta_admin\(\)/);
   assert.match(migrationText,/security definer/i);
   assert.match(migrationText,/jsonb_object_keys/);
-  assert.match(migrationText,/target_updated_at/);
+  assert.match(migrationText,/target_updated_at/);\n  assert.match(migrationText,/is distinct from v_proposal\.target_updated_at/);\n  assert.match(migrationText,/p_action is null or p_action not in/);
   assert.match(migrationText,/grant execute on function public\.review_climb_map_edit_proposal/);
 });
