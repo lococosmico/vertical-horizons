@@ -75,3 +75,18 @@ test('the import UI is review-first, personal ascents remain private, and map re
   assert.match(app,/logbook-import/);
   assert.match(styles,/\.logbook-import-table/);
 });
+
+
+test('logbook history groups by date, grade or sector, caps the initial list at 20 and links routes to shared cartography',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const main=await readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8');
+  assert.match(main,/logbookGroupBy='date'/);
+  assert.match(main,/value="date"/);
+  assert.match(main,/value="grade"/);
+  assert.match(main,/value="sector"/);
+  assert.match(main,/visibleIndex\+\+>=20/);
+  assert.match(main,/id="logbook-show-all"/);
+  assert.match(main,/data-logbook-extra/);
+  assert.match(main,/climbing\/index\.html\?\+params\.toString\(\)/);
+  assert.match(main,/route_id/);
+});

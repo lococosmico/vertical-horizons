@@ -20,8 +20,8 @@ const fieldLabels = {
 export function communityMappingView() {
   return "<div class='page-title'><div><div class='eyebrow'>CARTOGRAPHIE GÉNÉRALE · BASE COMMUNE · VERTICAL HORIZONS</div><h1>Cartographie générale</h1><p>Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.</p><p class='meta'>Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.</p></div><div class='card-actions'><button class='btn lime' type='button' data-map-action='add-contribution'>＋ Ajouter un repère GPS</button><button class='btn ghost' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div></div>" +
     "<section class='panel community-map-intro'><div class='row'><div><strong>Base de données commune</strong><p class='meta'>Un site comprend plusieurs secteurs ; chaque secteur regroupe les voies qui s’y trouvent. Les informations non sourcées ou non confirmées restent signalées comme telles.</p></div><span class='pill lime'>Réservé aux membres de la bêta</span></div><div class='form-grid community-map-filters'><label class='field wide'>Rechercher un site, un secteur ou une voie<input class='input' id='community-map-search' type='search' placeholder='Ex. Dorénaz, Miéville, une cotation…'></label></div></section>" +
-    "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Parkings et sites d’escalade</h2><p class='meta'>Lorsqu’il est connu, le parking est indiqué par un repère distinct. Sélectionnez un site pour afficher ses secteurs et les voies documentées.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites répertoriés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
     "<section class='panel community-map-proposal-panel' id='community-map-proposals' hidden></section>" +
+    "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Parkings et sites d’escalade</h2><p class='meta'>Lorsqu’il est connu, le parking est indiqué par un repère distinct. Sélectionnez un site pour afficher ses secteurs et les voies documentées.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites répertoriés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
     "<aside class='panel community-map-detail' id='community-map-detail'><div class='empty'>Choisissez un site sur la carte ou dans la liste pour afficher sa fiche, ses secteurs et ses voies.</div></aside></div>" +
     "<p class='notice' style='margin-top:16px'>Les cotations, l’équipement, les conditions d’accès et les périodes d’ensoleillement peuvent évoluer. Vérifiez les restrictions locales, l’état des équipements et les informations récentes avant de grimper.</p>";
 }
@@ -328,15 +328,26 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
         const requestedRoute=data.routes.find(row=>row.id===params.get('route_id'));
         const requestedSector=data.sectors.find(row=>row.id===(params.get('sector_id')||requestedRoute?.sector_id));
         const requestedSiteId=params.get('site_id')||requestedSector?.site_id;
-        const namedRoute=params.get('route_name'),namedMatches=namedRoute?data.routes.filter(row=>String(row.route_name||'').toLocaleLowerCase('fr')===namedRoute.toLocaleLowerCase('fr')):[];
+        const routeName=params.get('route_name'),sectorName=params.get('sector_name'),siteName=params.get('site_name');
+        let namedMatches=routeName?data.routes.filter(row=>String(row.route_name||'').toLocaleLowerCase('fr')===routeName.toLocaleLowerCase('fr')):[];
+        if(sectorName)namedMatches=namedMatches.filter(row=>String(sectorById(row.sector_id)?.sector_name||'').toLocaleLowerCase('fr')===sectorName.toLocaleLowerCase('fr'));
+        if(siteName)namedMatches=namedMatches.filter(row=>String(siteById(sectorById(row.sector_id)?.site_id)?.site_name||'').toLocaleLowerCase('fr')===siteName.toLocaleLowerCase('fr'));
         const namedRouteMatch=namedMatches.length===1?namedMatches[0]:null,namedSector=data.sectors.find(row=>row.id===namedRouteMatch?.sector_id);
         const namedSite=namedSector&&data.sites.find(row=>row.id===namedSector.site_id);
-        const requestedSite=data.sites.find(row=>row.id===requestedSiteId)||namedSite||data.sites.find(row=>row.site_name===params.get('site_name'))||null;
-        selectedSiteId=requestedRoute?data.sectors.find(row=>row.id===requestedRoute.sector_id)?.site_id||null:requestedSector?.site_id||requestedSite?.id||data.sites[0]?.id||null;
-        if(!requestedRoute&&!requestedSector&&namedMatches.length!==1&&namedRoute){const search=root.querySelector('#community-map-search');if(search)search.value=namedRoute;}
+        const requestedSite=data.sites.find(row=>row.id===requestedSiteId)||namedSite||data.sites.find(row=>row.site_name===siteName)||null;
+        selectedSiteId=requestedRoute?data.sectors.find(row=>row.id===requestedRoute.sector_id)?.site_id||null:namedRouteMatch?namedSector?.site_id||null:requestedSector?.site_id||requestedSite?.id||data.sites[0]?.id||null;
+        if(!requestedRoute&&!requestedSector&&!namedRouteMatch&&routeName){const search=root.querySelector('#community-map-search');if(search)search.value=routeName;}
       }
       render();
-      if(!keepSelection){const params=new URLSearchParams(location.search),routeId=params.get('route_id'),sectorId=params.get('sector_id');if(routeId||sectorId)setTimeout(()=>root.querySelector(routeId?'#community-map-route-'+routeId:'#community-map-sector-'+sectorId)?.scrollIntoView({behavior:'smooth',block:'start'}),180);}
+      if(!keepSelection){
+        const params=new URLSearchParams(location.search),route=data.routes.find(row=>row.id===params.get('route_id'))||
+          data.routes.find(row=>row.id===params.get('route_name')&&row.route_name===params.get('route_name'));
+        const sectorId=params.get('sector_id'),routeName=params.get('route_name');
+        let routeTarget=route;
+        if(!routeTarget&&routeName){const matches=data.routes.filter(row=>row.route_name.toLocaleLowerCase('fr')===routeName.toLocaleLowerCase('fr')&&(!params.get('sector_name')||sectorById(row.sector_id)?.sector_name===params.get('sector_name'))&&(!params.get('site_name')||siteById(sectorById(row.sector_id)?.site_id)?.site_name===params.get('site_name')));if(matches.length===1)routeTarget=matches[0];}
+        const routeId=routeTarget?.id;
+        if(routeId||sectorId)setTimeout(()=>root.querySelector(routeId?'#community-map-route-'+routeId:'#community-map-sector-'+sectorId)?.scrollIntoView({behavior:'smooth',block:'start'}),180);
+      }}
     } catch (error) {
       tell(error?.message || 'Impossible de charger la cartographie communautaire.',true);
     } finally { loading = false; }

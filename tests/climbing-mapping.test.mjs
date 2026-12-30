@@ -137,7 +137,7 @@ test('coordinate validation rejects missing values instead of turning null into 
 test('community map pins use parking first and expose sectors and routes from the pin', () => {
   assert.match(moduleSource,/parking_latitude,site\.parking_longitude/);
   assert.match(moduleSource,/window\.L\.divIcon/);
-  assert.match(moduleSource,/bindTooltip\(names\.map\(esc\)\.join\(' \/ '\),\{permanent:true/);
+  assert.match(moduleSource,/const markerLabel=group\.find\(point=>point\.type==='sector'\)/);
   assert.match(moduleSource,/sitePopup = \(site,positionKind=/);
   assert.match(moduleSource,/data-map-popup-select='sector'/);
   assert.match(moduleSource,/data-map-popup-select='route'/);
@@ -159,7 +159,8 @@ test('community geotags are secured for beta members and seed data is source-att
 test('map shows custom GPS pins, permanent labels, routes and community contributions', () => {
   assert.match(moduleSource,/window\.L\.divIcon/);
   assert.match(moduleSource,/community-map-pin-host/);
-  assert.match(moduleSource,/bindTooltip\(names\.map\(esc\)/);
+  assert.match(moduleSource,/marker\.bindTooltip\(esc\(markerLabel\)/);
+  assert.doesNotMatch(moduleSource,/name:'(?:Parking|Falaise|Secteur|Repère) · '/);
   assert.match(moduleSource,/supabase\.from\('climb_map_contributions'\)/);
   assert.match(moduleSource,/data-map-action='add-contribution'/);
   assert.match(moduleSource,/map-contribution-picker/);
@@ -168,4 +169,24 @@ test('map shows custom GPS pins, permanent labels, routes and community contribu
   assert.match(css,/\.community-map-pin\.is-parking\{background:#2676c9\}/);
   assert.match(css,/\.community-map-pin\.is-crag\{background:#c62828\}/);
   assert.match(css,/\.community-map-contribution/);
+});
+
+
+test('community members can suggest record edits, while publication is reserved to the administrator',async()=>{
+  const [moduleText,migrationText]=await Promise.all([
+    readFile(new URL('../src/climbing/community-mapping.js',import.meta.url),'utf8'),
+    readFile(new URL('../supabase/migrations/20261230000200_climbing_map_edit_proposals.sql',import.meta.url),'utf8')
+  ]);
+  assert.match(moduleText,/data-map-action='propose-sector'/);
+  assert.match(moduleText,/data-map-action='propose-route'/);
+  assert.match(moduleText,/data-map-action='propose-site'/);
+  assert.match(moduleText,/from\('climb_map_edit_proposals'\)\.insert/);
+  assert.match(moduleText,/review_climb_map_edit_proposal/);
+  assert.match(moduleText,/target_updated_at:item\.updated_at/);
+  assert.match(migrationText,/enable row level security/i);
+  assert.match(migrationText,/is_climbing_beta_admin\(\)/);
+  assert.match(migrationText,/security definer/i);
+  assert.match(migrationText,/jsonb_object_keys/);
+  assert.match(migrationText,/target_updated_at/);
+  assert.match(migrationText,/grant execute on function public\.review_climb_map_edit_proposal/);
 });

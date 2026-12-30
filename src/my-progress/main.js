@@ -526,7 +526,7 @@ async function showLogbook() {
   return `<section class="logbook-group" data-logbook-group><h3>${esc(label)} <span class="meta">· ${items.length}</span></h3><div class="data-list">${cards}</div></section>`;
  }).join('');
  const moreCount=Math.max(0,ascents.length-20);
- return shell('Carnet d’escalade','Cada vía se puede clasificar por fecha, cotación o sector. Ábrela para consultar su ficha en la cartografía comunitaria.',`${logbookImportPanel()}${ascentResultGuide()}
+ return shell('Carnet d’escalade','Classez vos voies par date, cotation ou secteur. Chaque voie ouvre sa fiche dans la cartographie communautaire.',`${logbookImportPanel()}${ascentResultGuide()}
  <form class="app-form panel" id="ascent-form"><h2>Ajouter un essai ou un enchaînement</h2><div class="form-grid">
  <label>Nom de la voie ou du bloc<input required name="route_name" maxlength="200" value="${esc(requestedRoute?.route_name||'')}"></label><label>Date<input type="date" name="climbed_on" required value="${zurichDateInput()}"></label>
  <label>Lieu / falaise<input name="crag" maxlength="200" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.site_name||'')}"></label><label>Secteur<input name="sector" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.sector_name||'')}"></label><label>Région<input name="region" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.region||'')}"></label>
