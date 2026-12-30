@@ -80,7 +80,8 @@ test('the import UI is review-first, personal ascents remain private, and map re
 test('logbook history groups by date, grade or sector, caps the initial list at 20 and links routes to shared cartography',async()=>{
   const {readFile}=await import('node:fs/promises');
   const main=await readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8');
-  assert.match(main,/rows\('ascents',\{order:'climbed_on',limit:5000\}\)/);\n  assert.match(main,/logbookGroupBy='date'/);
+  assert.match(main,/rows\('ascents',\{order:'climbed_on',limit:5000\}\)/);
+  assert.match(main,/logbookGroupBy='date'/);
   assert.match(main,/value="date"/);
   assert.match(main,/value="grade"/);
   assert.match(main,/value="sector"/);
