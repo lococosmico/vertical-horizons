@@ -149,14 +149,15 @@ function assessmentDate(row) {
 function historyPolygon(axes, color, opacity, cx, cy, radius) {
   const valid=axes.map((axis,index)=>({axis,index,value:axis.currentValue}))
     .filter(item=>item.value!==null&&item.value!==undefined);
-  if(valid.length<3)return '';
+  if(!valid.length)return '';
   const points=valid.map(item=>point(item.index,item.value,axes.length,cx,cy,radius)
     .map(n=>n.toFixed(1)).join(',')).join(' ');
   const dots=valid.map(item=>{
     const p=point(item.index,item.value,axes.length,cx,cy,radius);
     return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.2" fill="'+color+'" opacity="'+opacity+'"/>';
   }).join('');
-  return '<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round"/>'+dots;
+  const line=valid.length>1?'<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round"/>':'';
+  return line+dots;
 }
 export function renderCapabilityMap({ results=[], reflections=[], goals=[] } = {}) {
   const axes = buildCapabilityMapModel({results,reflections,goals});
