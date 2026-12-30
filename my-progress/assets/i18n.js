@@ -5203,6 +5203,24 @@ const climbingUiRows = [
     "New outing participant",
     "Nueva inscripción en tu salida"
   ],
+  ["Proposer une modification","Suggest an edit","Proponer un cambio"],
+  ["Motif ou précision (facultatif)","Reason or note (optional)","Motivo o aclaración (opcional)"],
+  ["Expliquez ce qui doit être corrigé ou complété…","Explain what should be corrected or completed…","Explica qué habría que corregir o completar…"],
+  ["Envoyer la proposition","Submit suggestion","Enviar propuesta"],
+  ["Proposition envoyée. La fiche reste inchangée jusqu’à validation.","Suggestion sent. The record stays unchanged until it is approved.","Propuesta enviada. La ficha no cambia hasta que se apruebe."],
+  ["Propositions de la communauté","Community suggestions","Propuestas de la comunidad"],
+  ["Les fiches publiques ne changent qu’après votre validation.","Shared records only change after your approval.","Las fichas compartidas solo cambian cuando las apruebes."],
+  ["Aucune proposition en attente.","No suggestions awaiting review.","No hay propuestas pendientes de revisión."],
+  ["Revoir la fiche","Review record","Revisar ficha"],
+  ["Refuser","Reject","Rechazar"],
+  ["Approuver","Approve","Aprobar"],
+  ["Effacer","Clear","Borrar"],
+  ["Voir le secteur","View sector","Ver sector"],
+  ["Voir toutes les voies","Show all routes","Ver todas las vías"],
+  ["Afficher moins","Show fewer","Mostrar menos"],
+  ["Classer par","Group by","Agrupar por"],
+  ["Historique des voies","Route history","Historial de vías"],
+  ["Les 20 premières entrées sont affichées. Chaque voie ouvre sa fiche dans la cartographie commune.","The first 20 entries are shown. Each route opens its entry in the shared map.","Se muestran las 20 primeras entradas. Cada vía abre su ficha en la cartografía compartida."],
 ];
 const climbingUiDictionaryRows=[...new Map(climbingUiRows.map(r=>[r[2],r])).values()];
 climbingUiDictionaryRows.forEach(r=>{climbingTranslations.en[r[0]]=r[1];climbingTranslations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
