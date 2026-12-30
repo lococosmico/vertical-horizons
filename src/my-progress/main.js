@@ -58,7 +58,7 @@ function sessionFocusDashboard(activities) {
       '<div class="session-focus-stat-meta"><span><strong>' + item.sessions + '</strong> Séances</span><span><strong>' + Math.round(item.minutes / 60 * 10) / 10 + '</strong> Heures</span></div>' +
     '</article>'
   ).join('');
-  return '<section class="panel session-focus-dashboard"><div class="home-panel-heading"><div><h2>Répartition des séances · 90 derniers jours</h2><p>Les jours sont comptés une seule fois par type ; seules les séances réalisées sont prises en compte.</p></div></div><div class="session-focus-stats-grid">' + cards + '</div></section>';
+  return '<section class="panel session-focus-dashboard"><div class="home-panel-heading"><div><h2>Répartition des séances · 90 derniers jours</h2><p>Les jours sont comptés une seule fois par type ; seules les séances réalisées sont prises en compte. Les séances anciennes ou non classées n’entrent pas dans ces statistiques.</p></div></div><div class="session-focus-stats-grid">' + cards + '</div></section>';
 }
 function ascentResultGuide() {
   return '<section class="panel ascent-result-guide"><h2>Comprendre le résultat</h2><div class="ascent-result-legend">' +
