@@ -80,8 +80,8 @@ test('activity form, calendar and dashboard use the shared classification and da
   assert.match(migration,/training_focus=nullif\(p_activity->>'training_focus'/);
   assert.match(styles,/\.session-focus-choice/);
   assert.match(styles,/\.ascent-result--onsight/);
-  assert.match(html,/my-progress\.css\?v=20261230-logbook-map-proposals/);
-  assert.match(loader,/app\.js\?v=20261230-logbook-map-proposals/);
+  assert.match(html,/my-progress\.css\?v=20261230-assessment-route-sketch-history/);
+  assert.match(loader,/app\.js\?v=20261230-assessment-route-sketch-history/);
   for (const text of ['Force maximale','Force-endurance','Continuité (aérobie)','Efforts très courts et très intenses, avec récupération complète.']) {
     assert.ok(i18n.includes(text), 'localization copy missing: ' + text);
   }
