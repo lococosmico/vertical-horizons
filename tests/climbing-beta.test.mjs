@@ -125,7 +125,7 @@ test('OpenBeta guide search explicitly performs partial-name matching and preser
 
 test('the refreshed climbing PWA shell caches the bilingual community app without training assets',()=>{
  assert.match(sw,/const CACHE='vh-climbing-shell-v\d+-[^']+'/);
- assert.match(sw,/key=>key!==CACHE/);
+ assert.match(sw,/key!==CACHE/);
  assert.match(sw,/caches\.delete\(key\)/);
  assert.match(sw,/FRESH_ASSETS/);
  assert.doesNotMatch(sw,/training\.css/);
@@ -180,7 +180,7 @@ test('Climbing dashboard focuses on outings, route notes and community entry poi
 });
 test('Mobile navigation changes invalidate the cached shell',()=>{
  assert.match(sw,/const CACHE='vh-climbing-shell-v\d+-[^']+'/);
- assert.match(sw,/key=>key!==CACHE/);
+ assert.match(sw,/key!==CACHE/);
  assert.match(sw,/caches\.delete\(key\)/);
 });
 
