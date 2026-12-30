@@ -346,7 +346,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
         if(!routeTarget&&routeName){const matches=data.routes.filter(row=>row.route_name.toLocaleLowerCase('fr')===routeName.toLocaleLowerCase('fr')&&(!params.get('sector_name')||sectorById(row.sector_id)?.sector_name===params.get('sector_name'))&&(!params.get('site_name')||siteById(sectorById(row.sector_id)?.site_id)?.site_name===params.get('site_name')));if(matches.length===1)routeTarget=matches[0];}
         const routeId=routeTarget?.id;
         if(routeId||sectorId)setTimeout(()=>root.querySelector(routeId?'#community-map-route-'+routeId:'#community-map-sector-'+sectorId)?.scrollIntoView({behavior:'smooth',block:'start'}),180);
-      }}
+      }
     } catch (error) {
       tell(error?.message || 'Impossible de charger la cartographie communautaire.',true);
     } finally { loading = false; }
