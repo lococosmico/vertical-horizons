@@ -99,6 +99,6 @@ test('large logbook and cartography queries paginate beyond the PostgREST row ca
   assert.match(main, /const pageSize = 500/);
   assert.match(main, /\.range\(offset, offset \+ pageLimit - 1\)/);
   assert.match(main, /query\.order\('id', \{ ascending: true \}\)/);
-  assert.match(main, /rows\('climb_map_routes',[\s\S]*?limit:3000\)/);
+  assert.match(main, /rows\('climb_map_routes',[\s\S]*?limit:3000\}\)/);
   assert.match(main, /rows\('ascents',\{order:'climbed_on',limit:5000\}\)/);
 });
