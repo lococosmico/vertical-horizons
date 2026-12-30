@@ -188,9 +188,30 @@ function shell(title, intro, content) {
   return `<div class="page-heading"><div><p class="eyebrow">MY PROGRESS</p><h1>${esc(title)}</h1><p class="view-intro">${esc(intro)}</p></div></div>${content}`;
 }
 async function rows(table, opts = {}) {
-  let query = supabase.from(table).select(opts.select || '*').order(opts.order || 'created_at', { ascending: opts.ascending ?? false }).limit(opts.limit || 200);
-  if (opts.eq) for (const [key, value] of Object.entries(opts.eq)) query = query.eq(key, value);
-  const { data, error } = await query; if (error) throw error; return data || [];
+  const limit = Math.max(1, Number(opts.limit) || 200);
+  const pageSize = 500;
+  const buildQuery = () => {
+    let query = supabase.from(table).select(opts.select || '*').order(opts.order || 'created_at', { ascending: opts.ascending ?? false });
+    if (opts.eq) for (const [key, value] of Object.entries(opts.eq)) query = query.eq(key, value);
+    // A stable tie-breaker prevents duplicate or skipped rows across page boundaries.
+    if (limit > pageSize && (opts.order || 'created_at') !== 'id') query = query.order('id', { ascending: true });
+    return query;
+  };
+  if (limit <= pageSize) {
+    const { data, error } = await buildQuery().limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+  const results = [];
+  for (let offset = 0; offset < limit; offset += pageSize) {
+    const pageLimit = Math.min(pageSize, limit - offset);
+    const { data, error } = await buildQuery().range(offset, offset + pageLimit - 1);
+    if (error) throw error;
+    const page = data || [];
+    results.push(...page);
+    if (page.length < pageLimit) break;
+  }
+  return results;
 }
 function empty(text) { return `<p class="empty-state">${esc(text)}</p>`; }
 function rowActions(id, kind) { return `<div class="row-actions"><button class="small-button" data-edit="${kind}" data-id="${esc(id)}">Modifier</button><button class="small-button danger" data-delete="${kind}" data-id="${esc(id)}">Supprimer</button></div>`; }
@@ -479,8 +500,7 @@ let logbookGroupBy='date';
 let logbookShowAll=false;
 async function showLogbook() {
  const [ascents,goals]=await Promise.all([rows('ascents',{order:'climbed_on',limit:5000}),rows('goals',{order:'title',ascending:true})]);
- const routeResult=await supabase.from('climb_map_routes').select('id,route_name,grade,sector_id,climb_map_sectors(id,sector_name,site_id,climb_map_sites(site_name,region))').order('route_name').limit(3000);
- const mapRoutes=routeResult.error?[]:(routeResult.data||[]);
+ const mapRoutes=await rows('climb_map_routes',{select:'id,route_name,grade,sector_id,climb_map_sectors(id,sector_name,site_id,climb_map_sites(site_name,region))',order:'route_name',ascending:true,limit:3000}).catch(()=>[]);
  const requestedRouteId=new URLSearchParams(location.search).get('map_route_id')||'';
  const requestedRoute=mapRoutes.find(r=>r.id===requestedRouteId)||null;
  const routeLabel=r=>[r.route_name,r.grade,r.climb_map_sectors?.sector_name,r.climb_map_sectors?.climb_map_sites?.site_name].filter(Boolean).join(' · ');
