@@ -403,7 +403,7 @@ async function showActivityForm(item = null) {
 }
 
 function importKey(row) {
-  const norm=value=>String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');
+  const norm=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');
   return [row.climbed_on,norm(row.route_name),norm(row.crag),norm(row.sector),row.discipline||'sport'].join('|');
 }
 function renderLogbookImportPreview(parsed, existing) {
