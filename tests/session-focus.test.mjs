@@ -52,6 +52,8 @@ test('climbing ascent outcomes map to distinct visual result badges without chan
   assert.deepEqual(getAscentOutcome('completed','onsight'), {key:'onsight',label:'À vue'});
   assert.deepEqual(getAscentOutcome('completed','flash'), {key:'flash',label:'Flash'});
   assert.deepEqual(getAscentOutcome('completed','redpoint'), {key:'sent',label:'Enchaînée'});
+  assert.deepEqual(getAscentOutcome('completed','lead'), {key:'sent',label:'Enchaînée'});
+  assert.deepEqual(getAscentOutcome('completed','top_rope'), {key:'sent',label:'Enchaînée'});
   assert.deepEqual(getAscentOutcome('attempted',null), {key:'working',label:'Essai de travail'});
   assert.equal(getAscentOutcome('project',null).key,'project');
   assert.equal(getAscentOutcome('repeated',null).key,'repeated');
