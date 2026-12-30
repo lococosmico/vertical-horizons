@@ -294,7 +294,8 @@ async function openSessionDetail(id){
  const s=sessions.find(x=>x.id===id);if(!s)return;const own=s.user_id===user.id;
  const rs=routes.filter(x=>x.session_id===id),loc=locations.filter(x=>x.session_id===id),files=await signedMediaForSession(id);
  const publicSketches=files.filter(file=>file.url&&file.media_type==='topo'&&file.share_with_beta&&s.visibility==='beta');
- const sketchEntries=publicSketches.map(file=>{const route=routes.find(item=>item.id===file.route_id);const routeName=String(route?.route_name||'').trim().toLocaleLowerCase('fr'),grade=String(route?.grade||'').trim().toLocaleLowerCase('fr');const repetitions=routeName?routes.filter(item=>String(item.route_name||'').trim().toLocaleLowerCase('fr')===routeName&&String(item.grade||'').trim().toLocaleLowerCase('fr')===grade&&['sent','repeated'].includes(item.outcome)).length:0;return{file,route,grade:route?.grade||'Cotation non renseignée',repetitions};});
+ const sessionById=new Map(sessions.map(item=>[item.id,item]));
+ const sketchEntries=publicSketches.map(file=>{const route=routes.find(item=>item.id===file.route_id);const routeName=String(route?.route_name||'').trim().toLocaleLowerCase('fr'),grade=String(route?.grade||'').trim().toLocaleLowerCase('fr'),area=String(s.area||'').trim().toLocaleLowerCase('fr');const repetitions=routeName?routes.filter(item=>{const session=sessionById.get(item.session_id);return session?.visibility==='beta'&&String(session.area||'').trim().toLocaleLowerCase('fr')===area&&String(item.route_name||'').trim().toLocaleLowerCase('fr')===routeName&&String(item.grade||'').trim().toLocaleLowerCase('fr')===grade&&['sent','repeated'].includes(item.outcome);}).length:0;return{file,route,grade:route?.grade||'Cotation non renseignée',repetitions};});
  const renderSketchMarkup=(order='grade')=>{
   if(order==='repetitions'){
    const groups=[...new Set(sketchEntries.map(item=>item.repetitions))].sort((a,b)=>b-a);
