@@ -72,7 +72,7 @@ test('the import UI is review-first, personal ascents remain private, and map re
   assert.match(gpsMigration,/Coordonnées approximatives reprises du point de la falaise/i);
   assert.match(gpsMigration,/s\.latitude/);
   assert.doesNotMatch(migration,/visibility[^;]*'community'/i);
-  assert.match(app,/environment-loader\.js\?v=20261230-logbook-map-proposals/);
+  assert.match(app,/environment-loader\.js\?v=20261230-assessment-route-sketch-history/);
   assert.match(styles,/\.logbook-import-table/);
 });
 
