@@ -46,7 +46,7 @@ const catalog = [
 const database = {
   training_test_protocol_versions: catalog,
   training_test_results: [
-    { id:'seed-physical', user_id:userId, test_id:'doigts-isometriques', result_value:44, result_unit:'kg', assessed_on:'2026-12-20', side:'Gauche', bodyweight_kg:70, conditions:'Réglette 20 mm · ouverte · unilatéral · maintien 5 s', equipment:'Poutre calibrée' }
+    { id:'seed-physical', user_id:userId, test_id:'half-crimp-20mm', result_value:44, result_unit:'kg', assessed_on:'2026-12-20', side:'Gauche', bodyweight_kg:70, conditions:'Réglette 20 mm · half-crimp · unilatéral · maintien 5 s', equipment:'Poutre calibrée' }
   ],
   training_self_assessments: [
     { id:'seed-mental', user_id:userId, questionnaire_version:'vh-mental-checkin-1.0', assessed_on:'2026-12-20', scores:{'mental-confidence':3,'mental-focus':4,'mental-apprehension':2,'mental-pressure':3,'mental-recovery':4} },
@@ -243,7 +243,9 @@ try {
   await capabilityMap.waitFor({ state:'visible' });
   assert.match(await capabilityMap.innerText(), /La carte de mes capacités/);
   assert.match(await capabilityMap.innerText(), /Objectifs personnels/);
-  assert.ok(await capabilityMap.locator('.capability-dot.capability-currentValue').count() >= 10,
+  assert.ok(await capabilityMap.locator('svg polyline').count() >= 1,
+    'Radar should render the dated observation history.');
+  assert.ok(await capabilityMap.locator('svg circle').count() >= 10,
     'Radar should plot the seeded physical, technical and mental observations.');
   assert.ok(await capabilityMap.locator('.capability-dot.capability-targetValue').count() >= 2,
     'Radar should plot current personal goals in the second colour.');
