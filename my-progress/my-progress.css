@@ -144,9 +144,13 @@
 .session-focus-stat-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.4rem;color:#31463b;font-size:.78rem}
 .session-focus-stat-heading strong{min-width:0}
 .session-focus-stat-heading span{flex:none;color:var(--focus-color);font-size:.72rem;font-weight:800;white-space:nowrap}
+.session-focus-stat-days{display:flex;align-items:baseline;gap:.35rem;margin-top:.35rem;color:var(--focus-color)}
+.session-focus-stat-days strong{font-size:1.55rem;line-height:1}
+.session-focus-stat-days small{font-size:.68rem;font-weight:650;color:#65736b}
 .session-focus-stat-track{height:7px;margin:.65rem 0 .55rem;overflow:hidden;border-radius:99px;background:#ffffffb8}
 .session-focus-stat-track span{display:block;height:100%;border-radius:99px;background:var(--focus-color);min-width:0}
 .session-focus-stat-meta{display:flex;justify-content:space-between;gap:.4rem;color:#65736b;font-size:.68rem}
+.session-focus-stat-meta strong{color:#31463b;font-size:.79rem}
 .session-focus-calendar-legend{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .8rem}
 .calendar-event[data-session-focus]{display:grid;gap:.15rem;padding:.3rem .38rem;background:var(--focus-bg);border-left:3px solid var(--focus-color);color:#30463b}
 .calendar-event[data-session-focus] .session-focus-badge{justify-self:start;margin:0;font-size:.58rem}
