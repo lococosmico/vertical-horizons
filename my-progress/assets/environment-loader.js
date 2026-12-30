@@ -20,13 +20,13 @@
     script.dataset.vhAppBundle = 'true';
     script.src = useTest
       ? 'assets/app.test.js'
-      : 'assets/app.js?v=20261230-session-focus';
+      : 'assets/app.js?v=20261230-logbook-map-proposals';
     script.defer = true;
     document.body.append(script);
   };
 
   const languageScript = document.createElement('script');
-  languageScript.src = 'assets/i18n.js?v=20261230-session-focus';
+  languageScript.src = 'assets/i18n.js?v=20261230-logbook-map-proposals';
   languageScript.onload = loadApp;
   languageScript.onerror = loadApp;
   document.body.append(languageScript);
