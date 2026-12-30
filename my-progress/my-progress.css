@@ -153,6 +153,7 @@
 .session-focus-stat-meta{display:flex;justify-content:space-between;gap:.4rem;color:#65736b;font-size:.68rem}
 .session-focus-stat-meta strong{color:#31463b;font-size:.79rem}
 .session-focus-calendar-legend{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .8rem}
+.calendar-event:not([data-session-focus]){background:#f0f2f0;border-left:3px solid #aeb8b0;color:#46534a}
 .calendar-event[data-session-focus]{display:grid;gap:.15rem;padding:.3rem .38rem;background:var(--focus-bg);border-left:3px solid var(--focus-color);color:#30463b}
 .calendar-event[data-session-focus] .session-focus-badge{justify-self:start;margin:0;font-size:.58rem}
 .ascent-result-guide h2{margin-top:0}
