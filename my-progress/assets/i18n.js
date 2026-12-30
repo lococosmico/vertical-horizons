@@ -2077,6 +2077,7 @@ const rows=[
 ["Flash : réussite au premier essai, avec des informations ou de l’observation préalable.","Flash: success on the first attempt, with prior information or observation.","Flash: encadenar al primer intento, con información u observación previa."],
 ["Enchaînée : réussite après un ou plusieurs essais de travail.","Sent: success after one or more working attempts.","Encadenada: éxito después de uno o varios pegues de trabajo."],
 ["Essai de travail : tentative non réussie ; la voie ou le bloc reste à travailler.","Working attempt: an unsuccessful try; the route or problem remains to be worked on.","Pegue de trabajo: intento sin éxito; la vía o bloque sigue en proceso."],
+["Les jours sont comptés une seule fois par type ; seules les séances réalisées sont prises en compte. Les séances anciennes ou non classées n’entrent pas dans ces statistiques.","Each day is counted once per focus; only completed sessions are included. Older or unclassified sessions are excluded from these statistics.","Cada día se cuenta una sola vez por tipo; solo se incluyen las sesiones realizadas. Las sesiones antiguas o sin clasificar no se incluyen en estas estadísticas."],
 ];;
 const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 const climbingUiRows = [
