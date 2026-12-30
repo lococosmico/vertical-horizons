@@ -73,7 +73,7 @@ test('activity form, calendar and dashboard use the shared classification and da
   assert.match(main,/isSessionFocusApplicable\(payload\.activity_type\)/);
   assert.match(main,/calculateSessionFocusStats\(activities/);
   assert.match(main,/data-session-focus=/);
-  assert.match(main,/ascentOutcomeBadge\(a\)/);
+  assert.match(main,/ascentOutcomeBadge\(ascent\)/);
   assert.match(main,/Répartition des séances · 90 derniers jours/);
   assert.match(migration,/add column if not exists training_focus/);
   assert.match(migration,/security invoker/i);
