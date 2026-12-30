@@ -52,9 +52,10 @@ function sessionFocusDashboard(activities) {
   const maxDays = Math.max(1, ...stats.map(item => item.days));
   const cards = stats.map(item =>
     '<article class="session-focus-stat" data-session-focus="' + esc(item.id) + '">' +
-      '<div class="session-focus-stat-heading"><strong>' + esc(item.label) + '</strong><span>' + item.days + ' jour(s)</span></div>' +
+      '<div class="session-focus-stat-heading"><strong>' + esc(item.label) + '</strong></div>' +
+      '<div class="session-focus-stat-days"><strong>' + item.days + '</strong><small>Jours actifs</small></div>' +
       '<div class="session-focus-stat-track"><span style="width:' + Math.round(item.days / maxDays * 100) + '%"></span></div>' +
-      '<div class="session-focus-stat-meta"><span>' + item.sessions + ' séance(s)</span><span>' + Math.round(item.minutes / 60 * 10) / 10 + ' h</span></div>' +
+      '<div class="session-focus-stat-meta"><span><strong>' + item.sessions + '</strong> Séances</span><span><strong>' + Math.round(item.minutes / 60 * 10) / 10 + '</strong> Heures</span></div>' +
     '</article>'
   ).join('');
   return '<section class="panel session-focus-dashboard"><div class="home-panel-heading"><div><h2>Répartition des séances · 90 derniers jours</h2><p>Les jours sont comptés une seule fois par type ; seules les séances réalisées sont prises en compte.</p></div></div><div class="session-focus-stats-grid">' + cards + '</div></section>';
