@@ -142,6 +142,22 @@ function axisRows(axes) {
   }).join('');
 }
 
+function assessmentDate(row) {
+  const value = row?.assessed_on || row?.created_at || '';
+  return value ? String(value).slice(0,10) : '';
+}
+function historyPolygon(axes, color, opacity, cx, cy, radius) {
+  const valid=axes.map((axis,index)=>({axis,index,value:axis.currentValue}))
+    .filter(item=>item.value!==null&&item.value!==undefined);
+  if(valid.length<3)return '';
+  const points=valid.map(item=>point(item.index,item.value,axes.length,cx,cy,radius)
+    .map(n=>n.toFixed(1)).join(',')).join(' ');
+  const dots=valid.map(item=>{
+    const p=point(item.index,item.value,axes.length,cx,cy,radius);
+    return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.2" fill="'+color+'" opacity="'+opacity+'"/>';
+  }).join('');
+  return '<polygon points="'+points+'" fill="'+color+'" fill-opacity="'+(opacity*.09)+'" stroke="'+color+'" stroke-width="2.2" stroke-opacity="'+opacity+'" stroke-linejoin="round"/>'+dots;
+}
 export function renderCapabilityMap({ results=[], reflections=[], goals=[] } = {}) {
   const axes = buildCapabilityMapModel({results,reflections,goals});
   const cx=360,cy=285,radius=190;
@@ -150,19 +166,31 @@ export function renderCapabilityMap({ results=[], reflections=[], goals=[] } = {
   const groups=[['physical','PHYSIQUE'],['technique','TECHNIQUE'],['mental','MENTAL']];
   const groupCards=groups.map(([group,title])=>'<section class="capability-axis-group capability-'+group+'"><h3>'+title+'</h3><ul>'+axisRows(axes.filter(axis=>axis.group===group))+'</ul></section>').join('');
   const rings=grid(cx,cy,radius,axes.length);
-  const currentLines=pathSegments(axes,'currentValue',cx,cy,radius);
   const targetLines=pathSegments(axes,'targetValue',cx,cy,radius);
   const targetRays=targetStems(axes,cx,cy,radius);
-  const currentDots=dots(axes,'currentValue',cx,cy,radius);
   const targetDots=dots(axes,'targetValue',cx,cy,radius);
   const labels=axes.map((axis,index)=>{
     const p=point(index,5,axes.length,cx,cy,radius+26);
     return '<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+3).toFixed(1)+'" class="capability-code capability-code-'+axis.group+'" text-anchor="middle">'+axis.code+'</text>';
   }).join('');
+  const dates=[...new Set([...(results||[]),...(reflections||[])].map(assessmentDate).filter(Boolean))].sort().slice(-10);
+  const palette=['#aeb9b0','#9eaea3','#8da394','#7b9989','#6c907e','#5c866f','#4e7e67','#40765f','#326e58','#245f4c'];
+  const history=dates.map((date,index)=>{
+    const snapshotResults=(results||[]).filter(row=>assessmentDate(row)<=date);
+    const snapshotReflections=(reflections||[]).filter(row=>assessmentDate(row)<=date);
+    const snapshot=buildCapabilityMapModel({results:snapshotResults,reflections:snapshotReflections,goals});
+    const opacity=.32+(index/Math.max(1,dates.length-1))*.58;
+    return historyPolygon(snapshot,palette[index],opacity,cx,cy,radius);
+  }).join('');
+  const historyLegend=dates.map((date,index)=>{
+    const age=dates.length-1-index;
+    const label=age===0?'Dernière':age===1?'Précédente':new Intl.DateTimeFormat('fr-CH',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+    return '<span><i style="background:'+palette[index]+'"></i>'+label+'</span>';
+  }).reverse().join('');
   const status=currentCount===0
     ? 'Commencez par renseigner un test physique ou une auto-évaluation technique/mentale. Les axes physiques ne sont affichés qu’une fois un objectif chiffré défini.'
     : currentCount+' axes avec une donnée actuelle · '+goalCount+' objectifs de capacité définis.';
   const latestSafety=(reflections||[]).filter(row=>(row.questionnaire_version||row.questionnaireVersion)==='vh-safety-self-assessment-1.0').sort(byDateDesc)[0];
   const safetyCount=latestSafety?Object.entries(latestSafety.scores||{}).filter(([key,value])=>key.startsWith('safety-')&&value!=='not_assessed'&&value!==''&&value!==null).length:0;
-  return '<section class="capability-map-card" id="climber-capability-map"><div class="capability-map-heading"><div><p class="capability-kicker">MY PROGRESS · PROFIL DU GRIMPEUR</p><h2>La carte de mes capacités</h2><p>Physique · technique · mental, réunis sur une même toile.</p></div><span class="capability-map-count">'+currentCount+'/16</span></div><div class="capability-map-legend"><span><i class="capability-legend-current"></i> État actuel</span><span><i class="capability-legend-target"></i> Objectifs personnels</span></div><div class="capability-map-visual"><svg viewBox="0 0 720 570" role="img" aria-label="Carte radar de 16 capacités physiques, techniques et mentales sur une échelle de 0 à 5">'+rings+currentLines+targetLines+targetRays+currentDots+targetDots+labels+'</svg><div class="capability-map-scale"><span>5 · objectif atteint</span><span>1 · repère initial</span></div></div><p class="capability-map-status">'+esc(status)+'</p><p class="capability-map-caveat">Ce radar n’est pas une note globale ni un classement. Les axes physiques sont rapportés à votre propre cible chiffrée (5 = cible atteinte), sans percentile. Les axes techniques et mentaux viennent d’auto-évaluations sur 5, non validées comme tests objectifs. Les objectifs sont des cibles personnelles, pas des seuils scientifiques.</p><div class="capability-map-groups">'+groupCards+'</div><div class="capability-safety-strip"><strong>Sécurité & autonomie</strong><span>'+safetyCount+'/26 compétences auto-positionnées dans la dernière matrice.</span><a href="?view=training-safety">Ouvrir la matrice →</a></div><div class="capability-map-actions"><a href="?view=training-tests">Tests physiques</a><a href="?view=training-technique">Auto-évaluation technique</a><a href="?view=training-reflection">Auto-évaluation mentale</a><a href="?view=goals">Définir un objectif de capacité</a></div></section>';
+  return '<section class="capability-map-card" id="climber-capability-map"><div class="capability-map-heading"><div><p class="capability-kicker">MY PROGRESS · PROFIL DU GRIMPEUR</p><h2>La carte de mes capacités</h2><p>Physique · technique · mental, réunis sur une même toile.</p></div><span class="capability-map-count">'+currentCount+'/16</span></div><div class="capability-map-legend"><span><i class="capability-legend-current"></i> État actuel</span><span><i class="capability-legend-target"></i> Objectifs personnels</span></div><div class="capability-map-history-legend">'+(historyLegend||'<span>Aucune évaluation enregistrée</span>')+'</div><div class="capability-map-visual"><svg viewBox="0 0 720 570" role="img" aria-label="Radar de progression montrant jusqu’aux dix dernières évaluations, de la plus ancienne à la plus récente">'+rings+history+targetLines+targetRays+targetDots+labels+'</svg><div class="capability-map-scale"><span>5 · objectif atteint</span><span>1 · repère initial</span></div></div><p class="capability-map-status">'+esc(status)+'</p><p class="capability-map-caveat">Chaque contour correspond à une date d’évaluation. Les couleurs les plus soutenues représentent les évaluations les plus récentes. Ce radar n’est pas une note globale ni un classement. Les axes physiques sont rapportés à votre propre cible chiffrée (5 = cible atteinte), sans percentile. Les axes techniques et mentaux viennent d’auto-évaluations sur 5, non validées comme tests objectifs.</p><div class="capability-map-groups">'+groupCards+'</div><div class="capability-safety-strip"><strong>Sécurité & autonomie</strong><span>'+safetyCount+'/26 compétences auto-positionnées dans la dernière matrice.</span><a href="?view=training-safety">Ouvrir la matrice →</a></div><div class="capability-map-actions"><a href="?view=training-tests">Tests physiques</a><a href="?view=training-technique">Auto-évaluation technique</a><a href="?view=training-reflection">Auto-évaluation mentale</a><a href="?view=goals">Définir un objectif de capacité</a></div></section>';
 }
