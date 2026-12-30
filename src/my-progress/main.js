@@ -8,6 +8,7 @@ import { exportPhotoFiles } from './export-photos.js';
 import { renderTrainingCoach, bindTrainingCoach } from './training-coach.js';
 import { CLIMBING_ACTIVITY_TYPES, defaultAscentDiscipline, buildActivityAscentPayload } from './activity-routes.js';
 import { parseClimbingLogbookText, readClimbingLogbookFile } from './logbook-import.js';
+import { SESSION_FOCUS, SESSION_FOCUS_BY_ID, isSessionFocusApplicable, calculateSessionFocusStats, getAscentOutcome } from './session-focus.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -18,6 +19,61 @@ const zurichParts = zurichDateParts;
 const durationText = (minutes = 0) => `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 const humanType = (key) => ({ sport_climbing:'Escalade sportive',bouldering:'Bloc',indoor_climbing:'Escalade en salle',outdoor_climbing:'Escalade en falaise',multipitch:'Grande voie',climbing_training:'Entraînement escalade',strength_training:'Renforcement',running:'Course',trail_running:'Trail',hiking:'Randonnée',skiing:'Ski',cycling:'Vélo',yoga:'Yoga',mobility:'Mobilité',other:'Autre' }[key] || key);
 const statusLabel = (key) => ({ planned:'Planifiée',completed:'Réalisée',project:'Projet',attempted:'Tentée',repeated:'Répétée',not_started:'À commencer',in_progress:'En cours',achieved:'Atteint',paused:'En pause',abandoned:'Abandonné',active:'En cours',requested:'En attente',pending:'En attente',invited:'Invitation créée',approved:'Approuvée',rejected:'Refusée',revoked:'Révoqué',scheduled:'Planifiée',cancelled:'Annulée' }[key] || key);
+
+function sessionFocusBadge(value) {
+  const item = SESSION_FOCUS_BY_ID[value];
+  if (!item) return '';
+  return '<span class="session-focus-badge" data-session-focus="' + esc(item.id) + '">' + esc(item.label) + '</span>';
+}
+function ascentOutcomeBadge(ascent) {
+  const outcome = getAscentOutcome(ascent.status, ascent.style);
+  return '<span class="ascent-result-badge ascent-result--' + esc(outcome.key) + '">' + esc(outcome.label) + '</span>';
+}
+function sessionFocusForm(item = {}) {
+  const choices = SESSION_FOCUS.map(focus =>
+    '<label class="session-focus-choice" data-session-focus="' + esc(focus.id) + '">' +
+      '<input type="radio" name="training_focus" value="' + esc(focus.id) + '" ' + (item.training_focus === focus.id ? 'checked' : '') + '>' +
+      '<span><strong>' + esc(focus.label) + '</strong><small>' + esc(focus.short) + '</small></span>' +
+    '</label>'
+  ).join('');
+  const guidance = SESSION_FOCUS.map(focus =>
+    '<article><strong>' + esc(focus.label) + '</strong><p>' + esc(focus.guidance) + '</p></article>'
+  ).join('');
+  return '<fieldset class="wide session-focus-fieldset" id="session-focus-fieldset" hidden>' +
+    '<legend>Objectif principal de la séance</legend>' +
+    '<p class="session-focus-intro">Choisissez la qualité physique dominante de cette séance. Vous pouvez laisser la séance sans classification.</p>' +
+    '<div class="session-focus-options">' + choices + '</div>' +
+    '<button type="button" class="small-button session-focus-clear" id="clear-session-focus">Retirer la classification</button>' +
+    '<details class="session-focus-guide"><summary>Comment distinguer les quatre types ?</summary><div class="session-focus-guide-grid">' + guidance + '</div></details>' +
+    '<p class="session-focus-disclaimer">Ces repères sont indicatifs, pas des seuils fixes. Une séance peut solliciter plusieurs qualités : choisissez l’objectif dominant. Pour une planification adaptée à votre niveau et à vos objectifs, contactez <a href="mailto:contact@verticalhorizons.ch">Vertical Horizons</a>.</p>' +
+  '</fieldset>';
+}
+function sessionFocusDashboard(activities) {
+  const stats = calculateSessionFocusStats(activities, { days: 90 });
+  const maxDays = Math.max(1, ...stats.map(item => item.days));
+  const cards = stats.map(item =>
+    '<article class="session-focus-stat" data-session-focus="' + esc(item.id) + '">' +
+      '<div class="session-focus-stat-heading"><strong>' + esc(item.label) + '</strong></div>' +
+      '<div class="session-focus-stat-days"><strong>' + item.days + '</strong><small>Jours actifs</small></div>' +
+      '<div class="session-focus-stat-track"><span style="width:' + Math.round(item.days / maxDays * 100) + '%"></span></div>' +
+      '<div class="session-focus-stat-meta"><span><strong>' + item.sessions + '</strong> Séances</span><span><strong>' + Math.round(item.minutes / 60 * 10) / 10 + '</strong> Heures</span></div>' +
+    '</article>'
+  ).join('');
+  return '<section class="panel session-focus-dashboard"><div class="home-panel-heading"><div><h2>Répartition des séances · 90 derniers jours</h2><p>Les jours sont comptés une seule fois par type ; seules les séances réalisées sont prises en compte. Les séances anciennes ou non classées n’entrent pas dans ces statistiques.</p></div></div><div class="session-focus-stats-grid">' + cards + '</div></section>';
+}
+function ascentResultGuide() {
+  return '<section class="panel ascent-result-guide"><h2>Comprendre le résultat</h2><div class="ascent-result-legend">' +
+    '<span class="ascent-result-badge ascent-result--onsight">À vue</span>' +
+    '<span class="ascent-result-badge ascent-result--flash">Flash</span>' +
+    '<span class="ascent-result-badge ascent-result--sent">Enchaînée</span>' +
+    '<span class="ascent-result-badge ascent-result--working">Essai de travail</span>' +
+    '</div><div class="ascent-result-definitions">' +
+    '<p>À vue : réussite au premier essai, sans information préalable sur les mouvements.</p>' +
+    '<p>Flash : réussite au premier essai, avec des informations ou de l’observation préalable.</p>' +
+    '<p>Enchaînée : réussite après un ou plusieurs essais de travail.</p>' +
+    '<p>Essai de travail : tentative non réussie ; la voie ou le bloc reste à travailler.</p>' +
+    '</div></section>';
+}
 
 function message(form, text, error = false) {
   const node = $('.form-message', form);
@@ -132,9 +188,30 @@ function shell(title, intro, content) {
   return `<div class="page-heading"><div><p class="eyebrow">MY PROGRESS</p><h1>${esc(title)}</h1><p class="view-intro">${esc(intro)}</p></div></div>${content}`;
 }
 async function rows(table, opts = {}) {
-  let query = supabase.from(table).select(opts.select || '*').order(opts.order || 'created_at', { ascending: opts.ascending ?? false }).limit(opts.limit || 200);
-  if (opts.eq) for (const [key, value] of Object.entries(opts.eq)) query = query.eq(key, value);
-  const { data, error } = await query; if (error) throw error; return data || [];
+  const limit = Math.max(1, Number(opts.limit) || 200);
+  const pageSize = 500;
+  const buildQuery = () => {
+    let query = supabase.from(table).select(opts.select || '*').order(opts.order || 'created_at', { ascending: opts.ascending ?? false });
+    if (opts.eq) for (const [key, value] of Object.entries(opts.eq)) query = query.eq(key, value);
+    // A stable tie-breaker prevents duplicate or skipped rows across page boundaries.
+    if (limit > pageSize && (opts.order || 'created_at') !== 'id') query = query.order('id', { ascending: true });
+    return query;
+  };
+  if (limit <= pageSize) {
+    const { data, error } = await buildQuery().limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+  const results = [];
+  for (let offset = 0; offset < limit; offset += pageSize) {
+    const pageLimit = Math.min(pageSize, limit - offset);
+    const { data, error } = await buildQuery().range(offset, offset + pageLimit - 1);
+    if (error) throw error;
+    const page = data || [];
+    results.push(...page);
+    if (page.length < pageLimit) break;
+  }
+  return results;
 }
 function empty(text) { return `<p class="empty-state">${esc(text)}</p>`; }
 function rowActions(id, kind) { return `<div class="row-actions"><button class="small-button" data-edit="${kind}" data-id="${esc(id)}">Modifier</button><button class="small-button danger" data-delete="${kind}" data-id="${esc(id)}">Supprimer</button></div>`; }
@@ -152,6 +229,7 @@ function activityForm(item = {}, goals = [], selectedGoals = [], linkedAscents =
     <label>Intensité<select name="intensity">${ratingOptions(item.intensity)}</select></label>
     <label>Effort perçu<select name="perceived_effort">${ratingOptions(item.perceived_effort)}</select></label>
     <label>État<select name="status"><option value="completed" ${item.status!=='planned'?'selected':''}>Réalisée</option><option value="planned" ${item.status==='planned'?'selected':''}>Planifiée</option></select></label>
+    ${sessionFocusForm(item)}
     <label class="wide">Objectifs liés (facultatif)<select name="goal_ids" multiple size="3">${goals.map(g=>`<option data-no-translate value="${g.id}" ${selectedGoals.includes(g.id)?'selected':''}>${esc(g.title)}</option>`).join('')}</select></label>
     <details class="wide form-optional"><summary>Ajouter des détails (facultatif)</summary><label>Description<textarea name="description" maxlength="8000">${val('description')}</textarea></label><label>Notes personnelles<textarea name="personal_notes" maxlength="8000">${val('personal_notes')}</textarea></label></details>
     <label class="wide">Photo facultative (JPEG, PNG ou WebP, max. 5 Mo)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
@@ -205,7 +283,8 @@ async function uploadPhoto(file, activityId) {
 async function storeActivity(form) {
   const fd = new FormData(form); const id = fd.get('id') || null;
   const photo=fd.get('photo');if(photo?.size&&(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>5*1024*1024))throw new Error('La photo doit être un fichier JPEG, PNG ou WebP de 5 Mo maximum.');
-  const payload = Object.fromEntries(['title','activity_type','location','duration_minutes','intensity','perceived_effort','description','personal_notes','status'].map(k=>[k,fd.get(k)]));
+  const payload = Object.fromEntries(['title','activity_type','location','duration_minutes','intensity','perceived_effort','training_focus','description','personal_notes','status'].map(k=>[k,fd.get(k)]));
+  payload.training_focus = isSessionFocusApplicable(payload.activity_type) ? (payload.training_focus || null) : null;
   payload.activity_date = toZurichIso(fd.get('activity_date'));
   for (const key of ['duration_minutes','intensity','perceived_effort']) payload[key] = payload[key] === '' ? null : Number(payload[key]);
   for (const key of ['location','description','personal_notes']) if (payload[key] === '') payload[key] = null;
@@ -250,7 +329,7 @@ async function showHome() {
   const [profile,summaryResult,activityResult,upcomingResult,goals,trainingResultsResult,trainingAssessmentsResult] = await Promise.all([
     supabase.from('profiles').select('display_name').eq('id',currentSession.user.id).single(),
     supabase.rpc('my_progress_summary'),
-    supabase.from('activities').select('id,title,activity_type,activity_date,status,location,duration_minutes').order('activity_date',{ascending:false}).limit(100),
+    supabase.from('activities').select('id,title,activity_type,activity_date,status,location,duration_minutes,training_focus').order('activity_date',{ascending:false}).limit(500),
     supabase.from('activities').select('id,title,activity_type,activity_date,status').eq('status','planned').gte('activity_date',new Date().toISOString()).order('activity_date',{ascending:true}).limit(4),
     rows('goals',{order:'created_at'}),
     supabase.from('training_test_results').select('test_id,result_value,result_unit,assessed_on,side,bodyweight_kg,conditions,created_at').eq('user_id',currentSession.user.id).order('assessed_on',{ascending:false}).limit(200),
@@ -264,8 +343,9 @@ async function showHome() {
     `<div class="home-quick-actions"><button class="button button-primary" data-go="activity-new"><span aria-hidden="true">＋</span> Ajouter une activité</button><button class="button button-outline" data-go="logbook-new">Noter une voie</button><button class="button button-outline" data-go="goal-new">Créer un objectif / projet</button><button class="button button-outline" data-view="training">Suivre ma progression</button><button class="button button-outline" data-view="training-coach">Training Coach</button></div>` +
     `<div class="summary-grid"><div class="summary"><span>Séances ce mois</span><strong>${Number(summary.activities_this_month||0)}</strong></div><div class="summary"><span>Activités enregistrées</span><strong>${Number(summary.activity_count||0)}</strong></div><div class="summary"><span>Temps de pratique</span><strong>${Math.round(Number(summary.completed_minutes||0)/60*10)/10} h</strong></div><div class="summary"><span>Séances d’escalade</span><strong>${Number(summary.climbing_sessions||0)}</strong></div><div class="summary"><span>Essais consignés</span><strong>${Number(summary.ascent_records||0)}</strong></div></div>
     ${activityWeekChart(all)}
+    ${sessionFocusDashboard(all)}
     ${capabilityMap}
-    <section class="panel"><div class="home-panel-heading"><h2>Activités récentes</h2><button class="small-button" data-view="activities">Tout l’historique →</button></div>${all.slice(0,5).length?`<div class="data-list">${all.slice(0,5).map(a=>`<article class="data-row"><div><h3>${esc(a.title)}</h3><p>${dateText(a.activity_date)} · ${humanType(a.activity_type)} · ${statusLabel(a.status)}${a.duration_minutes?` · ${durationText(a.duration_minutes)}`:''}</p></div></article>`).join('')}</div>`:empty('Vos séances enregistrées apparaîtront ici.')}</section>
+    <section class="panel"><div class="home-panel-heading"><h2>Activités récentes</h2><button class="small-button" data-view="activities">Tout l’historique →</button></div>${all.slice(0,5).length?`<div class="data-list">${all.slice(0,5).map(a=>`<article class="data-row"><div><h3>${esc(a.title)}</h3><p>${dateText(a.activity_date)} · ${humanType(a.activity_type)} · ${statusLabel(a.status)} ${sessionFocusBadge(a.training_focus)}${a.duration_minutes?` · ${durationText(a.duration_minutes)}`:''}</p></div></article>`).join('')}</div>`:empty('Vos séances enregistrées apparaîtront ici.')}</section>
     <section class="panel"><div class="home-panel-heading"><h2>À venir</h2><button class="small-button" data-view="calendar">Ouvrir le calendrier →</button></div>${upcoming.map(a=>`<p>${dateText(a.activity_date)} · ${esc(a.title)} · ${humanType(a.activity_type)}</p>`).join('')||empty('Aucune activité planifiée pour le moment.')}</section>
     <section class="panel"><div class="home-panel-heading"><h2>Objectifs et projets actifs · ${activeGoals.length}</h2><button class="small-button" data-view="goals">Tout voir →</button></div>${activeGoals.slice(0,6).map(g=>`<article class="data-row"><div><strong>${esc(g.title)}${g.grade?` · ${esc(g.grade)}`:''}</strong><p>${[g.location,g.sector,g.discipline].filter(Boolean).map(esc).join(' · ')} · ${statusLabel(g.status)}</p></div></article>`).join('')||empty('Ajoutez un objectif ou un projet de voie lorsque vous le souhaitez.')}</section>`);
 }
@@ -273,7 +353,7 @@ async function showActivities() {
   const list=await rows('activities',{order:'activity_date'});
   const activityIds=list.map(a=>a.id);const imageRows=activityIds.length?await supabase.from('activity_attachments').select('activity_id,object_path').in('activity_id',activityIds).order('created_at',{ascending:true}).limit(100):{data:[],error:null};if(imageRows.error)throw imageRows.error;
   const photoByActivity={};await Promise.all((imageRows.data||[]).map(async item=>{const {data,error}=await supabase.storage.from('progress-photos').download(item.object_path);if(!error&&data){const url=URL.createObjectURL(data);photoObjectUrls.push(url);(photoByActivity[item.activity_id] ||= []).push(url);}}));
-  return shell('Activités','Consultez, recherchez et gérez vos séances.',`<div class="row-actions"><button class="button button-primary" data-go="activity-new">Ajouter une activité</button><label>Rechercher <input id="activity-search" type="search" placeholder="Titre ou lieu"></label><label>Filtrer <select id="activity-filter"><option value="">Tous les sports</option>${activityTypes.map(t=>`<option value="${t}">${humanType(t)}</option>`).join('')}</select></label></div><div class="data-list">${list.map(a=>`<article class="data-row" data-activity-row data-type="${a.activity_type}" data-text="${esc(`${a.title} ${a.location||''}`.toLowerCase())}"><div><h3>${esc(a.title)}</h3><p>${dateText(a.activity_date)} · ${humanType(a.activity_type)} · ${statusLabel(a.status)}${a.location?` · ${esc(a.location)}`:''}${a.duration_minutes?` · ${durationText(a.duration_minutes)}`:''}</p>${a.personal_notes?`<p>${esc(a.personal_notes)}</p>`:''}${(photoByActivity[a.id]||[]).map(src=>`<img class="photo-preview" src="${esc(src)}" alt="Photo de l’activité" loading="lazy">`).join('')}</div><div class="row-actions"><button class="small-button" data-edit="activity" data-id="${a.id}">Modifier</button><button class="small-button danger" data-delete="activity" data-id="${a.id}">Supprimer</button></div></article>`).join('')||empty('Aucune activité pour le moment.')}</div>`);
+  return shell('Activités','Consultez, recherchez et gérez vos séances.',`<div class="row-actions"><button class="button button-primary" data-go="activity-new">Ajouter une activité</button><label>Rechercher <input id="activity-search" type="search" placeholder="Titre ou lieu"></label><label>Filtrer <select id="activity-filter"><option value="">Tous les sports</option>${activityTypes.map(t=>`<option value="${t}">${humanType(t)}</option>`).join('')}</select></label></div><div class="data-list">${list.map(a=>`<article class="data-row" data-activity-row data-type="${a.activity_type}" data-text="${esc(`${a.title} ${a.location||''}`.toLowerCase())}"><div><h3>${esc(a.title)}</h3><p>${dateText(a.activity_date)} · ${humanType(a.activity_type)} · ${statusLabel(a.status)} ${sessionFocusBadge(a.training_focus)}${a.location?` · ${esc(a.location)}`:''}${a.duration_minutes?` · ${durationText(a.duration_minutes)}`:''}</p>${a.personal_notes?`<p>${esc(a.personal_notes)}</p>`:''}${(photoByActivity[a.id]||[]).map(src=>`<img class="photo-preview" src="${esc(src)}" alt="Photo de l’activité" loading="lazy">`).join('')}</div><div class="row-actions"><button class="small-button" data-edit="activity" data-id="${a.id}">Modifier</button><button class="small-button danger" data-delete="activity" data-id="${a.id}">Supprimer</button></div></article>`).join('')||empty('Aucune activité pour le moment.')}</div>`);
 }
 async function showActivityForm(item = null) {
   const goals=await rows('goals',{order:'title',ascending:true});let selectedGoals=[];
@@ -294,13 +374,18 @@ async function showActivityForm(item = null) {
   const form=$('#activity-form');
   const type=$('[name="activity_type"]',form);
   const exerciseFieldset=$('#exercise-fieldset',form);
+  const focusFieldset=$('#session-focus-fieldset',form);
   const ascentFieldset=$('#ascent-fieldset',form);
   const ascentList=$('#ascent-list',form);
   const setType=()=>{
     exerciseFieldset.hidden=!['climbing_training','strength_training'].includes(type.value);
+    const focusApplicable=isSessionFocusApplicable(type.value);
+    focusFieldset.hidden=!focusApplicable;
+    $$('input[name="training_focus"]',focusFieldset).forEach(input=>{input.disabled=!focusApplicable;});
     ascentFieldset.hidden=!CLIMBING_ACTIVITY_TYPES.has(type.value)&&!$('.ascent-line',ascentList);
   };
   type.addEventListener('change',setType);setType();
+  $('#clear-session-focus',form)?.addEventListener('click',()=>$('input[name="training_focus"]',focusFieldset).forEach(input=>{input.checked=false;}));
   $('#add-exercise',form).addEventListener('click',()=>addExercise());
   $('#add-ascent',form).addEventListener('click',()=>{
     ascentList.insertAdjacentHTML('beforeend',ascentFormRow({}, {discipline:defaultAscentDiscipline(type.value)}));
@@ -411,29 +496,80 @@ async function analyseLogbookImport(form) {
   renderLogbookImportPreview(parsed,data||[]);
 }
 
+let logbookGroupBy='date';
+let logbookShowAll=false;
 async function showLogbook() {
-  const [ascents,goals]=await Promise.all([rows('ascents',{order:'climbed_on'}),rows('goals',{order:'title',ascending:true})]);
-  const routeResult=await supabase.from('climb_map_routes').select('id,route_name,grade,sector_id,climb_map_sectors(sector_name,site_id,climb_map_sites(site_name,region))').order('route_name').limit(3000);
-  
-  const mapRoutes=routeResult.error?[]:(routeResult.data||[]);
-  const requestedRouteId=new URLSearchParams(location.search).get('map_route_id')||'';
-  const requestedRoute=mapRoutes.find(r=>r.id===requestedRouteId)||null;
-  const routeLabel=r=>[r.route_name,r.grade,r.climb_map_sectors?.sector_name,r.climb_map_sectors?.climb_map_sites?.site_name].filter(Boolean).join(' · ');
-  const routeOptions=mapRoutes.map(r=>`<option value="${r.id}" ${r.id===requestedRouteId?'selected':''}>${esc(routeLabel(r))}</option>`).join('');
-  const goalOptions=goals.map(g=>`<option value="${g.id}">${esc(g.title)}${g.grade?` · ${esc(g.grade)}`:''}</option>`).join('');
-  return shell('Carnet d’escalade','Chaque date et chaque essai reste dans votre historique.',`${logbookImportPanel()}<form class="app-form panel" id="ascent-form"><h2>Ajouter un essai ou un enchaînement</h2><div class="form-grid">
-    <label>Nom de la voie ou du bloc<input required name="route_name" maxlength="200" value="${esc(requestedRoute?.route_name||'')}"></label><label>Date<input type="date" name="climbed_on" required value="${zurichDateInput()}"></label>
-    <label>Lieu / falaise<input name="crag" maxlength="200" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.site_name||'')}"></label><label>Secteur<input name="sector" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.sector_name||'')}"></label><label>Région<input name="region" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.region||'')}"></label>
-    <label>Discipline<select name="discipline"><option value="sport">Sport</option><option value="boulder">Bloc</option><option value="trad">Trad</option><option value="multipitch">Grande voie</option><option value="indoor">Salle</option><option value="other">Autre</option></select></label>
-    <label>Degré<input name="grade" maxlength="40" placeholder="6a, 7A..." value="${esc(requestedRoute?.grade||'')}"></label><label>Nombre d’essais<input type="number" name="attempt_count" min="1" max="999" value="1"></label>
-    <label>Résultat<select name="status"><option value="attempted">Essai sans enchaînement</option><option value="project">Projet</option><option value="completed">Enchaînée</option><option value="repeated">Répétée</option></select></label>
-    <label>Style<select name="style"><option value="">—</option><option value="onsight">À vue</option><option value="flash">Flash</option><option value="redpoint">Après travail</option><option value="top_rope">Moulinette</option><option value="lead">En tête</option><option value="boulder">Bloc</option><option value="other">Autre</option></select></label>
-    <label>Voie dans la cartographie commune<select name="map_route_id"><option value="">Aucune voie liée</option>${routeOptions}</select></label>
-    <label>Visibilité de cette ascension<select name="visibility"><option value="private" selected>Garder privée</option><option value="community">Partager avec la communauté</option></select></label>
-    <label>Objectif / projet associé<select name="goal_id"><option value="">Aucun</option>${goalOptions}</select></label>
-    <label class="wide">Commentaire partagé avec la communauté<textarea name="public_comment" maxlength="1200" placeholder="Qualité de la voie, conditions, remarques utiles aux autres grimpeurs…"></textarea></label>
-    <label class="wide">Notes personnelles (privées)<textarea name="comments" maxlength="4000"></textarea></label></div><p class="form-note">Les nouvelles ascensions restent privées par défaut. Vous choisissez explicitement si vous souhaitez partager une voie avec la communauté. Vos notes personnelles restent toujours privées.</p><p class="meta">Une voie absente de la liste ? <a href="climbing/index.html?view=mapping">Ouvre la cartographie commune pour l’ajouter.</a></p><button class="button auth-button" type="submit">Enregistrer cet essai</button><div class="form-message" role="status" aria-live="polite" hidden></div></form>
-    <div class="panel"><h2>Historique des essais</h2><label>Rechercher <input id="logbook-search" type="search" placeholder="Voie, falaise ou degré"></label><div class="data-list">${ascents.map(a=>`<article class="data-row" data-ascent-row data-search="${esc(`${a.route_name} ${a.crag||''} ${a.grade||''}`.toLowerCase())}"><div><h3>${esc(a.route_name)}${a.grade?` · ${esc(a.grade)}`:''}</h3><p>${dateText(a.climbed_on)} · ${esc(a.crag||'Lieu non précisé')} · ${statusLabel(a.status)} · ${a.attempt_count} essai(s) · ${a.visibility==='community'?'Partagée avec la communauté':'Privée'}</p>${a.public_comment?`<p><strong>Commentaire communautaire :</strong> ${esc(a.public_comment)}</p>`:''}${a.comments?`<p><strong>Note personnelle :</strong> ${esc(a.comments)}</p>`:''}</div><div class="row-actions"><button class="small-button" data-edit="ascent" data-id="${a.id}">Modifier</button><button class="small-button danger" data-delete="ascent" data-id="${a.id}">Supprimer</button></div></article>`).join('')||empty('Les essais consignés apparaîtront ici.')}</div></div>`);
+ const [ascents,goals]=await Promise.all([rows('ascents',{order:'climbed_on',limit:5000}),rows('goals',{order:'title',ascending:true})]);
+ const mapRoutes=await rows('climb_map_routes',{select:'id,route_name,grade,sector_id,climb_map_sectors(id,sector_name,site_id,climb_map_sites(site_name,region))',order:'route_name',ascending:true,limit:3000}).catch(()=>[]);
+ const [mapSites,mapSectors]=await Promise.all([rows('climb_map_sites',{select:'id,site_name,region,canton,country',order:'site_name',ascending:true,limit:5000}).catch(()=>[]),rows('climb_map_sectors',{select:'id,sector_name,site_id',order:'sector_name',ascending:true,limit:10000}).catch(()=>[])]);
+ const requestedRouteId=new URLSearchParams(location.search).get('map_route_id')||'';
+ const requestedRoute=mapRoutes.find(r=>r.id===requestedRouteId)||null;
+ const routeLabel=r=>[r.route_name,r.grade,r.climb_map_sectors?.sector_name,r.climb_map_sectors?.climb_map_sites?.site_name].filter(Boolean).join(' · ');
+ const requestedSectorId=requestedRoute?.sector_id||'';
+ const requestedSite=mapSites.find(site=>site.id===(requestedRoute?.climb_map_sectors?.site_id||''))||null;
+ const countryOptions=[...new Set(mapSites.map(site=>site.country||'Suisse'))].sort((a,b)=>a.localeCompare(b,'fr')).map(country=>'<option value="'+esc(country)+'" '+(requestedSite?.country===country?'selected':'')+'>'+esc(country)+'</option>').join('');
+ const zoneOptions=[...new Set(mapSites.filter(site=>(site.country||'Suisse')===(requestedSite?.country||'')).map(site=>site.region||site.canton||'Autre zone'))].sort((a,b)=>a.localeCompare(b,'fr')).map(zone=>'<option value="'+esc(zone)+'" '+(zone===(requestedSite?.region||requestedSite?.canton||'Autre zone')?'selected':'')+'>'+esc(zone)+'</option>').join('');
+ const sectorOptions=[...mapSectors.filter(sector=>sector.site_id===requestedSite?.id)].map(sector=>'<option value="'+sector.id+'" '+(sector.id===requestedSectorId?'selected':'')+'>'+esc(sector.sector_name)+'</option>').join('');
+ const initialRouteOptions=mapRoutes.filter(route=>route.sector_id===requestedSectorId).map(route=>'<option value="'+route.id+'" '+(route.id===requestedRouteId?'selected':'')+'>'+esc(route.route_name+(route.grade?' · '+route.grade:''))+'</option>').join('');
+ const goalOptions=goals.map(g=>`<option value="${g.id}">${esc(g.title)}${g.grade?` · ${esc(g.grade)}`:''}</option>`).join('');
+ const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('fr');
+ const mapRouteFor=ascent=>{
+  if(ascent.map_route_id)return mapRoutes.find(route=>route.id===ascent.map_route_id)||null;
+  const name=norm(ascent.route_name),sector=norm(ascent.sector),crag=norm(ascent.crag),grade=norm(ascent.grade);
+  let matches=mapRoutes.filter(route=>norm(route.route_name)===name);
+  if(sector)matches=matches.filter(route=>norm(route.climb_map_sectors?.sector_name)===sector);
+  if(crag)matches=matches.filter(route=>norm(route.climb_map_sectors?.climb_map_sites?.site_name)===crag);
+  if(grade)matches=matches.filter(route=>!route.grade||norm(route.grade)===grade);
+  return matches.length===1?matches[0]:null;
+ };
+ const mapHref=ascent=>{
+  const route=mapRouteFor(ascent),params=new URLSearchParams({view:'mapping'});
+  if(route){params.set('route_id',route.id);if(route.sector_id)params.set('sector_id',route.sector_id);if(route.climb_map_sectors?.site_id)params.set('site_id',route.climb_map_sectors.site_id);}
+  else{params.set('route_name',ascent.route_name||'');if(ascent.sector)params.set('sector_name',ascent.sector);if(ascent.crag)params.set('site_name',ascent.crag);}
+  return 'climbing/index.html?'+params.toString();
+ };
+ const groupLabel=ascent=>logbookGroupBy==='grade'?(ascent.grade||'Cotation non renseignée'):logbookGroupBy==='sector'?(ascent.sector||ascent.crag||'Secteur non renseigné'):dateText(ascent.climbed_on);
+ const sorted=[...ascents].sort((a,b)=>{
+  if(logbookGroupBy==='grade'){const d=String(a.grade||'').localeCompare(String(b.grade||''),'fr',{numeric:true,sensitivity:'base'});return d||String(b.climbed_on||'').localeCompare(String(a.climbed_on||''))||String(a.route_name||'').localeCompare(String(b.route_name||''));}
+  if(logbookGroupBy==='sector'){const d=String(a.sector||a.crag||'').localeCompare(String(b.sector||b.crag||''),'fr',{numeric:true,sensitivity:'base'});return d||String(b.climbed_on||'').localeCompare(String(a.climbed_on||''))||String(a.route_name||'').localeCompare(String(b.route_name||''));}
+  return String(b.climbed_on||'').localeCompare(String(a.climbed_on||''))||String(a.route_name||'').localeCompare(String(b.route_name||''));
+ });
+ const grouped=new Map();
+ for(const ascent of sorted){const label=groupLabel(ascent);if(!grouped.has(label))grouped.set(label,[]);grouped.get(label).push(ascent);}
+ let visibleIndex=0;
+ const history=[...grouped.entries()].map(([label,items])=>{
+  const groupHadVisibleItems=visibleIndex<20||logbookShowAll;
+  const cards=items.map(ascent=>{
+   const extra=visibleIndex++>=20,link=mapHref(ascent);
+   return `<article class="data-row" data-ascent-row data-logbook-extra="${extra?'true':'false'}" ${extra&&!logbookShowAll?'hidden':''} data-search="${esc(`${ascent.route_name} ${ascent.crag||''} ${ascent.sector||''} ${ascent.grade||''}`.toLowerCase())}">
+    <div><h3><a class="logbook-route-link" href="${esc(link)}" aria-label="Ouvrir ${esc(ascent.route_name)} dans la cartographie">${esc(ascent.route_name)}${ascent.grade?` · ${esc(ascent.grade)}`:''}</a></h3>
+    <p>${dateText(ascent.climbed_on)} · ${esc(ascent.crag||'Lieu non précisé')}${ascent.sector?` · ${esc(ascent.sector)}`:''} · ${ascentOutcomeBadge(ascent)} · ${ascent.attempt_count} essai(s) · ${ascent.visibility==='community'?'Partagée avec la communauté':'Privée'}</p>
+    <p class="logbook-map-link"><a href="${esc(link)}">Voir la fiche cartographique et les autres voies du secteur ↗</a></p>
+    ${ascent.public_comment?`<p><strong>Commentaire communautaire :</strong> ${esc(ascent.public_comment)}</p>`:''}
+    ${ascent.comments?`<p><strong>Note personnelle :</strong> ${esc(ascent.comments)}</p>`:''}</div>
+    <div class="row-actions"><button class="small-button" data-edit="ascent" data-id="${ascent.id}">Modifier</button><button class="small-button danger" data-delete="ascent" data-id="${ascent.id}">Supprimer</button></div>
+   </article>`;
+  }).join('');
+  return `<section class="logbook-group" data-logbook-group ${groupHadVisibleItems?'':'hidden'}><h3>${esc(label)} <span class="meta">· ${items.length}</span></h3><div class="data-list">${cards}</div></section>`;
+ }).join('');
+ const moreCount=Math.max(0,ascents.length-20);
+ return shell('Carnet d’escalade','Classez vos voies par date, cotation ou secteur. Chaque voie ouvre sa fiche dans la cartographie communautaire.',`${logbookImportPanel()}${ascentResultGuide()}
+ <form class="app-form panel" id="ascent-form"><h2>Ajouter un essai ou un enchaînement</h2><div class="form-grid">
+ <label>Nom de la voie ou du bloc<input required name="route_name" maxlength="200" value="${esc(requestedRoute?.route_name||'')}"></label><label>Date<input type="date" name="climbed_on" required value="${zurichDateInput()}"></label>
+ <label>Lieu / falaise<input name="crag" maxlength="200" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.site_name||'')}"></label><label>Secteur<input name="sector" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.sector_name||'')}"></label><label>Région<input name="region" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.region||'')}"></label>
+ <label>Discipline<select name="discipline"><option value="sport">Sport</option><option value="boulder">Bloc</option><option value="trad">Trad</option><option value="multipitch">Grande voie</option><option value="indoor">Salle</option><option value="other">Autre</option></select></label>
+ <label>Degré<input name="grade" maxlength="40" placeholder="6a, 7A..." value="${esc(requestedRoute?.grade||'')}"></label><label>Nombre d’essais<input type="number" name="attempt_count" min="1" max="999" value="1"></label>
+ <label>Résultat<select name="status"><option value="attempted">Essai sans enchaînement</option><option value="project">Projet</option><option value="completed">Enchaînée</option><option value="repeated">Répétée</option></select></label>
+ <label>Style<select name="style"><option value="">—</option><option value="onsight">À vue</option><option value="flash">Flash</option><option value="redpoint">Après travail</option><option value="top_rope">Moulinette</option><option value="lead">En tête</option><option value="boulder">Bloc</option><option value="other">Autre</option></select></label>
+ <div class="wide logbook-route-picker"><strong>Voie dans la cartographie commune</strong><div class="form-grid"><label>Pays<select id="map-route-country"><option value="">Choisir un pays</option>${countryOptions}</select></label><label>Zone<select id="map-route-zone"><option value="">Choisir une zone</option>${zoneOptions}</select></label><label>Secteur<select id="map-route-sector"><option value="">Choisir un secteur</option>${sectorOptions}</select></label><label>Voie<select name="map_route_id" id="map-route-select"><option value="">Aucune voie liée</option>${initialRouteOptions}</select></label></div><p class="meta">La liste des voies ne se charge qu’après avoir choisi un secteur. Si la voie n’existe pas, <a id="map-route-create-link" href="climbing/index.html?view=mapping${requestedSectorId?'&sector_id='+encodeURIComponent(requestedSectorId)+'&new_route=1':''}">ajoutez-la à la cartographie commune</a>, puis revenez ici.</p></div>
+ <label>Visibilité de cette ascension<select name="visibility"><option value="private" selected>Garder privée</option><option value="community">Partager avec la communauté</option></select></label>
+ <label>Objectif / projet associé<select name="goal_id"><option value="">Aucun</option>${goalOptions}</select></label>
+ <label class="wide">Commentaire partagé avec la communauté<textarea name="public_comment" maxlength="1200" placeholder="Qualité de la voie, conditions, remarques utiles aux autres grimpeurs…"></textarea></label>
+ <label class="wide">Notes personnelles (privées)<textarea name="comments" maxlength="4000"></textarea></label></div><p class="form-note">Les nouvelles ascensions restent privées par défaut. Vous choisissez explicitement si vous souhaitez partager une voie avec la communauté. Vos notes personnelles restent toujours privées.</p><p class="meta">Une voie absente de la liste ? <a href="climbing/index.html?view=mapping">Ouvre la cartographie commune pour l’ajouter.</a></p><button class="button auth-button" type="submit">Enregistrer cet essai</button><div class="form-message" role="status" aria-live="polite" hidden></div></form>
+ <div class="panel logbook-history-panel"><div class="row logbook-history-heading"><div><h2>Historique des voies</h2><p class="meta">Les 20 premières entrées sont affichées. Chaque voie ouvre sa fiche dans la cartographie commune.</p></div><label>Classer par <select id="logbook-group-by"><option value="date" ${logbookGroupBy==='date'?'selected':''}>Date</option><option value="grade" ${logbookGroupBy==='grade'?'selected':''}>Cotation</option><option value="sector" ${logbookGroupBy==='sector'?'selected':''}>Secteur</option></select></label></div>
+ <label>Rechercher <input id="logbook-search" type="search" placeholder="Voie, falaise, secteur ou degré"></label><div id="logbook-history-list">${history||empty('Les essais consignés apparaîtront ici.')}</div>
+ ${moreCount?`<div class="logbook-more-wrap"><button type="button" class="button button-primary" id="logbook-show-all"><span>${logbookShowAll?'Afficher moins':'Voir toutes les voies'}</span>${logbookShowAll?'':' (<strong data-no-translate>'+moreCount+'</strong>)'}</button></div>`:''}
+ </div>`);
 }
 async function showGoals() {
   const list=await rows('goals',{order:'created_at',ascending:false});
@@ -526,12 +662,12 @@ async function showGoalForm(item=null) {
 async function showCalendar() {
   const activities=await rows('activities',{order:'activity_date',ascending:true,limit:500});
   const sessionResult=await supabase.from('coaching_sessions').select('id,title,starts_at,ends_at,status').eq('student_id',currentSession.user.id).order('starts_at',{ascending:true});if(sessionResult.error)throw sessionResult.error;
-  const calendarItems=[...activities.map(a=>({date:a.activity_date,title:a.title,status:a.status})),...(sessionResult.data||[]).map(s=>({date:s.starts_at,title:`Coaching · ${s.title}`,status:s.status}))];
+  const calendarItems=[...activities.map(a=>({date:a.activity_date,title:a.title,status:a.status,training_focus:a.training_focus,activity_type:a.activity_type})),...(sessionResult.data||[]).map(s=>({date:s.starts_at,title:`Coaching · ${s.title}`,status:s.status}))];
   const y=calendarMonth.getUTCFullYear(),m=calendarMonth.getUTCMonth();const first=new Date(Date.UTC(y,m,1));const offset=(first.getUTCDay()+6)%7;const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
   const weeks=Math.ceil((offset+days)/7);let cells='';
-  for(let i=0;i<weeks*7;i++){const day=i-offset+1;if(day<1||day>days){cells+='<div class="calendar-cell" aria-hidden="true"></div>';continue;}const key=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const todays=calendarItems.filter(a=>{const d=zurichParts(new Date(a.date));return `${d.year}-${d.month}-${d.day}`===key;});cells+=`<div class="calendar-cell"><strong>${day}</strong>${todays.map(a=>`<span class="calendar-event" title="${esc(a.title)} · ${statusLabel(a.status)}">${esc(a.title)}</span>`).join('')}</div>`;}
+  for(let i=0;i<weeks*7;i++){const day=i-offset+1;if(day<1||day>days){cells+='<div class="calendar-cell" aria-hidden="true"></div>';continue;}const key=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const todays=calendarItems.filter(a=>{const d=zurichParts(new Date(a.date));return `${d.year}-${d.month}-${d.day}`===key;});cells+=`<div class="calendar-cell"><strong>${day}</strong>${todays.map(a=>`<span class="calendar-event" ${a.training_focus?'data-session-focus="'+esc(a.training_focus)+'"':''} title="${esc(a.title)} · ${statusLabel(a.status)}"><span>${esc(a.title)}</span>${sessionFocusBadge(a.training_focus)}</span>`).join('')}</div>`;}
   const label=new Intl.DateTimeFormat('fr-CH',{month:'long',year:'numeric',timeZone:'Europe/Zurich'}).format(first);
-  return shell('Calendrier','Votre agenda personnel · fuseau Europe/Zurich.',`<div class="page-heading"><button class="small-button" id="calendar-prev" aria-label="Mois précédent">←</button><strong>${esc(label)}</strong><button class="small-button" id="calendar-next" aria-label="Mois suivant">→</button><button class="small-button" data-go="activity-new">Planifier</button></div><div class="calendar-grid" role="grid" aria-label="Calendrier du mois"><div class="calendar-cell"><strong>Lun</strong></div><div class="calendar-cell"><strong>Mar</strong></div><div class="calendar-cell"><strong>Mer</strong></div><div class="calendar-cell"><strong>Jeu</strong></div><div class="calendar-cell"><strong>Ven</strong></div><div class="calendar-cell"><strong>Sam</strong></div><div class="calendar-cell"><strong>Dim</strong></div>${cells}</div><section class="panel"><h2>Éléments du mois</h2>${calendarItems.filter(a=>{const d=zurichParts(new Date(a.date));return +d.year===y&&+d.month===m+1;}).map(a=>`<p>${dateText(a.date)} · ${esc(a.title)} · ${statusLabel(a.status)}</p>`).join('')||empty('Aucune activité planifiée ce mois.')}</section>`);
+  return shell('Calendrier','Votre agenda personnel · fuseau Europe/Zurich.',`<div class="page-heading"><button class="small-button" id="calendar-prev" aria-label="Mois précédent">←</button><strong>${esc(label)}</strong><button class="small-button" id="calendar-next" aria-label="Mois suivant">→</button><button class="small-button" data-go="activity-new">Planifier</button></div><div class="session-focus-calendar-legend">${SESSION_FOCUS.map(item=>sessionFocusBadge(item.id)).join('')}</div><div class="calendar-grid" role="grid" aria-label="Calendrier du mois"><div class="calendar-cell"><strong>Lun</strong></div><div class="calendar-cell"><strong>Mar</strong></div><div class="calendar-cell"><strong>Mer</strong></div><div class="calendar-cell"><strong>Jeu</strong></div><div class="calendar-cell"><strong>Ven</strong></div><div class="calendar-cell"><strong>Sam</strong></div><div class="calendar-cell"><strong>Dim</strong></div>${cells}</div><section class="panel"><h2>Éléments du mois</h2>${calendarItems.filter(a=>{const d=zurichParts(new Date(a.date));return +d.year===y&&+d.month===m+1;}).map(a=>`<p>${dateText(a.date)} · ${esc(a.title)} · ${statusLabel(a.status)} ${sessionFocusBadge(a.training_focus)}</p>`).join('')||empty('Aucune activité planifiée ce mois.')}</section>`);
 }
 async function showInvitations() {
   const { data: isAdmin, error: adminError } = await supabase.rpc('is_climbing_beta_admin');
@@ -715,7 +851,21 @@ function bindView() {
   const af=$('#activity-form');if(af){const type=$('[name="activity_type"]',af);type.addEventListener('change',()=>{$('#exercise-fieldset',af).hidden=!['climbing_training','strength_training'].includes(type.value);});$('#add-exercise',af)?.addEventListener('click',()=>addExercise());}
   $('#activity-search')?.addEventListener('input',filterActivities);$('#activity-filter')?.addEventListener('change',filterActivities);
   $('#coach-search')?.addEventListener('input',()=>{const value=$('#coach-search').value.trim().toLowerCase();$$('[data-coach-student]',app).forEach(row=>{row.hidden=!row.dataset.search.includes(value);});});
-  $('#logbook-search')?.addEventListener('input',()=>{const value=$('#logbook-search').value.trim().toLowerCase();$('[data-ascent-row]',app).forEach(row=>{row.hidden=!row.dataset.search.includes(value);});});
+  const updateLogbookVisibility=()=>{
+    const value=($('#logbook-search')?.value||'').trim().toLowerCase();
+    $('[data-ascent-row]',app).forEach(row=>{const matches=!value||row.dataset.search.includes(value);row.hidden=!matches||(row.dataset.logbookExtra==='true'&&!logbookShowAll&&!value);});
+    $('[data-logbook-group]',app).forEach(group=>{group.hidden=!$('[data-ascent-row]:not([hidden])',group).length;});
+  };
+  const routeCountry=$('#map-route-country'),routeZone=$('#map-route-zone'),routeSector=$('#map-route-sector'),routeSelect=$('#map-route-select'),routeCreate=$('#map-route-create-link');
+  const fillSelect=(node,placeholder,items,selected='')=>{if(!node)return;node.innerHTML='<option value="">'+placeholder+'</option>'+items.map(item=>'<option value="'+esc(item.value)+'" '+(item.value===selected?'selected':'')+'>'+esc(item.label)+'</option>').join('');};
+  const sitesForCountry=country=>mapSites.filter(site=>(site.country||'Suisse')===country);
+  const sectorsForSiteIds=ids=>mapSectors.filter(sector=>ids.includes(sector.site_id));
+  routeCountry?.addEventListener('change',()=>{const country=routeCountry.value;const zones=[...new Set(sitesForCountry(country).map(site=>site.region||site.canton||'Autre zone'))].sort((a,b)=>a.localeCompare(b,'fr')).map(value=>({value,label:value}));fillSelect(routeZone,'Choisir une zone',zones);fillSelect(routeSector,'Choisir un secteur',[]);fillSelect(routeSelect,'Aucune voie liée',[]);if(routeCreate)routeCreate.href='climbing/index.html?view=mapping';});
+  routeZone?.addEventListener('change',()=>{const country=routeCountry.value,zone=routeZone.value,sites=sitesForCountry(country).filter(site=>(site.region||site.canton||'Autre zone')===zone),ids=sites.map(site=>site.id);const sectors=sectorsForSiteIds(ids).sort((a,b)=>a.sector_name.localeCompare(b.sector_name,'fr')).map(sector=>({value:sector.id,label:sector.sector_name+' · '+(sites.find(site=>site.id===sector.site_id)?.site_name||'')}));fillSelect(routeSector,'Choisir un secteur',sectors);fillSelect(routeSelect,'Aucune voie liée',[]);if(routeCreate)routeCreate.href='climbing/index.html?view=mapping';});
+  routeSector?.addEventListener('change',async()=>{const sectorId=routeSector.value;fillSelect(routeSelect,'Chargement…',[]);if(routeCreate)routeCreate.href=sectorId?'climbing/index.html?view=mapping&sector_id='+encodeURIComponent(sectorId)+'&new_route=1':'climbing/index.html?view=mapping';if(!sectorId){fillSelect(routeSelect,'Aucune voie liée',[]);return;}try{const {data,error}=await supabase.from('climb_map_routes').select('id,route_name,grade').eq('sector_id',sectorId).order('route_name',{ascending:true}).limit(1000);if(error)throw error;fillSelect(routeSelect,'Aucune voie liée',(data||[]).map(route=>({value:route.id,label:route.route_name+(route.grade?' · '+route.grade:'')})),requestedRouteId);}catch(error){fillSelect(routeSelect,'Impossible de charger les voies',[]);message($('#ascent-form'),'Impossible de charger les voies de ce secteur : '+friendly(error),true);}});
+  $('#logbook-search')?.addEventListener('input',updateLogbookVisibility);
+  $('#logbook-group-by')?.addEventListener('change',event=>{logbookGroupBy=event.currentTarget.value;render('logbook');});
+  $('#logbook-show-all')?.addEventListener('click',event=>{logbookShowAll=!logbookShowAll;event.currentTarget.textContent=logbookShowAll?'Afficher moins':'Voir toutes les voies ('+$('[data-ascent-row]',app).length+')';updateLogbookVisibility();});
   const importForm=$('#logbook-import-form');
   importForm?.addEventListener('submit',event=>{
     event.preventDefault();

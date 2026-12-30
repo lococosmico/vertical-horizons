@@ -220,3 +220,11 @@
  .home-week-heading{display:grid}
  .home-week-heading .btn{justify-self:start}
 }
+
+.leaflet-tooltip.community-map-marker-label{max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;font-size:10px;padding:3px 6px}
+.community-map-proposal-panel{margin-bottom:16px}
+.community-map-proposal{padding:12px 0;border-top:1px solid var(--line)}
+.community-map-proposal ul{margin:8px 0;padding-left:22px;font-size:.85rem}
+.community-map-proposal li{margin:4px 0;overflow-wrap:anywhere}
+.community-map-proposal .card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.proposal-note{display:grid;gap:6px;margin:12px 0}

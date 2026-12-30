@@ -110,3 +110,87 @@
 }
 
 .logbook-import-panel{margin-bottom:22px}.logbook-import-panel .home-panel-heading{display:block}.logbook-import-panel .home-panel-heading h2{margin:0 0 6px}.logbook-import-form{margin-top:12px}.logbook-import-form .form-grid{margin-bottom:12px}.logbook-import-summary{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0 8px;color:var(--muted);font-size:.84rem}.logbook-import-summary strong{color:var(--forest)}.logbook-import-table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:8px}.logbook-import-table{border-collapse:collapse;min-width:1180px;width:100%;font-size:.78rem}.logbook-import-table th,.logbook-import-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.logbook-import-table th{position:sticky;top:0;background:var(--paper);z-index:1;color:var(--forest);white-space:nowrap}.logbook-import-table td input,.logbook-import-table td select{min-width:88px;width:100%;padding:7px;border:1px solid var(--line);border-radius:5px;font:inherit;background:white;color:var(--ink)}.logbook-import-table td:nth-child(2) input{min-width:180px}.logbook-import-table td:nth-child(5) input,.logbook-import-table td:nth-child(6) input{min-width:140px}.logbook-import-table td:last-child{min-width:170px;color:var(--muted);font-size:.72rem}.logbook-import-table td:first-child input{min-width:18px;width:18px}.logbook-import-actions{align-items:center;justify-content:space-between;margin-top:14px}.logbook-import-feedback{margin-top:12px}.logbook-import-panel [hidden]{display:none!important}
+
+
+/* Session focus and climbing logbook outcomes */
+[data-session-focus="max_strength"]{--focus-color:#3569a8;--focus-bg:#edf3fb}
+[data-session-focus="strength_endurance"]{--focus-color:#bd6d25;--focus-bg:#fff3e8}
+[data-session-focus="endurance"]{--focus-color:#7656a7;--focus-bg:#f3eef9}
+[data-session-focus="continuity"]{--focus-color:#287e70;--focus-bg:#eaf5f2}
+.session-focus-fieldset{margin-top:.25rem;padding:1rem 1.05rem;border:1px solid #dfe6dc;border-radius:12px;background:#fafbf8}
+.session-focus-fieldset[hidden]{display:none!important}
+.session-focus-fieldset legend{padding:0 .25rem;color:#2f4f4f;font-weight:750;font-size:.9rem}
+.session-focus-intro{margin:0 0 .8rem;color:#68756d;font-size:.78rem;line-height:1.55}
+.session-focus-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.app-form .session-focus-choice{display:flex;align-items:flex-start;gap:.65rem;min-width:0;padding:.8rem;border:1px solid #dce5dc;border-left:4px solid var(--focus-color);border-radius:10px;background:var(--focus-bg);cursor:pointer}
+.session-focus-choice input{flex:none;width:18px;min-height:18px;height:18px;margin:.16rem 0 0;accent-color:var(--focus-color)}
+.session-focus-choice span{display:grid;gap:.2rem;min-width:0}
+.session-focus-choice strong{color:#30463b;font-size:.82rem}
+.session-focus-choice small{color:#65736b;font-size:.71rem;font-weight:450;line-height:1.45}
+.session-focus-choice:has(input:checked){outline:2px solid var(--focus-color);outline-offset:1px}
+.session-focus-clear{margin-top:.65rem}
+.session-focus-guide{margin-top:.85rem;padding:.7rem .8rem;border:1px solid #e1e7e0;border-radius:9px;background:#fff}
+.session-focus-guide summary{color:#2f4f4f;font-size:.78rem;font-weight:700;cursor:pointer}
+.session-focus-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-top:.7rem}
+.session-focus-guide-grid article{padding:.7rem;border-radius:8px;background:var(--focus-bg);border-left:3px solid var(--focus-color)}
+.session-focus-guide-grid article strong{font-size:.76rem;color:#31483e}
+.session-focus-guide-grid article p{margin:.25rem 0 0;color:#58675e;font-size:.72rem;line-height:1.5}
+.session-focus-disclaimer{margin:.8rem 0 0;color:#69756d;font-size:.72rem;line-height:1.55}
+.session-focus-disclaimer a{color:#2f6250;font-weight:750;text-decoration:underline}
+.session-focus-badge{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;margin:.1rem .1rem;padding:.2rem .48rem;border-radius:999px;background:var(--focus-bg);color:var(--focus-color);font-size:.66rem;font-weight:750;line-height:1.35}
+.session-focus-dashboard{padding:1.15rem}
+.session-focus-dashboard .home-panel-heading p{margin:.3rem 0 0;color:#69756d;font-size:.73rem;line-height:1.5}
+.session-focus-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin-top:.8rem}
+.session-focus-stat{min-width:0;padding:.8rem;border:1px solid #e1e7e1;border-top:4px solid var(--focus-color);border-radius:10px;background:var(--focus-bg)}
+.session-focus-stat-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.4rem;color:#31463b;font-size:.78rem}
+.session-focus-stat-heading strong{min-width:0}
+.session-focus-stat-heading span{flex:none;color:var(--focus-color);font-size:.72rem;font-weight:800;white-space:nowrap}
+.session-focus-stat-days{display:flex;align-items:baseline;gap:.35rem;margin-top:.35rem;color:var(--focus-color)}
+.session-focus-stat-days strong{font-size:1.55rem;line-height:1}
+.session-focus-stat-days small{font-size:.68rem;font-weight:650;color:#65736b}
+.session-focus-stat-track{height:7px;margin:.65rem 0 .55rem;overflow:hidden;border-radius:99px;background:#ffffffb8}
+.session-focus-stat-track span{display:block;height:100%;border-radius:99px;background:var(--focus-color);min-width:0}
+.session-focus-stat-meta{display:flex;justify-content:space-between;gap:.4rem;color:#65736b;font-size:.68rem}
+.session-focus-stat-meta strong{color:#31463b;font-size:.79rem}
+.session-focus-calendar-legend{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .8rem}
+.calendar-event:not([data-session-focus]){background:#f0f2f0;border-left:3px solid #aeb8b0;color:#46534a}
+.calendar-event[data-session-focus]{display:grid;gap:.15rem;padding:.3rem .38rem;background:var(--focus-bg);border-left:3px solid var(--focus-color);color:#30463b}
+.calendar-event[data-session-focus] .session-focus-badge{justify-self:start;margin:0;font-size:.58rem}
+.ascent-result-guide h2{margin-top:0}
+.ascent-result-legend{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .8rem}
+.ascent-result-badge{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;padding:.24rem .55rem;border-radius:999px;font-size:.69rem;font-weight:800;line-height:1.35}
+.ascent-result--onsight{background:#e8f4ec;color:#236b40}
+.ascent-result--flash{background:#e9f2fc;color:#245f9c}
+.ascent-result--sent{background:#f1ebfa;color:#70449a}
+.ascent-result--working{background:#fff1df;color:#945b17}
+.ascent-result--project,.ascent-result--repeated,.ascent-result--other{background:#edf0ed;color:#526159}
+.ascent-result-definitions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem 1rem}
+.ascent-result-definitions p{margin:.15rem 0;color:#66736b;font-size:.75rem;line-height:1.5}
+.ascent-result-definitions strong{color:#34483d}
+@media(max-width:760px){
+ .session-focus-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .session-focus-guide-grid{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+ .session-focus-options{grid-template-columns:1fr}
+ .ascent-result-definitions{grid-template-columns:1fr}
+ .session-focus-stat{padding:.65rem}
+ .session-focus-stat-heading{flex-direction:column;gap:.15rem}
+}
+
+/* Climbing logbook: grouped, compact and linked to shared cartography */
+.logbook-history-panel{margin-top:22px}
+.logbook-history-heading{align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logbook-history-heading h2{margin:0 0 5px}
+.logbook-history-heading label{display:grid;gap:5px;font-size:.82rem;font-weight:650}
+.logbook-history-heading select{min-width:140px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.logbook-group{margin-top:16px}
+.logbook-group>h3{margin:0 0 7px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem;color:var(--forest)}
+.logbook-group[hidden]{display:none!important}
+.logbook-group .data-list{gap:7px}
+.logbook-route-link{color:var(--forest);text-decoration:none}
+.logbook-route-link:hover{text-decoration:underline}
+.logbook-map-link{margin:.35rem 0 0;font-size:.76rem}
+.logbook-map-link a{color:var(--forest);font-weight:700}
+.logbook-more-wrap{display:flex;justify-content:center;margin-top:16px}
+#logbook-history-list [data-ascent-row][hidden]{display:none!important}

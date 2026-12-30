@@ -72,6 +72,33 @@ test('the import UI is review-first, personal ascents remain private, and map re
   assert.match(gpsMigration,/Coordonnées approximatives reprises du point de la falaise/i);
   assert.match(gpsMigration,/s\.latitude/);
   assert.doesNotMatch(migration,/visibility[^;]*'community'/i);
-  assert.match(app,/logbook-import/);
+  assert.match(app,/environment-loader\.js\?v=20261230-logbook-map-proposals/);
   assert.match(styles,/\.logbook-import-table/);
+});
+
+
+test('logbook history groups by date, grade or sector, caps the initial list at 20 and links routes to shared cartography',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const main=await readFile(new URL('../src/my-progress/main.js',import.meta.url),'utf8');
+  assert.match(main,/rows\('ascents',\{order:'climbed_on',limit:5000\}\)/);
+  assert.match(main,/logbookGroupBy='date'/);
+  assert.match(main,/value="date"/);
+  assert.match(main,/value="grade"/);
+  assert.match(main,/value="sector"/);
+  assert.match(main,/visibleIndex\+\+>=20/);
+  assert.match(main,/id="logbook-show-all"/);
+  assert.match(main,/data-logbook-extra/);
+  assert.match(main,/return 'climbing\/index\.html\?'\+params\.toString\(\)/);
+  assert.match(main,/route_id/);
+});
+
+
+test('large logbook and cartography queries paginate beyond the PostgREST row cap', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const main = await readFile(new URL('../src/my-progress/main.js', import.meta.url), 'utf8');
+  assert.match(main, /const pageSize = 500/);
+  assert.match(main, /\.range\(offset, offset \+ pageLimit - 1\)/);
+  assert.match(main, /query\.order\('id', \{ ascending: true \}\)/);
+  assert.match(main, /rows\('climb_map_routes',[\s\S]*?limit:3000\}\)/);
+  assert.match(main, /rows\('ascents',\{order:'climbed_on',limit:5000\}\)/);
 });

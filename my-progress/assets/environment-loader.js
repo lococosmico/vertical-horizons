@@ -20,13 +20,13 @@
     script.dataset.vhAppBundle = 'true';
     script.src = useTest
       ? 'assets/app.test.js'
-      : 'assets/app.js?v=20261222-library-copy-3';
+      : 'assets/app.js?v=20261230-assessment-route-sketch-history';
     script.defer = true;
     document.body.append(script);
   };
 
   const languageScript = document.createElement('script');
-  languageScript.src = 'assets/i18n.js?v=20261222-multi-purpose';
+  languageScript.src = 'assets/i18n.js?v=20261230-assessment-route-sketch-history';
   languageScript.onload = loadApp;
   languageScript.onerror = loadApp;
   document.body.append(languageScript);
