@@ -21,13 +21,14 @@ export function communityMappingView() {
   return "<div class='page-title'><div><div class='eyebrow'>CARTOGRAPHIE GÉNÉRALE · BASE COMMUNE · VERTICAL HORIZONS</div><h1>Cartographie générale</h1><p>Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.</p><p class='meta'>Les fiches de départ sont compilées à partir des sources indiquées ; elles ne prétendent pas être des comptes rendus de visites personnelles.</p></div><div class='card-actions'><button class='btn lime' type='button' data-map-action='add-contribution'>＋ Ajouter un repère GPS</button><button class='btn ghost' type='button' data-map-action='add-site'>＋ Ajouter un site</button></div></div>" +
     "<section class='panel community-map-intro'><div class='row'><div><strong>Base de données commune</strong><p class='meta'>Un site comprend plusieurs secteurs ; chaque secteur regroupe les voies qui s’y trouvent. Les informations non sourcées ou non confirmées restent signalées comme telles.</p></div><span class='pill lime'>Réservé aux membres de la bêta</span></div><div class='form-grid community-map-filters'><label class='field wide'>Rechercher un site, un secteur ou une voie<input class='input' id='community-map-search' type='search' placeholder='Ex. Dorénaz, Miéville, une cotation…'></label></div></section>" +
     "<div class='community-map-grid'><section class='community-map-left'><div class='panel'><div class='row'><div><h2>Parkings et sites d’escalade</h2><p class='meta'>Lorsqu’il est connu, le parking est indiqué par un repère distinct. Sélectionnez un site pour afficher ses secteurs et les voies documentées.</p></div><span class='pill' id='community-map-point-count'>Chargement…</span></div><div id='community-map-leaflet' class='community-map-leaflet' aria-label='Carte interactive des sites d’escalade'></div></div><div class='panel'><div class='row'><h2>Sites répertoriés</h2><button class='btn small ghost' type='button' data-map-action='refresh'>↻ Actualiser</button></div><div id='community-map-site-list' class='list'><div class='empty'>Chargement de la base communautaire…</div></div></div></section>" +
+    "<section class='panel community-map-proposal-panel' id='community-map-proposals' hidden></section>" +
     "<aside class='panel community-map-detail' id='community-map-detail'><div class='empty'>Choisissez un site sur la carte ou dans la liste pour afficher sa fiche, ses secteurs et ses voies.</div></aside></div>" +
     "<p class='notice' style='margin-top:16px'>Les cotations, l’équipement, les conditions d’accès et les périodes d’ensoleillement peuvent évoluer. Vérifiez les restrictions locales, l’état des équipements et les informations récentes avant de grimper.</p>";
 }
 
-export function bindCommunityMapping(root, supabase, userId, notify = () => {}) {
+export function bindCommunityMapping(root, supabase, userId, notify = () => {}, isAdmin = false) {
   if (!root || !userId) return;
-  let data = {sites:[],sectors:[],routes:[],sources:[],feedback:[],comments:[],contributions:[],ascents:[]};
+  let data = {sites:[],sectors:[],routes:[],sources:[],feedback:[],comments:[],contributions:[],ascents:[],proposals:[]};
   let selectedSiteId = null;
   let leafletMap = null;
   let markerLayer = null;
@@ -100,7 +101,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const routes = routesFor(sector.id);
     const sourceCount = sourcesFor('sector',sector.id).length;
     const isOwner = sector.created_by === userId;
-    return "<section class='community-map-sector' id='community-map-sector-" + sector.id + "'><div class='row'><div><div class='eyebrow'>SECTEUR</div><h3 data-no-translate>" + esc(sector.sector_name) + "</h3></div><div class='row'>" + statusLabel({...sector,_type:'sector'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-sector' data-id='" + sector.id + "'>Modifier</button>" : '') + "</div></div>" +
+    return "<section class='community-map-sector' id='community-map-sector-" + sector.id + "'><div class='row'><div><div class='eyebrow'>SECTEUR</div><h3 data-no-translate>" + esc(sector.sector_name) + "</h3></div><div class='row'>" + statusLabel({...sector,_type:'sector'}) + (isOwner || isAdmin ? "<button class='btn tiny ghost' type='button' data-map-action='edit-sector' data-id='" + sector.id + "'>Modifier</button>" : '') + "<button class='btn tiny ghost' type='button' data-map-action='propose-sector' data-id='" + sector.id + "'>Proposer une modification</button>" + "</div></div>" +
       (sector.description ? "<p data-no-translate>" + esc(sector.description) + "</p>" : '') +
       "<div class='community-map-field-grid'>" +
       fieldMarkup('sector',sector.id,'orientation',sector.orientation) +
@@ -123,7 +124,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const sharedAscents = data.ascents.filter(ascent => ascent.map_route_id === route.id);
     const ascentRows = sharedAscents.map(ascent => "<article class='community-map-ascent'><strong>" + esc(ascent.climbed_on) + " · " + esc(ascent.grade || '—') + " · " + esc(({project:'Projet',attempted:'Tentative',completed:'Enchaînée',repeated:'Répétée'})[ascent.status] || ascent.status) + "</strong>" + (ascent.style ? " <span class='meta'>" + esc(({onsight:'À vue',flash:'Flash',redpoint:'Après travail'})[ascent.style] || ascent.style) + "</span>" : '') + (ascent.attempt_count ? " <span class='meta'>· " + ascent.attempt_count + " essai(s)</span>" : '') + (ascent.public_comment ? "<p>" + esc(ascent.public_comment) + "</p>" : '') + "</article>").join('');
     const ascentSection = "<section class='community-map-ascent-list'><div class='row'><strong>" + sharedAscents.length + " ascension(s) partagée(s)</strong><a class='btn tiny ghost' href='../app.html?view=logbook&map_route_id=" + encodeURIComponent(route.id) + "'>Ajouter une ascension</a></div>" + (ascentRows || "<p class='meta'>Pas encore d’ascension partagée pour cette voie.</p>") + "</section>";
-    return "<article class='community-map-route' id='community-map-route-" + route.id + "'><div class='row'><div><strong data-no-translate>" + esc(route.route_name) + "</strong><div class='meta'>" + esc(route.grade || 'Cotation à confirmer') + (route.discipline ? " · " + esc(disciplineLabels[route.discipline] || route.discipline) : '') + (route.length_m ? " · " + route.length_m + " m" : '') + (route.pitches ? " · " + route.pitches + " longueurs" : '') + "</div></div><div class='row'>" + statusLabel({...route,_type:'route'}) + (isOwner ? "<button class='btn tiny ghost' type='button' data-map-action='edit-route' data-id='" + route.id + "'>Modifier</button>" : '') + "</div></div>" +
+    return "<article class='community-map-route' id='community-map-route-" + route.id + "'><div class='row'><div><strong data-no-translate>" + esc(route.route_name) + "</strong><div class='meta'>" + esc(route.grade || 'Cotation à confirmer') + (route.discipline ? " · " + esc(disciplineLabels[route.discipline] || route.discipline) : '') + (route.length_m ? " · " + route.length_m + " m" : '') + (route.pitches ? " · " + route.pitches + " longueurs" : '') + "</div></div><div class='row'>" + statusLabel({...route,_type:'route'}) + (isOwner || isAdmin ? "<button class='btn tiny ghost' type='button' data-map-action='edit-route' data-id='" + route.id + "'>Modifier</button>" : '') + "<button class='btn tiny ghost' type='button' data-map-action='propose-route' data-id='" + route.id + "'>Proposer une modification</button>" + "</div></div>" +
       "<div class='community-map-field-grid route-fields'>" +
       fieldMarkup('route',route.id,'grade',route.grade) +
       fieldMarkup('route',route.id,'bolts_count',route.bolts_count,'points') +
@@ -141,7 +142,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const isOwner = site.created_by === userId;
     const location = coordinates(site);
     return "<div class='community-map-detail-head'><div class='eyebrow'>FICHE DU SITE</div><div class='row'><h2 data-no-translate>" + esc(site.site_name) + "</h2>" + statusLabel({...site,_type:'site'}) + "</div><p class='meta' data-no-translate>" + esc([site.municipality,site.region,site.canton,site.country].filter(Boolean).join(' · ')) + "</p><div class='card-actions'>" +
-      (isOwner ? "<button class='btn small ghost' type='button' data-map-action='edit-site' data-id='" + site.id + "'>Modifier la fiche</button>" : '') +
+      (isOwner || isAdmin ? "<button class='btn small ghost' type='button' data-map-action='edit-site' data-id='" + site.id + "'>Modifier la fiche</button>" : '') + "<button class='btn small ghost' type='button' data-map-action='propose-site' data-id='" + site.id + "'>Proposer une modification</button>" +
       "<button class='btn small lime' type='button' data-map-action='add-sector' data-site-id='" + site.id + "'>＋ Ajouter un secteur</button>" +
       (site.parking_latitude && site.parking_longitude ? "<a class='btn small ghost' href='https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(site.parking_latitude + ',' + site.parking_longitude) + "' target='_blank' rel='noopener'>Itinéraire parking ↗</a>" : location ? "<a class='btn small ghost' href='https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(location[0] + ',' + location[1]) + "' target='_blank' rel='noopener'>Itinéraire ↗</a>" : '') +
       "</div></div><div class='community-map-field-grid site-fields'>" +
@@ -178,6 +179,17 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const gpsLabel = hasParking ? 'parking GPS' : point ? 'zone GPS (parking non confirmé)' : 'GPS à ajouter';
     return "<article class='community-map-site-card " + (site.id === selectedSiteId ? 'is-selected' : '') + "'><button type='button' class='community-map-site-select' data-map-action='select-site' data-id='" + site.id + "'><span class='site-card-name' data-no-translate>" + esc(site.site_name) + "</span><span class='meta' data-no-translate>" + esc([site.municipality,site.region].filter(Boolean).join(' · ')) + "</span><span class='site-card-meta'>" + sectors.length + " secteur(s) · " + count + " voie(s) · " + gpsLabel + "</span></button></article>";
   };
+  const proposalPanelMarkup=()=>{
+    if(!isAdmin)return '';
+    const pending=data.proposals.filter(row=>row.status==='pending');
+    if(!pending.length)return "<h3>Propositions de la communauté</h3><p class='meta'>Aucune proposition en attente.</p>";
+    return "<div class='row'><div><h3>Propositions de la communauté · "+pending.length+"</h3><p class='meta'>Les fiches publiques ne changent qu’après votre validation.</p></div></div>"+pending.map(row=>{
+      const target=row.target_type==='site'?siteById(row.target_id):row.target_type==='sector'?sectorById(row.target_id):routeById(row.target_id);
+      const title=target?(target.site_name||target.sector_name||target.route_name):'Fiche supprimée ou indisponible';
+      const changes=Object.entries(row.proposed_changes||{}).map(([key,value])=>"<li><strong>"+esc(labelFor(key))+":</strong> "+esc(value===null?'Effacer':String(value))+"</li>").join('');
+      return "<article class='community-map-proposal'><div class='row'><strong>"+esc(title)+"</strong><span class='pill'>"+esc(row.target_type)+"</span></div>"+(row.proposal_note?"<p>"+esc(row.proposal_note)+"</p>":'')+"<ul>"+changes+"</ul><div class='card-actions'><button class='btn tiny ghost' type='button' data-map-proposal-review='"+row.id+"'>Revoir la fiche</button><button class='btn tiny ghost' type='button' data-map-proposal-decision='reject' data-id='"+row.id+"'>Refuser</button><button class='btn tiny lime' type='button' data-map-proposal-decision='approve' data-id='"+row.id+"'>Approuver</button></div></article>";
+    }).join('');
+  };
   const render = () => {
     if (destroyed) return;
     const list = root.querySelector('#community-map-site-list');
@@ -186,6 +198,8 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     const filtered = filteredSites();
     if (list) list.innerHTML = filtered.length ? filtered.map(siteCard).join('') : "<p class='empty'>Aucun site ne correspond à cette recherche.</p>";
     if (detail) detail.innerHTML = detailMarkup(siteById(selectedSiteId));
+    const proposalPanel=root.querySelector('#community-map-proposals');
+    if(proposalPanel){proposalPanel.hidden=!isAdmin;proposalPanel.innerHTML=proposalPanelMarkup();}
     if (count) count.textContent = data.sites.length + " sites · " + data.sectors.length + " secteurs · " + data.routes.length + " voies · " + data.contributions.filter(row => row.visibility === 'community' || row.created_by === userId).length + " repères";
     root.querySelectorAll('[data-map-action]').forEach(button => {
       if (button.dataset.bound === '1') return;
@@ -222,20 +236,20 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     for (const site of visibleSites) {
       const parking = validCoord(site.parking_latitude,site.parking_longitude) ? [Number(site.parking_latitude),Number(site.parking_longitude)] : null;
       const crag = validCoord(site.latitude,site.longitude) ? [Number(site.latitude),Number(site.longitude)] : null;
-      if (parking) points.push({type:'site',id:site.id,name:'Parking · ' + site.site_name,positionKind:'parking',lat:parking[0],lng:parking[1]});
+      if (parking) points.push({type:'site',id:site.id,name:site.site_name,positionKind:'parking',lat:parking[0],lng:parking[1]});
       if (crag && (!parking || Math.abs(crag[0]-parking[0]) > 0.00012 || Math.abs(crag[1]-parking[1]) > 0.00012)) {
-        points.push({type:'site',id:site.id,name:'Falaise · ' + site.site_name,positionKind:'crag',lat:crag[0],lng:crag[1]});
+        points.push({type:'site',id:site.id,name:site.site_name,positionKind:'crag',lat:crag[0],lng:crag[1]});
       }
     }
     for (const sector of data.sectors) {
       if (!visibleSiteIds.has(sector.site_id) || !validCoord(sector.latitude,sector.longitude)) continue;
-      points.push({type:'sector',id:sector.id,name:'Secteur · ' + sector.sector_name,lat:Number(sector.latitude),lng:Number(sector.longitude)});
+      points.push({type:'sector',id:sector.id,name:sector.sector_name,lat:Number(sector.latitude),lng:Number(sector.longitude)});
     }
     for (const row of data.contributions) {
       if (row.visibility !== 'community' && row.created_by !== userId) continue;
       if (row.site_id && !visibleSiteIds.has(row.site_id)) continue;
       if (!validCoord(row.latitude,row.longitude)) continue;
-      points.push({type:'contribution',id:row.id,name:'Repère · ' + row.title,lat:Number(row.latitude),lng:Number(row.longitude)});
+      points.push({type:'contribution',id:row.id,name:row.title,lat:Number(row.latitude),lng:Number(row.longitude)});
     }
     const groups = new Map();
     for (const point of points) {
@@ -274,8 +288,8 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
           (routes.length ? "<ul class='map-popup-routes'>" + routes.map(route => "<li><button type='button' data-map-popup-select='route' data-id='" + route.id + "'>" + esc(route.route_name) + " · " + esc(route.grade || 'cotation à confirmer') + "</button></li>").join('') + "</ul>" : '') + "</div>";
       }).join("<hr class='map-popup-divider'>");
       marker.bindPopup(popup);
-      const names = group.map(point => point.name).filter(Boolean);
-      marker.bindTooltip(names.map(esc).join(' / '),{permanent:true,direction:'top',offset:[0,-28],opacity:.98,className:'community-map-marker-label'});
+      const markerLabel=group.find(point=>point.type==='sector')?.name||group.find(point=>point.type==='site')?.name||group[0]?.name||'';
+      marker.bindTooltip(esc(markerLabel),{permanent:true,direction:'top',offset:[0,-28],opacity:.98,className:'community-map-marker-label'});
       marker.on('click',() => {
         const siteId = group.find(point => point.type === 'site')?.id || data.contributions.find(row => group.some(point => point.type === 'contribution' && point.id === row.id))?.site_id;
         if (siteId) selectSite(siteId,false);
@@ -303,13 +317,26 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
         supabase.from('climb_map_feedback').select('*').limit(5000),
         supabase.from('climb_map_comments').select('*').order('created_at',{ascending:false}).limit(3000),
         supabase.from('climb_map_contributions').select('*').order('created_at',{ascending:false}).limit(3000),
-        supabase.from('ascents').select('map_route_id,climbed_on,grade,status,style,attempt_count,public_comment').eq('visibility','community').not('map_route_id','is',null).order('climbed_on',{ascending:false}).limit(5000)
+        supabase.from('ascents').select('map_route_id,climbed_on,grade,status,style,attempt_count,public_comment').eq('visibility','community').not('map_route_id','is',null).order('climbed_on',{ascending:false}).limit(5000),
+        supabase.from('climb_map_edit_proposals').select('*').order('created_at',{ascending:false}).limit(500)
       ]);
       const error = results.find(result => result.error)?.error;
       if (error) throw error;
-      data = {sites:results[0].data||[],sectors:results[1].data||[],routes:results[2].data||[],sources:results[3].data||[],feedback:results[4].data||[],comments:results[5].data||[],contributions:results[6].data||[],ascents:results[7].data||[]};
-      if (!keepSelection || !data.sites.some(site => site.id === selectedSiteId)) selectedSiteId = data.sites[0]?.id || null;
+      data = {sites:results[0].data||[],sectors:results[1].data||[],routes:results[2].data||[],sources:results[3].data||[],feedback:results[4].data||[],comments:results[5].data||[],contributions:results[6].data||[],ascents:results[7].data||[],proposals:results[8].data||[]};
+      if (!keepSelection || !data.sites.some(site => site.id === selectedSiteId)) {
+        const params=new URLSearchParams(location.search);
+        const requestedRoute=data.routes.find(row=>row.id===params.get('route_id'));
+        const requestedSector=data.sectors.find(row=>row.id===(params.get('sector_id')||requestedRoute?.sector_id));
+        const requestedSiteId=params.get('site_id')||requestedSector?.site_id;
+        const namedRoute=params.get('route_name'),namedMatches=namedRoute?data.routes.filter(row=>String(row.route_name||'').toLocaleLowerCase('fr')===namedRoute.toLocaleLowerCase('fr')):[];
+        const namedRouteMatch=namedMatches.length===1?namedMatches[0]:null,namedSector=data.sectors.find(row=>row.id===namedRouteMatch?.sector_id);
+        const namedSite=namedSector&&data.sites.find(row=>row.id===namedSector.site_id);
+        const requestedSite=data.sites.find(row=>row.id===requestedSiteId)||namedSite||data.sites.find(row=>row.site_name===params.get('site_name'))||null;
+        selectedSiteId=requestedRoute?data.sectors.find(row=>row.id===requestedRoute.sector_id)?.site_id||null:requestedSector?.site_id||requestedSite?.id||data.sites[0]?.id||null;
+        if(!requestedRoute&&!requestedSector&&namedMatches.length!==1&&namedRoute){const search=root.querySelector('#community-map-search');if(search)search.value=namedRoute;}
+      }
       render();
+      if(!keepSelection){const params=new URLSearchParams(location.search),routeId=params.get('route_id'),sectorId=params.get('sector_id');if(routeId||sectorId)setTimeout(()=>root.querySelector(routeId?'#community-map-route-'+routeId:'#community-map-sector-'+sectorId)?.scrollIntoView({behavior:'smooth',block:'start'}),180);}
     } catch (error) {
       tell(error?.message || 'Impossible de charger la cartographie communautaire.',true);
     } finally { loading = false; }
@@ -373,6 +400,12 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     wrap.innerHTML = "<section class='modal community-map-form-modal'><div class='modal-head'><div><div class='eyebrow'>CARTOGRAPHIE COMMUNAUTAIRE</div><h2>" + esc(title) + "</h2></div><button class='icon-btn' type='button' data-map-close>✕</button></div>" + body + "</section>";
     document.body.append(wrap);
     const form = wrap.querySelector('form');
+    if(context.proposal && form){
+      const note=document.createElement('label');note.className='field wide proposal-note';
+      note.innerHTML="<span>Motif ou précision (facultatif)</span><textarea class='textarea' name='proposal_note' maxlength='1200' placeholder='Expliquez ce qui doit être corrigé ou complété…'></textarea>";
+      form.querySelector('.form-actions')?.before(note);
+      const submit=form.querySelector('[type="submit"]');if(submit)submit.textContent='Envoyer la proposition';
+    }
     wrap.addEventListener('click',event => { if (event.target === wrap || event.target.closest('[data-map-close]')) closeModal(wrap); });
     if (kind !== 'comment') form?.addEventListener('submit',async event => {
       event.preventDefault();
@@ -443,9 +476,21 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
             verification_status:'needs_review'
           };
         }
+        if(context.proposal){
+          const allowed={
+            site:['site_name','region','canton','country','municipality','latitude','longitude','parking_latitude','parking_longitude','parking_description','access_description','access_restrictions','recommendations','approach_minutes','altitude_m','rock_type','topo_url'],
+            sector:['sector_name','description','latitude','longitude','orientation','sun_hours_summer','sun_hours_winter','approach_minutes','altitude_m','rock_type','access_notes','access_restrictions','recommendations'],
+            route:['route_name','grade','discipline','length_m','pitches','bolts_count','anchor_type','equipped_by','opened_year','rebolted_year','rebolted_by','rebolting_notes','route_notes','source_url']
+          };
+          const proposedChanges=Object.fromEntries(allowed[type].filter(key=>Object.prototype.hasOwnProperty.call(payload,key)).map(key=>[key,payload[key]]));
+          if(!Object.keys(proposedChanges).length)throw new Error('Aucun changement à proposer.');
+          const {error}=await supabase.from('climb_map_edit_proposals').insert({created_by:userId,target_type:type,target_id:item.id,target_updated_at:item.updated_at,proposed_changes:proposedChanges,proposal_note:String(fd.get('proposal_note')||'').trim()||null});
+          if(error)throw error;
+          closeModal(wrap);await refresh(true);tell('Proposition envoyée. La fiche reste inchangée jusqu’à validation.');return;
+        }
         const isEdit = Boolean(item);
         let result;
-        if (isEdit) result = await supabase.from(table).update(payload).eq('id',item.id).select().single();
+        if (isEdit) { delete payload.created_by; payload.updated_at=new Date().toISOString(); result = await supabase.from(table).update(payload).eq('id',item.id).select().single(); }
         else result = await supabase.from(table).insert(payload).select().single();
         if (result.error) throw result.error;
         targetId = result.data.id;
@@ -488,7 +533,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     openPicker(wrap,'map-contribution-picker','latitude','longitude');
     wireCurrentLocation(wrap,'contribution-current-location','latitude','longitude','map-contribution-picker');
   };
-  const siteForm = (item = null) => {
+  const siteForm = (item = null,proposal = false) => {
     const r = item || {};
     const val = (key) => esc(r[key] ?? '');
     const body = "<form><div class='form-grid'>" +
@@ -514,13 +559,13 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field wide'>Nom de la source<input class='input' name='source_name' value='" + val('source_name') + "' placeholder='Ex. topo officiel, CAS, association…'></label>" +
       "<label class='field wide'>Lien vers le topo ou la source<input class='input' name='source_url' type='url' value='" + val('topo_url') + "' placeholder='https://…'></label>" +
       "</div><div class='notice'>Une fiche est partagée avec les membres de la bêta. Les coordonnées GPS restent dans cet espace privé, non indexé publiquement.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le site</button></div></form>";
-    const wrap = openForm(item ? 'Modifier le site' : 'Ajouter un site',body,'site',item);
+    const wrap = openForm(item ? (proposal?'Proposer une modification du site':'Modifier le site') : 'Ajouter un site',body,'site',item,{proposal});
     openPicker(wrap,'map-site-picker','latitude','longitude');
     wireCurrentLocation(wrap,'site-current-location','latitude','longitude','map-site-picker');
     openPicker(wrap,'map-parking-picker','parking_latitude','parking_longitude');
     wireCurrentLocation(wrap,'parking-current-location','parking_latitude','parking_longitude','map-parking-picker');
   };
-  const sectorForm = (site,item = null) => {
+  const sectorForm = (site,item = null,proposal = false) => {
     const r=item||{},val=key=>esc(r[key]??'');
     const body = "<form><div class='form-grid'>" +
       "<div class='notice wide'>Site : <strong data-no-translate>" + esc(site.site_name) + "</strong></div>" +
@@ -541,11 +586,11 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field wide'>Nom de la source<input class='input' name='source_name' placeholder='Ex. topo officiel, CAS, association…'></label>" +
       "<label class='field wide'>Lien vers la source<input class='input' name='source_url' type='url' placeholder='https://…'></label>" +
       "</div><div class='notice'>Ne renseignez un horaire de soleil que s’il est sourcé ou clairement présenté comme une estimation.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le secteur</button></div></form>";
-    const wrap = openForm(item ? 'Modifier le secteur' : 'Ajouter un secteur',body,'sector',item,{site});
+    const wrap = openForm(item ? (proposal?'Proposer une modification du secteur':'Modifier le secteur') : 'Ajouter un secteur',body,'sector',item,{site,proposal});
     openPicker(wrap,'map-sector-picker','latitude','longitude');
     wireCurrentLocation(wrap,'sector-current-location','latitude','longitude','map-sector-picker');
   };
-  const routeForm = (sector,item = null) => {
+  const routeForm = (sector,item = null,proposal = false) => {
     const r=item||{},val=key=>esc(r[key]??'');
     const disciplineOptions = [
       ['sport','Couenne / sportive'],['multipitch','Grande voie'],['trad','Traditionnelle'],['boulder','Bloc'],['other','Autre / non précisé']
@@ -568,7 +613,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       "<label class='field wide'>Nom de la source<input class='input' name='source_name' placeholder='Ex. topo officiel, CAS, association…'></label>" +
       "<label class='field wide'>Lien vers la source<input class='input' name='source_url' type='url' value='" + val('source_url') + "' placeholder='https://…'></label>" +
       "</div><div class='notice'>Laissez vides les points, le type de relais, l’équipeur ou les dates lorsqu’ils ne sont pas confirmés par une source fiable.</div><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer la voie</button></div></form>";
-    openForm(item ? 'Modifier la voie' : 'Ajouter une voie',body,'route',item,{sector,site:siteById(sector.site_id)});
+    openForm(item ? (proposal?'Proposer une modification de la voie':'Modifier la voie') : 'Ajouter une voie',body,'route',item,{sector,site:siteById(sector.site_id),proposal});
   };
   const commentForm = (type,id) => {
     const body = "<form><p>Votre commentaire est partagé avec la communauté par défaut. Vous pouvez choisir de le garder privé.</p><label class='field wide'>Commentaire<textarea class='textarea' name='content' required maxlength='1200' rows='4' placeholder='Conditions récentes, précision sur le parking, remarque sur l’équipement…'></textarea></label><label class='field wide'>Visibilité<select class='select' name='visibility'><option value='community' selected>Partager avec la communauté bêta</option><option value='private'>Privé · moi seul</option></select></label><div class='form-actions'><button class='btn ghost' type='button' data-map-close>Annuler</button><button class='btn lime' type='submit'>Enregistrer le commentaire</button></div></form>";
@@ -612,6 +657,16 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
       }
       return;
     }
+    const decisionButton=event.target.closest('[data-map-proposal-decision]');
+    if(decisionButton){
+      const action=decisionButton.dataset.mapProposalDecision,id=decisionButton.dataset.id;decisionButton.disabled=true;
+      supabase.rpc('review_climb_map_edit_proposal',{p_proposal_id:id,p_action:action,p_review_note:null})
+        .then(async({error})=>{if(error)throw error;await refresh(true);tell(action==='approve'?'Proposition approuvée. La fiche a été mise à jour.':'Proposition refusée.');})
+        .catch(error=>{decisionButton.disabled=false;tell(error?.message||'Impossible de traiter cette proposition.',true);});
+      return;
+    }
+    const reviewButton=event.target.closest('[data-map-proposal-review]');
+    if(reviewButton){const proposal=data.proposals.find(row=>row.id===reviewButton.dataset.mapProposalReview);if(proposal){const target=proposal.target_type==='site'?siteById(proposal.target_id):proposal.target_type==='sector'?sectorById(proposal.target_id):routeById(proposal.target_id);if(proposal.target_type==='site'&&target)siteForm(target);else if(proposal.target_type==='sector'&&target)sectorForm(siteById(target.site_id),target);else if(proposal.target_type==='route'&&target)routeForm(sectorById(target.sector_id),target);}return;}
     const button = event.target.closest('[data-map-action]');
     if (!button) return;
     const action = button.dataset.mapAction;
@@ -624,6 +679,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}) 
     if (action === 'edit-sector') { const item=sectorById(button.dataset.id),site=item&&siteById(item.site_id);if(item&&site)sectorForm(site,item);return; }
     if (action === 'add-route') { const sector=sectorById(button.dataset.sectorId);if(sector)routeForm(sector);return; }
     if (action === 'edit-route') { const item=routeById(button.dataset.id),sector=item&&sectorById(item.sector_id);if(item&&sector)routeForm(sector,item);return; }
+    if (action === 'propose-site') { const item=siteById(button.dataset.id);if(item)siteForm(item,true);return; }
+    if (action === 'propose-sector') { const item=sectorById(button.dataset.id),site=item&&siteById(item.site_id);if(item&&site)sectorForm(site,item,true);return; }
+    if (action === 'propose-route') { const item=routeById(button.dataset.id),sector=item&&sectorById(item.sector_id);if(item&&sector)routeForm(sector,item,true);return; }
     if (action === 'comment') { commentForm(button.dataset.targetType,button.dataset.targetId);return; }
     if (action === 'vote') { toggleVote(button.dataset.targetType,button.dataset.targetId,button.dataset.fieldKey,button.dataset.vote);return; }
   });

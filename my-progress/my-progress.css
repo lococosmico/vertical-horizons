@@ -177,3 +177,20 @@
  .session-focus-stat{padding:.65rem}
  .session-focus-stat-heading{flex-direction:column;gap:.15rem}
 }
+
+/* Climbing logbook: grouped, compact and linked to shared cartography */
+.logbook-history-panel{margin-top:22px}
+.logbook-history-heading{align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logbook-history-heading h2{margin:0 0 5px}
+.logbook-history-heading label{display:grid;gap:5px;font-size:.82rem;font-weight:650}
+.logbook-history-heading select{min-width:140px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.logbook-group{margin-top:16px}
+.logbook-group>h3{margin:0 0 7px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem;color:var(--forest)}
+.logbook-group[hidden]{display:none!important}
+.logbook-group .data-list{gap:7px}
+.logbook-route-link{color:var(--forest);text-decoration:none}
+.logbook-route-link:hover{text-decoration:underline}
+.logbook-map-link{margin:.35rem 0 0;font-size:.76rem}
+.logbook-map-link a{color:var(--forest);font-weight:700}
+.logbook-more-wrap{display:flex;justify-content:center;margin-top:16px}
+#logbook-history-list [data-ascent-row][hidden]{display:none!important}

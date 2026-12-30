@@ -124,7 +124,7 @@ function renderView(){
  if(demo){renderDemo();return;}
  if(view==='map')view='mapping';
  const content={home:homeView,sessions:sessionsView,mapping:communityMappingView,meetups:meetupsView,messages:messagesView,guide:guideView,notifications:notificationsView,profile:profileView}[view]();
- shell(content);bindShared();if(view==='mapping')bindCommunityMapping(root,supabase,user?.id,notify);if(view==='guide'){mountOfflinePackList();bindCommunityGuide(root,user?.id);}if(view==='notifications')bindNotificationButtons();
+ shell(content);bindShared();if(view==='mapping')bindCommunityMapping(root,supabase,user?.id,notify,isAdmin);if(view==='guide'){mountOfflinePackList();bindCommunityGuide(root,user?.id);}if(view==='notifications')bindNotificationButtons();
 }
 async function mountWorldMap(){
  if(!window.L){notify('El mapa no se ha cargado. Comprueba la conexión.',true);return;}
