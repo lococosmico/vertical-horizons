@@ -101,11 +101,6 @@ export function getAscentOutcome(status, style) {
   if (status === 'repeated') return { key: 'repeated', label: 'Répétée' };
   if (style === 'onsight') return { key: 'onsight', label: 'À vue' };
   if (style === 'flash') return { key: 'flash', label: 'Flash' };
-  if (status === 'completed' && (!style || style === 'redpoint')) {
-    return { key: 'sent', label: 'Enchaînée' };
-  }
-  if (style === 'top_rope') return { key: 'other', label: 'Moulinette' };
-  if (style === 'lead') return { key: 'other', label: 'En tête' };
-  if (style === 'boulder') return { key: 'other', label: 'Bloc' };
-  return { key: 'other', label: status === 'completed' ? 'Enchaînée' : 'Autre' };
+  if (status === 'completed') return { key: 'sent', label: 'Enchaînée' };
+  return { key: 'other', label: 'Autre' };
 }
