@@ -512,6 +512,7 @@ async function showLogbook() {
  for(const ascent of sorted){const label=groupLabel(ascent);if(!grouped.has(label))grouped.set(label,[]);grouped.get(label).push(ascent);}
  let visibleIndex=0;
  const history=[...grouped.entries()].map(([label,items])=>{
+  const groupHadVisibleItems=visibleIndex<20||logbookShowAll;
   const cards=items.map(ascent=>{
    const extra=visibleIndex++>=20,link=mapHref(ascent);
    return `<article class="data-row" data-ascent-row data-logbook-extra="${extra?'true':'false'}" ${extra&&!logbookShowAll?'hidden':''} data-search="${esc(`${ascent.route_name} ${ascent.crag||''} ${ascent.sector||''} ${ascent.grade||''}`.toLowerCase())}">
@@ -523,7 +524,7 @@ async function showLogbook() {
     <div class="row-actions"><button class="small-button" data-edit="ascent" data-id="${ascent.id}">Modifier</button><button class="small-button danger" data-delete="ascent" data-id="${ascent.id}">Supprimer</button></div>
    </article>`;
   }).join('');
-  return `<section class="logbook-group" data-logbook-group><h3>${esc(label)} <span class="meta">· ${items.length}</span></h3><div class="data-list">${cards}</div></section>`;
+  return `<section class="logbook-group" data-logbook-group ${groupHadVisibleItems?'':'hidden'}><h3>${esc(label)} <span class="meta">· ${items.length}</span></h3><div class="data-list">${cards}</div></section>`;
  }).join('');
  const moreCount=Math.max(0,ascents.length-20);
  return shell('Carnet d’escalade','Classez vos voies par date, cotation ou secteur. Chaque voie ouvre sa fiche dans la cartographie communautaire.',`${logbookImportPanel()}${ascentResultGuide()}
@@ -541,7 +542,7 @@ async function showLogbook() {
  <label class="wide">Notes personnelles (privées)<textarea name="comments" maxlength="4000"></textarea></label></div><p class="form-note">Les nouvelles ascensions restent privées par défaut. Vous choisissez explicitement si vous souhaitez partager une voie avec la communauté. Vos notes personnelles restent toujours privées.</p><p class="meta">Une voie absente de la liste ? <a href="climbing/index.html?view=mapping">Ouvre la cartographie commune pour l’ajouter.</a></p><button class="button auth-button" type="submit">Enregistrer cet essai</button><div class="form-message" role="status" aria-live="polite" hidden></div></form>
  <div class="panel logbook-history-panel"><div class="row logbook-history-heading"><div><h2>Historique des voies</h2><p class="meta">Les 20 premières entrées sont affichées. Chaque voie ouvre sa fiche dans la cartographie commune.</p></div><label>Classer par <select id="logbook-group-by"><option value="date" ${logbookGroupBy==='date'?'selected':''}>Date</option><option value="grade" ${logbookGroupBy==='grade'?'selected':''}>Cotation</option><option value="sector" ${logbookGroupBy==='sector'?'selected':''}>Secteur</option></select></label></div>
  <label>Rechercher <input id="logbook-search" type="search" placeholder="Voie, falaise, secteur ou degré"></label><div id="logbook-history-list">${history||empty('Les essais consignés apparaîtront ici.')}</div>
- ${moreCount?`<div class="logbook-more-wrap"><button type="button" class="button button-primary" id="logbook-show-all">${logbookShowAll?'Afficher moins':'Voir toutes les voies ('+moreCount+')'}</button></div>`:''}
+ ${moreCount?`<div class="logbook-more-wrap"><button type="button" class="button button-primary" id="logbook-show-all"><span>${logbookShowAll?'Afficher moins':'Voir toutes les voies'}</span>${logbookShowAll?'':' (<strong data-no-translate>'+moreCount+'</strong>)'}</button></div>`:''}
  </div>`);
 }
 async function showGoals() {
@@ -826,7 +827,7 @@ function bindView() {
   $('#coach-search')?.addEventListener('input',()=>{const value=$('#coach-search').value.trim().toLowerCase();$$('[data-coach-student]',app).forEach(row=>{row.hidden=!row.dataset.search.includes(value);});});
   const updateLogbookVisibility=()=>{
     const value=($('#logbook-search')?.value||'').trim().toLowerCase();
-    $('[data-ascent-row]',app).forEach(row=>{const matches=!value||row.dataset.search.includes(value);row.hidden=!matches||(row.dataset.logbookExtra==='true'&&!logbookShowAll);});
+    $('[data-ascent-row]',app).forEach(row=>{const matches=!value||row.dataset.search.includes(value);row.hidden=!matches||(row.dataset.logbookExtra==='true'&&!logbookShowAll&&!value);});
     $('[data-logbook-group]',app).forEach(group=>{group.hidden=!$('[data-ascent-row]:not([hidden])',group).length;});
   };
   $('#logbook-search')?.addEventListener('input',updateLogbookVisibility);

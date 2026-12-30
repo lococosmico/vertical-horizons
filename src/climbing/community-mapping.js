@@ -288,8 +288,8 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
           (routes.length ? "<ul class='map-popup-routes'>" + routes.map(route => "<li><button type='button' data-map-popup-select='route' data-id='" + route.id + "'>" + esc(route.route_name) + " · " + esc(route.grade || 'cotation à confirmer') + "</button></li>").join('') + "</ul>" : '') + "</div>";
       }).join("<hr class='map-popup-divider'>");
       marker.bindPopup(popup);
-      const markerLabel=group.find(point=>point.type==='sector')?.name||group.find(point=>point.type==='site')?.name||group[0]?.name||'';
-      marker.bindTooltip(esc(markerLabel),{permanent:true,direction:'top',offset:[0,-28],opacity:.98,className:'community-map-marker-label'});
+      const markerLabel=group.find(point=>point.type==='sector')?.name||'';
+      if(markerLabel)marker.bindTooltip(esc(markerLabel),{permanent:true,direction:'top',offset:[0,-28],opacity:.98,className:'community-map-marker-label'});
       marker.on('click',() => {
         const siteId = group.find(point => point.type === 'site')?.id || data.contributions.find(row => group.some(point => point.type === 'contribution' && point.id === row.id))?.site_id;
         if (siteId) selectSite(siteId,false);
@@ -493,7 +493,12 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
             sector:['sector_name','description','latitude','longitude','orientation','sun_hours_summer','sun_hours_winter','approach_minutes','altitude_m','rock_type','access_notes','access_restrictions','recommendations'],
             route:['route_name','grade','discipline','length_m','pitches','bolts_count','anchor_type','equipped_by','opened_year','rebolted_year','rebolted_by','rebolting_notes','route_notes','source_url']
           };
-          const proposedChanges=Object.fromEntries(allowed[type].filter(key=>Object.prototype.hasOwnProperty.call(payload,key)).map(key=>[key,payload[key]]));
+          const proposedChanges=Object.fromEntries(allowed[type].filter(key=>{
+            if(!Object.prototype.hasOwnProperty.call(payload,key))return false;
+            const before=item[key]??null,after=payload[key];
+            const normalizedBefore=typeof after==='number'&&before!==null?Number(before):before;
+            return JSON.stringify(normalizedBefore)!==JSON.stringify(after);
+          }).map(key=>[key,payload[key]]));
           if(!Object.keys(proposedChanges).length)throw new Error('Aucun changement à proposer.');
           const {error}=await supabase.from('climb_map_edit_proposals').insert({created_by:userId,target_type:type,target_id:item.id,target_updated_at:item.updated_at,proposed_changes:proposedChanges,proposal_note:String(fd.get('proposal_note')||'').trim()||null});
           if(error)throw error;
