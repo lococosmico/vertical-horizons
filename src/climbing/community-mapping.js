@@ -10,6 +10,13 @@ const sourceType = url => {
 const disciplineLabels = { sport:'Sportive', trad:'Trad', boulder:'Bloc', multipitch:'Grande voie', other:'Autre' };
 const mapCategoryLabels = { unknown:'Non renseigné', sport:'Couenne équipée', boulder:'Bloc', multipitch:'Grande voie', trad:'Trad / autoprotection', mixed:'Mixte' };
 const mapCategoryPinClasses = { boulder:'is-boulder', multipitch:'is-multipitch', trad:'is-trad' };
+const gpsCentreApproxNote = {
+  fr:'Coordonnées GPS approximatives reprises du centre du secteur ; elles ne correspondent pas à l’emplacement exact de cette voie. À vérifier et à corriger sur le terrain.',
+  en:'Approximate GPS coordinates inherited from the sector centre; they do not identify the exact position of this route. Check and correct them on site.',
+  es:'Coordenadas GPS aproximadas heredadas del centro del sector; no indican la posición exacta de la vía. Revisar y corregir sobre el terreno.'
+};
+const isGpsCentreApproxNote = value => Object.values(gpsCentreApproxNote).includes(String(value ?? '').trim());
+const normalizeGpsCentreApproxNote = value => { const text=String(value ?? '').trim(); return isGpsCentreApproxNote(text) ? gpsCentreApproxNote.fr : (text || null); };
 const fieldLabels = {
   parking_description:'Parking', access_description:'Accès', access_restrictions:'Restrictions',
   recommendations:'Conseils', map_category:'Type de secteur', orientation:'Orientation', sun_hours_summer:'Ensoleillement en été',
@@ -135,6 +142,8 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
   const routeMarkup = route => {
     const isOwner = route.created_by === userId;
     const notes = route.route_notes || route.rebolting_notes;
+    const displayNotes = isGpsCentreApproxNote(notes) ? (window.VH_I18N?.translate(gpsCentreApproxNote.fr) || gpsCentreApproxNote.fr) : notes;
+    const notesMarkup = notes ? "<p class='meta'" + (isGpsCentreApproxNote(notes) ? '' : ' data-no-translate') + ">" + esc(displayNotes) + "</p>" : '';
     const sharedAscents = data.ascents.filter(ascent => ascent.map_route_id === route.id);
     const ascentCountLabel = sharedAscents.length === 1 ? 'ascension partagée' : 'ascensions partagées';
     const ascentRows = sharedAscents.map(ascent => "<article class='community-map-ascent'><strong>" + esc(ascent.climbed_on) + " · " + esc(ascent.grade || '—') + " · " + esc(({project:'Projet',attempted:'Tentative',completed:'Enchaînée',repeated:'Répétée'})[ascent.status] || ascent.status) + "</strong>" + (ascent.style ? " <span class='meta'>" + esc(({onsight:'À vue',flash:'Flash',redpoint:'Après travail'})[ascent.style] || ascent.style) + "</span>" : '') + (ascent.attempt_count ? " <span class='meta'>· " + ascent.attempt_count + " essai(s)</span>" : '') + (ascent.public_comment ? "<p>" + esc(ascent.public_comment) + "</p>" : '') + "</article>").join('');
@@ -148,7 +157,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
       fieldMarkup('route',route.id,'opened_year',route.opened_year) +
       fieldMarkup('route',route.id,'rebolted_year',route.rebolted_year) +
       fieldMarkup('route',route.id,'rebolted_by',route.rebolted_by) +
-      "</div>" + (notes ? "<p class='meta' data-no-translate>" + esc(notes) + "</p>" : '') + ascentSection +
+      "</div>" + notesMarkup + ascentSection +
       sourceLink('route',route.id) + commentsMarkup('route',route.id) + "</article>";
   };
   const detailMarkup = site => {
@@ -507,7 +516,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
             opened_year:parseNullableNumber(fd,'opened_year'),rebolted_year:parseNullableNumber(fd,'rebolted_year'),
             rebolted_by:String(fd.get('rebolted_by')||'').trim() || null,
             rebolting_notes:String(fd.get('rebolting_notes')||'').trim() || null,
-            route_notes:String(fd.get('route_notes')||'').trim() || null,
+            route_notes:normalizeGpsCentreApproxNote(fd.get('route_notes')),
             source_url:String(fd.get('source_url')||'').trim() || null,
             verification_status:'needs_review'
           };
@@ -515,7 +524,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
         if(context.proposal){
           const allowed={
             site:['site_name','region','canton','country','municipality','latitude','longitude','parking_latitude','parking_longitude','parking_description','access_description','access_restrictions','recommendations','approach_minutes','altitude_m','rock_type','topo_url'],
-            sector:['sector_name','description','latitude','longitude','orientation','sun_hours_summer','sun_hours_winter','approach_minutes','altitude_m','rock_type','access_notes','access_restrictions','recommendations'],
+            sector:['sector_name','description','latitude','longitude','map_category','orientation','sun_hours_summer','sun_hours_winter','approach_minutes','altitude_m','rock_type','access_notes','access_restrictions','recommendations'],
             route:['route_name','grade','discipline','length_m','pitches','bolts_count','anchor_type','equipped_by','opened_year','rebolted_year','rebolted_by','rebolting_notes','route_notes','source_url']
           };
           const proposedChanges=Object.fromEntries(allowed[type].filter(key=>{
@@ -634,7 +643,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
     wireCurrentLocation(wrap,'sector-current-location','latitude','longitude','map-sector-picker');
   };
   const routeForm = (sector,item = null,proposal = false) => {
-    const r=item||{},val=key=>esc(r[key]??'');
+    const r=item||{},val=key=>key==='route_notes' && isGpsCentreApproxNote(r[key]) ? esc(window.VH_I18N?.translate(gpsCentreApproxNote.fr) || gpsCentreApproxNote.fr) : esc(r[key]??'');
     const disciplineOptions = [
       ['sport','Couenne / sportive'],['multipitch','Grande voie'],['trad','Traditionnelle'],['boulder','Bloc'],['other','Autre / non précisé']
     ].map(([value,label]) => "<option value='" + value + "'" + ((r.discipline || 'sport') === value ? ' selected' : '') + ">" + label + "</option>").join('');
