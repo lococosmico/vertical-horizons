@@ -87,6 +87,7 @@ test('mapping interface strings have French, English and Spanish entries', () =>
   const rowsEnd = i18n.indexOf('\n];', rowsStart);
   const rows = new Function('return (' + i18n.slice(rowsStart, rowsEnd + 2) + ')')();
   const sources = new Map(rows.map(row => [row[0], row]));
+  assert.deepEqual(sources.get('Cartographie'), ['Cartographie','Mapping','Cartografía']);
   for (const key of [
     'Cartographie des sites',
     'Plus d’informations sur la cartographie',
@@ -101,6 +102,11 @@ test('mapping interface strings have French, English and Spanish entries', () =>
     'Confirmer les informations de cette voie',
     'ascension partagée',
     'ascensions partagées',
+    'confirmation',
+    'confirmations',
+    'contestation',
+    'contestations',
+    'Coordonnées GPS approximatives reprises du centre du secteur ; elles ne correspondent pas à l’emplacement exact de cette voie. À vérifier et à corriger sur le terrain.',
     '＋ Ajouter un site',
     'Heures de soleil en été',
     'Nombre de points',
@@ -202,6 +208,9 @@ test('sector category is constrained and the review function applies proposed ca
   assert.match(categoryMigration,/map_category=v_sector\.map_category/);
   assert.match(moduleSource,/name='map_category'/);
   assert.match(moduleSource,/map_category:String\(fd\.get\('map_category'\)\|\|'unknown'\)/);
+  assert.match(moduleSource,/map_category','orientation/);
+  assert.match(moduleSource,/normalizeGpsCentreApproxNote/);
+  assert.match(moduleSource,/isGpsCentreApproxNote\(notes\)/);
 });
 
 test('community members can suggest record edits, while publication is reserved to the administrator',async()=>{
