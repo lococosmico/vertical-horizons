@@ -158,8 +158,13 @@
 /* Clear pin icons and independent community geotags. */
 .leaflet-marker-icon.community-map-pin-host{background:transparent;border:0}
 .community-map-pin{box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,.32);color:#fff;font-size:12px;font-weight:900}
-.community-map-pin.is-parking{background:#2676c9}
+.community-map-pin.is-parking{background:#475569}
 .community-map-pin.is-crag{background:#c62828}
+.community-map-pin.is-sector{background:#64748b}
+.community-map-pin.is-boulder{background:#2676c9}
+.community-map-pin.is-multipitch{background:#e2b52c;color:#263116}
+.community-map-pin.is-trad{background:#27834c}
+.community-map-pin.is-sport{background:#c62828}
 .community-map-pin>span{transform:rotate(45deg);line-height:1}
 .leaflet-tooltip.community-map-marker-label{max-width:200px;white-space:normal;line-height:1.25;font-size:10px}
 .map-popup-divider{border:0;border-top:1px solid #e3e8de;margin:8px 0}
@@ -222,9 +227,22 @@
 }
 
 .leaflet-tooltip.community-map-marker-label{max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;font-size:10px;padding:3px 6px}
+.community-map-leaflet:not(.show-sector-labels) .leaflet-tooltip.community-map-marker-label{display:none}
 .community-map-proposal-panel{margin-bottom:16px}
 .community-map-proposal{padding:12px 0;border-top:1px solid var(--line)}
 .community-map-proposal ul{margin:8px 0;padding-left:22px;font-size:.85rem}
 .community-map-proposal li{margin:4px 0;overflow-wrap:anywhere}
 .community-map-proposal .card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
 .proposal-note{display:grid;gap:6px;margin:12px 0}
+
+
+/* Cartography information disclosure, category legend and sector pin colours. */
+.community-map-info{position:relative;display:inline-block;margin-top:8px;z-index:6}
+.community-map-info>summary{list-style:none;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);font-size:16px;font-weight:800;cursor:pointer}
+.community-map-info>summary::-webkit-details-marker{display:none}
+.community-map-info>p{position:absolute;top:34px;left:0;width:min(320px,calc(100vw - 64px));margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;box-shadow:0 8px 24px rgba(20,35,20,.18);font-size:12px;line-height:1.5}
+.community-map-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;color:var(--muted);font-size:11px}
+.community-map-legend>span{display:inline-flex;align-items:center;gap:6px}
+.map-legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b}
+.map-legend-dot.is-parking{background:#475569}.map-legend-dot.is-crag{background:#c62828}.map-legend-dot.is-boulder{background:#2676c9}.map-legend-dot.is-multipitch{background:#e2b52c}.map-legend-dot.is-trad{background:#27834c}
+.community-map-route-verify{gap:7px;margin-left:3px}
