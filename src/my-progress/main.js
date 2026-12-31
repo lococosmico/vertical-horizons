@@ -502,7 +502,10 @@ async function showLogbook() {
  const [ascents,goals]=await Promise.all([rows('ascents',{order:'climbed_on',limit:5000}),rows('goals',{order:'title',ascending:true})]);
  const mapRoutes=await rows('climb_map_routes',{select:'id,route_name,grade,sector_id,climb_map_sectors(id,sector_name,site_id,climb_map_sites(site_name,region))',order:'route_name',ascending:true,limit:3000}).catch(()=>[]);
  const [mapSites,mapSectors]=await Promise.all([rows('climb_map_sites',{select:'id,site_name,region,canton,country',order:'site_name',ascending:true,limit:5000}).catch(()=>[]),rows('climb_map_sectors',{select:'id,sector_name,site_id',order:'sector_name',ascending:true,limit:10000}).catch(()=>[])]);
- const requestedRouteId=new URLSearchParams(location.search).get('map_route_id')||'';
+ const pageParams=new URLSearchParams(location.search);
+ const requestedRouteId=pageParams.get('map_route_id')||'';
+ const ascentFormOpen=pageParams.get('new_ascent')==='1';
+ if(ascentFormOpen){pageParams.delete('new_ascent');const query=pageParams.toString();history.replaceState(history.state,'',location.pathname+(query?'?'+query:'')+location.hash);}
  const requestedRoute=mapRoutes.find(r=>r.id===requestedRouteId)||null;
  const routeLabel=r=>[r.route_name,r.grade,r.climb_map_sectors?.sector_name,r.climb_map_sectors?.climb_map_sites?.site_name].filter(Boolean).join(' · ');
  const requestedSectorId=requestedRoute?.sector_id||'';
@@ -557,8 +560,9 @@ async function showLogbook() {
   return `<section class="logbook-group" data-logbook-group ${groupHadVisibleItems?'':'hidden'}><h3>${esc(label)} <span class="meta">· ${items.length}</span></h3><div class="data-list">${cards}</div></section>`;
  }).join('');
  const moreCount=Math.max(0,ascents.length-20);
- return shell('Carnet d’escalade','Classez vos voies par date, cotation ou secteur. Chaque voie ouvre sa fiche dans la cartographie communautaire.',`${logbookImportPanel()}${ascentResultGuide()}
- <form class="app-form panel" id="ascent-form"><h2>Ajouter un essai ou un enchaînement</h2><div class="form-grid">
+ return shell('Carnet d’escalade','Classez vos voies par date, cotation ou secteur. Chaque voie ouvre sa fiche dans la cartographie communautaire.',`${ascentResultGuide()}
+ <div class="logbook-entry-trigger"><button type="button" class="button button-primary" id="logbook-toggle-ascent" aria-controls="ascent-form" aria-expanded="${ascentFormOpen}">${ascentFormOpen?'Fermer le formulaire':'＋ Enregistrer une nouvelle ascension'}</button></div>
+ <form class="app-form panel logbook-ascent-form" id="ascent-form" ${ascentFormOpen ? '' : 'hidden'}><h2>Nouvelle ascension</h2><div class="form-grid">
  <label>Nom de la voie ou du bloc<input required name="route_name" maxlength="200" value="${esc(requestedRoute?.route_name||'')}"></label><label>Date<input type="date" name="climbed_on" required value="${zurichDateInput()}"></label>
  <label>Lieu / falaise<input name="crag" maxlength="200" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.site_name||'')}"></label><label>Secteur<input name="sector" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.sector_name||'')}"></label><label>Région<input name="region" maxlength="160" value="${esc(requestedRoute?.climb_map_sectors?.climb_map_sites?.region||'')}"></label>
  <label>Discipline<select name="discipline"><option value="sport">Sport</option><option value="boulder">Bloc</option><option value="trad">Trad</option><option value="multipitch">Grande voie</option><option value="indoor">Salle</option><option value="other">Autre</option></select></label>
@@ -573,7 +577,8 @@ async function showLogbook() {
  <div class="panel logbook-history-panel"><div class="row logbook-history-heading"><div><h2>Historique des voies</h2><p class="meta">Les 20 premières entrées sont affichées. Chaque voie ouvre sa fiche dans la cartographie commune.</p></div><label>Classer par <select id="logbook-group-by"><option value="date" ${logbookGroupBy==='date'?'selected':''}>Date</option><option value="grade" ${logbookGroupBy==='grade'?'selected':''}>Cotation</option><option value="sector" ${logbookGroupBy==='sector'?'selected':''}>Secteur</option></select></label></div>
  <label>Rechercher <input id="logbook-search" type="search" placeholder="Voie, falaise, secteur ou degré"></label><div id="logbook-history-list">${history||empty('Les essais consignés apparaîtront ici.')}</div>
  ${moreCount?`<div class="logbook-more-wrap"><button type="button" class="button button-primary" id="logbook-show-all"><span>${logbookShowAll?'Afficher moins':'Voir toutes les voies'}</span>${logbookShowAll?'':' (<strong data-no-translate>'+moreCount+'</strong>)'}</button></div>`:''}
- </div>`);
+ </div>
+ ${logbookImportPanel()}`);
 }
 async function showGoals() {
   const list=await rows('goals',{order:'created_at',ascending:false});
@@ -846,7 +851,7 @@ async function render(view=currentView) {
     else { const output=({home:showHome,activities:showActivities,logbook:showLogbook,goals:showGoals,calendar:showCalendar,profile:showProfile,coach:showCoach,invitations:showInvitations}[view]||showHome);app.innerHTML=await output();bindView(); }
   } catch(error) { app.innerHTML=`<h1>Impossible de charger cette page</h1><p class="form-message error">${esc(friendly(error))}</p><button class="small-button" data-view="home">Retour à l’accueil</button>`;bindView(); }
 }
-function navigate(view) { if(view==='beta'){location.href='climbing/index.html';return;} if(view==='activity-new'){showActivityForm();return;} if(view==='logbook-new'){render('logbook').then(()=>$('#ascent-form')?.scrollIntoView({behavior:'smooth'}));return;} if(view==='goal-new'){showGoalForm();return;} if(view==='project-new'){showGoalForm();return;} render(view); }
+function navigate(view) { if(view==='beta'){location.href='climbing/index.html';return;} if(view==='activity-new'){showActivityForm();return;} if(view==='logbook-new'){render('logbook').then(()=>$('#logbook-toggle-ascent')?.click());return;} if(view==='goal-new'){showGoalForm();return;} if(view==='project-new'){showGoalForm();return;} render(view); }
 function bindView() {
   $$('[data-view]',app).forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
   $$('[data-go]',app).forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
@@ -869,6 +874,16 @@ function bindView() {
   $('#logbook-search')?.addEventListener('input',updateLogbookVisibility);
   $('#logbook-group-by')?.addEventListener('change',event=>{logbookGroupBy=event.currentTarget.value;render('logbook');});
   $('#logbook-show-all')?.addEventListener('click',event=>{logbookShowAll=!logbookShowAll;event.currentTarget.textContent=logbookShowAll?'Afficher moins':'Voir toutes les voies ('+$('[data-ascent-row]',app).length+')';updateLogbookVisibility();});
+  const ascentToggle=$('#logbook-toggle-ascent');
+  ascentToggle?.addEventListener('click',()=>{
+    const form=$('#ascent-form');
+    if(!form)return;
+    const opening=form.hidden;
+    form.hidden=!opening;
+    ascentToggle.setAttribute('aria-expanded',String(opening));
+    ascentToggle.textContent=opening?'Fermer le formulaire':'＋ Enregistrer une nouvelle ascension';
+    if(opening){form.scrollIntoView({behavior:'smooth',block:'start'});$('input[name="route_name"]',form)?.focus({preventScroll:true});}
+  });
   const importForm=$('#logbook-import-form');
   importForm?.addEventListener('submit',event=>{
     event.preventDefault();
