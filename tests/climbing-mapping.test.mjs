@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [moduleSource,mainSource,progressSource,css,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration,logbookMigration,inviteMigration] = await Promise.all([
+const [moduleSource,mainSource,progressSource,css,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration,logbookMigration,inviteMigration,categoryMigration] = await Promise.all([
   readFile(new URL('../src/climbing/community-mapping.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/climbing/main.js', import.meta.url), 'utf8'), readFile(new URL('../src/my-progress/main.js', import.meta.url), 'utf8'),
   readFile(new URL('../my-progress/climbing/styles.css', import.meta.url), 'utf8'),
@@ -11,22 +11,23 @@ const [moduleSource,mainSource,progressSource,css,migration,coordinatesMigration
   readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216165725_climbing_map_contributions.sql', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216170201_seed_initial_climbing_map_contributions.sql', import.meta.url), 'utf8'), readFile(new URL('../supabase/migrations/20261221000100_unified_climbing_logbook.sql', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/migrations/20261222030000_invite_only_app_access.sql', import.meta.url), 'utf8')
+  readFile(new URL('../supabase/migrations/20261222030000_invite_only_app_access.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/migrations/20261231000100_climbing_sector_map_category.sql', import.meta.url), 'utf8')
 ]);
 
 test('community mapping module parses and is registered as a dedicated navigation section', () => {
   assert.doesNotThrow(() => new Function(moduleSource.replace(/\bexport\s+/g, '')));
   assert.match(mainSource, /communityMappingView, bindCommunityMapping/);
-  assert.match(mainSource, /mapping:\['⌖','Cartografía'\]/);
+  assert.match(mainSource, /mapping:\['⌖','Cartographie'\]/);
   assert.match(mainSource, /if\(view==='mapping'\)bindCommunityMapping/);
 });
 
 test('Beta exposes one shared cartography workspace and a return link to My Progress', () => {
   assert.doesNotMatch(mainSource, /map:\['◎','Mi mapa'\]/);
-  assert.match(mainSource, /mapping:\['⌖','Cartografía'\]/);
+  assert.match(mainSource, /mapping:\['⌖','Cartographie'\]/);
   assert.match(mainSource, /if\(view==='map'\)view='mapping'/);
   assert.match(mainSource, /sidebar-my-progress/);
-  assert.match(moduleSource, /<h1>Cartographie générale<\/h1>/);
+  assert.match(moduleSource, /<h1>Cartographie<\/h1>/);
   assert.match(moduleSource, /Base de données commune/);
 });
 
@@ -86,8 +87,26 @@ test('mapping interface strings have French, English and Spanish entries', () =>
   const rowsEnd = i18n.indexOf('\n];', rowsStart);
   const rows = new Function('return (' + i18n.slice(rowsStart, rowsEnd + 2) + ')')();
   const sources = new Map(rows.map(row => [row[0], row]));
+  assert.deepEqual(sources.get('Cartographie'), ['Cartographie','Mapping','Cartografía']);
   for (const key of [
     'Cartographie des sites',
+    'Plus d’informations sur la cartographie',
+    'Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.',
+    'Légende de la carte',
+    'Couenne équipée',
+    'Trad / autoprotection',
+    'Mixte',
+    'Type de secteur',
+    'Type de secteur sur la carte',
+    '👍 Vérifier',
+    'Confirmer les informations de cette voie',
+    'ascension partagée',
+    'ascensions partagées',
+    'confirmation',
+    'confirmations',
+    'contestation',
+    'contestations',
+    'Coordonnées GPS approximatives reprises du centre du secteur ; elles ne correspondent pas à l’emplacement exact de cette voie. À vérifier et à corriger sur le terrain.',
     '＋ Ajouter un site',
     'Heures de soleil en été',
     'Nombre de points',
@@ -156,7 +175,7 @@ test('community geotags are secured for beta members and seed data is source-att
   assert.match(seedMigration,/parking non confirmé/);
 });
 
-test('map shows custom GPS pins, permanent labels, routes and community contributions', () => {
+test('map shows category-coded pins and reveals sector labels only when zoomed in', () => {
   assert.match(moduleSource,/window\.L\.divIcon/);
   assert.match(moduleSource,/community-map-pin-host/);
   assert.match(moduleSource,/marker\.bindTooltip\(esc\(markerLabel\)/);
@@ -166,11 +185,33 @@ test('map shows custom GPS pins, permanent labels, routes and community contribu
   assert.match(moduleSource,/map-contribution-picker/);
   assert.match(moduleSource,/data-map-popup-select='contribution'/);
   assert.match(moduleSource,/sitePopup\(site,point\.positionKind\)/);
-  assert.match(css,/\.community-map-pin\.is-parking\{background:#2676c9\}/);
+  assert.match(css,/\.community-map-pin\.is-parking\{background:#475569\}/);
+  assert.match(css,/\.community-map-pin\.is-boulder\{background:#2676c9\}/);
+  assert.match(css,/\.community-map-pin\.is-multipitch\{background:#e2b52c/);
+  assert.match(css,/\.community-map-pin\.is-trad\{background:#27834c\}/);
+  assert.match(css,/\.community-map-leaflet:not\(\.show-sector-labels\).*display:none/);
+  assert.match(moduleSource,/getZoom\(\) >= 14/);
+  assert.match(moduleSource,/mapCategoryPinClasses\[sectorCategory\]/);
+  assert.match(moduleSource,/data-map-action='vote'/);
+  assert.match(moduleSource,/👍 Vérifier/);
   assert.match(css,/\.community-map-pin\.is-crag\{background:#c62828\}/);
   assert.match(css,/\.community-map-contribution/);
+  assert.match(moduleSource,/<details class='community-map-info'>/);
+  assert.doesNotMatch(moduleSource,/Les fiches de départ sont compilées/);
+  assert.match(moduleSource,/ascentCountLabel/);
 });
 
+
+test('sector category is constrained and the review function applies proposed categories',()=>{
+  assert.match(categoryMigration,/add column if not exists map_category text not null default 'unknown'/);
+  assert.match(categoryMigration,/map_category in \('unknown','sport','boulder','multipitch','trad','mixed'\)/);
+  assert.match(categoryMigration,/map_category=v_sector\.map_category/);
+  assert.match(moduleSource,/name='map_category'/);
+  assert.match(moduleSource,/map_category:String\(fd\.get\('map_category'\)\|\|'unknown'\)/);
+  assert.match(moduleSource,/map_category','orientation/);
+  assert.match(moduleSource,/normalizeGpsCentreApproxNote/);
+  assert.match(moduleSource,/isGpsCentreApproxNote\(notes\)/);
+});
 
 test('community members can suggest record edits, while publication is reserved to the administrator',async()=>{
   const [moduleText,migrationText]=await Promise.all([

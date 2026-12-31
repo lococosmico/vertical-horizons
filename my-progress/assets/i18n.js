@@ -1243,7 +1243,7 @@ const rows=[
 ["Une revue de 2025 rapporte que le temps de maintien en planche distinguait certains groupes de grimpeurs de niveau débutant et intermédiaire, sans démontrer de relation universelle avec la performance. La variante VH limitée à 120 secondes reste une proposition de suivi à valider.","A 2025 review reports that plank hold time distinguished some beginner and intermediate climber groups, but did not establish a universal link with performance. The VH version, capped at 120 seconds, remains a tracking proposal that requires validation.","Una revisión de 2025 señala que el tiempo de mantenimiento de la plancha permitió diferenciar algunos grupos de escaladores principiantes e intermedios, pero no demuestra una relación universal con el rendimiento. La variante VH, limitada a 120 segundos, sigue siendo una propuesta de seguimiento pendiente de validación."],
 ["La littérature rapporte un pouvoir discriminant limité entre les niveaux débutant et intermédiaire, et non une mesure générale du niveau. La variante VH et sa limite de 120 secondes restent à valider. Le critère d’arrêt et la technique influencent fortement le résultat. Arrêter en cas de douleur.","Research reports only limited ability to distinguish beginner and intermediate levels; this is not a general measure of climbing ability. The VH version and its 120-second cap still require validation. The stopping criteria and technique strongly affect the result. Stop if you feel pain.","La literatura describe una capacidad limitada para diferenciar niveles principiantes e intermedios; no es una medida general del nivel de escalada. La variante VH y su límite de 120 segundos aún deben validarse. El criterio de finalización y la técnica influyen mucho en el resultado. Detente si aparece dolor."],
 ["La configuration de VAPID sur le serveur et dans la version publique reste à effectuer.","VAPID still needs to be configured on the server and in the public build.","Pendiente de configurar VAPID en el servidor y en el build público."],
-["Cartographie","Mapping","Mapeo"],
+["Cartographie","Mapping","Cartografía"],
 ["CARTE COMMUNAUTAIRE · VERTICAL HORIZONS","COMMUNITY MAP · VERTICAL HORIZONS","MAPA COMUNITARIO · VERTICAL HORIZONS"],
 ["Cartographie des sites","Climbing site map","Mapa de zonas de escalada"],
 ["Des fiches partagées, sourcées et vérifiables par la communauté. Les commentaires personnels restent privés par défaut.","Shared records with sources that the community can verify. Personal comments remain private by default.","Fichas compartidas, documentadas y verificables por la comunidad. Los comentarios personales son privados por defecto."],
@@ -2120,6 +2120,24 @@ const rows=[
 ['Précédente','Previous','Anterior'],
 ['Chaque contour correspond à une date d’évaluation. Les couleurs les plus soutenues représentent les évaluations les plus récentes.','Each contour represents an assessment date. Darker colours indicate more recent assessments.','Cada contorno corresponde a una fecha de evaluación. Los colores más intensos representan las evaluaciones más recientes.'],
 ['ajoutez-la à la cartographie commune','add it to the shared map','añádela a la cartografía compartida'],
+['Plus d’informations sur la cartographie','More information about the map','Más información sobre la cartografía'],
+['Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.','Each site brings together its parking, sectors and routes. Beta members can add coordinates, access details, orientation and route information.','Cada zona reúne su aparcamiento, sectores y vías. Los miembros de la beta pueden completar las coordenadas, los accesos, la orientación y la información de las vías.'],
+['Légende de la carte','Map legend','Leyenda del mapa'],
+['Couenne équipée','Bolted single-pitch climbing','Escalada deportiva equipada'],
+['Trad / autoprotection','Trad / self-protection','Trad / autoprotección'],
+['Mixte','Mixed','Mixto'],
+['Type de secteur','Sector type','Tipo de sector'],
+['Type de secteur sur la carte','Map sector type','Tipo de sector en el mapa'],
+['👍 Vérifier','👍 Verify','👍 Verificar'],
+['Confirmer les informations de cette voie','Confirm this route’s information','Confirmar la información de esta vía'],
+['ascension partagée','shared ascent','ascensión compartida'],
+['ascensions partagées','shared ascents','ascensiones compartidas'],
+['confirmation','confirmation','confirmación'],
+
+['Coordonnées GPS approximatives reprises du centre du secteur ; elles ne correspondent pas à l’emplacement exact de cette voie. À vérifier et à corriger sur le terrain.','Approximate GPS coordinates inherited from the sector centre; they do not identify the exact position of this route. Check and correct them on site.','Coordenadas GPS aproximadas heredadas del centro del sector; no indican la posición exacta de la vía. Revisar y corregir sobre el terreno.'],
+['confirmations','confirmations','confirmaciones'],
+['contestation','dispute','objeción'],
+['contestations','disputes','objeciones']
 ];;
 const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 const climbingUiRows = [
