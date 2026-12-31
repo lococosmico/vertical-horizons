@@ -194,3 +194,12 @@
 .logbook-map-link a{color:var(--forest);font-weight:700}
 .logbook-more-wrap{display:flex;justify-content:center;margin-top:16px}
 #logbook-history-list [data-ascent-row][hidden]{display:none!important}
+
+
+/* Logbook: reveal the ascent form on demand and keep import tools after the history. */
+.logbook-entry-trigger{display:flex;justify-content:flex-end;align-items:center;margin:1rem 0}
+.logbook-entry-trigger .button{cursor:pointer}
+.logbook-entry-trigger .button[aria-expanded="true"]{background:#edf1ec;color:var(--forest);border:1px solid var(--line)}
+#ascent-form[hidden]{display:none!important}
+.logbook-import-panel{margin-top:24px;margin-bottom:0}
+@media(max-width:640px){.logbook-entry-trigger{justify-content:stretch}.logbook-entry-trigger .button{width:100%;justify-content:center}}

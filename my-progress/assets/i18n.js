@@ -2134,7 +2134,12 @@ const rows=[
 ['ascensions partagées','shared ascents','ascensiones compartidas'],
 ['confirmation','confirmation','confirmación'],
 
-['Coordonnées GPS approximatives reprises du centre du secteur ; elles ne correspondent pas à l’emplacement exact de cette voie. À vérifier et à corriger sur le terrain.','Approximate GPS coordinates inherited from the sector centre; they do not identify the exact position of this route. Check and correct them on site.','Coordenadas GPS aproximadas heredadas del centro del sector; no indican la posición exacta de la vía. Revisar y corregir sobre el terreno.'],
+['GPS approximatif hérité du centre du secteur ; il ne correspond pas à la position exacte de la voie. À vérifier et corriger.','Approximate GPS inherited from the sector centre; this is not the route’s exact location. Check and correct.','GPS aproximado heredado del centro del sector; no es la posición exacta de la vía. Revisar y corregir.'],
+['Aucune ascension partagée','No shared ascents yet','Todavía no hay ascensiones compartidas'],
+['Enregistrer une ascension','Record an ascent','Registrar una ascensión'],
+['＋ Enregistrer une nouvelle ascension','＋ Record a new ascent','＋ Registrar una nueva ascensión'],
+['Fermer le formulaire','Close the form','Cerrar el formulario'],
+['Nouvelle ascension','New ascent','Nueva ascensión'],
 ['confirmations','confirmations','confirmaciones'],
 ['contestation','dispute','objeción'],
 ['contestations','disputes','objeciones']

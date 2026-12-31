@@ -11,11 +11,16 @@ const disciplineLabels = { sport:'Sportive', trad:'Trad', boulder:'Bloc', multip
 const mapCategoryLabels = { unknown:'Non renseigné', sport:'Couenne équipée', boulder:'Bloc', multipitch:'Grande voie', trad:'Trad / autoprotection', mixed:'Mixte' };
 const mapCategoryPinClasses = { boulder:'is-boulder', multipitch:'is-multipitch', trad:'is-trad' };
 const gpsCentreApproxNote = {
-  fr:'Coordonnées GPS approximatives reprises du centre du secteur ; elles ne correspondent pas à l’emplacement exact de cette voie. À vérifier et à corriger sur le terrain.',
-  en:'Approximate GPS coordinates inherited from the sector centre; they do not identify the exact position of this route. Check and correct them on site.',
-  es:'Coordenadas GPS aproximadas heredadas del centro del sector; no indican la posición exacta de la vía. Revisar y corregir sobre el terreno.'
+  fr:'GPS approximatif hérité du centre du secteur ; il ne correspond pas à la position exacte de la voie. À vérifier et corriger.',
+  en:'Approximate GPS inherited from the sector centre; this is not the route’s exact location. Check and correct.',
+  es:'GPS aproximado heredado del centro del sector; no es la posición exacta de la vía. Revisar y corregir.'
 };
-const isGpsCentreApproxNote = value => Object.values(gpsCentreApproxNote).includes(String(value ?? '').trim());
+const legacyGpsCentreApproxNotes = [
+  'Coordonnées GPS approximatives reprises du centre du secteur ; elles ne correspondent pas à l’emplacement exact de cette voie. À vérifier et à corriger sur le terrain.',
+  'Approximate GPS coordinates inherited from the sector centre; they do not identify the exact position of this route. Check and correct them on site.',
+  'Coordenadas GPS aproximadas heredadas del centro del sector; no indican la posición exacta de la vía. Revisar y corregir sobre el terreno.'
+];
+const isGpsCentreApproxNote = value => [...Object.values(gpsCentreApproxNote), ...legacyGpsCentreApproxNotes].includes(String(value ?? '').trim());
 const normalizeGpsCentreApproxNote = value => { const text=String(value ?? '').trim(); return isGpsCentreApproxNote(text) ? gpsCentreApproxNote.fr : (text || null); };
 const fieldLabels = {
   parking_description:'Parking', access_description:'Accès', access_restrictions:'Restrictions',
@@ -145,9 +150,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
     const displayNotes = isGpsCentreApproxNote(notes) ? (window.VH_I18N?.translate(gpsCentreApproxNote.fr) || gpsCentreApproxNote.fr) : notes;
     const notesMarkup = notes ? "<p class='meta'" + (isGpsCentreApproxNote(notes) ? '' : ' data-no-translate') + ">" + esc(displayNotes) + "</p>" : '';
     const sharedAscents = data.ascents.filter(ascent => ascent.map_route_id === route.id);
-    const ascentCountLabel = sharedAscents.length === 1 ? 'ascension partagée' : 'ascensions partagées';
+    const ascentCountLabel = sharedAscents.length === 0 ? 'Aucune ascension partagée' : sharedAscents.length === 1 ? '1 ascension partagée' : sharedAscents.length + ' ascensions partagées';
     const ascentRows = sharedAscents.map(ascent => "<article class='community-map-ascent'><strong>" + esc(ascent.climbed_on) + " · " + esc(ascent.grade || '—') + " · " + esc(({project:'Projet',attempted:'Tentative',completed:'Enchaînée',repeated:'Répétée'})[ascent.status] || ascent.status) + "</strong>" + (ascent.style ? " <span class='meta'>" + esc(({onsight:'À vue',flash:'Flash',redpoint:'Après travail'})[ascent.style] || ascent.style) + "</span>" : '') + (ascent.attempt_count ? " <span class='meta'>· " + ascent.attempt_count + " essai(s)</span>" : '') + (ascent.public_comment ? "<p>" + esc(ascent.public_comment) + "</p>" : '') + "</article>").join('');
-    const ascentSection = "<section class='community-map-ascent-list'><div class='row'><strong><span>" + sharedAscents.length + "</span> <span>" + ascentCountLabel + "</span></strong><a class='btn tiny ghost' href='../app.html?view=logbook&map_route_id=" + encodeURIComponent(route.id) + "'>Ajouter une ascension</a></div>" + (ascentRows || "<p class='meta'>Pas encore d’ascension partagée pour cette voie.</p>") + "</section>";
+    const ascentSection = "<section class='community-map-ascent-list'><div class='row'><strong>" + esc(ascentCountLabel) + "</strong><a class='btn tiny ghost' href='../app.html?view=logbook&map_route_id=" + encodeURIComponent(route.id) + "&new_ascent=1'>Enregistrer une ascension</a></div>" + (ascentRows || "<p class='meta'>Pas encore d’ascension partagée pour cette voie.</p>") + "</section>";
     return "<article class='community-map-route' id='community-map-route-" + route.id + "'><div class='row'><div><strong data-no-translate>" + esc(route.route_name) + "</strong><div class='meta'>" + esc(route.grade || 'Cotation à confirmer') + (route.discipline ? " · " + esc(disciplineLabels[route.discipline] || route.discipline) : '') + (route.length_m ? " · " + route.length_m + " m" : '') + (route.pitches ? " · " + route.pitches + " longueurs" : '') + "</div></div><div class='row'>" + statusLabel({...route,_type:'route'}) + (isOwner || isAdmin ? "<button class='btn tiny ghost' type='button' data-map-action='edit-route' data-id='" + route.id + "'>Modifier</button>" : '') + "<button class='btn tiny ghost' type='button' data-map-action='propose-route' data-id='" + route.id + "'>Proposer une modification</button>" + recordVote('route',route.id,'__record__') + "</div></div>" +
       "<div class='community-map-field-grid route-fields'>" +
       fieldMarkup('route',route.id,'grade',route.grade) +

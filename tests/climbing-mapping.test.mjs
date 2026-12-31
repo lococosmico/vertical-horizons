@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [moduleSource,mainSource,progressSource,css,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration,logbookMigration,inviteMigration,categoryMigration] = await Promise.all([
+const [moduleSource,mainSource,progressSource,css,progressCss,migration,coordinatesMigration,i18n,contributionsMigration,seedMigration,logbookMigration,inviteMigration,categoryMigration] = await Promise.all([
   readFile(new URL('../src/climbing/community-mapping.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/climbing/main.js', import.meta.url), 'utf8'), readFile(new URL('../src/my-progress/main.js', import.meta.url), 'utf8'),
   readFile(new URL('../my-progress/climbing/styles.css', import.meta.url), 'utf8'),
+  readFile(new URL('../my-progress/my-progress.css', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216135104_climbing_community_mapping.sql', import.meta.url), 'utf8'),
   readFile(new URL('../supabase/migrations/20261216135401_climbing_map_sector_coordinates.sql', import.meta.url), 'utf8'),
   readFile(new URL('../my-progress/assets/i18n.js', import.meta.url), 'utf8'),
@@ -106,7 +107,12 @@ test('mapping interface strings have French, English and Spanish entries', () =>
     'confirmations',
     'contestation',
     'contestations',
-    'Coordonnées GPS approximatives reprises du centre du secteur ; elles ne correspondent pas à l’emplacement exact de cette voie. À vérifier et à corriger sur le terrain.',
+    'GPS approximatif hérité du centre du secteur ; il ne correspond pas à la position exacte de la voie. À vérifier et corriger.',
+    'Aucune ascension partagée',
+    'Enregistrer une ascension',
+    '＋ Enregistrer une nouvelle ascension',
+    'Fermer le formulaire',
+    'Nouvelle ascension',
     '＋ Ajouter un site',
     'Heures de soleil en été',
     'Nombre de points',
@@ -232,4 +238,20 @@ test('community members can suggest record edits, while publication is reserved 
   assert.match(migrationText,/is distinct from v_proposal\.target_updated_at/);
   assert.match(migrationText,/p_action is null or p_action not in/);
   assert.match(migrationText,/grant execute on function public\.review_climb_map_edit_proposal/);
+});
+
+test('logbook uses one ascent button, deep-links open the form, and import sits after history',()=>{
+  const start=progressSource.indexOf('async function showLogbook() {');
+  const end=progressSource.indexOf('\nasync function showGoals() {',start);
+  assert.ok(start>=0&&end>start,'showLogbook section should exist');
+  const view=progressSource.slice(start,end);
+  assert.match(view,/id="logbook-toggle-ascent"/);
+  assert.match(view,/id="ascent-form" \$\{ascentFormOpen \? '' : 'hidden'\}/);
+  assert.ok(view.indexOf('id="logbook-history-list"')<view.lastIndexOf('${logbookImportPanel()}'));
+  assert.match(progressSource,/ascentToggle\?\.addEventListener\('click'/);
+  assert.match(progressSource,/form\.scrollIntoView\(\{behavior:'smooth',block:'start'\}\)/);
+  assert.match(moduleSource,/&new_ascent=1/);
+  assert.match(moduleSource,/Aucune ascension partagée/);
+  assert.match(progressCss,/\.logbook-entry-trigger/);
+  assert.match(progressCss,/\.logbook-import-panel\{margin-top:24px;margin-bottom:0\}/);
 });
