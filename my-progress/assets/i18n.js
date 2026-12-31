@@ -2120,6 +2120,18 @@ const rows=[
 ['Précédente','Previous','Anterior'],
 ['Chaque contour correspond à une date d’évaluation. Les couleurs les plus soutenues représentent les évaluations les plus récentes.','Each contour represents an assessment date. Darker colours indicate more recent assessments.','Cada contorno corresponde a una fecha de evaluación. Los colores más intensos representan las evaluaciones más recientes.'],
 ['ajoutez-la à la cartographie commune','add it to the shared map','añádela a la cartografía compartida'],
+['Plus d’informations sur la cartographie','More information about the map','Más información sobre la cartografía'],
+['Chaque site rassemble son parking, ses secteurs et ses voies. Les membres de la bêta peuvent compléter les coordonnées, les accès, l’orientation et les informations sur les voies.','Each site brings together its parking, sectors and routes. Beta members can add coordinates, access details, orientation and route information.','Cada zona reúne su aparcamiento, sectores y vías. Los miembros de la beta pueden completar las coordenadas, los accesos, la orientación y la información de las vías.'],
+['Légende de la carte','Map legend','Leyenda del mapa'],
+['Couenne équipée','Bolted single-pitch climbing','Escalada deportiva equipada'],
+['Trad / autoprotection','Trad / self-protection','Trad / autoprotección'],
+['Mixte','Mixed','Mixto'],
+['Type de secteur','Sector type','Tipo de sector'],
+['Type de secteur sur la carte','Map sector type','Tipo de sector en el mapa'],
+['👍 Vérifier','👍 Verify','👍 Verificar'],
+['Confirmer les informations de cette voie','Confirm this route’s information','Confirmar la información de esta vía'],
+['ascension partagée','shared ascent','ascensión compartida'],
+['ascensions partagées','shared ascents','ascensiones compartidas']
 ];;
 const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 const climbingUiRows = [
