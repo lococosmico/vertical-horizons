@@ -84,7 +84,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
     const own = rows.find(row => row.user_id === userId);
     const yesLabel = yes === 1 ? 'confirmation' : 'confirmations';
     const noLabel = no === 1 ? 'contestation' : 'contestations';
-    return "<div class='community-map-votes'><span class='meta'>" + yes + " " + yesLabel + " · " + no + " " + noLabel + "</span>" +
+    return "<div class='community-map-votes'><span class='meta'><span>" + yes + "</span> <span>" + yesLabel + "</span> · <span>" + no + "</span> <span>" + noLabel + "</span></span>" +
       "<button class='btn tiny " + (own?.vote === 'confirm' ? 'lime' : 'ghost') + "' type='button' data-map-action='vote' data-target-type='" + type + "' data-target-id='" + id + "' data-field-key='" + esc(key) + "' data-vote='confirm' aria-pressed='" + (own?.vote === 'confirm') + "'>✓ Confirmer</button>" +
       "<button class='btn tiny " + (own?.vote === 'revoke' ? 'warn' : 'ghost') + "' type='button' data-map-action='vote' data-target-type='" + type + "' data-target-id='" + id + "' data-field-key='" + esc(key) + "' data-vote='revoke' aria-pressed='" + (own?.vote === 'revoke') + "'>⚑ Contester / révoquer</button></div>";
   };
@@ -109,7 +109,7 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
       const own = rows.find(row => row.user_id === userId);
       const label = yes === 1 ? 'confirmation' : 'confirmations';
       const noLabel = no === 1 ? 'contestation' : 'contestations';
-      return "<div class='community-map-votes community-map-route-verify'><span class='meta'>" + yes + " " + label + (no ? " · " + no + " " + noLabel : '') + "</span><button class='btn tiny " + (own?.vote === 'confirm' ? 'lime' : 'ghost') + "' type='button' data-map-action='vote' data-target-type='route' data-target-id='" + id + "' data-field-key='__record__' data-vote='confirm' aria-label='Confirmer les informations de cette voie' title='Confirmer les informations de cette voie' aria-pressed='" + (own?.vote === 'confirm') + "'>👍 Vérifier</button></div>";
+      return "<div class='community-map-votes community-map-route-verify'><span class='meta'><span>" + yes + "</span> <span>" + label + "</span>" + (no ? " · <span>" + no + "</span> <span>" + noLabel + "</span>" : '') + "</span><button class='btn tiny " + (own?.vote === 'confirm' ? 'lime' : 'ghost') + "' type='button' data-map-action='vote' data-target-type='route' data-target-id='" + id + "' data-field-key='__record__' data-vote='confirm' aria-label='Confirmer les informations de cette voie' title='Confirmer les informations de cette voie' aria-pressed='" + (own?.vote === 'confirm') + "'>👍 Vérifier</button></div>";
     }
     return voteMarkup(type,id,key);
   };
