@@ -9,7 +9,7 @@ const sourceType = url => {
 };
 const disciplineLabels = { sport:'Sportive', trad:'Trad', boulder:'Bloc', multipitch:'Grande voie', other:'Autre' };
 const mapCategoryLabels = { unknown:'Non renseigné', sport:'Couenne équipée', boulder:'Bloc', multipitch:'Grande voie', trad:'Trad / autoprotection', mixed:'Mixte' };
-const mapCategoryPinClasses = { boulder:'is-boulder', multipitch:'is-multipitch', trad:'is-trad', sport:'is-sport' };
+const mapCategoryPinClasses = { boulder:'is-boulder', multipitch:'is-multipitch', trad:'is-trad' };
 const fieldLabels = {
   parking_description:'Parking', access_description:'Accès', access_restrictions:'Restrictions',
   recommendations:'Conseils', map_category:'Type de secteur', orientation:'Orientation', sun_hours_summer:'Ensoleillement en été',
@@ -75,9 +75,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
     const yes = rows.filter(row => row.vote === 'confirm').length;
     const no = rows.filter(row => row.vote === 'revoke').length;
     const own = rows.find(row => row.user_id === userId);
-    const yesLabel = yes === 1 ? '1 confirmation' : yes + ' confirmations';
-    const noLabel = no === 1 ? '1 contestation' : no + ' contestations';
-    return "<div class='community-map-votes'><span class='meta'>" + yesLabel + " · " + noLabel + "</span>" +
+    const yesLabel = yes === 1 ? 'confirmation' : 'confirmations';
+    const noLabel = no === 1 ? 'contestation' : 'contestations';
+    return "<div class='community-map-votes'><span class='meta'>" + yes + " " + yesLabel + " · " + no + " " + noLabel + "</span>" +
       "<button class='btn tiny " + (own?.vote === 'confirm' ? 'lime' : 'ghost') + "' type='button' data-map-action='vote' data-target-type='" + type + "' data-target-id='" + id + "' data-field-key='" + esc(key) + "' data-vote='confirm' aria-pressed='" + (own?.vote === 'confirm') + "'>✓ Confirmer</button>" +
       "<button class='btn tiny " + (own?.vote === 'revoke' ? 'warn' : 'ghost') + "' type='button' data-map-action='vote' data-target-type='" + type + "' data-target-id='" + id + "' data-field-key='" + esc(key) + "' data-vote='revoke' aria-pressed='" + (own?.vote === 'revoke') + "'>⚑ Contester / révoquer</button></div>";
   };
@@ -100,8 +100,9 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
       const yes = rows.filter(row => row.vote === 'confirm').length;
       const no = rows.filter(row => row.vote === 'revoke').length;
       const own = rows.find(row => row.user_id === userId);
-      const label = yes === 1 ? '1 confirmation' : yes + ' confirmations';
-      return "<div class='community-map-votes community-map-route-verify'><span class='meta'>" + label + (no ? " · " + no + (no === 1 ? ' contestation' : ' contestations') : '') + "</span><button class='btn tiny " + (own?.vote === 'confirm' ? 'lime' : 'ghost') + "' type='button' data-map-action='vote' data-target-type='route' data-target-id='" + id + "' data-field-key='__record__' data-vote='confirm' aria-label='Confirmer les informations de cette voie' title='Confirmer les informations de cette voie' aria-pressed='" + (own?.vote === 'confirm') + "'>👍 Vérifier</button></div>";
+      const label = yes === 1 ? 'confirmation' : 'confirmations';
+      const noLabel = no === 1 ? 'contestation' : 'contestations';
+      return "<div class='community-map-votes community-map-route-verify'><span class='meta'>" + yes + " " + label + (no ? " · " + no + " " + noLabel : '') + "</span><button class='btn tiny " + (own?.vote === 'confirm' ? 'lime' : 'ghost') + "' type='button' data-map-action='vote' data-target-type='route' data-target-id='" + id + "' data-field-key='__record__' data-vote='confirm' aria-label='Confirmer les informations de cette voie' title='Confirmer les informations de cette voie' aria-pressed='" + (own?.vote === 'confirm') + "'>👍 Vérifier</button></div>";
     }
     return voteMarkup(type,id,key);
   };
@@ -111,10 +112,12 @@ export function bindCommunityMapping(root, supabase, userId, notify = () => {}, 
     const routes = routesFor(sector.id);
     const sourceCount = sourcesFor('sector',sector.id).length;
     const isOwner = sector.created_by === userId;
+    const categoryLabel = mapCategoryLabels[sector.map_category] || mapCategoryLabels.unknown;
+    const categoryMarkup = "<div class='community-map-field'><div><span class='meta'>" + esc(labelFor('map_category')) + "</span><strong>" + esc(categoryLabel) + "</strong></div>" + (sector.map_category && sector.map_category !== 'unknown' ? voteMarkup('sector',sector.id,'map_category') : '') + "</div>";
     return "<section class='community-map-sector' id='community-map-sector-" + sector.id + "'><div class='row'><div><div class='eyebrow'>SECTEUR</div><h3 data-no-translate>" + esc(sector.sector_name) + "</h3></div><div class='row'>" + statusLabel({...sector,_type:'sector'}) + (isOwner || isAdmin ? "<button class='btn tiny ghost' type='button' data-map-action='edit-sector' data-id='" + sector.id + "'>Modifier</button>" : '') + "<button class='btn tiny ghost' type='button' data-map-action='propose-sector' data-id='" + sector.id + "'>Proposer une modification</button>" + "</div></div>" +
       (sector.description ? "<p data-no-translate>" + esc(sector.description) + "</p>" : '') +
       "<div class='community-map-field-grid'>" +
-      fieldMarkup('sector',sector.id,'map_category',mapCategoryLabels[sector.map_category] || mapCategoryLabels.unknown) +
+      categoryMarkup +
       fieldMarkup('sector',sector.id,'orientation',sector.orientation) +
       fieldMarkup('sector',sector.id,'sun_hours_summer',sector.sun_hours_summer) +
       fieldMarkup('sector',sector.id,'sun_hours_winter',sector.sun_hours_winter) +
