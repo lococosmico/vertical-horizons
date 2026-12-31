@@ -505,7 +505,7 @@ async function showLogbook() {
  const pageParams=new URLSearchParams(location.search);
  const requestedRouteId=pageParams.get('map_route_id')||'';
  const ascentFormOpen=pageParams.get('new_ascent')==='1';
- if(ascentFormOpen){pageParams.delete('new_ascent');const query=pageParams.toString();window.history.replaceState(history.state,'',location.pathname+(query?'?'+query:'')+location.hash);}
+ if(ascentFormOpen){pageParams.delete('new_ascent');const query=pageParams.toString();window.history.replaceState(window.history.state,'',location.pathname+(query?'?'+query:'')+location.hash);}
  const requestedRoute=mapRoutes.find(r=>r.id===requestedRouteId)||null;
  const routeLabel=r=>[r.route_name,r.grade,r.climb_map_sectors?.sector_name,r.climb_map_sectors?.climb_map_sites?.site_name].filter(Boolean).join(' · ');
  const requestedSectorId=requestedRoute?.sector_id||'';
