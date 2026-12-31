@@ -20,13 +20,13 @@
     script.dataset.vhAppBundle = 'true';
     script.src = useTest
       ? 'assets/app.test.js'
-      : 'assets/app.js?v=20261230-assessment-route-sketch-history';
+      : 'assets/app.js?v=20261231-logbook-ux';
     script.defer = true;
     document.body.append(script);
   };
 
   const languageScript = document.createElement('script');
-  languageScript.src = 'assets/i18n.js?v=20261230-assessment-route-sketch-history';
+  languageScript.src = 'assets/i18n.js?v=20261231-logbook-ux';
   languageScript.onload = loadApp;
   languageScript.onerror = loadApp;
   document.body.append(languageScript);
