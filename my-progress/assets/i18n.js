@@ -2131,7 +2131,8 @@ const rows=[
 ['👍 Vérifier','👍 Verify','👍 Verificar'],
 ['Confirmer les informations de cette voie','Confirm this route’s information','Confirmar la información de esta vía'],
 ['ascension partagée','shared ascent','ascensión compartida'],
-['ascensions partagées','shared ascents','ascensiones compartidas']
+['ascensions partagées','shared ascents','ascensiones compartidas']['confirmation','confirmation','confirmación'],
+
 ];;
 const translations={en:{},es:{}}, climbingTranslations={en:{},es:{}}, climbingSpanishToFrench={};rows.forEach(r=>{translations.en[r[0]]=r[1];translations.es[r[0]]=r[2];if(r[2]&&r[0])climbingSpanishToFrench[r[2]]=r[0];});
 const climbingUiRows = [
