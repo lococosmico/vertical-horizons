@@ -104,7 +104,8 @@ test('the homepage radar separates current results from goals and keeps safety s
   assert.match(html,/La carte de mes capacités/);
   assert.match(html,/État actuel/);
   assert.match(html,/Objectifs personnels/);
-  assert.match(html,/capability-link capability-currentValue/);
+  assert.match(html,/capability-map-history-legend/);
+  assert.match(html,/<polyline points=/);
   assert.match(html,/capability-target-stem/);
   assert.match(html,/capability-dot capability-targetValue/);
   assert.match(html,/Sécurité & autonomie/);
